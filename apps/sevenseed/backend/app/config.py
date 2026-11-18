@@ -12,18 +12,25 @@ _static_candidates = [HERE / "static", HERE.parent / "frontend" / "out"]
 STATIC_DIR = next((p for p in _static_candidates if p.exists()), _static_candidates[0])
 DB_PATH = os.environ.get("DB_PATH", str(HERE / "db.sqlite3"))
 
-# CORS origins
-ALLOWED_ORIGINS = [
-    "http://localhost:3000",
-    "http://localhost:8000",
-    "http://localhost:8001",
-    "http://localhost:8080",
-    "http://127.0.0.1:3000",
-    "http://127.0.0.1:8000",
-    "http://127.0.0.1:8001",
-    "http://127.0.0.1:8080",
-    "*",
+# CORS origins. The hub is served same-origin, so browsers only need CORS for
+# local dev servers and any explicitly configured front end. Never default to "*".
+# Set ALLOWED_ORIGINS (comma-separated) to add more, e.g. a custom domain.
+_DEV_ORIGINS = [
+    f"http://{host}:{port}"
+    for host in ("localhost", "127.0.0.1")
+    for port in (3000, 8000, 8001, 8080)
 ]
+
+
+def _origins() -> list[str]:
+    extra = [o.strip().rstrip("/") for o in os.environ.get("ALLOWED_ORIGINS", "").split(",")]
+    render_url = os.environ.get("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
+    found = _DEV_ORIGINS + [o for o in extra if o] + ([render_url] if render_url else [])
+    # A wildcard in the env var would silently re-open CORS to every site.
+    return list(dict.fromkeys(o for o in found if o != "*"))
+
+
+ALLOWED_ORIGINS = _origins()
 
 def active_provider() -> str:
     if os.environ.get("GROQ_API_KEY", "").strip():

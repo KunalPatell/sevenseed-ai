@@ -35,7 +35,7 @@ from billing.billing_router import router as billing_router
 
 try: 
     from dotenv import load_dotenv; load_dotenv()
-except: 
+except ImportError:
     pass
 
 # ── Knowledge base ──────────────────────────────────────────────────────────
@@ -110,11 +110,11 @@ _BACKEND="overlap"; _st=None
 try:
     from sentence_transformers import SentenceTransformer  # type: ignore
     import numpy as _np; _st=SentenceTransformer("all-MiniLM-L6-v2"); _BACKEND="embeddings"
-except:
+except Exception:
     try:
         from sklearn.feature_extraction.text import TfidfVectorizer,linear_kernel  # type: ignore
         import numpy as _np; _BACKEND="tfidf"
-    except: pass
+    except Exception: pass
 
 def backend_name(): return {"embeddings":"MiniLM embeddings","tfidf":"TF-IDF","overlap":"token-overlap"}[_BACKEND]
 
@@ -159,19 +159,22 @@ def _get_llm(t=0.5, demo=False):
             model = os.environ.get("GROQ_DEMO_MODEL","llama-3.1-8b-instant") if demo else os.environ.get("GROQ_MODEL","llama-3.3-70b-versatile")
             kwargs = {"max_tokens": 380} if demo else {}
             return ChatGroq(api_key=os.environ["GROQ_API_KEY"],model=model,temperature=t,timeout=10,**kwargs)
-        except: pass
+        except Exception as e:
+            log.warning("Groq LLM init failed (%s); trying next provider", type(e).__name__)
     if os.environ.get("GEMINI_API_KEY","").strip():
         try:
             from langchain_google_genai import ChatGoogleGenerativeAI
             kwargs = {"max_output_tokens": 380} if demo else {}
             return ChatGoogleGenerativeAI(google_api_key=os.environ["GEMINI_API_KEY"],model="gemini-1.5-flash",temperature=t,timeout=10,**kwargs)
-        except: pass
+        except Exception as e:
+            log.warning("Gemini LLM init failed (%s); trying next provider", type(e).__name__)
     if os.environ.get("OPENAI_API_KEY","").strip():
         try:
             from langchain_openai import ChatOpenAI
             kwargs = {"max_tokens": 380} if demo else {}
             return ChatOpenAI(api_key=os.environ["OPENAI_API_KEY"],model="gpt-4o-mini",temperature=t,timeout=10,**kwargs)
-        except: pass
+        except Exception as e:
+            log.warning("OpenAI LLM init failed (%s); trying next provider", type(e).__name__)
     return None
 
 def active_provider():
@@ -275,7 +278,7 @@ app=FastAPI(title="Sevenseed AI Venture Studio",version="1.0.0",lifespan=lifespa
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=config.ALLOWED_ORIGINS or ["*"],
+    allow_origins=config.ALLOWED_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )
