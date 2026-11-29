@@ -13,7 +13,7 @@ from . import config
 
 
 def _conn() -> sqlite3.Connection:
-    c = sqlite3.connect(config.DB_PATH)
+    c = __import__('app.storage', fromlist=['connect']).connect()
     c.row_factory = sqlite3.Row
     return c
 

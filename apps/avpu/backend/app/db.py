@@ -16,7 +16,8 @@ _available = True
 
 
 def _conn() -> sqlite3.Connection:
-    conn = sqlite3.connect(config.DB_PATH)
+    from .storage import connect
+    conn = connect()
     conn.row_factory = sqlite3.Row
     return conn
 

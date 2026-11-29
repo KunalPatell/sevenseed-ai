@@ -490,6 +490,9 @@ app.include_router(_llm_router)
 # Background jobs + notifications (see jobs_runner.py)
 from jobs_runner import router as _platform_router
 app.include_router(_platform_router)
+# Account sync for browser-saved progress (static/sync.js)
+from sync_router import router as _sync_router
+app.include_router(_sync_router)
 
 # ── Child apps: each is its own isolated process (see child_processes.py for
 # why), reached here through a thin reverse proxy.

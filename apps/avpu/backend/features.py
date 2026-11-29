@@ -16,16 +16,17 @@ import smtplib
 import sqlite3
 from email.mime.text import MIMEText
 
-from fastapi import APIRouter, Depends, HTTPException, Header
+from fastapi import APIRouter, Depends, HTTPException, Header, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, JSONResponse
 from pydantic import BaseModel
 
 from app import auth, analytics, config
+from app import storage as _storage
 import tools_ai
 
 router = APIRouter()
 
-def require_user(authorization: str | None = Header(default=None)):
+def require_user(request: Request, authorization: str | None = Header(default=None)):
     # `str = Header(None)` types the header as a required str with a None
     # default, so FastAPI rejects a missing header with 422 instead of
     # reaching this function and returning 401. The platform's own test
@@ -45,6 +46,8 @@ def require_user(authorization: str | None = Header(default=None)):
     """
     user = auth.verify_token(_bearer(authorization))
     if not user:
+        user = _storage.account_user(request)  # a signed-in Sevenseed account works too
+    if not user:
         raise HTTPException(status_code=401, detail="Sign in to view this data.")
     return user
 
@@ -53,7 +56,7 @@ auth.init()
 
 def _init_extra():
     try:
-        c = sqlite3.connect(config.DB_PATH)
+        c = _storage.connect()
         c.execute("CREATE TABLE IF NOT EXISTS quiz_attempts (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT, topic TEXT, score INTEGER, total INTEGER)")
         c.execute("CREATE TABLE IF NOT EXISTS reminders (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT, email TEXT, title TEXT, remind_at TEXT, sent INTEGER DEFAULT 0)")
         c.commit(); c.close()
@@ -131,7 +134,7 @@ def quiz(r: QuizReq):
 @router.post("/api/tools/quiz/save")
 def quiz_save(r: QuizSaveReq):
     try:
-        c = sqlite3.connect(config.DB_PATH)
+        c = _storage.connect()
         c.execute("INSERT INTO quiz_attempts (created_at, topic, score, total) VALUES (?,?,?,?)",
                   (datetime.datetime.utcnow().isoformat(), r.topic, r.score, r.total))
         c.commit(); c.close()
@@ -321,7 +324,7 @@ def export_ics(r: IcsReq):
 
 # ── Reminders / notifications ────────────────────────────────────────────────
 class ReminderReq(BaseModel):
-    email: str
+    email: str = ""  # ignored: always the signed-in user
     title: str
     remind_at: str = ""
 
@@ -347,22 +350,22 @@ def _send_email(to: str, subject: str, body: str) -> bool:
 @router.post("/api/reminders")
 def add_reminder(r: ReminderReq, _user: dict = Depends(require_user)):
     try:
-        c = sqlite3.connect(config.DB_PATH)
+        c = _storage.connect()
         c.execute("INSERT INTO reminders (created_at, email, title, remind_at) VALUES (?,?,?,?)",
-                  (datetime.datetime.utcnow().isoformat(), r.email, r.title, r.remind_at))
+                  (datetime.datetime.utcnow().isoformat(), _user["email"], r.title, r.remind_at))
         c.commit(); c.close()
     except Exception as e:
         return {"saved": False, "error": str(e)}
-    emailed = _send_email(r.email, "AVPU Study Reminder", f"Reminder: {r.title}" + (f"\nWhen: {r.remind_at}" if r.remind_at else ""))
+    emailed = _send_email(_user["email"], "AVPU Study Reminder", f"Reminder: {r.title}" + (f"\nWhen: {r.remind_at}" if r.remind_at else ""))
     return {"saved": True, "emailed": emailed}
 
 
 @router.get("/api/reminders")
 def list_reminders(email: str = "", _user: dict = Depends(require_user)):
     try:
-        c = sqlite3.connect(config.DB_PATH); c.row_factory = sqlite3.Row
-        q = "SELECT * FROM reminders" + (" WHERE email=?" if email else "") + " ORDER BY id DESC LIMIT 50"
-        rows = c.execute(q, (email,) if email else ()).fetchall()
+        c = _storage.connect(); c.row_factory = sqlite3.Row
+        # Only the caller's own reminders (this used to list anyone's, or everyone's).
+        rows = c.execute("SELECT * FROM reminders WHERE email=? ORDER BY id DESC LIMIT 50", (_user["email"],)).fetchall()
         c.close()
         return {"reminders": [dict(x) for x in rows]}
     except Exception as e:
@@ -372,7 +375,7 @@ def list_reminders(email: str = "", _user: dict = Depends(require_user)):
 # ── Wave 3 ────────────────────────────────────────────────────────────────────
 def _init3():
     try:
-        c = sqlite3.connect(config.DB_PATH)
+        c = _storage.connect()
         c.execute("CREATE TABLE IF NOT EXISTS attendance (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT, email TEXT, subject TEXT, status TEXT)")
         c.execute("CREATE TABLE IF NOT EXISTS attendance_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT, subject TEXT, created_at TEXT, expires_at TEXT)")
         c.commit(); c.close()
@@ -389,7 +392,7 @@ class ScholarshipReq(BaseModel):
     profile: str
 
 class AttendanceReq(BaseModel):
-    email: str
+    email: str = ""  # ignored: always the signed-in user
     subject: str
     status: str = "present"
 
@@ -439,18 +442,18 @@ def scholarship(r: ScholarshipReq):
                               "marksheet and income proof."), "provider": active_provider()}
 
 @router.post("/api/attendance")
-def mark_attendance(r: AttendanceReq):
-    c = sqlite3.connect(config.DB_PATH)
+def mark_attendance(r: AttendanceReq, _user: dict = Depends(require_user)):
+    c = _storage.connect()
     c.execute("INSERT INTO attendance (created_at,email,subject,status) VALUES (?,?,?,?)",
-              (datetime.datetime.utcnow().isoformat(), r.email, r.subject, r.status))
+              (datetime.datetime.utcnow().isoformat(), _user["email"], r.subject, r.status))
     c.commit(); c.close()
     return {"saved": True}
 
 @router.get("/api/attendance")
 def get_attendance(email: str = "", _user: dict = Depends(require_user)):
-    c = sqlite3.connect(config.DB_PATH); c.row_factory = sqlite3.Row
-    q = "SELECT * FROM attendance" + (" WHERE email=?" if email else "") + " ORDER BY id DESC LIMIT 100"
-    rows = [dict(x) for x in c.execute(q, (email,) if email else ()).fetchall()]
+    c = _storage.connect(); c.row_factory = sqlite3.Row
+    rows = [dict(x) for x in c.execute("SELECT * FROM attendance WHERE email=? ORDER BY id DESC LIMIT 100",
+                                       (_user["email"],)).fetchall()]
     c.close()
     present = sum(1 for x in rows if x["status"] == "present")
     total = len(rows)
@@ -481,7 +484,7 @@ def start_attendance_session(r: AttendanceSessionReq):
     code = _gen_session_code()
     now = datetime.datetime.utcnow()
     expires_at = (now + datetime.timedelta(minutes=r.duration_minutes)).isoformat()
-    c = sqlite3.connect(config.DB_PATH)
+    c = _storage.connect()
     c.execute("INSERT INTO attendance_sessions (code, subject, created_at, expires_at) VALUES (?,?,?,?)",
               (code, r.subject, now.isoformat(), expires_at))
     c.commit(); c.close()
@@ -496,7 +499,7 @@ class AttendanceCheckinReq(BaseModel):
 @router.post("/api/attendance/checkin")
 def attendance_checkin(r: AttendanceCheckinReq):
     code = (r.code or "").strip().upper()
-    c = sqlite3.connect(config.DB_PATH); c.row_factory = sqlite3.Row
+    c = _storage.connect(); c.row_factory = sqlite3.Row
     row = c.execute("SELECT * FROM attendance_sessions WHERE code=? ORDER BY id DESC LIMIT 1", (code,)).fetchone()
     if not row:
         c.close()
@@ -514,7 +517,7 @@ def attendance_checkin(r: AttendanceCheckinReq):
 # ── Wave 4 (LMS / grades) ─────────────────────────────────────────────────────
 def _init4():
     try:
-        c = sqlite3.connect(config.DB_PATH)
+        c = _storage.connect()
         c.execute("CREATE TABLE IF NOT EXISTS grades (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT, email TEXT, subject TEXT, grade TEXT, credits REAL)")
         c.commit(); c.close()
     except Exception as e:
@@ -524,7 +527,7 @@ _init4()
 _GP = {"A+": 10, "A": 9, "B+": 8, "B": 7, "C": 6, "D": 5, "E": 4, "F": 0}
 
 class GradeReq(BaseModel):
-    email: str
+    email: str = ""  # ignored: always the signed-in user
     subject: str
     grade: str
     credits: float = 4
@@ -544,17 +547,17 @@ def _gpa(items):
 
 @router.post("/api/grades")
 def add_grade(r: GradeReq, _user: dict = Depends(require_user)):
-    c = sqlite3.connect(config.DB_PATH)
+    c = _storage.connect()
     c.execute("INSERT INTO grades (created_at,email,subject,grade,credits) VALUES (?,?,?,?,?)",
-              (datetime.datetime.utcnow().isoformat(), r.email, r.subject, r.grade.upper(), r.credits))
+              (datetime.datetime.utcnow().isoformat(), _user["email"], r.subject, r.grade.upper(), r.credits))
     c.commit(); c.close()
     return {"saved": True}
 
 @router.get("/api/grades")
 def list_grades(email: str = "", _user: dict = Depends(require_user)):
-    c = sqlite3.connect(config.DB_PATH); c.row_factory = sqlite3.Row
-    q = "SELECT * FROM grades" + (" WHERE email=?" if email else "") + " ORDER BY id DESC LIMIT 100"
-    rows = [dict(x) for x in c.execute(q, (email,) if email else ()).fetchall()]
+    c = _storage.connect(); c.row_factory = sqlite3.Row
+    rows = [dict(x) for x in c.execute("SELECT * FROM grades WHERE email=? ORDER BY id DESC LIMIT 100",
+                                       (_user["email"],)).fetchall()]
     c.close()
     g = _gpa(rows)
     return {"grades": rows, "gpa": g, "percentage": round(g * 9.5, 1) if g else 0}

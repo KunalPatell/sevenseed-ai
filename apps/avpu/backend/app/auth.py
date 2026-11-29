@@ -22,9 +22,8 @@ TOKEN_MAX_AGE = 60 * 60 * 24 * 30  # 30 days
 
 
 def _conn() -> sqlite3.Connection:
-    c = sqlite3.connect(config.DB_PATH)
-    c.row_factory = sqlite3.Row
-    return c
+    from .storage import connect
+    return connect()
 
 
 def init() -> None:
