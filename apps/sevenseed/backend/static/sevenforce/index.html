@@ -2,574 +2,191 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Seven force — AI Workforce & Business Automation</title>
-  <meta name="description" content="Sevenforce gives every business a team of specialised AI employees — for marketing, sales, hiring, meetings, documents, and data — all running on Sevenseed's shared AI stack.">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Sevenforce — Run your business WhatsApp with your team and AI</title>
+  <meta name="description" content="Sevenforce runs your business WhatsApp on the official Meta Cloud API: a shared team inbox, chat assignment, a bot that answers from your documents, keyword flows, scheduled broadcasts and honest reports. Free with your own AI key.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Seven force — AI Workforce & Business Automation">
-  <meta property="og:description" content="Sevenforce gives every business a team of specialised AI employees — for marketing, sales, hiring, meetings, documents, and data — all running on Sevenseed's shared AI stack.">
+  <meta property="og:title" content="Sevenforce — Run your business WhatsApp with your team and AI">
+  <meta property="og:description" content="Shared WhatsApp inbox, AI bot, scheduled broadcasts and reports. Free with your own AI key.">
   <meta property="og:url" content="https://sevenseed.onrender.com/sevenforce/">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Seven force — AI Workforce & Business Automation">
-  <meta name="twitter:description" content="Sevenforce gives every business a team of specialised AI employees — for marketing, sales, hiring, meetings, documents, and data — all running on Sevenseed's shared AI stack.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🤖%3C/text%3E%3C/svg%3E">
-  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🤝%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="style.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="stylesheet" href="/site-shell.css">
   <link rel="stylesheet" href="/tool-finder.css">
+  <link rel="stylesheet" href="/brand.css">
+  <style>
+    .chatline { display:flex; flex-direction:column; gap:8px; padding:4px 2px; }
+    .bub { max-width:82%; padding:9px 12px; border-radius:14px; font-size:14px; line-height:1.45; }
+    .bub.in { align-self:flex-start; background:var(--bg-3); border-bottom-left-radius:4px; }
+    .bub.out { align-self:flex-end; background:color-mix(in srgb,#25d366 22%,var(--bg-2)); border-bottom-right-radius:4px; }
+    .bub small { display:block; font-size:11.5px; color:var(--mut); margin-top:3px; }
+    .note-chip { align-self:stretch; font-size:12.5px; padding:8px 11px; border-radius:10px; border:1px dashed color-mix(in srgb,var(--warn) 50%,var(--line)); color:var(--tx-2); background:color-mix(in srgb,var(--warn) 7%,var(--bg-2)); }
+  </style>
 </head>
-<body data-variant="dashboard" style="--font-display:'Manrope', system-ui, -apple-system, sans-serif">
+<body style="--accent:#0d9488;--accent-2:#22c55e">
 <a class="skip-link" href="#main-content">Skip to main content</a>
-<span id="top"></span>
 
-<div class="preloader" id="preloader">
-  <div class="pl-glow pl-glow-1"></div>
-  <div class="pl-glow pl-glow-2"></div>
-  <div class="pl-content">
-    <div class="pl-logo">
-      <div class="pl-icon-wrap"><i class="fas fa-users-gear pl-icon"></i><span class="pl-ring"></span></div>
-      <div class="pl-name">Seven force</div>
+<nav class="b-nav" aria-label="Primary">
+  <div class="wrap">
+    <a class="b-logo" href="/sevenforce/"><span class="mark"><i class="fas fa-users-gear" aria-hidden="true"></i></span><span>Sevenforce <small class="hide-sm">by Sevenseed</small></span></a>
+    <div class="b-links" id="navLinks">
+      <a href="#whatsapp">WhatsApp</a>
+      <a href="#employees">AI employees</a>
+      <a href="#start">Get started</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
     </div>
-    <div class="pl-progress">
-      <div class="pl-bar-track"><div class="pl-bar" id="plBar"></div></div>
-      <div class="pl-text">INITIALIZING SYSTEM… <span id="plPct">0</span>%</div>
+    <div class="b-actions">
+      <a class="b-icon" id="searchBtn" href="/workstations.html" aria-label="Find a tool (Ctrl or Command + K)" title="Find a tool (Ctrl+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
+      <button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button>
+      <a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/sevenforce/">Sign in</a>
+      <button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
     </div>
-  </div>
-</div>
-<div class="grain" aria-hidden="true"></div>
-<div class="scroll-progress" id="scrollProgress"></div>
-<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
-
-<nav class="nav" aria-label="Primary">
-  <a class="logo" href="#top">
-    <span class="logo-icon"><i class="fas fa-users-gear"></i></span>
-    <span class="logo-text">Seven <span class="logo-accent">force</span></span>
-  </a>
-  <div class="nav-links" id="navLinks">
-        <a href="/" style="color:#818cf8;font-weight:700;"><i class="fas fa-seedling"></i> Sevenseed Hub</a>
-    <a href="brain-ai.html"><i class="fas fa-brain" style="color:var(--accent,#06b6d4)"></i> Brain AI</a>
-    <a href="employees.html"><i class="fas fa-users-gear" style="color:var(--accent,#06b6d4)"></i> 10 AI Employees</a>
-    <a href="workflows.html"><i class="fas fa-diagram-project" style="color:var(--accent,#06b6d4)"></i> Owl &amp; LangGraph</a>
-    <a href="devin-terminal.html"><i class="fas fa-terminal" style="color:var(--accent,#06b6d4)"></i> AutoMusk Sandbox</a>
-    <a href="waba-automation-hub.html"><i class="fab fa-whatsapp" style="color:#25d366"></i> WhatsApp Workspace</a>
-    <a href="omnichannel-hub.html"><i class="fas fa-plug" style="color:var(--accent,#06b6d4)"></i> Omnichannel</a>
-    <a href="/outreach-sequence-studio.html"><i class="fas fa-paper-plane" style="color:var(--accent,#06b6d4)"></i> Outreach</a>
-    <a href="pricing.html"><i class="fas fa-calculator" style="color:var(--accent,#06b6d4)"></i> ROI &amp; Pricing</a>
-    <a href="/byok.html" style="color:#f59e0b;font-weight:700;"><i class="fas fa-key"></i> BYOK Vault</a>
-    <a href="#feature-suites">Labs</a>
-    <a href="#faq">FAQ</a>
-  </div>
-  <div class="nav-right">
-    <a class="icon-btn" id="searchBtn" href="/workstations.html" aria-label="Find a tool" title="Find a tool (Ctrl or Command+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
-    <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle light / dark theme" title="Toggle theme"><i class="fas fa-moon"></i></button>
-    <a class="btn btn-ghost" href="/sevenforce/app/"><i class="fas fa-wand-magic-sparkles"></i> Launch App</a>
-    <a class="btn btn-primary" href="#contact"><i class="fas fa-envelope"></i> Contact</a>
-    <button class="hamburger" id="hamburger" type="button" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
   </div>
 </nav>
 
 <main id="main-content" tabindex="-1">
-<header class="hero">
-  <div class="hero-lamp"></div>
-  <div class="hero-lamp-line"></div>
-  <div class="liquid-mesh"></div>
-  <div class="meteors-container">
-    <span class="meteor" style="--top:8%; --left:22%; --delay:0s; --duration:3.8s;"></span>
-    <span class="meteor" style="--top:26%; --left:68%; --delay:1.2s; --duration:5.2s;"></span>
-    <span class="meteor" style="--top:6%; --left:88%; --delay:2.4s; --duration:4.1s;"></span>
-    <span class="meteor" style="--top:38%; --left:14%; --delay:3.6s; --duration:4.8s;"></span>
-    <span class="meteor" style="--top:16%; --left:52%; --delay:0.7s; --duration:5.5s;"></span>
-  </div>
-  <div class="hero-glow"></div>
-  <div class="hero-grid" data-scroll-parallax style="--depth:.55"></div>
-  
-  <div class="hero-content">
-    <div class="hero-pill" data-blur-in style="--i:0"><i class="fas fa-microchip"></i> <span class="scramble">7 AI Employees · Growth AI · Agency AI</span></div>
-    <h1 class="hero-title" data-blur-in style="--i:1">Hire your <span class="grad">AI workforce</span><br>— seven experts, one platform</h1>
-    <p class="hero-sub" data-blur-in style="--i:2">Sevenforce gives every business a team of specialised AI employees — for marketing, sales, hiring, meetings, documents, and data — all running on Sevenseed's shared AI stack.</p>
-    <div class="hero-actions" data-blur-in style="--i:3">
-      <a class="btn btn-primary lg" href="#contact"><i class="fas fa-paper-plane"></i> Hire Your AI Team</a><a class="btn btn-ghost lg" href="#services"><i class="fas fa-microchip"></i> See the AI</a>
-    </div>
-    <div class="stats-row" data-blur-in style="--i:4">
-        <div class="hs"><div class="hs-num count">7</div><div class="hs-lbl">AI Employees</div></div>
-        <div class="hs-sep"></div>
-        <div class="hs"><div class="hs-num count">2</div><div class="hs-lbl">AI Suites</div></div>
-        <div class="hs-sep"></div>
-        <div class="hs"><div class="hs-num count">24/7</div><div class="hs-lbl">Always On</div></div>
-        <div class="hs-sep"></div>
-        <div class="hs"><div class="hs-num count">1</div><div class="hs-lbl">Unified Dashboard</div></div>
-    </div>
-    <div class="hero-marquee" data-blur-in style="--i:5"><div class="marquee-track"><span>Content AI</span><span>Social AI</span><span>WhatsApp AI</span><span>Proposals & BRD</span><span>Meeting Notes</span><span>AI Recruiter</span><span>Ask-Your-Data</span><span>Campaigns</span><span>Test Cases</span><span>Automation</span><span>Content AI</span><span>Social AI</span><span>WhatsApp AI</span><span>Proposals & BRD</span><span>Meeting Notes</span><span>AI Recruiter</span><span>Ask-Your-Data</span><span>Campaigns</span><span>Test Cases</span><span>Automation</span></div></div>
-  </div>
-
-  <div class="hero-3d-stage" id="hero3dStage">
-    <canvas id="hero3dCanvas"></canvas>
-    <div class="aura-telemetry left"><span class="aura-dot"></span> 120 FPS WebGL · PBR Engine</div>
-    <div class="aura-telemetry right"><i class="fas fa-arrows-spin"></i> 360° Drag & Orbit</div>
-  </div>
-</header>
-
-<section class="pillars-band">
-  <div class="pillars-inner">
-        <div class="pillar reveal"><div class="pillar-ic"><i class="fas fa-users-gear"></i></div><div class="pillar-txt"><strong>7 AI Employees</strong><span>A specialist for every core business job.</span></div></div>
-        <div class="pillar reveal"><div class="pillar-ic"><i class="fas fa-rocket"></i></div><div class="pillar-txt"><strong>Growth AI Suite</strong><span>Content, social & campaigns that compound.</span></div></div>
-        <div class="pillar reveal"><div class="pillar-ic"><i class="fas fa-building"></i></div><div class="pillar-txt"><strong>Agency AI Suite</strong><span>Proposals, meetings, hiring & delivery.</span></div></div>
-        <div class="pillar reveal"><div class="pillar-ic"><i class="fas fa-plug"></i></div><div class="pillar-txt"><strong>One Platform</strong><span>Every agent on Sevenseed's shared AI stack.</span></div></div>
-  </div>
-</section>
-
-<section class="section" id="feature-suites" style="padding-top:40px; padding-bottom:60px;">
-  <div class="sec-head reveal">
-    <div class="eyebrow"><i class="fas fa-cubes"></i> Autonomous Workforce Engines</div>
-    <h2 class="sec-title">Interactive AI Agent Workstations</h2>
-    <p class="sec-sub">Built with LangGraph multi-agent choreography, sandboxed code execution, and autonomous enterprise workforce dispatch.</p>
-  </div>
-  <div class="bento-showcase">
-    <div class="border-beam-card">
+  <header class="b-hero">
+    <div class="wrap">
       <div>
-        <div style="font-size:32px; margin-bottom:12px;">🕸️</div>
-        <h3 style="font-size:18px; font-weight:700; color:#fff; margin-bottom:8px;">LangGraph Agent Studio</h3>
-        <p style="font-size:13px; color:var(--text-2); line-height:1.6; margin-bottom:16px;">Visual DAG workflow designer connecting Supervisor, Researcher, Coder, and Critic nodes with real-time token telemetry.</p>
-      </div>
-      <a class="btn btn-primary sm" href="workflows.html"><i class="fas fa-diagram-project"></i> Open Agent Studio →</a>
-    </div>
-
-    <div class="border-beam-card">
-      <div>
-        <div style="font-size:32px; margin-bottom:12px;">💻</div>
-        <h3 style="font-size:18px; font-weight:700; color:#fff; margin-bottom:8px;">Devin AI Terminal</h3>
-        <p style="font-size:13px; color:var(--text-2); line-height:1.6; margin-bottom:16px;">Sandboxed autonomous developer workspace with virtual shell, git diff viewer, test runner, and automated PR generation.</p>
-      </div>
-      <a class="btn btn-primary sm" href="devin-terminal.html"><i class="fas fa-terminal"></i> Launch Terminal →</a>
-    </div>
-
-    <div class="border-beam-card">
-      <div>
-        <div style="font-size:32px; margin-bottom:12px;">👥</div>
-        <h3 style="font-size:18px; font-weight:700; color:#fff; margin-bottom:8px;">7 AI Employees Suite</h3>
-        <p style="font-size:13px; color:var(--text-2); line-height:1.6; margin-bottom:16px;">Complete directory and dispatch console for Maya, Kabir, Ananya, Rohan, and specialized enterprise agents.</p>
-      </div>
-      <a class="btn btn-primary sm" href="employees.html"><i class="fas fa-users-gear"></i> Inspect Employees →</a>
-    </div>
-
-    <div class="border-beam-card">
-      <div>
-        <div style="font-size:32px; margin-bottom:12px;">📈</div>
-        <h3 style="font-size:18px; font-weight:700; color:#fff; margin-bottom:8px;">Enterprise ROI Calculator</h3>
-        <p style="font-size:13px; color:var(--text-2); line-height:1.6; margin-bottom:16px;">Transparent pricing tiers, per-seat unit economics, and interactive ROI calculator showing headcount cost displacement.</p>
-      </div>
-      <a class="btn btn-primary sm" href="pricing.html"><i class="fas fa-calculator"></i> Calculate ROI →</a>
-    </div>
-      <div class="border-beam-card">
-      <div>
-        <div style="font-size:32px; margin-bottom:12px;">📬</div>
-        <h3 style="font-size:18px; font-weight:700; color:#fff; margin-bottom:8px;">Sevenforce Outreach Sequence Studio</h3>
-        <p style="font-size:13px; color:var(--text-2); line-height:1.6; margin-bottom:16px;">Multi-step cold outreach cadence with live 1x1 tracking pixel telemetry, intent classification, and AI email drafter.</p>
-      </div>
-      <a class="btn btn-primary sm" href="/outreach-sequence-studio.html"><i class="fas fa-paper-plane"></i> Open Outreach Studio →</a>
-    </div>
-    <div class="border-beam-card">
-      <div>
-        <div style="font-size:32px; margin-bottom:12px;">💬</div>
-        <h3 style="font-size:18px; font-weight:700; color:#fff; margin-bottom:8px;">WhatsApp Workspace</h3>
-        <p style="font-size:13px; color:var(--text-2); line-height:1.6; margin-bottom:16px;">Connect your own WhatsApp Business number on the official Cloud API: shared inbox, opt-in template broadcasts, keyword flows with buttons, and a bot that answers only from your documents and hands off to a person otherwise.</p>
-      </div>
-      <a class="btn btn-primary sm" href="waba-automation-hub.html"><i class="fab fa-whatsapp"></i> Open WhatsApp Workspace →</a>
-    </div>
-    <div class="border-beam-card bento-wide" id="byok-vault">
-      <div>
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
-          <span style="font-size:32px;">🔑</span>
-          <span style="font-size:11px; padding:4px 10px; border-radius:99px; background:rgba(245,158,11,0.15); color:#fbbf24; border:1px solid rgba(245,158,11,0.3);">100% Free · Universal BYOK</span>
+        <span class="eyebrow"><i class="fab fa-whatsapp" aria-hidden="true"></i> Official Meta WhatsApp Cloud API</span>
+        <h1>Your business WhatsApp, <em>handled by your team and AI</em></h1>
+        <p class="lead">One shared inbox for your whole team. A bot that answers common questions from your own documents and hands the rest to a person. Broadcasts that go out on schedule. You're alerted only when a customer needs you.</p>
+        <div class="b-cta">
+          <a class="btn btn-primary btn-lg" href="/sevenforce/waba-automation-hub.html"><i class="fab fa-whatsapp" aria-hidden="true"></i> Open WhatsApp Workspace</a>
+          <a class="btn btn-lg" href="#employees">Meet the AI employees <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
         </div>
-        <h3 style="font-size:22px; font-weight:700; color:#fff; margin-bottom:8px;">Zero-Cost Enterprise Agent BYOK Vault</h3>
-        <p style="font-size:14px; color:var(--text-2); line-height:1.6; margin-bottom:14px;">Dispatch autonomous Devin AI developers and LangGraph multi-agent teams using your personal API keys at zero platform markup.</p>
-        <div style="background:rgba(15,23,42,0.6); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:16px;">
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
-            <select id="quickVaultProvider" onchange="window.checkQuickBYOKStatus ? window.checkQuickBYOKStatus() : null" style="background:var(--bg-2,#1e293b); color:#fff; border:1px solid var(--border-hi,#334155); border-radius:8px; padding:8px 12px; font-size:13px; outline:none; cursor:pointer;">
-              <option value="groq">Groq (Llama 3.3 70B - Free)</option>
-              <option value="gemini">Google Gemini 2.5 / 1.5 Flash</option>
-              <option value="openai">OpenAI (GPT-4o-mini)</option>
-              <option value="mistral">Mistral AI</option>
-            </select>
-            <div style="position:relative; flex:1; min-width:200px;">
-              <input type="password" id="quickVaultKey" placeholder="Paste API key (gsk_... or AIza...)" style="width:100%; box-sizing:border-box; background:var(--bg-2,#1e293b); color:#fff; border:1px solid var(--border-hi,#334155); border-radius:8px; padding:8px 36px 8px 12px; font-size:13px; outline:none;" />
-              <button type="button" onclick="const f=document.getElementById('quickVaultKey');f.type=f.type==='password'?'text':'password';" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--text-3,#94a3b8); cursor:pointer; font-size:13px;" title="Show/Hide"><i class="fas fa-eye"></i></button>
-            </div>
-            <button type="button" class="btn btn-primary sm" onclick="window.saveQuickBYOK ? window.saveQuickBYOK() : null" style="white-space:nowrap;"><i class="fas fa-key"></i> Save to Vault</button>
-          </div>
-          <div id="quickVaultStatus" style="font-size:12px; color:var(--text-3); display:flex; align-items:center; gap:6px;">
-            <i class="fas fa-shield-halved" style="color:#10b981;"></i> AES-GCM Client Vault: Ready. Select provider and save.
-          </div>
+        <div class="b-proof">
+          <span><i class="fas fa-circle-check" aria-hidden="true"></i> No platform fee</span>
+          <span><i class="fas fa-user-shield" aria-hidden="true"></i> Your own WhatsApp account</span>
+          <span><i class="fas fa-ban" aria-hidden="true"></i> STOP opt-outs respected</span>
         </div>
       </div>
-      <a class="btn btn-primary" href="/byok.html"><i class="fas fa-key"></i> Connect Self API & Tokens →</a>
-    </div>
-  </div>
-</section>
-
-
-<section class="section" id="live-sevenforce-deck" style="padding-top:10px;padding-bottom:60px;">
-  <div class="sec-head reveal">
-    <div class="eyebrow"><i class="fas fa-users-gear"></i> Live Autonomous AI Workforce &amp; WhatsApp ROAS Workbench</div>
-    <h2 class="sec-title">Agency vs. AI Swarm ROI Calculator &amp; WhatsApp Cloud ROAS</h2>
-    <p class="sec-sub">Compare traditional human agency payroll against a 24/7 LangGraph 7-Agent Swarm, and simulate Meta Cloud API broadcast conversions live.</p>
-  </div>
-  <div class="reveal" style="max-width:1200px;margin:0 auto;background:rgba(15,23,42,0.82);border:1px solid rgba(168,85,247,0.32);border-radius:24px;padding:26px;">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;">
-      <div style="background:rgba(2,6,23,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:20px;">
-        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#c084fc;margin-bottom:6px;"><i class="fas fa-calculator"></i> Human Agency vs. Sevenforce AI Swarm ROI</div>
-        <label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:8px;">Equivalent Human Headcount Replaced: <strong id="sfHomeHeadLbl" style="color:#fff;">6 FTEs</strong>
-          <input type="range" id="sfHomeHeadSlider" min="2" max="25" value="6" style="width:100%;accent-color:#a855f7;margin-top:4px;">
-        </label>
-        <div id="sfHomeRoiResult" style="font-size:13px;color:#cbd5e1;line-height:1.6;"></div>
-        <a href="pricing.html" class="btn btn-primary sm" style="margin-top:10px;">Inspect Full Pricing &amp; ROI →</a>
-      </div>
-      <div style="background:rgba(2,6,23,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:20px;">
-        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#34d399;margin-bottom:6px;"><i class="fab fa-whatsapp"></i> Meta WhatsApp Cloud API ROAS Simulator</div>
-        <label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:8px;">Campaign Recipients: <strong id="sfHomeWaLbl" style="color:#fff;">10,000 leads</strong>
-          <input type="range" id="sfHomeWaSlider" min="1000" max="100000" step="1000" value="10000" style="width:100%;accent-color:#10b981;margin-top:4px;">
-        </label>
-        <div id="sfHomeWaResult" style="font-size:13px;color:#cbd5e1;line-height:1.6;"></div>
-        <a href="whatsapp-studio.html" class="btn btn-ghost sm" style="margin-top:10px;">Open Interactive WhatsApp Studio →</a>
-      </div>
-    </div>
-  </div>
-</section>
-<script>
-(function(){
-  function updRoi() {
-    const n = Number(document.getElementById('sfHomeHeadSlider').value);
-    document.getElementById('sfHomeHeadLbl').textContent = n + ' FTEs';
-    const agencyCost = n * 65000;
-    const aiCost = 24999;
-    const saved = (agencyCost - aiCost) * 12;
-    document.getElementById('sfHomeRoiResult').innerHTML = `<div>Monthly Human Payroll: <span style="text-decoration:line-through;color:#f87171;">₹${agencyCost.toLocaleString('en-IN')}/mo</span> vs AI Swarm: <strong style="color:#34d399;">₹24,999/mo</strong></div><div>Annual Net OpEx Saved: <strong style="color:#34d399;font-size:16px;">₹${saved.toLocaleString('en-IN')}/yr</strong> (24/7 zero-latency execution)</div>`;
-  }
-  function updWa() {
-    const r = Number(document.getElementById('sfHomeWaSlider').value);
-    document.getElementById('sfHomeWaLbl').textContent = r.toLocaleString('en-IN') + ' leads';
-    const cost = Math.round(r * 0.78);
-    const rev = Math.round(r * 0.032 * 2400);
-    const roas = (rev / Math.max(1, cost)).toFixed(1);
-    document.getElementById('sfHomeWaResult').innerHTML = `<div>Meta API Spend (₹0.78/msg): <strong>₹${cost.toLocaleString('en-IN')}</strong></div><div>Projected Pipeline Revenue: <strong style="color:#34d399;font-size:16px;">₹${rev.toLocaleString('en-IN')} (${roas}x ROAS)</strong></div>`;
-  }
-  document.getElementById('sfHomeHeadSlider').addEventListener('input', updRoi);
-  document.getElementById('sfHomeWaSlider').addEventListener('input', updWa);
-  updRoi(); updWa();
-})();
-</script>
-
-<section class="ai-strip">
-  <span class="ai-strip-label"><i class="fas fa-bolt"></i> Powered by a production-grade AI stack</span>
-  <div class="ai-marquee"><div class="marquee-track ai-track"><span class="ai-chip"><i class="fas fa-microchip"></i>LangGraph Multi-Agent</span><span class="ai-chip"><i class="fas fa-microchip"></i>Groq LLaMA 3.3 70B</span><span class="ai-chip"><i class="fas fa-microchip"></i>ChromaDB RAG</span><span class="ai-chip"><i class="fas fa-microchip"></i>MiniLM Embeddings</span><span class="ai-chip"><i class="fas fa-microchip"></i>FastAPI</span><span class="ai-chip"><i class="fas fa-microchip"></i>Multi-Agent Orchestration</span><span class="ai-chip"><i class="fas fa-microchip"></i>NL-to-SQL</span><span class="ai-chip"><i class="fas fa-microchip"></i>LangGraph Multi-Agent</span><span class="ai-chip"><i class="fas fa-microchip"></i>Groq LLaMA 3.3 70B</span><span class="ai-chip"><i class="fas fa-microchip"></i>ChromaDB RAG</span><span class="ai-chip"><i class="fas fa-microchip"></i>MiniLM Embeddings</span><span class="ai-chip"><i class="fas fa-microchip"></i>FastAPI</span><span class="ai-chip"><i class="fas fa-microchip"></i>Multi-Agent Orchestration</span><span class="ai-chip"><i class="fas fa-microchip"></i>NL-to-SQL</span></div></div>
-</section>
-
-<section class="trust-strip">
-  <div class="trust-item"><i class="fas fa-lock"></i> Your API keys stay in your browser — never sent to our servers</div>
-  <div class="trust-item"><i class="fas fa-headset"></i> Real support at hello@sevenforce.ai</div>
-  <div class="trust-item"><i class="fas fa-seedling"></i> Part of the Sevenseed AI venture portfolio</div>
-  <button class="trust-item trust-print" id="printBtn" type="button"><i class="fas fa-file-arrow-down"></i> Download overview</button>
-</section>
-
-<section class="section about" id="about">
-  <div class="about-grid">
-    <div class="about-copy reveal">
-      <div class="eyebrow">Est. 2026 · AI Workforce & Business Automation</div>
-      <h2 class="sec-title left">Don't just use AI — hire an AI team.</h2>
-      <p>Sevenforce turns AI into your team. Instead of juggling a dozen disconnected tools, you hire specialised AI employees — each an expert at one job — that work together from a single dashboard, around the clock.</p><p>Two suites cover the whole business: Growth AI runs your content, social media, and campaigns, while Agency AI handles proposals, documents, meetings, hiring, and data — every agent powered by Sevenseed's shared AI backbone.</p>
-    </div>
-    <aside class="about-card glow reveal">
-      <div class="about-card-ic"><i class="fas fa-users-gear"></i></div>
-      <h3>Why Seven?</h3>
-      <ul class="hl-list">
-          <li><i class="fas fa-check"></i>7 specialised AI employees</li>
-          <li><i class="fas fa-check"></i>Growth AI: content, social & campaigns</li>
-          <li><i class="fas fa-check"></i>Agency AI: proposals, meetings & hiring</li>
-          <li><i class="fas fa-check"></i>One dashboard, always on</li>
-      </ul>
-    </aside>
-  </div>
-</section>
-
-<section class="section" id="services">
-  <div class="eyebrow center">YOUR AI EMPLOYEES</div>
-  <h2 class="sec-title">Meet the team that never sleeps</h2>
-  <div class="svc-grid">
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic p"><i class="fas fa-pen-nib"></i></div><h4>Maya — Content & SEO</h4><p>Builds a brand profile from any URL, then generates SEO topics and full long-form articles.</p><span class="svc-tag"><i class="fas fa-bolt"></i>Growth AI</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic s"><i class="fas fa-hashtag"></i></div><h4>Vibe — Social Media</h4><p>Writes platform-perfect captions and posts, schedules them, and tracks engagement.</p><span class="svc-tag"><i class="fas fa-bolt"></i>Growth AI</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic p"><i class="fas fa-comment-dots"></i></div><h4>Wave — Sales & Comms</h4><p>Runs WhatsApp broadcasts, an auto-reply chatbot, and personalised bulk-email campaigns.</p><span class="svc-tag"><i class="fas fa-bolt"></i>Growth AI</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic s"><i class="fas fa-file-signature"></i></div><h4>Nova — Business Analyst</h4><p>Turns a brief into proposals, BRD/PRD docs (Word export), user stories and test cases.</p><span class="svc-tag"><i class="fas fa-bolt"></i>Agency AI</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic p"><i class="fas fa-microphone-lines"></i></div><h4>Echo — Meeting Assistant</h4><p>Turns any transcript into a clean summary, decisions, and owner-tagged action items.</p><span class="svc-tag"><i class="fas fa-bolt"></i>Agency AI</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic s"><i class="fas fa-user-tie"></i></div><h4>Scout — AI Recruiter</h4><p>Screens resumes, generates interview questions, and scores answers on seven dimensions.</p><span class="svc-tag"><i class="fas fa-bolt"></i>Agency AI</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic p"><i class="fas fa-chart-column"></i></div><h4>Sage — Data Analyst</h4><p>Answers questions about your data in plain English with a safe, instant NL-to-SQL engine.</p><span class="svc-tag"><i class="fas fa-bolt"></i>Agency AI</span></article>
-  </div>
-</section>
-
-
-<section class="section sandbox-sec" id="sandbox">
-  <div class="eyebrow center">AI PLAYGROUND</div>
-  <h2 class="sec-title">Try the AI Live</h2>
-  <p class="sandbox-subtitle center">Simulate our Scout HR Agent. Input a target role and job description to automatically generate tailored interview questions and evaluation guidance.</p>
-  
-  <div class="sandbox-container reveal">
-    <div class="sandbox-card glow">
-      <div class="sandbox-card-header">
-        <div class="sandbox-dot red"></div>
-        <div class="sandbox-dot yellow"></div>
-        <div class="sandbox-dot green"></div>
-        <span class="sandbox-card-title">Scout — AI Recruiter Simulator</span>
-      </div>
-      <div class="sandbox-card-body">
-        <form class="sandbox-form" id="sandboxForm" data-endpoint="/sevenforce/api/tools/interview-generate">
-          
-        <div class="sandbox-field">
-          <label for="sb-role">Target Role</label>
-          <input type="text" id="sb-role" placeholder="e.g. Senior Python Engineer" required>
-        </div>
-        <div class="sandbox-field">
-          <label for="sb-jd">Job Description (Brief)</label>
-          <textarea id="sb-jd" rows="3" placeholder="Core duties, technology stack, and requirements..." required></textarea>
-        </div>
-        <div class="sandbox-field">
-          <label for="sb-resume">Candidate Profile (Optional)</label>
-          <textarea id="sb-resume" rows="2" placeholder="Paste resume bullet points or skills summary..."></textarea>
-        </div>
-        
-          <button type="submit" class="btn btn-primary lg" id="sandboxBtn">
-            <i class="fas fa-play"></i> Run AI Model
-          </button>
-        </form>
-        <div class="sandbox-result">
-          <div class="sandbox-result-header">
-            <span>Terminal Output</span>
-            <button class="sandbox-copy-btn" id="sandboxCopy" type="button" aria-label="Copy output">
-              <i class="far fa-copy"></i>
-            </button>
-          </div>
-          <div class="sandbox-pre-wrap">
-            <pre class="sandbox-pre" id="sandboxOutput">// Output will be displayed here after you execute the model...</pre>
+      <div class="preview" aria-label="Example conversation in the Sevenforce inbox">
+        <div class="preview-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span style="margin-left:8px">Example · shared inbox</span><span class="tag tag-warn" style="margin-left:auto">Assigned to Ravi</span></div>
+        <div class="preview-body">
+          <div class="chatline">
+            <div class="bub in">Hi, what time are you open on Sunday?<small>Customer · 10:02</small></div>
+            <div class="bub out">We're open 10am–6pm on Sundays. 🙂<small>Bot · answered from your “Shop hours” document</small></div>
+            <div class="bub in">Do you have the blue silk saree in stock?<small>Customer · 10:04</small></div>
+            <div class="bub out">Let me connect you with our team.<small>Bot · handed to a person</small></div>
+            <div class="note-chip"><i class="fas fa-lock" aria-hidden="true"></i> Internal note · Ravi: “2 left, offer 10% off”</div>
+            <div class="bub out">Yes! We have 2 left. I can hold one for you today.<small>Sent by Ravi · 10:06</small></div>
           </div>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </header>
 
-<section class="section process" id="process">
-  <div class="eyebrow center">THE PROCESS</div>
-  <h2 class="sec-title">How Sevenforce works</h2>
-  <div class="proc-grid">
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">01</div><div class="proc-ic"><i class="fas fa-user-plus"></i></div><h4>Hire an AI employee</h4><p>Pick the agents your business needs — all from one dashboard.</p></div>
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">02</div><div class="proc-ic"><i class="fas fa-sliders"></i></div><h4>Brief them once</h4><p>Give context once; they learn your brand, data, and goals.</p></div>
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">03</div><div class="proc-ic"><i class="fas fa-robot"></i></div><h4>They do the work</h4><p>Content, campaigns, docs, meetings, hiring and analytics — automated.</p></div>
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">04</div><div class="proc-ic"><i class="fas fa-chart-line"></i></div><h4>You scale</h4><p>Ship more with a lean team and an AI workforce that never sleeps.</p></div>
-  </div>
-</section>
-
-<section class="impact" id="impact">
-  <div class="impact-inner">
-    <div class="eyebrow center">BY THE NUMBERS</div>
-    <h2 class="sec-title">An AI team, at a fraction of the cost</h2>
-    <div class="impact-grid">
-        <div class="metric glow reveal" data-tilt><div class="metric-num count">7</div><div class="metric-lbl">AI Employees</div><div class="metric-sub">Across two suites</div></div>
-        <div class="metric glow reveal" data-tilt><div class="metric-num count">2</div><div class="metric-lbl">AI Suites</div><div class="metric-sub">Growth AI + Agency AI</div></div>
-        <div class="metric glow reveal" data-tilt><div class="metric-num count">24/7</div><div class="metric-lbl">Always On</div><div class="metric-sub">Hours a day, no downtime</div></div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="testimonials">
-  <div class="eyebrow center">WHAT PEOPLE SAY</div>
-  <h2 class="sec-title">Trusted by the people we serve</h2>
-  <div class="tcarousel">
-    <button class="tnav tprev" id="tPrev" type="button" aria-label="Previous reviews"><i class="fas fa-chevron-left"></i></button>
-    <div class="tgrid" id="tTrack">
-        <figure class="tcard glow reveal"><div class="tstars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><blockquote>&ldquo;We replaced five disconnected tools with Sevenforce's AI team — and now move twice as fast.&rdquo;</blockquote><figcaption><span class="tavatar">F</span><span class="tmeta"><strong>Founder</strong><small>Growth-Stage SaaS</small></span></figcaption></figure>
-        <figure class="tcard glow reveal"><div class="tstars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><blockquote>&ldquo;Nova drafted our client proposal and Echo handled the meeting notes. Unreal.&rdquo;</blockquote><figcaption><span class="tavatar">O</span><span class="tmeta"><strong>Owner</strong><small>Digital Agency</small></span></figcaption></figure>
-        <figure class="tcard glow reveal"><div class="tstars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><blockquote>&ldquo;Sage answers our data questions in plain English — no analyst required.&rdquo;</blockquote><figcaption><span class="tavatar">OL</span><span class="tmeta"><strong>Operations Lead</strong><small>D2C Brand</small></span></figcaption></figure>
-    </div>
-    <button class="tnav tnext" id="tNext" type="button" aria-label="Next reviews"><i class="fas fa-chevron-right"></i></button>
-  </div>
-  <div class="tdots" id="tDots" aria-hidden="true"></div>
-</section>
-
-<section class="section faq-sec" id="faq">
-  <div class="eyebrow center">FAQ</div>
-  <h2 class="sec-title">Questions, answered</h2>
-  <div class="faq-list">
-        <details class="faq reveal"><summary>What is Sevenforce?<i class="fas fa-plus"></i></summary><div class="faq-a">An AI workforce platform — hire specialised AI employees for marketing, sales, hiring, meetings, documents and data, all from one dashboard.</div></details>
-        <details class="faq reveal"><summary>What are the Growth AI and Agency AI suites?<i class="fas fa-plus"></i></summary><div class="faq-a">Growth AI covers content, social and campaigns (Maya, Vibe, Wave). Agency AI covers proposals & docs, meetings, hiring and data (Nova, Echo, Scout, Sage).</div></details>
-        <details class="faq reveal"><summary>Do I have to hire all seven?<i class="fas fa-plus"></i></summary><div class="faq-a">No — start with the AI employees you need most and add more anytime. Each works on its own or together with the rest.</div></details>
-        <details class="faq reveal"><summary>What powers Sevenforce?<i class="fas fa-plus"></i></summary><div class="faq-a">Sevenseed's shared AI backbone — LangGraph multi-agent orchestration, Groq LLaMA 3.3 70B, RAG, and a safe NL-to-SQL engine.</div></details>
-  </div>
-</section>
-
-<section class="section enterprise-sec" id="enterprise">
-  <div class="ent-card reveal glow" data-tilt>
-    <div class="ent-copy">
-      <div class="eyebrow"><i class="fas fa-building"></i> FOR TEAMS &amp; ENTERPRISE</div>
-      <h2 class="sec-title left">Built for institutions, not just individuals</h2>
-      <p>Seven works with teams, institutions, and government partners who need more than the self-serve experience — a dedicated point of contact, custom rollout, and terms that fit multi-site or multi-year arrangements.</p>
-      <ul class="ent-list">
-        <li><i class="fas fa-user-tie"></i> A dedicated account contact, not a ticket queue</li>
-        <li><i class="fas fa-gears"></i> Custom integration &amp; rollout for your existing workflows</li>
-        <li><i class="fas fa-layer-group"></i> Volume, multi-site &amp; multi-year arrangements</li>
-        <li><i class="fas fa-bolt"></i> Priority response and hands-on onboarding</li>
-      </ul>
-      <a class="btn btn-primary lg" href="#contact" id="enterpriseCta"><i class="fas fa-handshake"></i> Talk to our enterprise team</a>
-    </div>
-  </div>
-</section>
-
-<section class="cta" id="contact">
-  <div class="cta-glow"></div>
-  <div class="cta-content reveal">
-    <div class="cta-badge"><i class="fas fa-microchip"></i> Est. 2026 · AI Workforce & Business Automation</div>
-    <h2>Ready to hire your AI workforce?</h2>
-    <p>Give your business a team of AI employees for marketing, sales, hiring, meetings and data — all on Sevenseed's shared AI stack. Start with the agents you need most.</p>
-    <div class="cta-actions">
-      <a class="btn btn-primary lg" href="mailto:hello@sevenforce.ai"><i class="fas fa-paper-plane"></i> Hire Your AI Team</a>
-      <a class="btn btn-ghost lg" href="tel:+918490861586"><i class="fas fa-phone"></i> +91 84908 61586</a>
-    </div>
-    <form class="contact-form" id="contactForm" data-email="hello@sevenforce.ai" data-company="Seven force">
-      <select id="cf-type">
-        <option value="">I'm reaching out about…</option>
-        <option value="Individual">Individual enquiry</option>
-        <option value="Business">Business enquiry</option>
-        <option value="Enterprise / Government">Enterprise / Government partnership</option>
-        <option value="Media / Press">Media / Press</option>
-      </select>
-      <div class="cf-row">
-        <input type="text" id="cf-name" placeholder="Your name" autocomplete="name" required>
-        <input type="email" id="cf-email" placeholder="Your email" autocomplete="email" required>
+  <section class="b-section alt" id="whatsapp">
+    <div class="wrap">
+      <div class="b-head center">
+        <span class="kicker">WhatsApp Workspace</span>
+        <h2>Everything your team needs to answer customers</h2>
+        <p>Connect your own WhatsApp Business number once. Then your whole team works from one place.</p>
       </div>
-      <div class="cf-row">
-        <input type="text" id="cf-org" placeholder="Company / organisation (optional)" autocomplete="organization">
-        <select id="cf-size">
-          <option value="">Team size (optional)</option>
-          <option value="Just me">Just me</option>
-          <option value="2-10">2–10</option>
-          <option value="11-50">11–50</option>
-          <option value="51-200">51–200</option>
-          <option value="200+">200+ (enterprise)</option>
-        </select>
+      <div class="grid g3">
+        <div class="card"><span class="ic"><i class="fas fa-inbox" aria-hidden="true"></i></span><h3>Shared team inbox</h3><p>Every chat in one list. Filter by “waiting for a person”, “assigned to me” or open 24-hour window.</p></div>
+        <div class="card"><span class="ic"><i class="fas fa-user-tag" aria-hidden="true"></i></span><h3>Assign chats &amp; leave notes</h3><p>Give each chat an owner. Internal notes help your team; the customer never sees them.</p></div>
+        <div class="card"><span class="ic"><i class="fas fa-robot" aria-hidden="true"></i></span><h3>A bot that knows your business</h3><p>Answers only from documents you add. When it isn't sure, it hands the chat to a person instead of guessing.</p></div>
+        <div class="card"><span class="ic"><i class="fas fa-diagram-project" aria-hidden="true"></i></span><h3>Keyword flows</h3><p>“PRICE”, “HOURS”, “ORDER”: reply instantly, ask questions, offer buttons and save answers.</p></div>
+        <div class="card"><span class="ic"><i class="fas fa-calendar-check" aria-hidden="true"></i></span><h3>Scheduled broadcasts</h3><p>Send approved templates to opted-in contacts at the time you pick, even with the page closed.</p></div>
+        <div class="card"><span class="ic"><i class="fas fa-chart-column" aria-hidden="true"></i></span><h3>Honest reports</h3><p>Messages per day, questions the bot answered, how fast your team replies, and broadcast delivery.</p></div>
       </div>
-      <input type="text" id="cf-subject" placeholder="Subject">
-      <textarea id="cf-msg" rows="4" placeholder="How can we help you?" required></textarea>
-      <button type="submit" class="btn btn-primary lg"><i class="fas fa-paper-plane"></i> Send message</button>
-      <p class="cf-note" id="cf-note" role="status"></p>
-    </form>
-    <div class="cta-contact">
-      <span><i class="fas fa-envelope"></i> hello@sevenforce.ai</span>
-      <span><i class="fas fa-location-dot"></i> Ahmedabad, Gujarat, India</span>
+      <div style="text-align:center;margin-top:32px"><a class="btn btn-primary btn-lg" href="/sevenforce/waba-automation-hub.html"><i class="fab fa-whatsapp" aria-hidden="true"></i> Open WhatsApp Workspace</a></div>
     </div>
-  </div>
-</section>
+  </section>
 
+  <section class="b-section" id="employees">
+    <div class="wrap">
+      <div class="b-head">
+        <span class="kicker">AI employees</span>
+        <h2>More AI helpers for everyday business work</h2>
+        <p>Each one works with your own AI key and your business details, so the results fit your company.</p>
+      </div>
+      <div class="grid g3">
+        <a class="card" href="/sevenforce/employees.html"><span class="ic"><i class="fas fa-people-group" aria-hidden="true"></i></span><h3>Your AI team</h3><p>Ten specialised AI employees for marketing, sales, hiring, meetings, documents and data.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="card" href="/sevenforce/brain-ai.html"><span class="ic"><i class="fas fa-brain" aria-hidden="true"></i></span><h3>Business memory</h3><p>Tell Sevenforce about your company once: offers, customers, tone. Every AI employee uses it.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="card" href="/sevenforce/meeting-intelligence.html"><span class="ic"><i class="fas fa-clipboard-list" aria-hidden="true"></i></span><h3>Meeting notes</h3><p>Paste a meeting transcript and get a summary, decisions and action items.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="card" href="/sevenforce/social-syndicator.html"><span class="ic"><i class="fas fa-bullhorn" aria-hidden="true"></i></span><h3>Social posts</h3><p>Turn one idea into posts for LinkedIn, X, Instagram and a blog.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="card" href="/sevenforce/lead-validator.html"><span class="ic"><i class="fas fa-envelope-circle-check" aria-hidden="true"></i></span><h3>Lead checker</h3><p>Check whether email addresses can receive mail before you reach out.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="card" href="/sevenforce/omnichannel-hub.html"><span class="ic"><i class="fas fa-plug" aria-hidden="true"></i></span><h3>Telegram &amp; payment links</h3><p>Connect your own Telegram bot and create UPI payment links to share with customers.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="b-section alt" id="start">
+    <div class="wrap">
+      <div class="b-head center">
+        <span class="kicker">Get started</span>
+        <h2>Live in an afternoon</h2>
+        <p>The workspace shows a checklist and ticks off each step as it's really done.</p>
+      </div>
+      <div class="grid g3">
+        <div class="step"><div class="num">1</div><h3>Create your free account</h3><p>Your workspace is saved to your Sevenseed account and opens on any device.</p></div>
+        <div class="step"><div class="num">2</div><h3>Connect your WhatsApp number</h3><p>Paste your access token and phone number ID from Meta, then point Meta's webhook at Sevenforce.</p></div>
+        <div class="step"><div class="num">3</div><h3>Invite your team</h3><p>Add staff by email. They answer chats from their own account while you keep control of settings.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="b-section" id="pricing">
+    <div class="wrap">
+      <div class="b-head center">
+        <span class="kicker">Pricing</span>
+        <h2>No platform fee</h2>
+        <p>Sevenforce is free. Meta bills your WhatsApp Business account directly for messages, and your AI provider bills you for AI use.</p>
+      </div>
+      <div class="grid g3" style="max-width:980px;margin:0 auto">
+        <div class="card"><span class="ic"><i class="fas fa-indian-rupee-sign" aria-hidden="true"></i></span><h3>₹0 for Sevenforce</h3><p>All features, unlimited teammates, no markup on messages.</p></div>
+        <div class="card"><span class="ic"><i class="fab fa-whatsapp" aria-hidden="true"></i></span><h3>Meta's message rates</h3><p>Paid to Meta directly. Replies within 24 hours of a customer's message are usually free.</p></div>
+        <div class="card"><span class="ic"><i class="fas fa-key" aria-hidden="true"></i></span><h3>Your own AI key</h3><p>Only needed for the bot and AI employees. Groq and Gemini offer free keys.</p></div>
+      </div>
+      <p class="mut" style="text-align:center;margin-top:22px">Want to estimate your costs? The workspace has a <a href="/sevenforce/waba-automation-hub.html" style="color:var(--accent);font-weight:600">cost calculator</a> where you enter Meta's current rates.</p>
+    </div>
+  </section>
+
+  <section class="b-section alt" id="faq">
+    <div class="wrap" style="max-width:820px">
+      <div class="b-head center"><span class="kicker">Questions</span><h2>Frequently asked</h2></div>
+      <div class="faq">
+        <details><summary>Do I need the WhatsApp Business API?</summary><p>Yes. Sevenforce uses Meta's official WhatsApp Cloud API with your own Meta app and phone number. The normal WhatsApp Business phone app can't be connected to any outside tool.</p></details>
+        <details><summary>Will the bot make things up?</summary><p>No. It answers only from the documents you add. If it can't find an answer there, it hands the chat to your team and alerts you.</p></details>
+        <details><summary>What happens when someone replies STOP?</summary><p>They're unsubscribed automatically and skipped by every broadcast until they reply START.</p></details>
+        <details><summary>Can my staff use it without my password?</summary><p>Yes. Invite them by email. They sign in with their own Sevenseed account and can answer chats, manage contacts and add notes. Only you can change settings or delete the workspace.</p></details>
+        <details><summary>Where is my data stored?</summary><p>In a permanent database. Your WhatsApp token is stored on the server so incoming messages can be handled while you're away. Delete the workspace to remove everything.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="b-section">
+    <div class="wrap">
+      <div class="band">
+        <div><h2>Stop missing customer messages</h2><p>Set up your shared WhatsApp inbox today. It's free.</p></div>
+        <a class="btn btn-lg" href="/sevenforce/waba-automation-hub.html"><i class="fab fa-whatsapp" aria-hidden="true"></i> Open WhatsApp Workspace</a>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer class="foot">
-  <div class="foot-grid">
-    <div class="foot-brand">
-      <a class="logo" href="#top">
-        <span class="logo-icon"><i class="fas fa-users-gear"></i></span>
-        <span class="logo-text">Seven <span class="logo-accent">force</span></span>
-      </a>
-      <p>Sevenforce gives every business a team of specialised AI employees — for marketing, sales, hiring, meetings, documents, and data — all running on Sevenseed's shared AI stack.</p>
-      <div class="foot-social">
-        <a href="mailto:hello@sevenforce.ai" aria-label="Email"><i class="fas fa-envelope"></i></a>
-      </div>
+<footer class="b-foot">
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="b-logo" href="/sevenforce/"><span class="mark"><i class="fas fa-users-gear" aria-hidden="true"></i></span>Sevenforce</a>
+        <p style="margin-top:12px;max-width:300px">Business WhatsApp and AI employees, from the Sevenseed family.</p></div>
+      <div><h4>WhatsApp</h4><ul><li><a href="/sevenforce/waba-automation-hub.html">WhatsApp Workspace</a></li><li><a href="#start">Get started</a></li><li><a href="#pricing">Pricing</a></li></ul></div>
+      <div><h4>AI employees</h4><ul><li><a href="/sevenforce/employees.html">Your AI team</a></li><li><a href="/sevenforce/brain-ai.html">Business memory</a></li><li><a href="/sevenforce/meeting-intelligence.html">Meeting notes</a></li></ul></div>
+      <div><h4>Sevenseed</h4><ul><li><a href="/">All ventures</a></li><li><a href="/account/">Your account</a></li><li><a href="/workstations.html">All tools</a></li></ul></div>
     </div>
-    <div class="foot-col">
-      <h5>Explore</h5>
-      <ul>
-        <li><a href="#about">About</a></li>
-        <li><a href="#services">AI Tools</a></li>
-        <li><a href="#process">Process</a></li>
-        <li><a href="#faq">FAQ</a></li>
-        <li><a href="#enterprise">Enterprise</a></li>
-        <li><a href="#contact">Contact</a></li>
-        <li><button type="button" id="shortcutsBtn">Keyboard shortcuts</button></li>
-      </ul>
-    </div>
-    <div class="foot-col">
-      <h5>The AI Group</h5>
-      <ul>
-          <li><a href="../comonk/index.html">Comonk Technology</a></li>
-          <li><a href="../sevenseed/index.html">Sevenseed</a></li>
-          <li><span class="foot-current">Sevenforce</span></li>
-          <li><a href="../avpu/index.html">Alpaben Vipulbhai Patel University</a></li>
-          <li><a href="../decode-forest-pharmacy/index.html">Decode Forest Pharmacy</a></li>
-          <li><a href="../breakdown-factor/index.html">Breakdown Factor Construction</a></li>
-          <li><a href="../avp-charitable-trust/index.html">AVP Charitable Trust</a></li>
-          <li><a href="../avp-emart/index.html">AVP Emart</a></li>
-          <li><a href="../rakshak-ai/index.html">Rakshak AI Safety</a></li>
-      </ul>
-    </div>
-    <div class="foot-col">
-      <h5>Get in touch</h5>
-      <ul class="foot-contact">
-        <li><i class="fas fa-envelope"></i> hello@sevenforce.ai</li>
-        <li><i class="fas fa-phone"></i> +91 84908 61586</li>
-        <li><i class="fas fa-location-dot"></i> Ahmedabad, Gujarat, India</li>
-      </ul>
-    </div>
-  </div>
-  <div class="foot-bottom">
-    <span>© <span data-year></span> Seven force. All rights reserved.</span>
-    <span class="foot-venture"><i class="fas fa-seedling"></i> A Sevenseed AI venture</span>
+    <div class="legal"><span>© 2026 Sevenseed</span><span>Made in India 🇮🇳</span></div>
   </div>
 </footer>
 
-<div class="toast-stack" id="toastStack" aria-live="polite"></div>
-
-<div class="fab-stack">
-  <button class="fab" id="backToTop" type="button" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
-  <button class="fab fab-chat" id="chatToggle" type="button" aria-label="Open AI assistant"><i class="fas fa-comment-dots"></i></button>
-</div>
-
-<div class="chat-panel" id="chatPanel" aria-hidden="true">
-  <div class="chat-head">
-    <span><i class="fas fa-users-gear"></i> Seven AI Assistant</span>
-    <button class="chat-close" id="chatClose" type="button" aria-label="Close assistant"><i class="fas fa-xmark"></i></button>
-  </div>
-  <div class="chat-body" id="chatBody">
-    <div class="chat-msg bot">Hi, I'm the Seven AI Assistant — ask me about our services, how it works, or how to get in touch.</div>
-  </div>
-  <div class="chat-keybar" id="chatKeybar">
-    <span>Add a free Gemini API key for open-ended AI answers</span>
-    <input type="password" id="chatKeyInput" placeholder="Gemini API key" autocomplete="off">
-    <button type="button" id="chatKeySave" class="btn btn-ghost">Save</button>
-  </div>
-  <form class="chat-input-row" id="chatForm">
-    <input type="text" id="chatInput" placeholder="Ask a question…" autocomplete="off">
-    <button type="submit" class="btn btn-primary" aria-label="Send message"><i class="fas fa-paper-plane"></i></button>
-  </form>
-</div>
-
 <dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
-
-<div class="cmdk-overlay" id="shortcutsModal" aria-hidden="true">
-  <div class="cmdk-panel shortcuts-panel">
-    <div class="shortcuts-head">Keyboard shortcuts</div>
-    <div class="shortcuts-list">
-      <div class="shortcuts-row"><span>Open search / command palette</span><span><kbd>Ctrl</kbd>+<kbd>K</kbd></span></div>
-      <div class="shortcuts-row"><span>Toggle light / dark theme</span><span>click the sun/moon icon</span></div>
-      <div class="shortcuts-row"><span>Open this list</span><span><kbd>?</kbd></span></div>
-      <div class="shortcuts-row"><span>Close any dialog</span><span><kbd>esc</kbd></span></div>
-    </div>
-  </div>
-</div>
-
-<script id="ssData" type="application/json">{"site": "Seven force", "sector": "AI Workforce & Business Automation", "summary": "Sevenforce gives every business a team of specialised AI employees — for marketing, sales, hiring, meetings, documents, and data — all running on Sevenseed's shared AI stack.", "about": "Sevenforce turns AI into your team. Instead of juggling a dozen disconnected tools, you hire specialised AI employees — each an expert at one job — that work together from a single dashboard, around the clock. Two suites cover the whole business: Growth AI runs your content, social media, and campaigns, while Agency AI handles proposals, documents, meetings, hiring, and data — every agent powered by Sevenseed's shared AI backbone.", "highlights": ["7 specialised AI employees", "Growth AI: content, social & campaigns", "Agency AI: proposals, meetings & hiring", "One dashboard, always on"], "services": [{"name": "Maya — Content & SEO", "desc": "Builds a brand profile from any URL, then generates SEO topics and full long-form articles."}, {"name": "Vibe — Social Media", "desc": "Writes platform-perfect captions and posts, schedules them, and tracks engagement."}, {"name": "Wave — Sales & Comms", "desc": "Runs WhatsApp broadcasts, an auto-reply chatbot, and personalised bulk-email campaigns."}, {"name": "Nova — Business Analyst", "desc": "Turns a brief into proposals, BRD/PRD docs (Word export), user stories and test cases."}, {"name": "Echo — Meeting Assistant", "desc": "Turns any transcript into a clean summary, decisions, and owner-tagged action items."}, {"name": "Scout — AI Recruiter", "desc": "Screens resumes, generates interview questions, and scores answers on seven dimensions."}, {"name": "Sage — Data Analyst", "desc": "Answers questions about your data in plain English with a safe, instant NL-to-SQL engine."}], "faqs": [{"q": "What is Sevenforce?", "a": "An AI workforce platform — hire specialised AI employees for marketing, sales, hiring, meetings, documents and data, all from one dashboard."}, {"q": "What are the Growth AI and Agency AI suites?", "a": "Growth AI covers content, social and campaigns (Maya, Vibe, Wave). Agency AI covers proposals & docs, meetings, hiring and data (Nova, Echo, Scout, Sage)."}, {"q": "Do I have to hire all seven?", "a": "No — start with the AI employees you need most and add more anytime. Each works on its own or together with the rest."}, {"q": "What powers Sevenforce?", "a": "Sevenseed's shared AI backbone — LangGraph multi-agent orchestration, Groq LLaMA 3.3 70B, RAG, and a safe NL-to-SQL engine."}], "contact": {"email": "hello@sevenforce.ai", "phone": "+91 84908 61586", "location": "Ahmedabad, Gujarat, India"}, "sections": [{"label": "About", "hash": "#about"}, {"label": "AI Tools", "hash": "#services"}, {"label": "Live Demo", "hash": "#sandbox"}, {"label": "Process", "hash": "#process"}, {"label": "Impact", "hash": "#impact"}, {"label": "Reviews", "hash": "#testimonials"}, {"label": "FAQ", "hash": "#faq"}, {"label": "Enterprise", "hash": "#enterprise"}, {"label": "Contact", "hash": "#contact"}], "ventures": [{"label": "Comonk Technology", "href": "/comonk-ai/"}, {"label": "Sevenseed", "href": "/"}, {"label": "Alpaben Vipulbhai Patel University", "href": "/avpu/"}, {"label": "Decode Forest Pharmacy", "href": "/pharmacy/"}, {"label": "Breakdown Factor Construction", "href": "/breakdown/"}, {"label": "AVP Charitable Trust", "href": "/trust/"}, {"label": "AVP Emart", "href": "/avp-emart/"}, {"label": "Rakshak AI Safety", "href": "/rakshak-ai/"}]}</script>
-<script src="app.js"></script>
 <script src="/tool-finder.js" defer></script>
+<script src="/brand.js" defer></script>
 </body>
 </html>

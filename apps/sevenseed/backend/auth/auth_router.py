@@ -307,3 +307,18 @@ def logout(response: Response):
     """Sign out everywhere on this domain by clearing the login cookie."""
     response.delete_cookie("access_token", path="/")
     return {"status": "signed_out"}
+
+
+@router.get("/session")
+def session(
+    authorization: Optional[str] = Header(None),
+    access_token: Optional[str] = Cookie(None),
+    db: Session = Depends(get_db),
+):
+    """Who is signed in, without an error for visitors (pages call this on every load)."""
+    try:
+        user, workspace = get_current_user_and_workspace(authorization, access_token, db)
+    except HTTPException:
+        return {"signed_in": False}
+    return {"signed_in": True, "user": {"id": user.id, "email": user.email, "full_name": user.full_name},
+            "workspace": {"id": workspace.id, "plan_tier": workspace.plan_tier}}
