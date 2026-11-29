@@ -1,879 +1,199 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Medicine Refill & Dose Reminder — Decode Pharmacy</title>
-  <meta name="description" content="Track daily prescription doses, automated refill alerts, bio-equivalent Jan Aushadhi generic alternatives, and live AI clinical safety audit. 100% Free.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <title>Medicine reminders — Decode Forest Pharmacy</title>
+  <meta name="description" content="Free medicine reminders that work even when this page is closed. Add your medicines and times; get a reminder at each dose and track which doses you've taken.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E💊%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/brand.css">
   <style>
-    :root {
-      --em-green: #10b981;
-      --em-dark: #064e3b;
-      --em-glow: rgba(16, 185, 129, 0.25);
-    }
-    .mr-container { max-width: 1200px; margin: 0 auto; padding: 90px 24px 80px; }
-    .mr-header { text-align: center; margin-bottom: 30px; }
-    .mr-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 18px; border-radius: 999px; background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.35); color: #34d399; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
-    .mr-title { font-size: clamp(28px, 4vw, 44px); font-weight: 900; line-height: 1.15; margin-bottom: 8px; background: linear-gradient(135deg, #ffffff 40%, #a7f3d0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .mr-sub { color: var(--text-2, #94a3b8); font-size: 15px; max-width: 680px; margin: 0 auto; line-height: 1.6; }
-
-    /* BYOK Status Bar */
-    .byok-banner {
-      background: linear-gradient(90deg, rgba(16,185,129,0.12), rgba(6,182,212,0.1));
-      border: 1px solid rgba(16,185,129,0.3);
-      border-radius: 12px;
-      padding: 12px 20px;
-      margin-bottom: 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .byok-info { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #e2e8f0; }
-    .byok-status-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(16,185,129,0.2); color: #34d399;
-      padding: 4px 10px; border-radius: 999px; font-size: 11px;
-      font-weight: 700; font-family: 'JetBrains Mono', monospace;
-    }
-    .byok-btn {
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
-      color: #fff; padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;
-    }
-    .byok-btn:hover { background: rgba(16,185,129,0.2); border-color: #10b981; }
-
-    /* Summary Cards */
-    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 28px; }
-    .sum-card { background: var(--bg-1, #0c1222); border: 1px solid var(--border, rgba(255,255,255,0.08)); border-radius: 14px; padding: 20px; display: flex; align-items: center; gap: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
-    .sum-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
-    .sum-num { font-size: 26px; font-weight: 900; font-family: 'JetBrains Mono', monospace; line-height: 1.1; }
-    .sum-lbl { font-size: 12px; color: var(--text-3, #64748b); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 3px; }
-
-    /* Action Toolbar */
-    .toolbar-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; align-items: center; justify-content: space-between; }
-    .btn-ai-audit {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #fff; font-weight: 800; font-size: 14px; padding: 12px 24px;
-      border-radius: 10px; border: none; cursor: pointer; display: inline-flex;
-      align-items: center; gap: 8px; box-shadow: 0 4px 20px rgba(16,185,129,0.35);
-      transition: all 0.2s;
-    }
-    .btn-ai-audit:hover { transform: translateY(-2px); box-shadow: 0 6px 26px rgba(16,185,129,0.5); }
-    .btn-secondary {
-      background: var(--bg-1, #0c1222); border: 1px solid var(--border, rgba(255,255,255,0.12));
-      color: #e2e8f0; font-weight: 600; font-size: 13px; padding: 10px 18px;
-      border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
-      transition: all 0.2s; text-decoration: none;
-    }
-    .btn-secondary:hover { border-color: #10b981; color: #fff; background: rgba(16,185,129,0.08); }
-
-    /* Add Form */
-    .add-form-card { background: var(--bg-1, #0c1222); border: 1px solid var(--border, rgba(255,255,255,0.08)); border-radius: 14px; padding: 22px 24px; margin-bottom: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
-    .form-grid { display: grid; grid-template-columns: 2fr 1fr 1.2fr 1.2fr auto; gap: 12px; align-items: center; }
-    @media(max-width: 900px) { .form-grid { grid-template-columns: 1fr 1fr; } }
-    @media(max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
-    .form-input { width: 100%; padding: 11px 14px; background: var(--bg-2, #161f36); border: 1px solid var(--border, rgba(255,255,255,0.12)); border-radius: 8px; color: #fff; font-size: 13px; outline: none; }
-    .form-input:focus { border-color: #10b981; }
-
-    /* Reminders List */
-    .reminders-card { background: var(--bg-1, #0c1222); border: 1px solid var(--border, rgba(255,255,255,0.08)); border-radius: 14px; overflow: hidden; margin-bottom: 36px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
-    .reminders-header { padding: 16px 24px; border-bottom: 1px solid var(--border, rgba(255,255,255,0.08)); display: flex; justify-content: space-between; align-items: center; background: var(--bg-2, #141c30); }
-    .rem-row { padding: 20px 24px; border-bottom: 1px solid var(--border, rgba(255,255,255,0.06)); display: flex; justify-content: space-between; align-items: center; gap: 20px; transition: background 0.2s; }
-    .rem-row:hover { background: var(--bg-2, #141c30); }
-    @media(max-width: 768px) { .rem-row { flex-direction: column; align-items: flex-start; gap: 14px; } }
-
-    .rem-info { flex: 1; }
-    .rem-name { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
-    .rem-meta { font-size: 12px; color: var(--text-3, #64748b); display: flex; gap: 12px; font-family: 'JetBrains Mono', monospace; flex-wrap: wrap; margin-bottom: 6px; }
-    .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
-    .badge-overdue { background: rgba(239,68,68,0.18); border: 1px solid #ef4444; color: #f87171; animation: pulseAlert 1.5s infinite; }
-    @keyframes pulseAlert { 0%,100%{transform:scale(1);} 50%{transform:scale(1.04);} }
-    .badge-ok { background: rgba(16,185,129,0.18); border: 1px solid #10b981; color: #34d399; }
-    .generic-alt-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.3); color: #38bdf8; font-size: 11.5px; }
-
-    /* AI Clinical Audit Modal / Result Card */
-    .ai-audit-box {
-      background: #080d1a;
-      border: 1px solid rgba(16,185,129,0.35);
-      border-radius: 14px;
-      padding: 24px;
-      margin-bottom: 36px;
-      display: none;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-      position: relative;
-    }
-    .ai-audit-box.active { display: block; }
-    .ai-audit-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; }
-    .ai-audit-title { font-size: 18px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 10px; }
-    .ai-audit-content { font-size: 14px; color: #cbd5e1; line-height: 1.7; white-space: pre-wrap; font-family: 'Inter', sans-serif; }
-    .ai-audit-content strong { color: #34d399; }
-    .ai-audit-content code { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
-
-    /* 24/7 AI Clinical Chat */
-    .chat-section {
-      background: var(--bg-1, #0c1222);
-      border: 1px solid var(--border, rgba(255,255,255,0.08));
-      border-radius: 16px;
-      overflow: hidden;
-      margin-bottom: 40px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-    }
-    .chat-head {
-      background: var(--bg-2, #141c30);
-      padding: 16px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border, rgba(255,255,255,0.08));
-    }
-    .chat-messages {
-      height: 320px;
-      overflow-y: auto;
-      padding: 20px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      background: #060913;
-    }
-    .chat-bubble {
-      max-width: 80%;
-      padding: 12px 18px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      line-height: 1.6;
-    }
-    .bubble-bot {
-      background: #111a2e;
-      border: 1px solid rgba(16,185,129,0.25);
-      color: #e2e8f0;
-      align-self: flex-start;
-      border-bottom-left-radius: 2px;
-    }
-    .bubble-user {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #fff;
-      align-self: flex-end;
-      border-bottom-right-radius: 2px;
-    }
-    .chat-input-bar {
-      display: flex;
-      gap: 10px;
-      padding: 14px 24px;
-      background: var(--bg-2, #141c30);
-      border-top: 1px solid var(--border, rgba(255,255,255,0.08));
-    }
-    .chat-inp {
-      flex: 1;
-      padding: 12px 16px;
-      background: #090e1a;
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 10px;
-      color: #fff;
-      font-size: 13.5px;
-      outline: none;
-    }
-    .chat-inp:focus { border-color: #10b981; }
-    .chat-send {
-      padding: 12px 20px;
-      background: #10b981;
-      border: none;
-      border-radius: 10px;
-      color: #04241a;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.2s;
-    }
-    .chat-send:hover { background: #34d399; }
-
-    /* Emergency Helplines & Health Camps Grid */
-    .helplines-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 36px; }
-    .help-card {
-      background: var(--bg-1, #0c1222); border: 1px solid var(--border, rgba(255,255,255,0.08));
-      border-radius: 12px; padding: 18px 20px; display: flex; align-items: center; gap: 14px;
-    }
-    .help-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
-    .hi-red { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
-    .hi-green { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
-    .hi-blue { background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); }
-    .help-title { font-size: 11px; text-transform: uppercase; color: #94a3b8; font-weight: 700; }
-    .help-num { font-size: 18px; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: #fff; margin-top: 2px; }
-    .help-num a { color: inherit; text-decoration: none; }
-    .help-num a:hover { text-decoration: underline; color: #34d399; }
-
-    /* Modal for BYOK */
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.8);
-      backdrop-filter: blur(8px); z-index: 99999;
-      display: none; align-items: center; justify-content: center; padding: 20px;
-    }
-    .modal-overlay.open { display: flex; }
-    .modal-card {
-      background: #0d1322; border: 1px solid rgba(16,185,129,0.3);
-      border-radius: 16px; max-width: 520px; width: 100%; padding: 28px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.7); position: relative;
-    }
+    .layout { display:grid; grid-template-columns: 1fr 1.25fr; gap:20px; align-items:start; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    label { display:block; font-size:13px; font-weight:600; color:var(--tx-2); margin:12px 0 5px; }
+    input, select, textarea { width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--line-2); background:var(--bg); color:var(--tx); font:15px var(--font); }
+    input:focus, textarea:focus { outline:2px solid color-mix(in srgb,var(--accent) 55%,transparent); border-color:transparent; }
+    .times { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+    .chip { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:99px; background:color-mix(in srgb,var(--accent) 12%,var(--bg-2)); color:var(--accent); font-weight:600; font-size:14px; }
+    .chip button { border:0; background:none; color:inherit; cursor:pointer; padding:0; font-size:14px; }
+    .msg { margin-top:12px; font-size:14px; padding:10px 12px; border-radius:10px; display:none; }
+    .msg.ok { display:block; background:color-mix(in srgb,var(--good) 12%,transparent); color:var(--good); }
+    .msg.err { display:block; background:color-mix(in srgb,var(--bad) 12%,transparent); color:var(--bad); }
+    .dose { display:flex; align-items:center; gap:14px; padding:14px 0; border-bottom:1px solid var(--line); }
+    .dose:last-child { border-bottom:0; }
+    .dose .t { font:700 18px var(--display); min-width:62px; }
+    .dose .m { flex:1; } .dose .m b { display:block; } .dose .m small { color:var(--mut); }
+    .st { font-size:12px; font-weight:700; padding:3px 10px; border-radius:99px; }
+    .st.due { color:var(--warn); background:color-mix(in srgb,var(--warn) 14%,transparent); }
+    .st.taken { color:var(--good); background:color-mix(in srgb,var(--good) 12%,transparent); }
+    .st.skipped { color:var(--mut); background:var(--bg-3); }
+    .st.upcoming { color:var(--accent-2); background:color-mix(in srgb,var(--accent-2) 12%,transparent); }
+    .med { display:flex; justify-content:space-between; gap:12px; padding:14px 0; border-bottom:1px solid var(--line); align-items:center; }
+    .med:last-child { border-bottom:0; }
+    .empty { color:var(--mut); padding:18px 0; text-align:center; }
+    .stat { font:700 34px var(--display); }
+    .warn-box { border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line)); background:color-mix(in srgb,var(--warn) 8%,var(--bg-2)); border-radius:12px; padding:12px 14px; font-size:14px; color:var(--tx-2); }
   </style>
 </head>
-<body>
-
-<!-- Self API / Token Modal -->
-<div class="modal-overlay" id="byokModal">
-  <div class="modal-card">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-      <h3 style="font-size:18px; font-weight:800; color:#fff; display:flex; align-items:center; gap:8px;">
-        <i class="fas fa-key" style="color:#10b981;"></i> Self API &amp; Token Settings
-      </h3>
-      <button onclick="closeByokModal()" style="background:none; border:none; color:#94a3b8; font-size:18px; cursor:pointer;"><i class="fas fa-xmark"></i></button>
+<body style="--accent:#059669;--accent-2:#0ea5e9">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="b-nav" aria-label="Primary">
+  <div class="wrap">
+    <a class="b-logo" href="/pharmacy/"><span class="mark"><i class="fas fa-heart-pulse" aria-hidden="true"></i></span><span>Decode Forest <small class="hide-sm">Pharmacy</small></span></a>
+    <div class="b-links" id="navLinks">
+      <a href="/pharmacy/medicine-reminders.html" aria-current="page">Reminders</a>
+      <a href="/pharmacy/near-me.html">Care near me</a>
+      <a href="/pharmacy/symptom-checker.html">Symptom checker</a>
+      <a href="/pharmacy/">All tools</a>
     </div>
-    <p style="font-size:13px; color:#94a3b8; margin-bottom:18px; line-height:1.6;">
-      All local dose timers, audio chimes, and .ics calendar exports run <strong>100% free &amp; offline</strong>. Add your optional Google Gemini / OpenAI key below for AI drug safety Q&amp;A.
-    </p>
-    <div style="margin-bottom:16px;">
-      <label style="display:block; font-size:12px; font-weight:700; color:#cbd5e1; margin-bottom:6px;">Google Gemini API Token</label>
-      <input type="password" id="modalKeyGemini" class="form-input" placeholder="AIzaSy..." style="font-family:'JetBrains Mono',monospace;">
-    </div>
-    <div style="margin-bottom:16px;">
-      <label style="display:block; font-size:12px; font-weight:700; color:#cbd5e1; margin-bottom:6px;">OpenAI ChatGPT API Token (Optional)</label>
-      <input type="password" id="modalKeyOpenAI" class="form-input" placeholder="sk-proj-..." style="font-family:'JetBrains Mono',monospace;">
-    </div>
-    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
-      <button class="btn-secondary" onclick="resetToStudioKey()"><i class="fas fa-rotate"></i> Reset Studio Key</button>
-      <button class="btn btn-primary" onclick="saveCustomTokens()" style="background:#10b981; color:#04241a; font-weight:800; padding:10px 20px;">
-        <i class="fas fa-save"></i> Save Tokens
-      </button>
-    </div>
-  </div>
-</div>
-
-<nav class="nav" id="mainNav">
-  <div class="nav-inner" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-    <a class="nav-brand" href="index.html" style="display:flex; align-items:center; gap:10px;">
-      <span style="width:34px; height:34px; border-radius:8px; background:linear-gradient(135deg,#10b981,#059669); display:flex; align-items:center; justify-content:center; color:#fff;"><i class="fas fa-prescription-bottle-medical"></i></span>
-      <span style="font-weight:700; font-size:18px;">Decode Pharmacy</span>
-    </a>
-    <div class="nav-links" style="display:flex; gap:18px; font-size:14px;">
-      <a href="index.html">Home</a>
-      <a href="generic-finder.html"><i class="fas fa-pills" style="color:#10b981;"></i> Generic Salt Finder</a>
-      <a href="lab-decoder.html"><i class="fas fa-vials" style="color:#38bdf8;"></i> Lab Decoder</a>
-      <a href="interaction-checker.html"><i class="fas fa-triangle-exclamation" style="color:#f59e0b;"></i> Drug Interactions</a>
-      <a href="prescription-ocr.html"><i class="fas fa-file-prescription" style="color:#60a5fa;"></i> Prescription OCR</a>
-      <a href="hospital-finder.html"><i class="fas fa-hospital" style="color:#f43f5e;"></i> Hospital Radar</a>
-      <a href="medicine-reminders.html" class="active"><i class="fas fa-bell" style="color:#34d399;"></i> Dose Reminders</a>
-      <a href="health-wiki.html"><i class="fas fa-book-medical" style="color:#a78bfa;"></i> Clinical Wiki</a>
-    </div>
-    <div style="display:flex; align-items:center; gap:10px;">
-      <a class="btn btn-ghost sm" href="/" style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px; font-size:12px; border-radius:999px; border:1px solid rgba(16,185,129,0.3); color:#10b981; text-decoration:none;"><i class="fas fa-seedling"></i> Sevenseed Hub</a>
-      <button class="byok-btn" onclick="openByokModal()"><i class="fas fa-key" style="color:#34d399;"></i> Self Token</button>
-      <a class="btn-secondary" href="tel:108" style="color:#f87171; border-color:rgba(239,68,68,0.3); padding:6px 12px; font-size:12px;"><i class="fas fa-truck-medical"></i> SOS 108</a>
+    <div class="b-actions">
+      <button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button>
+      <a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/pharmacy/medicine-reminders.html">Sign in</a>
+      <button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
     </div>
   </div>
 </nav>
 
-<div class="mr-container">
-
-  <!-- BYOK Self API Bar -->
-  <div class="byok-banner">
-    <div class="byok-info">
-      <i class="fas fa-circle-check" style="color:#34d399; font-size:16px;"></i>
-      <span><strong>Free Community Health Platform:</strong> 100% Free AI consultations &amp; Jan Aushadhi generic mapping.</span>
-    </div>
-    <div style="display:flex; align-items:center; gap:10px;">
-      <span class="byok-status-pill" id="activeProviderPill"><i class="fas fa-bolt"></i> Offline Timers + BYOK Ready</span>
-      <button class="byok-btn" onclick="openByokModal()"><i class="fas fa-sliders"></i> BYOK Settings</button>
-    </div>
-  </div>
-
-  <div class="mr-header">
-    <div class="mr-badge"><i class="fas fa-pills"></i> Clinical Dose &amp; Jan Aushadhi Refill Radar</div>
-    <h1 class="mr-title">Medicine Refill &amp; Dose Reminders</h1>
-    <p class="mr-sub">Keep your daily prescriptions on track. Receive automated audio alarms for dosage schedules, run real-time AI drug safety audits, and discover 80%+ cheaper bio-equivalent Jan Aushadhi generics.</p>
-  </div>
-
-  <!-- Summary Cards -->
-  <div class="summary-grid">
-    <div class="sum-card">
-      <div class="sum-icon" style="background:rgba(16,185,129,0.15); color:#10b981;"><i class="fas fa-capsules"></i></div>
-      <div>
-        <div class="sum-num" id="statTotal">3</div>
-        <div class="sum-lbl">Active Prescriptions</div>
+<main id="main-content" tabindex="-1">
+  <section class="b-section" style="padding-top:40px">
+    <div class="wrap">
+      <div class="b-head" style="margin-bottom:24px">
+        <span class="kicker">Medicine reminders</span>
+        <h1 style="font-size:clamp(30px,4vw,44px);margin:10px 0">Never miss a dose</h1>
+        <p>Add your medicines and the times you take them. Sevenseed reminds you at each dose, even when this page is closed, and keeps a simple record of what you've taken.</p>
       </div>
-    </div>
-    <div class="sum-card">
-      <div class="sum-icon" style="background:rgba(239,68,68,0.15); color:#ef4444;"><i class="fas fa-clock"></i></div>
-      <div>
-        <div class="sum-num" id="statOverdue" style="color:#f87171;">1</div>
-        <div class="sum-lbl">Doses Due / Overdue</div>
-      </div>
-    </div>
-    <div class="sum-card">
-      <div class="sum-icon" style="background:rgba(56,189,248,0.15); color:#38bdf8;"><i class="fas fa-hand-holding-dollar"></i></div>
-      <div>
-        <div class="sum-num" id="statSavings" style="color:#38bdf8;">₹1,450 / mo</div>
-        <div class="sum-lbl">Estimated PMBJP Savings</div>
-      </div>
-    </div>
-    <div class="sum-card">
-      <div class="sum-icon" style="background:rgba(168,85,247,0.15); color:#a855f7;"><i class="fas fa-shield-virus"></i></div>
-      <div>
-        <div class="sum-num" style="color:#a855f7;">Zero Cost</div>
-        <div class="sum-lbl">100% Free Health Tech</div>
-      </div>
-    </div>
-  </div>
 
-  <!-- Action Toolbar -->
-  <div class="toolbar-row">
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-      <button class="btn-ai-audit" onclick="runAiPrescriptionAudit()">
-        <i class="fas fa-wand-magic-sparkles"></i> Run Live AI Drug Safety &amp; Interaction Audit
-      </button>
-      <button class="btn-secondary" onclick="downloadRemindersIcs()">
-        <i class="fas fa-calendar-plus" style="color:#38bdf8;"></i> Export Calendar (.ics)
-      </button>
-      <button class="btn-secondary" onclick="exportToWhatsApp()">
-        <i class="fab fa-whatsapp" style="color:#25d366;"></i> Share Schedule with Caregiver
-      </button>
-    </div>
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-      <button class="btn-secondary" onclick="testAlarmChime()">
-        <i class="fas fa-volume-high" style="color:#fbbf24;"></i> Test Alarm Sound
-      </button>
-      <button class="btn-secondary" onclick="requestWebNotifications()">
-        <i class="fas fa-bell" style="color:#34d399;"></i> Enable Notifications
-      </button>
-    </div>
-  </div>
-  <div id="remNoticeBanner" role="status" style="display:none; margin-bottom:14px; padding:11px 16px; border-radius:10px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); color:#a7f3d0; font-size:13px;"></div>
-
-  <!-- AI Clinical Audit Box (Interactive Live Gemini) -->
-  <div class="ai-audit-box" id="aiAuditBox">
-    <div class="ai-audit-head">
-      <div class="ai-audit-title">
-        <i class="fas fa-robot" style="color:#34d399;"></i>
-        <span>Clinical AI Prescription &amp; Interaction Review</span>
+      <div id="signedOut" class="card" hidden>
+        <h3>Sign in to save your reminders</h3>
+        <p>Reminders are saved to your free Sevenseed account so they keep working on any device and with this page closed. You'll get them in your account notifications, and by email when email is set up.</p>
+        <div style="margin-top:10px"><a class="btn btn-primary" href="/account/?next=/pharmacy/medicine-reminders.html"><i class="fas fa-user" aria-hidden="true"></i> Sign in or create a free account</a></div>
       </div>
-      <div style="display:flex; gap:10px; align-items:center;">
-        <span class="byok-status-pill"><i class="fas fa-check-circle"></i> Live Gemini 3.6</span>
-        <button onclick="document.getElementById('aiAuditBox').classList.remove('active')" style="background:none; border:none; color:#94a3b8; font-size:16px; cursor:pointer;"><i class="fas fa-xmark"></i></button>
-      </div>
-    </div>
-    <div class="ai-audit-content" id="aiAuditText">
-      <i class="fas fa-spinner fa-spin" style="color:#34d399; margin-right:8px;"></i> Analyzing prescription list for drug interactions, food precautions, and Jan Aushadhi generic alternatives...
-    </div>
-  </div>
 
-  <!-- Add Medicine Form -->
-  <div class="add-form-card">
-    <h3 style="font-size:15px; font-weight:700; color:#fff; margin-bottom:14px;"><i class="fas fa-plus-circle" style="color:#10b981;"></i> Schedule New Prescription Dose</h3>
-    <form class="form-grid" onsubmit="addReminder(event)">
-      <input type="text" class="form-input" id="inpMedName" required placeholder="Medicine Name (e.g. Lipitor, Metformin, Telmisartan)">
-      <input type="text" class="form-input" id="inpMedDosage" required placeholder="Dosage (e.g. 500mg, 1 tab)">
-      <select class="form-input" id="inpFrequency">
-        <option value="1">Once Daily (Every 24h)</option>
-        <option value="2">Twice Daily (Every 12h)</option>
-        <option value="3">Thrice Daily (Every 8h)</option>
-        <option value="7">Once Weekly</option>
-      </select>
-      <select class="form-input" id="inpTiming">
-        <option value="Morning (After Breakfast)">Morning (After Breakfast)</option>
-        <option value="Afternoon (After Lunch)">Afternoon (After Lunch)</option>
-        <option value="Night (Before Bed)">Night (Before Bed)</option>
-        <option value="Empty Stomach (Morning)">Empty Stomach (Morning)</option>
-      </select>
-      <button type="submit" class="btn btn-primary" style="padding:11px 20px; background:#10b981; color:#04241a; font-weight:800; cursor:pointer;"><i class="fas fa-plus"></i> Schedule</button>
-    </form>
-  </div>
-
-  <!-- Reminders List -->
-  <div class="reminders-card">
-    <div class="reminders-header">
-      <span style="font-size:14px; font-weight:700; color:#fff;"><i class="fas fa-calendar-check" style="color:#34d399; margin-right:6px;"></i> Active Prescription Schedule</span>
-      <span style="font-size:12px; color:var(--text-3, #64748b); font-family:'JetBrains Mono';">Local Time: <span id="clockNow"></span></span>
-    </div>
-    <div id="remindersContainer">
-      <!-- Injected via JavaScript -->
-    </div>
-  </div>
-
-  <!-- 24/7 AI Clinical Health Chatbot -->
-  <div class="chat-section">
-    <div class="chat-head">
-      <div style="display:flex; align-items:center; gap:10px;">
-        <span style="width:36px; height:36px; border-radius:10px; background:rgba(16,185,129,0.2); display:flex; align-items:center; justify-content:center; color:#34d399;"><i class="fas fa-user-doctor"></i></span>
-        <div>
-          <div style="font-size:15px; font-weight:800; color:#fff;">Dr. Forest AI — 24/7 Clinical Pharmacist Assistant</div>
-          <div style="font-size:11px; color:#94a3b8;">Free Clinical Advice · Dosage Clarifications · Side Effect Explanations · Drug Precautions</div>
+      <div id="app" class="layout" hidden>
+        <div class="card">
+          <h3 id="formTitle">Add a medicine</h3>
+          <form id="medForm">
+            <label for="fMed">Medicine</label><input id="fMed" placeholder="e.g. Metformin" required maxlength="120">
+            <label for="fDose">Dose (optional)</label><input id="fDose" placeholder="e.g. 500 mg, 1 tablet after food" maxlength="80">
+            <label for="fTime">Times each day</label>
+            <div style="display:flex;gap:8px"><input id="fTime" type="time" value="08:00" style="flex:1"><button class="btn" type="button" id="addTime"><i class="fas fa-plus" aria-hidden="true"></i> Add time</button></div>
+            <div class="times" id="timeChips"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div><label for="fStart">Start date</label><input id="fStart" type="date"></div>
+              <div><label for="fEnd">End date (optional)</label><input id="fEnd" type="date"></div>
+            </div>
+            <label for="fNotes">Note (optional)</label><input id="fNotes" placeholder="e.g. Take with water" maxlength="500">
+            <div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-primary" type="submit" id="saveBtn">Save reminder</button><button class="btn" type="button" id="cancelEdit" hidden>Cancel</button></div>
+            <div class="msg" id="formMsg"></div>
+          </form>
+          <p class="mut" style="font-size:13px;margin-top:14px"><i class="fas fa-circle-info" aria-hidden="true"></i> Reminders help you remember; they don't replace your doctor's advice. Don't change or stop a medicine without asking your doctor.</p>
         </div>
-      </div>
-      <span class="byok-status-pill"><i class="fas fa-brain"></i> BYOK AI Online</span>
-    </div>
-    <div class="chat-messages" id="chatMessages">
-      <div class="chat-bubble bubble-bot">
-        👋 Namaste! I am Dr. Forest, your clinical AI pharmacist. You can ask me anything about your scheduled medications:
-        <br>• <em>"Can I take Metformin if I skip my morning meal?"</em>
-        <br>• <em>"What is the Jan Aushadhi generic salt for Lipitor?"</em>
-        <br>• <em>"Are there food interactions with Telmisartan?"</em>
-      </div>
-    </div>
-    <form class="chat-input-bar" onsubmit="handleChatSubmit(event)">
-      <input type="text" class="chat-inp" id="chatInput" placeholder="Ask a health, dosage, or medicine question..." required autocomplete="off">
-      <button type="submit" class="chat-send" id="chatSendBtn"><i class="fas fa-paper-plane"></i> Ask AI</button>
-    </form>
-  </div>
 
-  <!-- Emergency Hotlines & Free Medical Camp Section -->
-  <div style="margin-bottom:20px;">
-    <h3 style="font-size:18px; font-weight:800; color:#fff; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
-      <i class="fas fa-truck-medical" style="color:#f87171;"></i> 24x7 Emergency Helplines &amp; Free Medical Aid
-    </h3>
-    <div class="helplines-grid">
-      <div class="help-card">
-        <div class="help-icon hi-red"><i class="fas fa-ambulance"></i></div>
-        <div>
-          <div class="help-title">National Emergency Ambulance</div>
-          <div class="help-num"><a href="tel:108">108 / 112</a></div>
-        </div>
-      </div>
-      <div class="help-card">
-        <div class="help-icon hi-red"><i class="fas fa-droplet"></i></div>
-        <div>
-          <div class="help-title">24x7 Blood Bank Helpline</div>
-          <div class="help-num"><a href="tel:104">104</a></div>
-        </div>
-      </div>
-      <div class="help-card">
-        <div class="help-icon hi-green"><i class="fas fa-pills"></i></div>
-        <div>
-          <div class="help-title">PMBJP Jan Aushadhi Helpline</div>
-          <div class="help-num"><a href="tel:18001808080">1800-180-8080</a></div>
-        </div>
-      </div>
-      <div class="help-card">
-        <div class="help-icon hi-blue"><i class="fas fa-hand-holding-medical"></i></div>
-        <div>
-          <div class="help-title">Ayushman Bharat Free Treatment</div>
-          <div class="help-num"><a href="tel:14555">14555</a></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-</div>
-
-<footer class="footer" style="padding:40px 24px; border-top:1px solid rgba(255,255,255,0.08); background:#060810; text-align:center;">
-  <p style="color:#64748b; font-size:13px; margin-bottom:8px;">Decode Forest Pharmacy is a 100% free healthcare initiative under <strong>Sevenseed AI Venture Studio</strong> &amp; <strong>AVP Charitable Trust</strong>.</p>
-  <p style="color:#475569; font-size:11.5px;">Disclaimer: AI suggestions are for informational and reminder purposes. Please consult your registered medical practitioner before altering any prescription dosages.</p>
-</footer>
-
-<script>
-// Web Audio Chime Synthesizer
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-function playChime(freq = 660, duration = 0.3) {
-  try {
-    if (audioCtx.state === 'suspended') { audioCtx.resume(); }
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + duration);
-  } catch(e){}
-}
-
-function testAlarmChime() {
-  playChime(587.33, 0.15);
-  setTimeout(() => playChime(880, 0.35), 180);
-}
-
-function showRemStatus(msg, isWarn) {
-  const el = document.getElementById('remNoticeBanner');
-  if (!el) return;
-  el.textContent = msg;
-  el.style.display = 'block';
-  el.style.background = isWarn ? 'rgba(245,158,11,0.14)' : 'rgba(16,185,129,0.12)';
-  el.style.borderColor = isWarn ? 'rgba(245,158,11,0.4)' : 'rgba(16,185,129,0.35)';
-  el.style.color = isWarn ? '#fde68a' : '#a7f3d0';
-}
-
-function downloadRemindersIcs() {
-  if (!reminders || !reminders.length) {
-    showRemStatus('Add at least one medicine dose before exporting an .ics calendar.', true);
-    return;
-  }
-  const pad = n => String(n).padStart(2, '0');
-  const now = new Date();
-  const ymd = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}`;
-  const events = reminders.map((r, idx) => {
-    const tLower = String(r.timing || '').toLowerCase();
-    const hour = tLower.includes('night') ? '21' : (tLower.includes('afternoon') ? '13' : '08');
-    const rule = Number(r.frequency) === 7 ? 'FREQ=WEEKLY' : 'FREQ=DAILY';
-    const sum = `${r.name} (${r.dosage}) - ${r.timing}`.replace(/[\r\n,;]+/g, ' ');
-    return [
-      'BEGIN:VEVENT',
-      `UID:decode-pharmacy-${r.id || idx}-${ymd}@sevenseed.local`,
-      `DTSTAMP:${ymd}T000000Z`,
-      `DTSTART:${ymd}T${hour}0000`,
-      `DURATION:PT15M`,
-      `RRULE:${rule}`,
-      `SUMMARY:Medicine Dose: ${sum}`,
-      'DESCRIPTION:Generated offline by Decode Forest Pharmacy Dose Reminders',
-      'END:VEVENT'
-    ].join('\r\n');
-  }).join('\r\n');
-  const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Sevenseed//Decode Forest Pharmacy//EN\r\n${events}\r\nEND:VCALENDAR\r\n`;
-  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'decode-pharmacy-dose-schedule.ics';
-  a.click();
-  showRemStatus(`Downloaded .ics calendar with ${reminders.length} recurring medicine reminder(s). Import into Google or Apple Calendar.`);
-}
-
-// Notification API
-function requestWebNotifications() {
-  if (!("Notification" in window)) {
-    showRemStatus("This browser does not support desktop notifications — use Export Calendar (.ics) or Web Audio Chime instead.", true);
-    return;
-  }
-  Notification.requestPermission().then(permission => {
-    if (permission === "granted") {
-      new Notification("Decode Pharmacy Dose Radar", {
-        body: "Automated dose reminders are now active on your device!",
-        icon: "img/favicon.png"
-      });
-      playChime(880, 0.3);
-      showRemStatus("Browser desktop notifications enabled for dose reminders.");
-    } else {
-      showRemStatus("Notification permission not granted; you can still export .ics calendar alarms.", true);
-    }
-  });
-}
-
-// No shared key: visitors bring their own (BYOK)
-const STUDIO_GEMINI_KEY = "";
-
-function getActiveGeminiKey() {
-  try {
-    return localStorage.getItem('user_gemini_key') ||
-           localStorage.getItem('ss_key_gemini') ||
-           localStorage.getItem('ss_apikey_gemini') ||
-           STUDIO_GEMINI_KEY;
-  } catch(e) {
-    return STUDIO_GEMINI_KEY;
-  }
-}
-
-function openByokModal() {
-  const gKey = localStorage.getItem('user_gemini_key') || localStorage.getItem('ss_key_gemini') || '';
-  const oKey = localStorage.getItem('ss_key_openai') || '';
-  document.getElementById('modalKeyGemini').value = gKey;
-  document.getElementById('modalKeyOpenAI').value = oKey;
-  document.getElementById('byokModal').classList.add('open');
-}
-
-function closeByokModal() {
-  document.getElementById('byokModal').classList.remove('open');
-}
-
-function resetToStudioKey() {
-  localStorage.removeItem('user_gemini_key');
-  localStorage.removeItem('ss_key_gemini');
-  localStorage.removeItem('ss_apikey_gemini');
-  document.getElementById('modalKeyGemini').value = '';
-  document.getElementById('activeProviderPill').innerHTML = '<i class="fas fa-bolt"></i> Offline Timers + BYOK Ready';
-  closeByokModal();
-  showRemStatus('Cleared custom BYOK tokens from browser storage.');
-}
-
-function saveCustomTokens() {
-  const g = document.getElementById('modalKeyGemini').value.trim();
-  const o = document.getElementById('modalKeyOpenAI').value.trim();
-  if (g) {
-    localStorage.setItem('user_gemini_key', g);
-    localStorage.setItem('ss_key_gemini', g);
-  }
-  if (o) {
-    localStorage.setItem('ss_key_openai', o);
-  }
-  document.getElementById('activeProviderPill').innerHTML = '<i class="fas fa-check-double"></i> Custom BYOK Active';
-  closeByokModal();
-  showRemStatus('API tokens saved locally in browser storage.');
-}
-
-const STORAGE_KEY = "pharmacy_medicine_reminders_v1";
-
-const GENERIC_MAP = {
-  "lipitor": { generic: "Atorvastatin 10mg / 20mg", savings: "PMBJP Jan Aushadhi: ₹18 (Save ₹165)" },
-  "metformin": { generic: "Metformin 500mg SR", savings: "Jan Aushadhi: ₹12 (Save ₹48)" },
-  "telmisartan": { generic: "Telmisartan 40mg", savings: "Jan Aushadhi: ₹14 (Save ₹76)" },
-  "pan 40": { generic: "Pantoprazole 40mg", savings: "Jan Aushadhi: ₹15 (Save ₹85)" },
-  "pantocid": { generic: "Pantoprazole 40mg", savings: "Jan Aushadhi: ₹15 (Save ₹85)" },
-  "augmentin": { generic: "Amoxicillin + Clavulanic Acid 625mg", savings: "Jan Aushadhi: ₹65 (Save ₹145)" },
-  "doxovent": { generic: "Doxofylline 400mg", savings: "Jan Aushadhi: ₹32 (Save ₹108)" },
-  "montair": { generic: "Montelukast 10mg + Levocetirizine 5mg", savings: "Jan Aushadhi: ₹45 (Save ₹165)" },
-  "glycomet": { generic: "Metformin Hydrochloride 500mg", savings: "Jan Aushadhi: ₹12 (Save ₹38)" }
-};
-
-const DEFAULT_REMINDERS = [
-  { id: "r1", name: "Metformin 500mg", dosage: "500mg (1 tablet)", frequency: 1, timing: "Morning (After Breakfast)", lastTaken: new Date(Date.now() - 26 * 3600 * 1000).toISOString() },
-  { id: "r2", name: "Lipitor (Atorvastatin)", dosage: "10mg (1 tablet)", frequency: 1, timing: "Night (Before Bed)", lastTaken: new Date(Date.now() - 10 * 3600 * 1000).toISOString() },
-  { id: "r3", name: "Vitamin D3 (Calcirol)", dosage: "60,000 IU", frequency: 7, timing: "Morning (After Breakfast)", lastTaken: new Date(Date.now() - 5 * 24 * 3600 * 1000).toISOString() }
-];
-
-let reminders = [];
-
-function updateClock() {
-  const d = new Date();
-  document.getElementById('clockNow').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
-setInterval(updateClock, 1000);
-updateClock();
-
-function loadReminders() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    reminders = saved ? JSON.parse(saved) : DEFAULT_REMINDERS;
-  } catch(e) {
-    reminders = DEFAULT_REMINDERS;
-  }
-  renderReminders();
-}
-
-function saveReminders() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(reminders));
-  } catch(e){}
-  renderReminders();
-}
-
-function renderReminders() {
-  const container = document.getElementById('remindersContainer');
-  container.innerHTML = '';
-
-  let overdueCount = 0;
-  const now = Date.now();
-
-  reminders.forEach(r => {
-    const last = new Date(r.lastTaken).getTime();
-    const intervalHours = (r.frequency === 7 ? 168 : (24 / r.frequency));
-    const nextDue = last + intervalHours * 3600 * 1000;
-    const isOverdue = now >= nextDue;
-    if (isOverdue) overdueCount++;
-
-    const medLower = r.name.toLowerCase();
-    let genMatch = null;
-    for (let key in GENERIC_MAP) {
-      if (medLower.includes(key)) {
-        genMatch = GENERIC_MAP[key];
-        break;
-      }
-    }
-
-    const row = document.createElement('div');
-    row.className = 'rem-row';
-    row.innerHTML = `
-      <div class="rem-info">
-        <div class="rem-name">
-          <i class="fas fa-pills" style="color:#10b981;"></i>
-          ${r.name}
-          <span style="font-size:12px; font-weight:normal; color:var(--text-3,#64748b);">· ${r.dosage}</span>
-        </div>
-        <div class="rem-meta">
-          <span><i class="fas fa-clock"></i> ${r.timing}</span>
-          <span>·</span>
-          <span>Last taken: ${new Date(r.lastTaken).toLocaleDateString()} ${new Date(r.lastTaken).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span>
-        </div>
-        ${genMatch ? `
-          <div class="generic-alt-chip">
-            <i class="fas fa-leaf"></i> <strong>PMBJP Generic Equivalent:</strong> ${genMatch.generic} (${genMatch.savings})
+        <div class="grid" style="gap:20px">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center"><h3>Today</h3><span class="mut" id="todayDate"></span></div>
+            <div id="today"><div class="empty">Loading…</div></div>
           </div>
-        ` : ''}
-      </div>
-      <div style="display:flex; align-items:center; gap:16px;">
-        <div>
-          ${isOverdue 
-            ? `<span class="status-badge badge-overdue"><i class="fas fa-exclamation-circle"></i> Dose Overdue</span>`
-            : `<span class="status-badge badge-ok"><i class="fas fa-check"></i> Next dose scheduled</span>`
-          }
+          <div class="grid g2" style="gap:20px">
+            <div class="card"><span class="mut" style="font-size:13px">Doses taken, last 7 days</span><div class="stat" id="adh">—</div><span class="mut" style="font-size:13px" id="adhSub"></span></div>
+            <div class="card"><span class="mut" style="font-size:13px">Where reminders arrive</span><p style="font-size:14px;margin-top:6px">In your <a href="/account/" style="color:var(--accent);font-weight:600">Sevenseed notifications</a>, and by email when it's switched on there.</p></div>
+          </div>
+          <div class="card"><h3>Your medicines</h3><div id="meds"><div class="empty">Loading…</div></div></div>
         </div>
-        <button class="btn btn-primary sm" onclick="markDoseTaken('${r.id}')" style="background:#10b981; color:#04241a; font-weight:800; border:none; padding:8px 16px; border-radius:8px; cursor:pointer;">
-          <i class="fas fa-check"></i> Mark Taken
-        </button>
-        <button onclick="removeReminder('${r.id}')" style="background:none; border:none; color:var(--text-3,#64748b); font-size:16px; cursor:pointer;" title="Delete prescription">
-          <i class="fas fa-trash-can"></i>
-        </button>
       </div>
-    `;
-    container.appendChild(row);
-  });
+    </div>
+  </section>
+</main>
 
-  document.getElementById('statTotal').textContent = reminders.length;
-  document.getElementById('statOverdue').textContent = overdueCount;
-}
+<footer class="b-foot"><div class="wrap"><div class="legal" style="border:0;margin:0;padding:0"><span>© 2026 Sevenseed · Decode Forest Pharmacy</span><span>In an emergency call <b>108</b> (ambulance) or <b>112</b></span></div></div></footer>
 
-function addReminder(e) {
-  e.preventDefault();
-  const name = document.getElementById('inpMedName').value.trim();
-  const dosage = document.getElementById('inpMedDosage').value.trim();
-  const freq = Number(document.getElementById('inpFrequency').value);
-  const timing = document.getElementById('inpTiming').value;
+<script src="/brand.js" defer></script>
+<script>
+(function () {
+  var API = '/pharmacy/api/meds', $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var times = ['08:00'], editing = null, data = null;
+  var tz = -new Date().getTimezoneOffset();
 
-  if (!name || !dosage) return;
-
-  reminders.unshift({
-    id: `rem-${Date.now()}`,
-    name: name,
-    dosage: dosage,
-    frequency: freq,
-    timing: timing,
-    lastTaken: new Date().toISOString()
-  });
-
-  saveReminders();
-  document.getElementById('inpMedName').value = '';
-  document.getElementById('inpMedDosage').value = '';
-  playChime(660);
-}
-
-function markDoseTaken(id) {
-  const rem = reminders.find(r => r.id === id);
-  if (rem) {
-    rem.lastTaken = new Date().toISOString();
-    saveReminders();
-    playChime(880, 0.3);
+  async function api(method, path, body) {
+    var r = await fetch(API + path, { method: method, credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+    var d = await r.json().catch(function () { return {}; });
+    if (!r.ok) { var e = new Error(d.detail || ('HTTP ' + r.status)); e.status = r.status; throw e; }
+    return d;
   }
-}
+  function say(text, ok) { var m = $('formMsg'); m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = text; }
+  function fmt(t) { var p = t.split(':'), h = +p[0]; return ((h % 12) || 12) + ':' + p[1] + (h < 12 ? ' am' : ' pm'); }
+  function chips() {
+    $('timeChips').innerHTML = times.map(function (t) { return '<span class="chip">' + fmt(t) + ' <button type="button" aria-label="Remove ' + t + '" data-t="' + t + '">×</button></span>'; }).join('');
+    document.querySelectorAll('#timeChips button').forEach(function (b) { b.onclick = function () { times = times.filter(function (x) { return x !== b.dataset.t; }); chips(); }; });
+  }
+  $('addTime').onclick = function () { var t = $('fTime').value; if (t && times.indexOf(t) < 0) { times.push(t); times.sort(); chips(); } };
+  function resetForm() {
+    editing = null; times = ['08:00']; chips(); $('medForm').reset(); $('fTime').value = '08:00';
+    $('formTitle').textContent = 'Add a medicine'; $('saveBtn').textContent = 'Save reminder'; $('cancelEdit').hidden = true;
+  }
+  $('cancelEdit').onclick = resetForm;
 
-function removeReminder(id) {
-  reminders = reminders.filter(r => r.id !== id);
-  saveReminders();
-}
-
-// Resilient multi-model Gemini caller with automatic failover
-async function callGeminiReliable(prompt, apiKey) {
-  const models = ['gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-3.6-flash'];
-  let lastErr = null;
-  for (const m of models) {
+  $('medForm').onsubmit = async function (ev) {
+    ev.preventDefault();
+    if (!times.length) return say('Add at least one time.');
+    var body = { medicine: $('fMed').value.trim(), dose: $('fDose').value.trim(), times: times, tz_offset_min: tz,
+                 start_date: $('fStart').value, end_date: $('fEnd').value, notes: $('fNotes').value.trim() };
+    $('saveBtn').disabled = true;
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${apiKey}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (reply) return reply;
-      } else {
-        const errData = await res.json().catch(() => ({}));
-        lastErr = new Error(errData.error?.message || `HTTP ${res.status}`);
-      }
-    } catch(e) {
-      lastErr = e;
+      if (editing) await api('PUT', '/' + editing, body); else await api('POST', '', body);
+      say(editing ? 'Reminder updated.' : 'Saved. You\'ll be reminded at ' + times.map(fmt).join(', ') + '.', true);
+      resetForm(); load();
+    } catch (e) { say(e.message); }
+    $('saveBtn').disabled = false;
+  };
+
+  function render() {
+    var now = new Date();
+    $('todayDate').textContent = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' });
+    $('today').innerHTML = data.today.length ? data.today.map(function (d) {
+      var label = { due: 'Due', taken: 'Taken', skipped: 'Skipped', upcoming: 'Later' }[d.status];
+      var acts = d.status === 'taken' || d.status === 'skipped' ? '' :
+        '<button class="btn btn-sm btn-primary" data-log="taken" data-id="' + d.schedule_id + '" data-slot="' + d.slot + '">Taken</button> <button class="btn btn-sm" data-log="skipped" data-id="' + d.schedule_id + '" data-slot="' + d.slot + '">Skip</button>';
+      return '<div class="dose"><span class="t">' + fmt(d.time) + '</span><div class="m"><b>' + esc(d.medicine) + '</b><small>' + esc(d.dose || '') + '</small></div><span class="st ' + d.status + '">' + label + '</span>' + (acts ? '<span>' + acts + '</span>' : '') + '</div>';
+    }).join('') : '<div class="empty">No doses today. Add a medicine to get started.</div>';
+    document.querySelectorAll('[data-log]').forEach(function (b) {
+      b.onclick = async function () { b.disabled = true; try { await api('POST', '/' + b.dataset.id + '/log', { slot: b.dataset.slot, status: b.dataset.log }); load(); } catch (e) { b.disabled = false; b.title = e.message; b.textContent = 'Try again'; } };
+    });
+    var a = data.adherence_7d;
+    $('adh').textContent = a.rate == null ? '—' : Math.round(a.rate * 100) + '%';
+    $('adhSub').textContent = a.scheduled ? a.taken + ' of ' + a.scheduled + ' scheduled doses marked taken' : 'Shows after your first full day';
+    $('meds').innerHTML = data.schedules.length ? data.schedules.map(function (s) {
+      return '<div class="med"><div><b>' + esc(s.medicine) + '</b>' + (s.active ? '' : ' <span class="st skipped">Paused</span>') + '<div class="mut" style="font-size:13px">' +
+        esc(s.dose ? s.dose + ' · ' : '') + s.times.map(fmt).join(', ') + (s.end_date ? ' · until ' + esc(s.end_date) : '') + '</div></div>' +
+        '<span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn btn-sm" data-edit="' + s.id + '">Edit</button><button class="btn btn-sm" data-pause="' + s.id + '" data-active="' + (s.active ? 1 : 0) + '">' + (s.active ? 'Pause' : 'Resume') + '</button><button class="btn btn-sm" style="color:var(--bad)" data-del="' + s.id + '">Delete</button></span></div>';
+    }).join('') : '<div class="empty">No medicines yet.</div>';
+    document.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = async function () { if (!confirm('Delete this reminder and its history?')) return; await api('DELETE', '/' + b.dataset.del); load(); }; });
+    document.querySelectorAll('[data-pause]').forEach(function (b) { b.onclick = async function () { await api('PATCH', '/' + b.dataset.pause, { active: b.dataset.active !== '1' }); load(); }; });
+    document.querySelectorAll('[data-edit]').forEach(function (b) {
+      b.onclick = function () {
+        var s = data.schedules.filter(function (x) { return String(x.id) === b.dataset.edit; })[0]; if (!s) return;
+        editing = s.id; times = s.times.slice(); chips();
+        $('fMed').value = s.medicine; $('fDose').value = s.dose; $('fStart').value = s.start_date; $('fEnd').value = s.end_date; $('fNotes').value = s.notes;
+        $('formTitle').textContent = 'Edit ' + s.medicine; $('saveBtn').textContent = 'Save changes'; $('cancelEdit').hidden = false;
+        $('fMed').focus();
+      };
+    });
+  }
+  async function load() {
+    try { data = await api('GET', ''); $('app').hidden = false; $('signedOut').hidden = true; render(); }
+    catch (e) {
+      if (e.status === 401) { $('signedOut').hidden = false; $('app').hidden = true; }
+      else { $('app').hidden = false; $('today').innerHTML = '<div class="empty">Couldn\'t load your reminders (' + esc(e.message) + '). The pharmacy service may be waking up; try again in a minute.</div>'; }
     }
   }
-  throw lastErr || new Error('Google AI service busy, please retry in a moment.');
-}
-
-// Live AI Prescription & Interaction Audit
-async function runAiPrescriptionAudit() {
-  const box = document.getElementById('aiAuditBox');
-  const txt = document.getElementById('aiAuditText');
-  box.classList.add('active');
-  txt.innerHTML = '<i class="fas fa-spinner fa-spin" style="color:#34d399; margin-right:8px;"></i> Calling Google Gemini to audit your active prescriptions...';
-
-  const medList = reminders.map(r => `${r.name} (${r.dosage}, ${r.timing})`).join(", ");
-  const apiKey = getActiveGeminiKey();
-
-  const prompt = `You are an expert Clinical Pharmacist at Decode Forest Pharmacy.
-Patient's current active medication list:
-${medList}
-
-Provide a clinical audit structured with:
-1. ⚠️ Potential Drug-Drug or Food-Drug Interactions (if any, explain in plain, reassuring language).
-2. ⏰ Optimal Administration Timing & Spacing (e.g. empty stomach vs with meals).
-3. 🌿 PMBJP Jan Aushadhi Bio-Equivalent Generic Substitutions for each branded drug with estimated savings in INR.
-4. 🩺 Questions to Ask the Doctor at Next Follow-Up.
-
-Be concise, practical, and highly empathetic.`;
-
-  try {
-    const reply = await callGeminiReliable(prompt, apiKey);
-    txt.innerHTML = reply.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
-  } catch(err) {
-    txt.innerHTML = `<span style="color:#f87171;"><i class="fas fa-triangle-exclamation"></i> Error running AI audit: ${err.message}</span><br><br>Tip: You can add your personal API token in the BYOK settings modal above.`;
-  }
-}
-
-// Live AI Chatbot (Dr. Forest)
-async function handleChatSubmit(e) {
-  e.preventDefault();
-  const inp = document.getElementById('chatInput');
-  const query = inp.value.trim();
-  if (!query) return;
-
-  const msgs = document.getElementById('chatMessages');
-  
-  // Append User Bubble
-  const uBubble = document.createElement('div');
-  uBubble.className = 'chat-bubble bubble-user';
-  uBubble.textContent = query;
-  msgs.appendChild(uBubble);
-  inp.value = '';
-
-  // Append Bot Placeholder
-  const bBubble = document.createElement('div');
-  bBubble.className = 'chat-bubble bubble-bot';
-  bBubble.innerHTML = '<i class="fas fa-spinner fa-spin" style="color:#34d399;"></i> Thinking...';
-  msgs.appendChild(bBubble);
-  msgs.scrollTop = msgs.scrollHeight;
-
-  const medList = reminders.map(r => r.name).join(", ");
-  const apiKey = getActiveGeminiKey();
-
-  const prompt = `You are Dr. Forest, a compassionate and expert clinical pharmacist at Decode Forest Pharmacy (India).
-Patient active medicines: ${medList || 'None specified'}.
-Patient question: "${query}"
-
-Provide a warm, clinically accurate, and practical answer in 2-3 short paragraphs. Include any relevant Jan Aushadhi generic recommendations or emergency precautions if applicable.`;
-
-  try {
-    const reply = await callGeminiReliable(prompt, apiKey);
-    bBubble.innerHTML = reply.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
-  } catch(err) {
-    bBubble.innerHTML = `<span style="color:#f87171;">⚠️ Dr. Forest: ${err.message}. Please check your BYOK API token.</span>`;
-  }
-  msgs.scrollTop = msgs.scrollHeight;
-}
-
-// Export to WhatsApp
-function exportToWhatsApp() {
-  let text = "📋 *My Daily Prescription & Dose Schedule (Decode Pharmacy)*\n\n";
-  reminders.forEach((r, idx) => {
-    text += `${idx + 1}. *${r.name}* - ${r.dosage}\n   ⏰ Timing: ${r.timing}\n\n`;
-  });
-  text += "🌿 *Jan Aushadhi Generic Savings Powered by Decode Pharmacy* (100% Free Health Tech)";
-  const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
-  window.open(url, '_blank');
-}
-
-loadReminders();
+  chips(); load(); setInterval(function () { if (!document.hidden && !$('app').hidden) load(); }, 60000);
+})();
 </script>
 </body>
 </html>

@@ -13,10 +13,10 @@ and features.py can import it and the tests leave it alone.
 """
 from __future__ import annotations
 
-from fastapi import Header, HTTPException
+from fastapi import Header, HTTPException, Request
 
 
-def require_user(authorization: str | None = Header(default=None)):
+def require_user(request: Request, authorization: str | None = Header(default=None)):
     """Reject anonymous callers on endpoints that return personal data.
 
     Typed `str | None` deliberately: `str = Header(None)` declares a required str
@@ -27,6 +27,10 @@ def require_user(authorization: str | None = Header(default=None)):
 
     token = authorization.replace("Bearer ", "").strip() if authorization else None
     user = _verify(token)
+    if not user:
+        # A signed-in Sevenseed account works here too.
+        from features import _account_user
+        user = _account_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Sign in to view this data.")
     return user

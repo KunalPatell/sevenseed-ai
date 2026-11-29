@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Hospitals, clinics and pharmacies near you — Decode Forest Pharmacy</title>
+  <meta name="description" content="Find real hospitals, clinics, pharmacies and blood banks near you anywhere in India, with distance, phone numbers and directions. Free, from OpenStreetMap data.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🏥%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/brand.css">
+  <style>
+    .search { display:flex; gap:10px; flex-wrap:wrap; }
+    .search input { flex:1; min-width:220px; padding:12px 14px; border-radius:11px; border:1px solid var(--line-2); background:var(--bg-2); color:var(--tx); font:15px var(--font); }
+    .filters { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; align-items:center; }
+    .fbtn { padding:8px 14px; border-radius:99px; border:1px solid var(--line-2); background:var(--bg-2); color:var(--tx-2); font:600 14px var(--font); cursor:pointer; }
+    .fbtn[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#fff; }
+    select { padding:8px 12px; border-radius:99px; border:1px solid var(--line-2); background:var(--bg-2); color:var(--tx); font:600 14px var(--font); }
+    .sos { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+    .sos a { text-decoration:none; font-weight:700; padding:10px 14px; border-radius:11px; background:color-mix(in srgb,var(--bad) 10%,var(--bg-2)); color:var(--bad); border:1px solid color-mix(in srgb,var(--bad) 30%,var(--line)); }
+    .place { display:flex; gap:14px; padding:16px 0; border-bottom:1px solid var(--line); }
+    .place:last-child { border-bottom:0; }
+    .place .ic { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; color:#fff; flex:0 0 42px; }
+    .place h3 { font-size:16px; } .place .meta { color:var(--mut); font-size:13px; margin-top:3px; }
+    .place .acts { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .badge { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; margin-left:6px; vertical-align:2px; }
+    .b-er { color:var(--bad); background:color-mix(in srgb,var(--bad) 12%,transparent); }
+    .b-ja { color:var(--good); background:color-mix(in srgb,var(--good) 12%,transparent); }
+    .status { color:var(--mut); padding:20px 0; text-align:center; }
+  </style>
+</head>
+<body style="--accent:#059669;--accent-2:#0ea5e9">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="b-nav" aria-label="Primary">
+  <div class="wrap">
+    <a class="b-logo" href="/pharmacy/"><span class="mark"><i class="fas fa-heart-pulse" aria-hidden="true"></i></span><span>Decode Forest <small class="hide-sm">Pharmacy</small></span></a>
+    <div class="b-links" id="navLinks">
+      <a href="/pharmacy/medicine-reminders.html">Reminders</a>
+      <a href="/pharmacy/near-me.html" aria-current="page">Care near me</a>
+      <a href="/pharmacy/symptom-checker.html">Symptom checker</a>
+      <a href="/pharmacy/">All tools</a>
+    </div>
+    <div class="b-actions">
+      <button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button>
+      <a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/pharmacy/near-me.html">Sign in</a>
+      <button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</nav>
+
+<main id="main-content" tabindex="-1">
+  <section class="b-section" style="padding-top:40px">
+    <div class="wrap" style="max-width:900px">
+      <span class="kicker">Care near me</span>
+      <h1 style="font-size:clamp(30px,4vw,44px);margin:10px 0 10px">Find hospitals, clinics and pharmacies near you</h1>
+      <p class="lead">Works anywhere in India. Use your location or type an area, then call ahead or get directions.</p>
+
+      <div class="sos" aria-label="Emergency numbers">
+        <a href="tel:108"><i class="fas fa-truck-medical" aria-hidden="true"></i> 108 Ambulance</a>
+        <a href="tel:112"><i class="fas fa-phone" aria-hidden="true"></i> 112 Emergency</a>
+        <a href="tel:104" style="color:var(--accent-2);background:color-mix(in srgb,var(--accent-2) 10%,var(--bg-2));border-color:color-mix(in srgb,var(--accent-2) 30%,var(--line))"><i class="fas fa-headset" aria-hidden="true"></i> 104 Health helpline</a>
+      </div>
+
+      <div class="card" style="margin-top:24px">
+        <form class="search" id="searchForm">
+          <button class="btn btn-primary" type="button" id="locBtn"><i class="fas fa-location-crosshairs" aria-hidden="true"></i> Use my location</button>
+          <input id="place" placeholder="…or type an area, e.g. Navrangpura, Ahmedabad" aria-label="Area or city">
+          <button class="btn" type="submit">Search</button>
+        </form>
+        <div class="filters" role="group" aria-label="What to find">
+          <button class="fbtn" type="button" data-k="hospital" aria-pressed="true"><i class="fas fa-hospital" aria-hidden="true"></i> Hospitals</button>
+          <button class="fbtn" type="button" data-k="clinic" aria-pressed="false"><i class="fas fa-user-doctor" aria-hidden="true"></i> Clinics &amp; doctors</button>
+          <button class="fbtn" type="button" data-k="pharmacy" aria-pressed="false"><i class="fas fa-prescription-bottle-medical" aria-hidden="true"></i> Pharmacies</button>
+          <button class="fbtn" type="button" data-k="blood" aria-pressed="false"><i class="fas fa-droplet" aria-hidden="true"></i> Blood banks</button>
+          <select id="radius" aria-label="Distance"><option value="2000">Within 2 km</option><option value="5000" selected>Within 5 km</option><option value="10000">Within 10 km</option><option value="20000">Within 20 km</option></select>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <div id="where" class="mut" style="font-size:14px"></div>
+        <div id="results"><div class="status">Choose “Use my location” or search for an area.</div></div>
+      </div>
+      <p class="mut" style="font-size:13px;margin-top:14px">Places come from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:var(--accent)">© OpenStreetMap contributors</a>, a map anyone can improve. Details can be missing or out of date, so call before you go. In an emergency, call 108.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="b-foot"><div class="wrap"><div class="legal" style="border:0;margin:0;padding:0"><span>© 2026 Sevenseed · Decode Forest Pharmacy</span><span>Your location is used only in your browser to search the map.</span></div></div></footer>
+
+<script src="/brand.js" defer></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var kind = 'hospital', here = null, hereLabel = '';
+  var OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+  var KINDS = {
+    hospital: { q: ['nwr["amenity"="hospital"]', 'nwr["healthcare"="hospital"]'], color: '#dc2626', icon: 'fa-hospital', name: 'hospitals' },
+    clinic: { q: ['nwr["amenity"="clinic"]', 'nwr["amenity"="doctors"]', 'nwr["healthcare"~"^(clinic|doctor|centre)$"]'], color: '#0ea5e9', icon: 'fa-user-doctor', name: 'clinics and doctors' },
+    pharmacy: { q: ['nwr["amenity"="pharmacy"]', 'nwr["healthcare"="pharmacy"]'], color: '#059669', icon: 'fa-prescription-bottle-medical', name: 'pharmacies' },
+    blood: { q: ['nwr["healthcare"="blood_donation"]', 'nwr["healthcare:speciality"~"blood"]', 'nwr["blood_bank"]', 'nwr["name"~"[Bb]lood [Bb]ank"]'], color: '#be123c', icon: 'fa-droplet', name: 'blood banks' },
+  };
+
+  function km(a, b) {
+    var R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLon = (b.lon - a.lon) * Math.PI / 180;
+    var x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(x));
+  }
+  function status(t) { $('results').innerHTML = '<div class="status">' + t + '</div>'; }
+
+  async function overpass(query) {
+    var last;
+    for (var i = 0; i < OVERPASS.length; i++) {
+      try {
+        var r = await fetch(OVERPASS[i], { method: 'POST', body: 'data=' + encodeURIComponent(query), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+        if (r.ok) return await r.json();
+        last = new Error('Map service answered ' + r.status);
+      } catch (e) { last = e; }
+    }
+    throw last || new Error('Map service unavailable');
+  }
+
+  async function search() {
+    if (!here) return;
+    var k = KINDS[kind], rad = +$('radius').value;
+    $('where').textContent = 'Near ' + hereLabel;
+    status('<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Searching for ' + k.name + '…');
+    var parts = k.q.map(function (q) { return q + '(around:' + rad + ',' + here.lat + ',' + here.lon + ');'; }).join('');
+    try {
+      var data = await overpass('[out:json][timeout:25];(' + parts + ');out center tags 150;');
+      var seen = {}, list = [];
+      (data.elements || []).forEach(function (el) {
+        var t = el.tags || {}, lat = el.lat || (el.center && el.center.lat), lon = el.lon || (el.center && el.center.lon);
+        if (!lat || !t.name) return;
+        var key = t.name.toLowerCase() + Math.round(lat * 1000) + Math.round(lon * 1000);
+        if (seen[key]) return; seen[key] = 1;
+        list.push({ t: t, lat: lat, lon: lon, d: km(here, { lat: lat, lon: lon }) });
+      });
+      list.sort(function (a, b) { return a.d - b.d; });
+      if (!list.length) return status('No named ' + k.name + ' found within ' + (rad / 1000) + ' km on the map. Try a larger distance.');
+      $('results').innerHTML = list.slice(0, 60).map(function (p) {
+        var t = p.t, phone = t.phone || t['contact:phone'] || t['phone:mobile'] || '';
+        var addr = [t['addr:housenumber'], t['addr:street'], t['addr:suburb'] || t['addr:neighbourhood'], t['addr:city']].filter(Boolean).join(', ');
+        var ja = /jan\s*aushadhi|pmbjp/i.test((t.name || '') + ' ' + (t.brand || '') + ' ' + (t.operator || ''));
+        var badges = (t.emergency === 'yes' ? '<span class="badge b-er">Emergency</span>' : '') + (ja ? '<span class="badge b-ja">Jan Aushadhi</span>' : '');
+        var firstPhone = phone.split(/[;,]/)[0].trim();
+        return '<div class="place"><span class="ic" style="background:' + k.color + '"><i class="fas ' + k.icon + '" aria-hidden="true"></i></span><div style="flex:1">' +
+          '<h3>' + esc(t.name) + badges + '</h3><div class="meta">' + p.d.toFixed(1) + ' km away' + (addr ? ' · ' + esc(addr) : '') + (t.opening_hours ? ' · Hours: ' + esc(t.opening_hours) : '') + '</div>' +
+          '<div class="acts">' + (firstPhone ? '<a class="btn btn-sm btn-primary" href="tel:' + esc(firstPhone.replace(/\s/g, '')) + '"><i class="fas fa-phone" aria-hidden="true"></i> ' + esc(firstPhone) + '</a>' : '') +
+          '<a class="btn btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lon + '"><i class="fas fa-diamond-turn-right" aria-hidden="true"></i> Directions</a>' +
+          (t.website ? '<a class="btn btn-sm" target="_blank" rel="noopener" href="' + esc(/^https?:/.test(t.website) ? t.website : 'https://' + t.website) + '">Website</a>' : '') + '</div></div></div>';
+      }).join('') + (list.length > 60 ? '<div class="status">Showing the nearest 60 of ' + list.length + '.</div>' : '');
+    } catch (e) {
+      status('The map service is busy right now (' + esc(e.message) + '). Please try again in a moment.');
+    }
+  }
+
+  $('locBtn').onclick = function () {
+    if (!navigator.geolocation) return status('Your browser can\'t share location. Type an area instead.');
+    status('<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Finding your location…');
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      here = { lat: pos.coords.latitude, lon: pos.coords.longitude }; hereLabel = 'your location'; search();
+    }, function () { status('Location was not shared. Type an area instead.'); }, { enableHighAccuracy: true, timeout: 15000 });
+  };
+  $('searchForm').onsubmit = async function (ev) {
+    ev.preventDefault();
+    var q = $('place').value.trim(); if (!q) return;
+    status('<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Looking up “' + esc(q) + '”…');
+    try {
+      var r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q=' + encodeURIComponent(q), { headers: { 'Accept-Language': 'en' } });
+      var d = await r.json();
+      if (!d.length) return status('Couldn\'t find “' + esc(q) + '”. Try adding the city name.');
+      here = { lat: +d[0].lat, lon: +d[0].lon }; hereLabel = d[0].display_name.split(',').slice(0, 3).join(','); search();
+    } catch (e) { status('Place search is unavailable right now. Try “Use my location”.'); }
+  };
+  document.querySelectorAll('.fbtn').forEach(function (b) {
+    b.onclick = function () {
+      kind = b.dataset.k;
+      document.querySelectorAll('.fbtn').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      search();
+    };
+  });
+  $('radius').onchange = search;
+})();
+</script>
+</body>
+</html>

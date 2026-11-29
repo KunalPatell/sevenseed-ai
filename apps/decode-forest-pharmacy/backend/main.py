@@ -247,6 +247,9 @@ def remove_refill(item_id: int, _user: dict = Depends(require_user)):
 # Enterprise features: auth, AI tools, analytics, export, reminders
 from features import router as _feat_router  # noqa: E402  (also see the earlier require_user import)
 app.include_router(_feat_router)
+# Medicine reminders that notify the Sevenseed account (and the hub's job endpoint)
+from med_reminders import router as _meds_router
+app.include_router(_meds_router)
 
 if config.STATIC_DIR.exists():
     app.mount("/", StaticFiles(directory=str(config.STATIC_DIR), html=True), name="frontend")

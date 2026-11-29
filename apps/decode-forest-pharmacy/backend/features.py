@@ -3,7 +3,7 @@
 from __future__ import annotations
 import os, datetime, hashlib, hmac, secrets, sqlite3, html as _html
 from itsdangerous import URLSafeTimedSerializer
-from fastapi import APIRouter, Depends, HTTPException, Header
+from fastapi import APIRouter, Depends, HTTPException, Header, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
@@ -70,7 +70,32 @@ def _llm(system, user, t=0.4):
 _SER = URLSafeTimedSerializer(os.environ.get("AUTH_SECRET", "decode-dev-secret"), salt="decode-auth")
 _MAXAGE = 60 * 60 * 24 * 30
 def _c():
-    c = sqlite3.connect(DB_PATH); c.row_factory = sqlite3.Row; return c
+    # Postgres when the hub provides DATABASE_URL (survives redeploys), else SQLite.
+    try:
+        from sevenseed_common import store
+        return store.connect("pharmacy", DB_PATH)
+    except ImportError:
+        c = sqlite3.connect(DB_PATH); c.row_factory = sqlite3.Row; return c
+
+
+def _account_user(request) -> dict | None:
+    """The Pharmacy user for a signed-in Sevenseed account (created on first visit)."""
+    try:
+        from sevenseed_common import identity
+        ss = identity.current_user(request)
+    except Exception:
+        ss = None
+    if not ss or not ss.get("email"):
+        return None
+    email = ss["email"].strip().lower()
+    with _c() as c:
+        r = c.execute("SELECT id,name,email FROM users WHERE email=?", (email,)).fetchone()
+        if not r:
+            h, s = _hash(secrets.token_urlsafe(24))
+            c.execute("INSERT INTO users (created_at,name,email,pw_hash,pw_salt) VALUES (?,?,?,?,?)",
+                      (datetime.datetime.utcnow().isoformat(), ss.get("name") or "Patient", email, h, s))
+            r = c.execute("SELECT id,name,email FROM users WHERE email=?", (email,)).fetchone()
+    return dict(r) if r else None
 def _init():
     try:
         with _c() as c:
@@ -166,7 +191,7 @@ section div{{background:#f6f7fb;border-radius:10px;padding:14px 16px}}
 
 router = APIRouter()
 
-def require_user(authorization: str | None = Header(default=None)):
+def require_user(request: Request, authorization: str | None = Header(default=None)):
     # `str = Header(None)` types the header as a required str with a None
     # default, so FastAPI rejects a missing header with 422 instead of
     # reaching this function and returning 401. The platform's own test
@@ -186,6 +211,8 @@ def require_user(authorization: str | None = Header(default=None)):
     """
     user = _verify(authorization.replace("Bearer ", "").strip() if authorization else None)
     if not user:
+        user = _account_user(request)  # a signed-in Sevenseed account works here too
+    if not user:
         raise HTTPException(status_code=401, detail="Sign in to view this data.")
     return user
 
@@ -194,9 +221,9 @@ class SignupReq(BaseModel): name: str = ""; email: str; password: str
 class LoginReq(BaseModel): email: str; password: str
 class DosageReq(BaseModel): medicine: str; weight_kg: float; age: str = ""
 class TipsReq(BaseModel): topic: str
-class RecordReq(BaseModel): email: str; condition: str; medicines: str = ""; notes: str = ""
+class RecordReq(BaseModel): email: str = ""; condition: str; medicines: str = ""; notes: str = ""
 class ReportReq(BaseModel): title: str; subtitle: str = ""; sections: list[dict] = []
-class ReminderReq(BaseModel): email: str; title: str; remind_at: str = ""
+class ReminderReq(BaseModel): email: str = ""; title: str; remind_at: str = ""
 
 
 # ── Gujarat Health Camps & Free Treatment Schemes ────────────────────────────
@@ -247,33 +274,37 @@ def dosage(r: DosageReq): return _dosage(r.medicine, r.weight_kg, r.age)
 @router.post("/api/tools/health-tips")
 def health_tips(r: TipsReq): return _health_tips(r.topic)
 
+# Health records and reminders are personal medical data. They used to be
+# readable by any signed-in user (and by email for anyone's address) and
+# writable for any email without signing in; now they are only ever the
+# caller's own.
 @router.post("/api/records")
-def add_record(r: RecordReq):
+def add_record(r: RecordReq, _user: dict = Depends(require_user)):
     with _c() as c:
         c.execute("INSERT INTO health_records (created_at,email,condition,medicines,notes) VALUES (?,?,?,?,?)",
-                  (datetime.datetime.utcnow().isoformat(), r.email, r.condition, r.medicines, r.notes))
+                  (datetime.datetime.utcnow().isoformat(), _user["email"], r.condition, r.medicines, r.notes))
     return {"saved": True}
 @router.get("/api/records")
 def list_records(email: str = "", _user: dict = Depends(require_user)):
     with _c() as c:
-        q = "SELECT * FROM health_records" + (" WHERE email=?" if email else "") + " ORDER BY id DESC LIMIT 50"
-        return {"records": [dict(x) for x in c.execute(q, (email,) if email else ()).fetchall()]}
+        return {"records": [dict(x) for x in c.execute(
+            "SELECT * FROM health_records WHERE email=? ORDER BY id DESC LIMIT 50", (_user["email"],)).fetchall()]}
 
 @router.get("/api/analytics/overview")
 def analytics(_user: dict = Depends(require_user)): return _overview()
 @router.post("/api/export/report")
 def export_report(r: ReportReq): return HTMLResponse(_report_html(r.title, r.subtitle, r.sections))
 @router.post("/api/reminders")
-def add_reminder(r: ReminderReq):
+def add_reminder(r: ReminderReq, _user: dict = Depends(require_user)):
     with _c() as c:
         c.execute("INSERT INTO reminders (created_at,email,title,remind_at) VALUES (?,?,?,?)",
-                  (datetime.datetime.utcnow().isoformat(), r.email, r.title, r.remind_at))
+                  (datetime.datetime.utcnow().isoformat(), _user["email"], r.title, r.remind_at))
     return {"saved": True}
 @router.get("/api/reminders")
 def list_reminders(email: str = "", _user: dict = Depends(require_user)):
     with _c() as c:
-        q = "SELECT * FROM reminders" + (" WHERE email=?" if email else "") + " ORDER BY id DESC LIMIT 50"
-        return {"reminders": [dict(x) for x in c.execute(q, (email,) if email else ()).fetchall()]}
+        return {"reminders": [dict(x) for x in c.execute(
+            "SELECT * FROM reminders WHERE email=? ORDER BY id DESC LIMIT 50", (_user["email"],)).fetchall()]}
 
 # ── More AI tools (wave 2) ────────────────────────────────────────────────────
 class BmiReq(BaseModel): weight_kg: float; height_cm: float

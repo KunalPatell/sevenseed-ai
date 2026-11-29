@@ -2,557 +2,163 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Decode Forest Pharmacy — AI-Powered Pharmacy & Healthcare</title>
-  <meta name="description" content="A modern pharmacy where AI reads prescriptions, checks drug interactions, and recommends affordable alternatives — with intelligent, on-time doorstep delivery you can trust.">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Decode Forest Pharmacy — Free health help for everyone</title>
+  <meta name="description" content="Free health help: find hospitals, clinics and pharmacies near you, get medicine reminders, check symptoms and drug interactions, find cheaper Jan Aushadhi generics and understand lab reports.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Decode Forest Pharmacy — AI-Powered Pharmacy & Healthcare">
-  <meta property="og:description" content="A modern pharmacy where AI reads prescriptions, checks drug interactions, and recommends affordable alternatives — with intelligent, on-time doorstep delivery you can trust.">
-  <meta property="og:url" content="https://sevenseed.onrender.com/decode-forest-pharmacy/">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Decode Forest Pharmacy — AI-Powered Pharmacy & Healthcare">
-  <meta name="twitter:description" content="A modern pharmacy where AI reads prescriptions, checks drug interactions, and recommends affordable alternatives — with intelligent, on-time doorstep delivery you can trust.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E💊%3C/text%3E%3C/svg%3E">
-  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <meta property="og:title" content="Decode Forest Pharmacy — Free health help for everyone">
+  <meta property="og:description" content="Care near you, medicine reminders, symptom and interaction checks, cheaper generics. Free.">
+  <meta property="og:url" content="https://sevenseed.onrender.com/pharmacy/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🌿%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="style.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="stylesheet" href="/site-shell.css">
   <link rel="stylesheet" href="/tool-finder.css">
+  <link rel="stylesheet" href="/brand.css">
+  <style>
+    .sos { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+    @media (max-width:760px) { .sos { grid-template-columns:repeat(2,1fr); } }
+    .sos a { text-decoration:none; border-radius:14px; padding:16px; background:var(--bg-2); border:1px solid var(--line); box-shadow:var(--shadow); }
+    .sos b { display:block; font:700 26px var(--display); color:var(--bad); } .sos span { color:var(--tx-2); font-size:14px; }
+  </style>
 </head>
-<body data-variant="clinical-grid" style="--font-display:'IBM Plex Sans', system-ui, -apple-system, sans-serif">
+<body style="--accent:#059669;--accent-2:#0ea5e9">
 <a class="skip-link" href="#main-content">Skip to main content</a>
-<span id="top"></span>
 
-<div class="preloader" id="preloader">
-  <div class="pl-glow pl-glow-1"></div>
-  <div class="pl-glow pl-glow-2"></div>
-  <div class="pl-content">
-    <div class="pl-logo">
-      <div class="pl-icon-wrap"><i class="fas fa-mortar-pestle pl-icon"></i><span class="pl-ring"></span></div>
-      <div class="pl-name">Decode Forest Pharmacy</div>
+<nav class="b-nav" aria-label="Primary">
+  <div class="wrap">
+    <a class="b-logo" href="/pharmacy/"><span class="mark"><i class="fas fa-heart-pulse" aria-hidden="true"></i></span><span>Decode Forest <small class="hide-sm">Pharmacy</small></span></a>
+    <div class="b-links" id="navLinks">
+      <a href="/pharmacy/near-me.html">Care near me</a>
+      <a href="/pharmacy/medicine-reminders.html">Reminders</a>
+      <a href="#tools">Health tools</a>
+      <a href="#schemes">Free schemes</a>
+      <a href="#faq">FAQ</a>
     </div>
-    <div class="pl-progress">
-      <div class="pl-bar-track"><div class="pl-bar" id="plBar"></div></div>
-      <div class="pl-text">INITIALIZING SYSTEM… <span id="plPct">0</span>%</div>
+    <div class="b-actions">
+      <a class="b-icon" id="searchBtn" href="/workstations.html" aria-label="Find a tool (Ctrl or Command + K)" title="Find a tool (Ctrl+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
+      <button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button>
+      <a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/pharmacy/">Sign in</a>
+      <button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
     </div>
-  </div>
-</div>
-<div class="grain" aria-hidden="true"></div>
-<div class="scroll-progress" id="scrollProgress"></div>
-<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
-
-<nav class="nav" aria-label="Primary">
-  <a class="logo" href="#top">
-    <span class="logo-icon"><i class="fas fa-mortar-pestle"></i></span>
-    <span class="logo-text">Decode Forest <span class="logo-accent">Pharmacy</span></span>
-  </a>
-  <div class="nav-links" id="navLinks">
-        <a href="/" style="color:#818cf8;font-weight:700;"><i class="fas fa-seedling"></i> Sevenseed Hub</a>
-    <a href="generic-finder.html"><i class="fas fa-pills" style="color:var(--accent,#10b981)"></i> Generic Finder</a>
-    <a href="lab-decoder.html"><i class="fas fa-vials" style="color:var(--accent,#10b981)"></i> Lab Decoder</a>
-    <a href="interaction-checker.html"><i class="fas fa-triangle-exclamation" style="color:var(--accent,#10b981)"></i> Drug Interactions</a>
-    <a href="prescription-ocr.html"><i class="fas fa-file-prescription" style="color:var(--accent,#10b981)"></i> Prescription OCR</a>
-    <a href="hospital-finder.html"><i class="fas fa-hospital" style="color:var(--accent,#10b981)"></i> Hospital Radar</a>
-    <a href="/byok.html" style="color:#f59e0b;font-weight:700;"><i class="fas fa-key"></i> BYOK Vault</a>
-    <a href="#feature-suites">Labs</a>
-    <a href="#faq">FAQ</a>
-  </div>
-  <div class="nav-right">
-    <a class="icon-btn" id="searchBtn" href="/workstations.html" aria-label="Find a tool" title="Find a tool (Ctrl or Command+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
-    <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle light / dark theme" title="Toggle theme"><i class="fas fa-moon"></i></button>
-    <a class="btn btn-ghost" href="/decode-forest-pharmacy/app/"><i class="fas fa-wand-magic-sparkles"></i> Launch App</a>
-    <a class="btn btn-primary" href="#contact"><i class="fas fa-envelope"></i> Contact</a>
-    <button class="hamburger" id="hamburger" type="button" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
   </div>
 </nav>
 
 <main id="main-content" tabindex="-1">
-<header class="hero">
-  <div class="hero-lamp"></div>
-  <div class="hero-lamp-line"></div>
-  <div class="liquid-mesh"></div>
-  <div class="meteors-container">
-    <span class="meteor" style="--top:8%; --left:22%; --delay:0s; --duration:3.8s;"></span>
-    <span class="meteor" style="--top:26%; --left:68%; --delay:1.2s; --duration:5.2s;"></span>
-    <span class="meteor" style="--top:6%; --left:88%; --delay:2.4s; --duration:4.1s;"></span>
-    <span class="meteor" style="--top:38%; --left:14%; --delay:3.6s; --duration:4.8s;"></span>
-    <span class="meteor" style="--top:16%; --left:52%; --delay:0.7s; --duration:5.5s;"></span>
-  </div>
-  <div class="hero-glow"></div>
-  <div class="hero-grid" data-scroll-parallax style="--depth:.55"></div>
-  
-  <div class="hero-content">
-    <div class="hero-pill" data-blur-in style="--i:0"><i class="fas fa-microchip"></i> <span class="scramble">AI Prescription Reading · Drug-Interaction AI · Smart Delivery</span></div>
-    <h1 class="hero-title" data-blur-in style="--i:1">AI-powered pharmacy — <span class="grad">smarter, safer</span><br>healthcare for everyone</h1>
-    <p class="hero-sub" data-blur-in style="--i:2">A modern pharmacy where AI reads prescriptions, checks drug interactions, and recommends affordable alternatives — with intelligent, on-time doorstep delivery you can trust.</p>
-    <div class="hero-actions" data-blur-in style="--i:3">
-      <a class="btn btn-primary lg" href="#contact"><i class="fas fa-paper-plane"></i> Order Now</a><a class="btn btn-ghost lg" href="#services"><i class="fas fa-microchip"></i> See the AI</a>
-    </div>
-    <div class="stats-row" data-blur-in style="--i:4">
-        <div class="hs"><div class="hs-num count">10k+</div><div class="hs-lbl">Products</div></div>
-        <div class="hs-sep"></div>
-        <div class="hs"><div class="hs-num count">24/7</div><div class="hs-lbl">AI Assistant</div></div>
-        <div class="hs-sep"></div>
-        <div class="hs"><div class="hs-num count">100%</div><div class="hs-lbl">AI-Verified</div></div>
-        <div class="hs-sep"></div>
-        <div class="hs"><div class="hs-num count">60min</div><div class="hs-lbl">Smart Delivery</div></div>
-    </div>
-    <div class="hero-marquee" data-blur-in style="--i:5"><div class="marquee-track"><span>AI Prescription Reader</span><span>Drug-Interaction AI</span><span>Smart Substitutes</span><span>Refill Prediction</span><span>Health Assistant</span><span>Route Optimisation</span><span>Genuine Medicines</span><span>Wellness</span><span>Doorstep Delivery</span><span>Lab Tests</span><span>AI Prescription Reader</span><span>Drug-Interaction AI</span><span>Smart Substitutes</span><span>Refill Prediction</span><span>Health Assistant</span><span>Route Optimisation</span><span>Genuine Medicines</span><span>Wellness</span><span>Doorstep Delivery</span><span>Lab Tests</span></div></div>
-  </div>
-
-  <div class="hero-3d-stage" id="hero3dStage">
-    <canvas id="hero3dCanvas"></canvas>
-    <div class="aura-telemetry left"><span class="aura-dot"></span> 120 FPS WebGL · PBR Engine</div>
-    <div class="aura-telemetry right"><i class="fas fa-arrows-spin"></i> 360° Drag & Orbit</div>
-  </div>
-</header>
-
-<section class="pillars-band">
-  <div class="pillars-inner">
-        <div class="pillar reveal"><div class="pillar-ic"><i class="fas fa-file-prescription"></i></div><div class="pillar-txt"><strong>AI Reads Scripts</strong><span>OCR + vision extract your medicines.</span></div></div>
-        <div class="pillar reveal"><div class="pillar-ic"><i class="fas fa-shield-halved"></i></div><div class="pillar-txt"><strong>AI Safety Checks</strong><span>Drug-interaction alerts on every order.</span></div></div>
-        <div class="pillar reveal"><div class="pillar-ic"><i class="fas fa-indian-rupee-sign"></i></div><div class="pillar-txt"><strong>Smart Savings</strong><span>AI finds affordable generics.</span></div></div>
-        <div class="pillar reveal"><div class="pillar-ic"><i class="fas fa-truck-fast"></i></div><div class="pillar-txt"><strong>Smart Delivery</strong><span>Route-optimised, often within the hour.</span></div></div>
-  </div>
-</section>
-
-<section class="section" id="feature-suites" style="padding-top:40px; padding-bottom:60px;">
-  <div class="sec-head reveal">
-    <div class="eyebrow"><i class="fas fa-cubes"></i> Clinical AI Workstations</div>
-    <h2 class="sec-title">Interactive Healthcare Engines</h2>
-    <p class="sec-sub">Advanced pharmaceutical AI inspired by PMBJP Jan Aushadhi, Drugs.com, and clinical pharmacology interaction matrices.</p>
-  </div>
-  <div class="bento-showcase">
-    <div class="border-beam-card">
+  <header class="b-hero">
+    <div class="wrap">
       <div>
-        <div style="font-size:32px; margin-bottom:12px;">💊</div>
-        <h3 style="font-size:18px; font-weight:700; color:#fff; margin-bottom:8px;">PMBJP Generic Salt Finder</h3>
-        <p style="font-size:13px; color:var(--text-2); line-height:1.6; margin-bottom:16px;">Compare branded medications against Jan Aushadhi certified bio-equivalent generics with 75% to 85% price discounts.</p>
-      </div>
-      <a class="btn btn-primary sm" href="generic-finder.html"><i class="fas fa-pills"></i> Compare Generics →</a>
-    </div>
-
-    <div class="border-beam-card">
-      <div>
-        <div style="font-size:32px; margin-bottom:12px;">⚠️</div>
-        <h3 style="font-size:18px; font-weight:700; color:#fff; margin-bottom:8px;">Drug-Drug Interaction Checker</h3>
-        <p style="font-size:13px; color:var(--text-2); line-height:1.6; margin-bottom:16px;">Pharmacological contraindication matrix highlighting Major (QT prolongation, bleeding), Moderate, and Minor drug interactions.</p>
-      </div>
-      <a class="btn btn-primary sm" href="interaction-checker.html"><i class="fas fa-triangle-exclamation"></i> Check Interactions →</a>
-    </div>
-
-    <div class="border-beam-card">
-      <div>
-        <div style="font-size:32px; margin-bottom:12px;">📑</div>
-        <h3 style="font-size:18px; font-weight:700; color:#fff; margin-bottom:8px;">Prescription OCR Scanner</h3>
-        <p style="font-size:13px; color:var(--text-2); line-height:1.6; margin-bottom:16px;">Computer vision and LLM parsing of messy doctor handwriting into dosage schedules, frequency tags, and verified salt names.</p>
-      </div>
-      <a class="btn btn-primary sm" href="prescription-ocr.html"><i class="fas fa-file-prescription"></i> Scan Prescription →</a>
-    </div>
-
-    <div class="border-beam-card">
-      <div>
-        <div style="font-size:32px; margin-bottom:12px;">🏥</div>
-        <h3 style="font-size:18px; font-weight:700; color:#fff; margin-bottom:8px;">Hospital & ICU Bed Radar</h3>
-        <p style="font-size:13px; color:var(--text-2); line-height:1.6; margin-bottom:16px;">Real-time availability directory of emergency trauma centers, ventilator ICU beds, and 24/7 blood banks in Ahmedabad & Gandhinagar.</p>
-      </div>
-      <a class="btn btn-primary sm" href="hospital-finder.html"><i class="fas fa-hospital"></i> Open Hospital Radar →</a>
-    </div>
-  </div>
-</section>
-
-
-<section class="section" id="live-pharmacy-deck" style="padding-top:10px;padding-bottom:60px;">
-  <div class="sec-head reveal">
-    <div class="eyebrow"><i class="fas fa-heart-pulse"></i> Live Clinical Workbench · Instant Pharmacology &amp; Triage</div>
-    <h2 class="sec-title">Interactive CYP450, Jan Aushadhi &amp; NEWS2 Triage</h2>
-    <p class="sec-sub">Test our evidence-graded drug interaction engine, PMBJP Jan Aushadhi generic price substitutor, and Royal College NEWS2 clinical vitals scorer right here.</p>
-  </div>
-  <div class="reveal" style="max-width:1200px;margin:0 auto;background:rgba(15,23,42,0.82);border:1px solid rgba(16,185,129,0.32);border-radius:24px;padding:26px;">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;">
-      <!-- Widget 1: Jan Aushadhi Generic Savings -->
-      <div style="background:rgba(2,6,23,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:20px;">
-        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#34d399;margin-bottom:6px;"><i class="fas fa-pills"></i> PMBJP Jan Aushadhi Salt Finder</div>
-        <select id="phHomeDrugSelect" style="width:100%;background:#0f172a;border:1px solid rgba(255,255,255,0.15);color:#fff;padding:10px;border-radius:10px;font-size:13px;margin-bottom:12px;">
-          <option value="0">Augmentin 625 Duo (₹204) → Amoxycillin + Clavulanate</option>
-          <option value="1">Lipitor / Atorva 20mg (₹198) → Atorvastatin IP</option>
-          <option value="2">Janumet 50/500mg (₹395) → Sitagliptin + Metformin</option>
-          <option value="3">Pan-D Capsule (₹190) → Pantoprazole + Domperidone</option>
-        </select>
-        <div id="phHomeDrugResult" style="font-size:13px;color:#cbd5e1;line-height:1.6;"></div>
-        <a href="generic-finder.html" class="btn btn-primary sm" style="margin-top:10px;">Open Full Generic Finder →</a>
-      </div>
-      <!-- Widget 2: CYP450 Interaction Pair -->
-      <div style="background:rgba(2,6,23,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:20px;">
-        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#f59e0b;margin-bottom:6px;"><i class="fas fa-triangle-exclamation"></i> CYP450 Hepatic Interaction Check</div>
-        <select id="phHomePairSelect" style="width:100%;background:#0f172a;border:1px solid rgba(255,255,255,0.15);color:#fff;padding:10px;border-radius:10px;font-size:13px;margin-bottom:12px;">
-          <option value="warfarin-aspirin">Warfarin + Aspirin (CYP2C9 / Bleeding Risk)</option>
-          <option value="clopidogrel-omeprazole">Clopidogrel + Omeprazole (CYP2C19 Inhibition)</option>
-          <option value="atorvastatin-clarithromycin">Atorvastatin + Clarithromycin (CYP3A4 Myopathy)</option>
-        </select>
-        <div id="phHomePairResult" style="font-size:13px;color:#cbd5e1;line-height:1.6;"></div>
-        <a href="drug-interaction.html" class="btn btn-ghost sm" style="margin-top:10px;">Open Interaction Matrix →</a>
-      </div>
-      <!-- Widget 3: NEWS2 Clinical Vitals -->
-      <div style="background:rgba(2,6,23,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:20px;">
-        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#38bdf8;margin-bottom:6px;"><i class="fas fa-stethoscope"></i> NEWS2 Early Warning Calculator</div>
-        <label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:8px;">SpO₂ Oxygen Saturation: <strong id="phHomeSpo2Lbl" style="color:#fff;">96%</strong>
-          <input type="range" id="phHomeSpo2" min="84" max="100" value="96" style="width:100%;accent-color:#38bdf8;">
-        </label>
-        <label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:8px;">Heart Rate (BPM): <strong id="phHomeHrLbl" style="color:#fff;">82 bpm</strong>
-          <input type="range" id="phHomeHr" min="45" max="150" value="82" style="width:100%;accent-color:#10b981;">
-        </label>
-        <div id="phHomeNewsResult" style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:#34d399;"></div>
-        <a href="body-map.html" class="btn btn-ghost sm" style="margin-top:10px;">3D Anatomical Body Map →</a>
-      </div>
-    </div>
-  </div>
-</section>
-<script>
-(function(){
-  const drugs = [
-    { brand:'Augmentin 625 Duo', bPrice:204, gen:'Amoxycillin 500mg + Clavulanic Acid 125mg (PMBJP #142)', gPrice:38 },
-    { brand:'Lipitor / Atorva 20mg', bPrice:198, gen:'Atorvastatin IP 20mg (PMBJP #289)', gPrice:24 },
-    { brand:'Janumet 50/500mg', bPrice:395, gen:'Sitagliptin 50mg + Metformin 500mg (PMBJP #614)', gPrice:65 },
-    { brand:'Pan-D Capsule', bPrice:190, gen:'Pantoprazole 40mg + Domperidone 30mg SR', gPrice:28 }
-  ];
-  function updDrug() {
-    const d = drugs[Number(document.getElementById('phHomeDrugSelect').value)||0];
-    const sav = Math.round(((d.bPrice - d.gPrice)/d.bPrice)*100);
-    document.getElementById('phHomeDrugResult').innerHTML = `<div>Generic Salt: <strong style="color:#fff;">${d.gen}</strong></div><div style="margin-top:4px;">Jan Aushadhi Price: <strong style="color:#34d399;font-size:16px;">₹${d.gPrice}/strip</strong> vs Brand ₹${d.bPrice} <span style="background:rgba(16,185,129,0.2);color:#34d399;padding:2px 6px;border-radius:4px;font-weight:700;">Save ${sav}%</span></div>`;
-  }
-  const pairs = {
-    'warfarin-aspirin': '<span style="color:#f87171;font-weight:800;">[MAJOR SEVERITY]</span> Synergistic antiplatelet + anticoagulant activity increases GI hemorrhage risk 3.4x. Monitor INR closely.',
-    'clopidogrel-omeprazole': '<span style="color:#fbbf24;font-weight:800;">[MODERATE-HIGH]</span> Omeprazole inhibits CYP2C19 bioactivation of Clopidogrel by 42%. Switch PPI to Pantoprazole.',
-    'atorvastatin-clarithromycin': '<span style="color:#f87171;font-weight:800;">[MAJOR SEVERITY]</span> Strong CYP3A4 inhibition elevates statin AUC, risking rhabdomyolysis. Hold statin during macrolide course.'
-  };
-  function updPair() {
-    document.getElementById('phHomePairResult').innerHTML = pairs[document.getElementById('phHomePairSelect').value] || '';
-  }
-  function updNews() {
-    const spo2 = Number(document.getElementById('phHomeSpo2').value);
-    const hr = Number(document.getElementById('phHomeHr').value);
-    document.getElementById('phHomeSpo2Lbl').textContent = spo2 + '%';
-    document.getElementById('phHomeHrLbl').textContent = hr + ' bpm';
-    let score = 0;
-    if (spo2 <= 91) score += 3; else if (spo2 <= 93) score += 2; else if (spo2 <= 95) score += 1;
-    if (hr >= 131 || hr <= 40) score += 3; else if (hr >= 111) score += 2; else if (hr >= 91 || hr <= 50) score += 1;
-    const risk = score >= 5 ? 'HIGH CLINICAL RISK (Urgent ICU Assessment)' : (score >= 3 ? 'MEDIUM RISK (Hourly Vitals)' : 'LOW RISK (Routine Ward Care)');
-    document.getElementById('phHomeNewsResult').style.color = score >= 5 ? '#f87171' : (score >= 3 ? '#fbbf24' : '#34d399');
-    document.getElementById('phHomeNewsResult').textContent = `NEWS2 Score: ${score} · ${risk}`;
-  }
-  document.getElementById('phHomeDrugSelect').addEventListener('change', updDrug);
-  document.getElementById('phHomePairSelect').addEventListener('change', updPair);
-  document.getElementById('phHomeSpo2').addEventListener('input', updNews);
-  document.getElementById('phHomeHr').addEventListener('input', updNews);
-  updDrug(); updPair(); updNews();
-})();
-</script>
-
-<section class="ai-strip">
-  <span class="ai-strip-label"><i class="fas fa-bolt"></i> Powered by a production-grade AI stack</span>
-  <div class="ai-marquee"><div class="marquee-track ai-track"><span class="ai-chip"><i class="fas fa-microchip"></i>LangGraph Multi-Agent</span><span class="ai-chip"><i class="fas fa-microchip"></i>Groq LLaMA 3.3 70B</span><span class="ai-chip"><i class="fas fa-microchip"></i>ChromaDB RAG</span><span class="ai-chip"><i class="fas fa-microchip"></i>MiniLM Embeddings</span><span class="ai-chip"><i class="fas fa-microchip"></i>FastAPI</span><span class="ai-chip"><i class="fas fa-microchip"></i>OCR + Vision</span><span class="ai-chip"><i class="fas fa-microchip"></i>ML Forecasting</span><span class="ai-chip"><i class="fas fa-microchip"></i>LangGraph Multi-Agent</span><span class="ai-chip"><i class="fas fa-microchip"></i>Groq LLaMA 3.3 70B</span><span class="ai-chip"><i class="fas fa-microchip"></i>ChromaDB RAG</span><span class="ai-chip"><i class="fas fa-microchip"></i>MiniLM Embeddings</span><span class="ai-chip"><i class="fas fa-microchip"></i>FastAPI</span><span class="ai-chip"><i class="fas fa-microchip"></i>OCR + Vision</span><span class="ai-chip"><i class="fas fa-microchip"></i>ML Forecasting</span></div></div>
-</section>
-
-<section class="trust-strip">
-  <div class="trust-item"><i class="fas fa-lock"></i> Your API keys stay in your browser — never sent to our servers</div>
-  <div class="trust-item"><i class="fas fa-headset"></i> Real support at care@decodeforest.in</div>
-  <div class="trust-item"><i class="fas fa-seedling"></i> Part of the Sevenseed AI venture portfolio</div>
-  <button class="trust-item trust-print" id="printBtn" type="button"><i class="fas fa-file-arrow-down"></i> Download overview</button>
-</section>
-
-<section class="section about" id="about">
-  <div class="about-grid">
-    <div class="about-copy reveal">
-      <div class="eyebrow">Est. 2026 · AI-Powered Pharmacy & Healthcare</div>
-      <h2 class="sec-title left">Healthcare made smarter with AI.</h2>
-      <p>Decode Forest Pharmacy blends genuine medicines with intelligent software. AI reads your prescription, checks for harmful drug interactions, and suggests affordable alternatives — so every order is safer and easier.</p><p>With an AI health assistant, refill prediction, and route-optimised delivery, staying healthy has never been more convenient. Every product is 100% genuine and sourced from licensed distributors.</p>
-    </div>
-    <aside class="about-card glow reveal">
-      <div class="about-card-ic"><i class="fas fa-mortar-pestle"></i></div>
-      <h3>Why Decode Forest?</h3>
-      <ul class="hl-list">
-          <li><i class="fas fa-check"></i>AI reads & verifies prescriptions</li>
-          <li><i class="fas fa-check"></i>Automatic drug-interaction safety</li>
-          <li><i class="fas fa-check"></i>Smart affordable substitutes</li>
-          <li><i class="fas fa-check"></i>Route-optimised fast delivery</li>
-      </ul>
-    </aside>
-  </div>
-</section>
-
-<section class="section" id="services">
-  <div class="eyebrow center">AI CAPABILITIES</div>
-  <h2 class="sec-title">Intelligent tools for your health</h2>
-  <div class="svc-grid">
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic p"><i class="fas fa-file-prescription"></i></div><h4>AI Prescription Reader</h4><p>Computer vision and OCR read handwritten prescriptions and extract medicines instantly.</p><span class="svc-tag"><i class="fas fa-bolt"></i>OCR + Vision</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic s"><i class="fas fa-triangle-exclamation"></i></div><h4>Drug Interaction Checker</h4><p>An AI safety layer flags potentially harmful drug interactions before dispatch.</p><span class="svc-tag"><i class="fas fa-bolt"></i>LLM Safety</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic p"><i class="fas fa-pills"></i></div><h4>Smart Substitutes</h4><p>ML recommends genuine, affordable generic alternatives that save you more.</p><span class="svc-tag"><i class="fas fa-bolt"></i>Recommender</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic s"><i class="fas fa-robot"></i></div><h4>AI Health Assistant</h4><p>A 24/7 LLM assistant answers your medicine and wellness questions.</p><span class="svc-tag"><i class="fas fa-bolt"></i>Groq LLaMA 3.3</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic p"><i class="fas fa-calendar-check"></i></div><h4>Refill Prediction</h4><p>AI predicts when you'll run out and reminds you to reorder in time.</p><span class="svc-tag"><i class="fas fa-bolt"></i>ML Forecasting</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic s"><i class="fas fa-truck-fast"></i></div><h4>Smart Delivery Routing</h4><p>Route-optimisation AI ensures the fastest possible doorstep delivery.</p><span class="svc-tag"><i class="fas fa-bolt"></i>Optimisation</span></article>
-  </div>
-</section>
-
-
-<section class="section sandbox-sec" id="sandbox">
-  <div class="eyebrow center">AI PLAYGROUND</div>
-  <h2 class="sec-title">Try the AI Live</h2>
-  <p class="sandbox-subtitle center">Scan medicine lists for dangerous chemical interactions. Type in two drugs to run our LLM safety protocols.</p>
-  
-  <div class="sandbox-container reveal">
-    <div class="sandbox-card glow">
-      <div class="sandbox-card-header">
-        <div class="sandbox-dot red"></div>
-        <div class="sandbox-dot yellow"></div>
-        <div class="sandbox-dot green"></div>
-        <span class="sandbox-card-title">AI Drug Interaction Checker</span>
-      </div>
-      <div class="sandbox-card-body">
-        <form class="sandbox-form" id="sandboxForm" data-endpoint="/pharmacy/api/interactions">
-          
-        <div class="sandbox-field">
-          <label for="sb-drug1">Primary Medicine (Drug 1)</label>
-          <input type="text" id="sb-drug1" placeholder="e.g. Aspirin" required>
+        <span class="eyebrow"><i class="fas fa-hand-holding-medical" aria-hidden="true"></i> Free for everyone</span>
+        <h1>Free health help, <em>when you need it</em></h1>
+        <p class="lead">Find a hospital, clinic or pharmacy near you, never miss a dose, check symptoms and medicine interactions, and save money with Jan Aushadhi generics. No cost, no ads.</p>
+        <div class="b-cta">
+          <a class="btn btn-primary btn-lg" href="/pharmacy/near-me.html"><i class="fas fa-location-dot" aria-hidden="true"></i> Find care near me</a>
+          <a class="btn btn-lg" href="/pharmacy/medicine-reminders.html"><i class="fas fa-bell" aria-hidden="true"></i> Set medicine reminders</a>
         </div>
-        <div class="sandbox-field">
-          <label for="sb-drug2">Secondary Medicine (Drug 2)</label>
-          <input type="text" id="sb-drug2" placeholder="e.g. Warfarin" required>
+        <div class="b-proof">
+          <span><i class="fas fa-map-location-dot" aria-hidden="true"></i> Works anywhere in India</span>
+          <span><i class="fas fa-bell" aria-hidden="true"></i> Reminders even with the page closed</span>
+          <span><i class="fas fa-user-doctor" aria-hidden="true"></i> Not a replacement for your doctor</span>
         </div>
-        
-          <button type="submit" class="btn btn-primary lg" id="sandboxBtn">
-            <i class="fas fa-play"></i> Run AI Model
-          </button>
-        </form>
-        <div class="sandbox-result">
-          <div class="sandbox-result-header">
-            <span>Terminal Output</span>
-            <button class="sandbox-copy-btn" id="sandboxCopy" type="button" aria-label="Copy output">
-              <i class="far fa-copy"></i>
-            </button>
-          </div>
-          <div class="sandbox-pre-wrap">
-            <pre class="sandbox-pre" id="sandboxOutput">// Output will be displayed here after you execute the model...</pre>
-          </div>
+      </div>
+      <div class="preview" aria-label="Example of medicine reminders">
+        <div class="preview-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span style="margin-left:8px">Example · today's doses</span></div>
+        <div class="preview-body">
+          <div class="p-row"><span class="ic" style="background:#059669"><i class="fas fa-pills" aria-hidden="true"></i></span><div><b>8:00 am · Metformin</b><small>500 mg after breakfast</small></div><span class="tag tag-good">Taken</span></div>
+          <div class="p-row"><span class="ic" style="background:#f59e0b"><i class="fas fa-bell" aria-hidden="true"></i></span><div><b>2:00 pm · Vitamin D</b><small>Reminder sent to your account</small></div><span class="tag tag-warn">Due</span></div>
+          <div class="p-row"><span class="ic" style="background:#0ea5e9"><i class="fas fa-capsules" aria-hidden="true"></i></span><div><b>9:00 pm · Atorvastatin</b><small>10 mg</small></div><span class="tag tag-info">Later</span></div>
+          <div class="p-row"><span class="ic" style="background:#dc2626"><i class="fas fa-hospital" aria-hidden="true"></i></span><div><b>Nearest hospital · 1.2 km</b><small>Call or get directions in one tap</small></div></div>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </header>
 
-<section class="section process" id="process">
-  <div class="eyebrow center">THE PROCESS</div>
-  <h2 class="sec-title">Get your medicines the smart way</h2>
-  <div class="proc-grid">
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">01</div><div class="proc-ic"><i class="fas fa-file-arrow-up"></i></div><h4>Upload Prescription</h4><p>Snap it — AI reads and extracts your medicines in seconds.</p></div>
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">02</div><div class="proc-ic"><i class="fas fa-shield-halved"></i></div><h4>AI Safety Check</h4><p>Our AI verifies interactions and suggests affordable options.</p></div>
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">03</div><div class="proc-ic"><i class="fas fa-box"></i></div><h4>Pack & Dispatch</h4><p>Licensed pharmacists confirm and dispatch your order.</p></div>
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">04</div><div class="proc-ic"><i class="fas fa-house-medical"></i></div><h4>Smart Delivery</h4><p>Route-optimised delivery brings it to your door, fast.</p></div>
-  </div>
-</section>
-
-<section class="impact" id="impact">
-  <div class="impact-inner">
-    <div class="eyebrow center">BY THE NUMBERS</div>
-    <h2 class="sec-title">AI care you can count on</h2>
-    <div class="impact-grid">
-        <div class="metric glow reveal" data-tilt><div class="metric-num count">10000</div><div class="metric-lbl">Products</div><div class="metric-sub">Medicines & wellness</div></div>
-        <div class="metric glow reveal" data-tilt><div class="metric-num count">100%</div><div class="metric-lbl">AI-Verified</div><div class="metric-sub">Every order checked</div></div>
-        <div class="metric glow reveal" data-tilt><div class="metric-num count">60min</div><div class="metric-lbl">Delivery</div><div class="metric-sub">Minutes, route-optimised</div></div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="testimonials">
-  <div class="eyebrow center">WHAT PEOPLE SAY</div>
-  <h2 class="sec-title">Trusted by the people we serve</h2>
-  <div class="tcarousel">
-    <button class="tnav tprev" id="tPrev" type="button" aria-label="Previous reviews"><i class="fas fa-chevron-left"></i></button>
-    <div class="tgrid" id="tTrack">
-        <figure class="tcard glow reveal"><div class="tstars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><blockquote>&ldquo;The app read my doctor's messy handwriting perfectly — and flagged an interaction my last pharmacy missed.&rdquo;</blockquote><figcaption><span class="tavatar">RC</span><span class="tmeta"><strong>Regular Customer</strong><small>Ahmedabad</small></span></figcaption></figure>
-        <figure class="tcard glow reveal"><div class="tstars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><blockquote>&ldquo;AI suggested a generic that cut my monthly bill in half.&rdquo;</blockquote><figcaption><span class="tavatar">C</span><span class="tmeta"><strong>Customer</strong><small>Maninagar</small></span></figcaption></figure>
-        <figure class="tcard glow reveal"><div class="tstars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><blockquote>&ldquo;Quick, genuine, and genuinely smart. Exactly what a pharmacy should be.&rdquo;</blockquote><figcaption><span class="tavatar">C</span><span class="tmeta"><strong>Customer</strong><small>Satellite</small></span></figcaption></figure>
-    </div>
-    <button class="tnav tnext" id="tNext" type="button" aria-label="Next reviews"><i class="fas fa-chevron-right"></i></button>
-  </div>
-  <div class="tdots" id="tDots" aria-hidden="true"></div>
-</section>
-
-<section class="section faq-sec" id="faq">
-  <div class="eyebrow center">FAQ</div>
-  <h2 class="sec-title">Questions, answered</h2>
-  <div class="faq-list">
-        <details class="faq reveal"><summary>How does the AI read my prescription?<i class="fas fa-plus"></i></summary><div class="faq-a">Computer vision and OCR extract the medicines from a photo, then our AI verifies them before a licensed pharmacist confirms the order.</div></details>
-        <details class="faq reveal"><summary>Is the drug-interaction check reliable?<i class="fas fa-plus"></i></summary><div class="faq-a">Our AI safety layer flags potential interactions for review, and a licensed pharmacist always confirms before dispatch.</div></details>
-        <details class="faq reveal"><summary>Are your medicines genuine?<i class="fas fa-plus"></i></summary><div class="faq-a">Yes — every product is 100% authentic and sourced only from licensed distributors.</div></details>
-        <details class="faq reveal"><summary>How fast is delivery?<i class="fas fa-plus"></i></summary><div class="faq-a">Route-optimisation AI enables in-city delivery within 60 minutes to a few hours.</div></details>
-  </div>
-</section>
-
-<section class="section enterprise-sec" id="enterprise">
-  <div class="ent-card reveal glow" data-tilt>
-    <div class="ent-copy">
-      <div class="eyebrow"><i class="fas fa-building"></i> FOR TEAMS &amp; ENTERPRISE</div>
-      <h2 class="sec-title left">Built for institutions, not just individuals</h2>
-      <p>Decode Forest works with teams, institutions, and government partners who need more than the self-serve experience — a dedicated point of contact, custom rollout, and terms that fit multi-site or multi-year arrangements.</p>
-      <ul class="ent-list">
-        <li><i class="fas fa-user-tie"></i> A dedicated account contact, not a ticket queue</li>
-        <li><i class="fas fa-gears"></i> Custom integration &amp; rollout for your existing workflows</li>
-        <li><i class="fas fa-layer-group"></i> Volume, multi-site &amp; multi-year arrangements</li>
-        <li><i class="fas fa-bolt"></i> Priority response and hands-on onboarding</li>
-      </ul>
-      <a class="btn btn-primary lg" href="#contact" id="enterpriseCta"><i class="fas fa-handshake"></i> Talk to our enterprise team</a>
-    </div>
-  </div>
-</section>
-
-<section class="cta" id="contact">
-  <div class="cta-glow"></div>
-  <div class="cta-content reveal">
-    <div class="cta-badge"><i class="fas fa-microchip"></i> Est. 2026 · AI-Powered Pharmacy & Healthcare</div>
-    <h2>Your health, made smarter.</h2>
-    <p>Order genuine medicines with AI safety checks and fast, intelligent delivery. Smarter, safer healthcare — that's the Decode Forest promise.</p>
-    <div class="cta-actions">
-      <a class="btn btn-primary lg" href="mailto:care@decodeforest.in"><i class="fas fa-paper-plane"></i> Order Now</a>
-      <a class="btn btn-ghost lg" href="tel:+918490861586"><i class="fas fa-phone"></i> +91 84908 61586</a>
-    </div>
-    <form class="contact-form" id="contactForm" data-email="care@decodeforest.in" data-company="Decode Forest Pharmacy">
-      <select id="cf-type">
-        <option value="">I'm reaching out about…</option>
-        <option value="Individual">Individual enquiry</option>
-        <option value="Business">Business enquiry</option>
-        <option value="Enterprise / Government">Enterprise / Government partnership</option>
-        <option value="Media / Press">Media / Press</option>
-      </select>
-      <div class="cf-row">
-        <input type="text" id="cf-name" placeholder="Your name" autocomplete="name" required>
-        <input type="email" id="cf-email" placeholder="Your email" autocomplete="email" required>
+  <section class="b-section" style="padding:0 0 56px">
+    <div class="wrap">
+      <div class="sos" aria-label="Emergency numbers">
+        <a href="tel:108"><b>108</b><span>Ambulance</span></a>
+        <a href="tel:112"><b>112</b><span>All emergencies</span></a>
+        <a href="tel:104"><b style="color:var(--accent-2)">104</b><span>Health helpline</span></a>
+        <a href="tel:14416"><b style="color:var(--accent)">14416</b><span>Tele-MANAS mental health</span></a>
       </div>
-      <div class="cf-row">
-        <input type="text" id="cf-org" placeholder="Company / organisation (optional)" autocomplete="organization">
-        <select id="cf-size">
-          <option value="">Team size (optional)</option>
-          <option value="Just me">Just me</option>
-          <option value="2-10">2–10</option>
-          <option value="11-50">11–50</option>
-          <option value="51-200">51–200</option>
-          <option value="200+">200+ (enterprise)</option>
-        </select>
-      </div>
-      <input type="text" id="cf-subject" placeholder="Subject">
-      <textarea id="cf-msg" rows="4" placeholder="How can we help you?" required></textarea>
-      <button type="submit" class="btn btn-primary lg"><i class="fas fa-paper-plane"></i> Send message</button>
-      <p class="cf-note" id="cf-note" role="status"></p>
-    </form>
-    <div class="cta-contact">
-      <span><i class="fas fa-envelope"></i> care@decodeforest.in</span>
-      <span><i class="fas fa-location-dot"></i> Ahmedabad, Gujarat, India</span>
     </div>
-  </div>
-</section>
+  </section>
 
+  <section class="b-section alt" id="tools">
+    <div class="wrap">
+      <div class="b-head center">
+        <span class="kicker">Health tools</span>
+        <h2>Understand your health and your medicines</h2>
+        <p>Free tools that explain things clearly. They help you prepare for a doctor's visit; they don't replace one.</p>
+      </div>
+      <div class="grid g3">
+        <a class="card" href="/pharmacy/near-me.html"><span class="ic"><i class="fas fa-location-dot" aria-hidden="true"></i></span><h3>Care near me</h3><p>Hospitals, clinics, pharmacies and blood banks near you, with phone numbers and directions.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="card" href="/pharmacy/medicine-reminders.html"><span class="ic"><i class="fas fa-bell" aria-hidden="true"></i></span><h3>Medicine reminders</h3><p>A reminder at every dose, even with the page closed, and a record of doses taken.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="card" href="/pharmacy/symptom-checker.html"><span class="ic"><i class="fas fa-stethoscope" aria-hidden="true"></i></span><h3>Symptom checker</h3><p>Describe how you feel and learn whether to rest at home, see a doctor or get emergency care.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="card" href="/pharmacy/interaction-checker.html"><span class="ic"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i></span><h3>Medicine interaction check</h3><p>See if your medicines, foods or alcohol shouldn't be taken together.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="card" href="/pharmacy/generic-finder.html"><span class="ic"><i class="fas fa-indian-rupee-sign" aria-hidden="true"></i></span><h3>Cheaper generics</h3><p>Find the Jan Aushadhi generic with the same salt as a branded medicine.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="card" href="/pharmacy/prescription-ocr.html"><span class="ic"><i class="fas fa-file-prescription" aria-hidden="true"></i></span><h3>Prescription reader</h3><p>Turn a prescription into a clear list of medicines and a daily schedule.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="card" href="/pharmacy/lab-decoder.html"><span class="ic"><i class="fas fa-vial" aria-hidden="true"></i></span><h3>Lab report decoder</h3><p>Understand common results like HbA1c, cholesterol, thyroid and haemoglobin.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="card" href="/pharmacy/bmi-health.html"><span class="ic"><i class="fas fa-weight-scale" aria-hidden="true"></i></span><h3>BMI &amp; calories</h3><p>BMI with Indian cut-offs, daily calories, ideal weight and water intake.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="card" href="/pharmacy/pregnancy-lactation-safety.html"><span class="ic"><i class="fas fa-person-pregnant" aria-hidden="true"></i></span><h3>Pregnancy &amp; breastfeeding safety</h3><p>Check what's known about a medicine's safety during pregnancy and breastfeeding.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="b-section" id="schemes">
+    <div class="wrap">
+      <div class="b-head">
+        <span class="kicker">Free government schemes</span>
+        <h2>Treatment and medicines you may get free</h2>
+        <p>Check eligibility on the official websites. Sevenseed isn't affiliated with these schemes.</p>
+      </div>
+      <div class="grid g3">
+        <a class="card" href="https://beneficiary.nha.gov.in/" target="_blank" rel="noopener"><span class="ic"><i class="fas fa-id-card" aria-hidden="true"></i></span><h3>Ayushman Bharat PM-JAY</h3><p>Cashless hospital treatment up to ₹5 lakh per family per year for eligible families.</p><span class="more">Check eligibility <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></span></a>
+        <a class="card" href="https://janaushadhi.gov.in/" target="_blank" rel="noopener"><span class="ic"><i class="fas fa-prescription-bottle-medical" aria-hidden="true"></i></span><h3>PM Jan Aushadhi</h3><p>Quality generic medicines at much lower prices from Jan Aushadhi Kendras.</p><span class="more">Official website <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></span></a>
+        <a class="card" href="https://esanjeevani.mohfw.gov.in/" target="_blank" rel="noopener"><span class="ic"><i class="fas fa-video" aria-hidden="true"></i></span><h3>eSanjeevani</h3><p>Free online consultation with government doctors from your phone.</p><span class="more">Consult free <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="b-section alt" id="faq">
+    <div class="wrap" style="max-width:820px">
+      <div class="b-head center"><span class="kicker">Questions</span><h2>Frequently asked</h2></div>
+      <div class="faq">
+        <details><summary>Is this a replacement for a doctor?</summary><p>No. These tools help you understand and prepare. For diagnosis and treatment, see a doctor. In an emergency, call 108.</p></details>
+        <details><summary>How do medicine reminders reach me?</summary><p>Sign in with your free Sevenseed account and add your medicines. At each dose time you get a notification in your account, and an email when email is switched on.</p></details>
+        <details><summary>Where does “Care near me” get its places?</summary><p>From OpenStreetMap, a public map built by volunteers. Coverage is good in cities but details can be missing or out of date, so call ahead before you travel.</p></details>
+        <details><summary>Is my health information private?</summary><p>Your reminders and records are visible only to your own account. Your location is used only in your browser to search the map.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="b-section">
+    <div class="wrap">
+      <div class="band">
+        <div><h2>Health help, free for everyone</h2><p>Start with the nearest care, or set up your medicine reminders in a minute.</p></div>
+        <a class="btn btn-lg" href="/pharmacy/near-me.html"><i class="fas fa-location-dot" aria-hidden="true"></i> Find care near me</a>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer class="foot">
-  <div class="foot-grid">
-    <div class="foot-brand">
-      <a class="logo" href="#top">
-        <span class="logo-icon"><i class="fas fa-mortar-pestle"></i></span>
-        <span class="logo-text">Decode Forest <span class="logo-accent">Pharmacy</span></span>
-      </a>
-      <p>A modern pharmacy where AI reads prescriptions, checks drug interactions, and recommends affordable alternatives — with intelligent, on-time doorstep delivery you can trust.</p>
-      <div class="foot-social">
-        <a href="mailto:care@decodeforest.in" aria-label="Email"><i class="fas fa-envelope"></i></a>
-      </div>
+<footer class="b-foot">
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="b-logo" href="/pharmacy/"><span class="mark"><i class="fas fa-heart-pulse" aria-hidden="true"></i></span>Decode Forest</a>
+        <p style="margin-top:12px;max-width:300px">Free health help from the Sevenseed family. Information only, not medical advice.</p></div>
+      <div><h4>Get help</h4><ul><li><a href="/pharmacy/near-me.html">Care near me</a></li><li><a href="/pharmacy/medicine-reminders.html">Medicine reminders</a></li><li><a href="/pharmacy/symptom-checker.html">Symptom checker</a></li></ul></div>
+      <div><h4>Medicines</h4><ul><li><a href="/pharmacy/interaction-checker.html">Interaction check</a></li><li><a href="/pharmacy/generic-finder.html">Cheaper generics</a></li><li><a href="/pharmacy/prescription-ocr.html">Prescription reader</a></li></ul></div>
+      <div><h4>Sevenseed</h4><ul><li><a href="/">All ventures</a></li><li><a href="/account/">Your account</a></li><li><a href="/workstations.html">All tools</a></li></ul></div>
     </div>
-    <div class="foot-col">
-      <h5>Explore</h5>
-      <ul>
-        <li><a href="#about">About</a></li>
-        <li><a href="#services">AI Tools</a></li>
-        <li><a href="#process">Process</a></li>
-        <li><a href="#faq">FAQ</a></li>
-        <li><a href="#enterprise">Enterprise</a></li>
-        <li><a href="#contact">Contact</a></li>
-        <li><button type="button" id="shortcutsBtn">Keyboard shortcuts</button></li>
-      </ul>
-    </div>
-    <div class="foot-col">
-      <h5>The AI Group</h5>
-      <ul>
-          <li><a href="../comonk/index.html">Comonk Technology</a></li>
-          <li><a href="../sevenseed/index.html">Sevenseed</a></li>
-          <li><a href="../sevenforce/index.html">Sevenforce</a></li>
-          <li><a href="../avpu/index.html">Alpaben Vipulbhai Patel University</a></li>
-          <li><span class="foot-current">Decode Forest Pharmacy</span></li>
-          <li><a href="../breakdown-factor/index.html">Breakdown Factor Construction</a></li>
-          <li><a href="../avp-charitable-trust/index.html">AVP Charitable Trust</a></li>
-          <li><a href="../avp-emart/index.html">AVP Emart</a></li>
-          <li><a href="../rakshak-ai/index.html">Rakshak AI Safety</a></li>
-      </ul>
-    </div>
-    <div class="foot-col">
-      <h5>Get in touch</h5>
-      <ul class="foot-contact">
-        <li><i class="fas fa-envelope"></i> care@decodeforest.in</li>
-        <li><i class="fas fa-phone"></i> +91 84908 61586</li>
-        <li><i class="fas fa-location-dot"></i> Ahmedabad, Gujarat, India</li>
-      </ul>
-    </div>
-  </div>
-  <div class="foot-bottom">
-    <span>© <span data-year></span> Decode Forest Pharmacy. All rights reserved.</span>
-    <span class="foot-venture"><i class="fas fa-seedling"></i> A Sevenseed AI venture</span>
+    <div class="legal"><span>© 2026 Sevenseed</span><span>Emergency: <a href="tel:108">108</a> · <a href="tel:112">112</a></span></div>
   </div>
 </footer>
 
-<div class="toast-stack" id="toastStack" aria-live="polite"></div>
-
-<div class="fab-stack">
-  <button class="fab" id="backToTop" type="button" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
-  <button class="fab fab-chat" id="chatToggle" type="button" aria-label="Open AI assistant"><i class="fas fa-comment-dots"></i></button>
-</div>
-
-<div class="chat-panel" id="chatPanel" aria-hidden="true">
-  <div class="chat-head">
-    <span><i class="fas fa-mortar-pestle"></i> Decode Forest AI Assistant</span>
-    <button class="chat-close" id="chatClose" type="button" aria-label="Close assistant"><i class="fas fa-xmark"></i></button>
-  </div>
-  <div class="chat-body" id="chatBody">
-    <div class="chat-msg bot">Hi, I'm the Decode Forest AI Assistant — ask me about our services, how it works, or how to get in touch.</div>
-  </div>
-  <div class="chat-keybar" id="chatKeybar">
-    <span>Add a free Gemini API key for open-ended AI answers</span>
-    <input type="password" id="chatKeyInput" placeholder="Gemini API key" autocomplete="off">
-    <button type="button" id="chatKeySave" class="btn btn-ghost">Save</button>
-  </div>
-  <form class="chat-input-row" id="chatForm">
-    <input type="text" id="chatInput" placeholder="Ask a question…" autocomplete="off">
-    <button type="submit" class="btn btn-primary" aria-label="Send message"><i class="fas fa-paper-plane"></i></button>
-  </form>
-</div>
-
 <dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
-
-<div class="cmdk-overlay" id="shortcutsModal" aria-hidden="true">
-  <div class="cmdk-panel shortcuts-panel">
-    <div class="shortcuts-head">Keyboard shortcuts</div>
-    <div class="shortcuts-list">
-      <div class="shortcuts-row"><span>Open search / command palette</span><span><kbd>Ctrl</kbd>+<kbd>K</kbd></span></div>
-      <div class="shortcuts-row"><span>Toggle light / dark theme</span><span>click the sun/moon icon</span></div>
-      <div class="shortcuts-row"><span>Open this list</span><span><kbd>?</kbd></span></div>
-      <div class="shortcuts-row"><span>Close any dialog</span><span><kbd>esc</kbd></span></div>
-    </div>
-  </div>
-</div>
-
-<script id="ssData" type="application/json">{"site": "Decode Forest Pharmacy", "sector": "AI-Powered Pharmacy & Healthcare", "summary": "A modern pharmacy where AI reads prescriptions, checks drug interactions, and recommends affordable alternatives — with intelligent, on-time doorstep delivery you can trust.", "about": "Decode Forest Pharmacy blends genuine medicines with intelligent software. AI reads your prescription, checks for harmful drug interactions, and suggests affordable alternatives — so every order is safer and easier. With an AI health assistant, refill prediction, and route-optimised delivery, staying healthy has never been more convenient. Every product is 100% genuine and sourced from licensed distributors.", "highlights": ["AI reads & verifies prescriptions", "Automatic drug-interaction safety", "Smart affordable substitutes", "Route-optimised fast delivery"], "services": [{"name": "AI Prescription Reader", "desc": "Computer vision and OCR read handwritten prescriptions and extract medicines instantly."}, {"name": "Drug Interaction Checker", "desc": "An AI safety layer flags potentially harmful drug interactions before dispatch."}, {"name": "Smart Substitutes", "desc": "ML recommends genuine, affordable generic alternatives that save you more."}, {"name": "AI Health Assistant", "desc": "A 24/7 LLM assistant answers your medicine and wellness questions."}, {"name": "Refill Prediction", "desc": "AI predicts when you'll run out and reminds you to reorder in time."}, {"name": "Smart Delivery Routing", "desc": "Route-optimisation AI ensures the fastest possible doorstep delivery."}], "faqs": [{"q": "How does the AI read my prescription?", "a": "Computer vision and OCR extract the medicines from a photo, then our AI verifies them before a licensed pharmacist confirms the order."}, {"q": "Is the drug-interaction check reliable?", "a": "Our AI safety layer flags potential interactions for review, and a licensed pharmacist always confirms before dispatch."}, {"q": "Are your medicines genuine?", "a": "Yes — every product is 100% authentic and sourced only from licensed distributors."}, {"q": "How fast is delivery?", "a": "Route-optimisation AI enables in-city delivery within 60 minutes to a few hours."}], "contact": {"email": "care@decodeforest.in", "phone": "+91 84908 61586", "location": "Ahmedabad, Gujarat, India"}, "sections": [{"label": "About", "hash": "#about"}, {"label": "AI Tools", "hash": "#services"}, {"label": "Live Demo", "hash": "#sandbox"}, {"label": "Process", "hash": "#process"}, {"label": "Impact", "hash": "#impact"}, {"label": "Reviews", "hash": "#testimonials"}, {"label": "FAQ", "hash": "#faq"}, {"label": "Enterprise", "hash": "#enterprise"}, {"label": "Contact", "hash": "#contact"}], "ventures": [{"label": "Comonk Technology", "href": "/comonk-ai/"}, {"label": "Sevenseed", "href": "/"}, {"label": "Sevenforce", "href": "/sevenforce/"}, {"label": "Alpaben Vipulbhai Patel University", "href": "/avpu/"}, {"label": "Breakdown Factor Construction", "href": "/breakdown/"}, {"label": "AVP Charitable Trust", "href": "/trust/"}, {"label": "AVP Emart", "href": "/avp-emart/"}, {"label": "Rakshak AI Safety", "href": "/rakshak-ai/"}]}</script>
-<script src="app.js"></script>
 <script src="/tool-finder.js" defer></script>
+<script src="/brand.js" defer></script>
 </body>
 </html>
