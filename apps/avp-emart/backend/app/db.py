@@ -16,6 +16,11 @@ _available = True
 
 
 def _conn() -> sqlite3.Connection:
+    try:  # Postgres when the hub provides DATABASE_URL, else SQLite
+        from sevenseed_common import store
+        return store.connect("emart", config.DB_PATH)
+    except ImportError:
+        pass
     conn = sqlite3.connect(config.DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn

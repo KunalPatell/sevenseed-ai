@@ -3,7 +3,7 @@
 from __future__ import annotations
 import os, json, datetime, hashlib, hmac, secrets, sqlite3, html as _html
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
-from fastapi import APIRouter, Depends, HTTPException, Header
+from fastapi import APIRouter, Depends, HTTPException, Header, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, JSONResponse
 from pydantic import BaseModel
 
@@ -73,7 +73,32 @@ _SER = URLSafeTimedSerializer(os.environ.get("AUTH_SECRET", "emart-dev-secret"),
 _MAXAGE = 60 * 60 * 24 * 30
 
 def _c():
-    c = sqlite3.connect(DB_PATH); c.row_factory = sqlite3.Row; return c
+    # Postgres when the hub provides DATABASE_URL (survives redeploys), else SQLite.
+    try:
+        from sevenseed_common import store
+        return store.connect("emart", DB_PATH)
+    except ImportError:
+        c = sqlite3.connect(DB_PATH); c.row_factory = sqlite3.Row; return c
+
+
+def _account_user(request) -> dict | None:
+    """The local user for a signed-in Sevenseed account (created on first visit)."""
+    try:
+        from sevenseed_common import identity
+        ss = identity.current_user(request)
+    except Exception:
+        ss = None
+    if not ss or not ss.get("email"):
+        return None
+    email = ss["email"].strip().lower()
+    with _c() as c:
+        r = c.execute("SELECT id,name,email FROM users WHERE email=?", (email,)).fetchone()
+        if not r:
+            h, salt = _hash(secrets.token_urlsafe(24))
+            c.execute("INSERT INTO users (created_at,name,email,pw_hash,pw_salt) VALUES (?,?,?,?,?)",
+                      (datetime.datetime.utcnow().isoformat(), ss.get("name") or "Member", email, h, salt))
+            r = c.execute("SELECT id,name,email FROM users WHERE email=?", (email,)).fetchone()
+    return dict(r) if r else None
 
 def _init():
     try:
@@ -187,7 +212,7 @@ section div{{background:#f6f7fb;border-radius:10px;padding:14px 16px}}
 # ── Router ────────────────────────────────────────────────────────────────────
 router = APIRouter()
 
-def require_user(authorization: str | None = Header(default=None)):
+def require_user(request: Request, authorization: str | None = Header(default=None)):
     # `str = Header(None)` types the header as a required str with a None
     # default, so FastAPI rejects a missing header with 422 instead of
     # reaching this function and returning 401. The platform's own test
@@ -207,6 +232,8 @@ def require_user(authorization: str | None = Header(default=None)):
     """
     user = _verify(authorization.replace("Bearer ", "").strip() if authorization else None)
     if not user:
+        user = _account_user(request)  # a signed-in Sevenseed account works too
+    if not user:
         raise HTTPException(status_code=401, detail="Sign in to view this data.")
     return user
 
@@ -217,7 +244,7 @@ class LoginReq(BaseModel): email: str; password: str
 class DealReq(BaseModel): category: str = "Electronics"
 class BudgetReq(BaseModel): budget: float; items: list[str] = []
 class ReportReq(BaseModel): title: str; subtitle: str = ""; sections: list[dict] = []
-class ReminderReq(BaseModel): email: str; title: str; remind_at: str = ""
+class ReminderReq(BaseModel): email: str = ""; title: str; remind_at: str = ""
 
 @router.post("/api/auth/signup")
 def signup(r: SignupReq):
@@ -245,14 +272,14 @@ def add_reminder(r: ReminderReq, _user: dict = Depends(require_user)):
     try:
         with _c() as c:
             c.execute("INSERT INTO reminders (created_at,email,title,remind_at) VALUES (?,?,?,?)",
-                      (datetime.datetime.utcnow().isoformat(), r.email, r.title, r.remind_at))
+                      (datetime.datetime.utcnow().isoformat(), _user["email"], r.title, r.remind_at))
     except Exception as e: return {"saved": False, "error": str(e)}
     return {"saved": True}
 @router.get("/api/reminders")
 def list_reminders(email: str = "", _user: dict = Depends(require_user)):
     with _c() as c:
-        q = "SELECT * FROM reminders" + (" WHERE email=?" if email else "") + " ORDER BY id DESC LIMIT 50"
-        return {"reminders": [dict(x) for x in c.execute(q, (email,) if email else ()).fetchall()]}
+        q = "SELECT * FROM reminders WHERE email=? ORDER BY id DESC LIMIT 50"  # caller's own rows only
+        return {"reminders": [dict(x) for x in c.execute(q, (_user["email"],)).fetchall()]}
 
 # ── More AI tools (wave 2) ────────────────────────────────────────────────────
 class ProductQAReq(BaseModel): product: str; question: str
@@ -298,14 +325,14 @@ class NegotiateReq(BaseModel): item: str; quoted_price: float = 0
 def place_order(r: OrderReq, _user: dict = Depends(require_user)):
     with _c() as c:
         oid = c.execute("INSERT INTO orders (created_at,email,item,platform,price,status) VALUES (?,?,?,?,?,?)",
-                        (datetime.datetime.utcnow().isoformat(), r.email, r.item, r.platform, r.price, "Placed")).lastrowid
+                        (datetime.datetime.utcnow().isoformat(), _user["email"], r.item, r.platform, r.price, "Placed")).lastrowid
     return {"order_id": oid, "status": "Placed", "flow": _ORDER_FLOW}
 
 @router.get("/api/orders")
 def list_orders(email: str = "", _user: dict = Depends(require_user)):
     with _c() as c:
-        q = "SELECT * FROM orders" + (" WHERE email=?" if email else "") + " ORDER BY id DESC LIMIT 50"
-        return {"orders": [dict(x) for x in c.execute(q, (email,) if email else ()).fetchall()]}
+        q = "SELECT * FROM orders WHERE email=? ORDER BY id DESC LIMIT 50"  # caller's own rows only
+        return {"orders": [dict(x) for x in c.execute(q, (_user["email"],)).fetchall()]}
 
 @router.post("/api/tools/gift-finder")
 def gift_finder(r: GiftReq):
@@ -340,20 +367,20 @@ _init4()
 def _tier(p):
     return "Platinum" if p >= 5000 else "Gold" if p >= 2000 else "Silver" if p >= 500 else "Bronze"
 
-class LoyaltyReq(BaseModel): email: str; points: int = 0
-class SubReq(BaseModel): email: str; item: str; frequency: str = "monthly"
+class LoyaltyReq(BaseModel): email: str = ""; points: int = 0
+class SubReq(BaseModel): email: str = ""; item: str; frequency: str = "monthly"
 class CouponReq(BaseModel): cart_value: float = 0
 
 @router.post("/api/loyalty")
 def add_points(r: LoyaltyReq, _user: dict = Depends(require_user)):
     with _c() as c:
-        c.execute("INSERT INTO loyalty (created_at,email,points) VALUES (?,?,?)", (datetime.datetime.utcnow().isoformat(), r.email, r.points))
+        c.execute("INSERT INTO loyalty (created_at,email,points) VALUES (?,?,?)", (datetime.datetime.utcnow().isoformat(), _user["email"], r.points))
     return {"saved": True}
 
 @router.get("/api/loyalty")
 def loyalty_balance(email: str, _user: dict = Depends(require_user)):
     with _c() as c:
-        total = c.execute("SELECT COALESCE(SUM(points),0) FROM loyalty WHERE email=?", (email,)).fetchone()[0]
+        total = c.execute("SELECT COALESCE(SUM(points),0) FROM loyalty WHERE email=?", (_user["email"],)).fetchone()[0]
     return {"email": email, "points": total, "tier": _tier(total),
             "next_tier_at": {"Bronze": 500, "Silver": 2000, "Gold": 5000, "Platinum": None}[_tier(total)]}
 
@@ -361,14 +388,14 @@ def loyalty_balance(email: str, _user: dict = Depends(require_user)):
 def subscribe(r: SubReq, _user: dict = Depends(require_user)):
     with _c() as c:
         sid = c.execute("INSERT INTO subscriptions (created_at,email,item,frequency) VALUES (?,?,?,?)",
-                        (datetime.datetime.utcnow().isoformat(), r.email, r.item, r.frequency)).lastrowid
+                        (datetime.datetime.utcnow().isoformat(), _user["email"], r.item, r.frequency)).lastrowid
     return {"subscription_id": sid, "item": r.item, "frequency": r.frequency}
 
 @router.get("/api/subscriptions")
 def list_subs(email: str = "", _user: dict = Depends(require_user)):
     with _c() as c:
-        q = "SELECT * FROM subscriptions" + (" WHERE email=?" if email else "") + " ORDER BY id DESC LIMIT 50"
-        return {"subscriptions": [dict(x) for x in c.execute(q, (email,) if email else ()).fetchall()]}
+        q = "SELECT * FROM subscriptions WHERE email=? ORDER BY id DESC LIMIT 50"  # caller's own rows only
+        return {"subscriptions": [dict(x) for x in c.execute(q, (_user["email"],)).fetchall()]}
 
 @router.post("/api/tools/coupon")
 def coupon(r: CouponReq):
