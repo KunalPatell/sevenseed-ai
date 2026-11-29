@@ -312,3 +312,38 @@ def test_job_calls_must_be_signed(monkeypatch):
     assert jobs.verify_body(body, jobs.sign_body(body))
     assert not jobs.verify_body(body + b" ", jobs.sign_body(body))
     assert not jobs.verify_body(body, None)
+
+
+def _as_named(uid, email, name=""):
+    return {identity.HEADER: identity.sign({"uid": uid, "email": email, "name": name})}
+
+
+def test_team_invite_roles_assignment_notes_and_reports(wa_client):
+    owner = _as_named("o1", "owner@shop.in", "Asha")
+    wid = wa_client.post("/api/whatsapp/workspaces", json={"name": "Shop"}, headers=owner).json()["workspace"]["id"]
+    assert wa_client.post("/api/whatsapp/team", json={"email": "Ravi@Shop.in"}, headers=owner).status_code == 200
+    ravi = _as_named("r1", "ravi@shop.in", "Ravi")
+    mine = wa_client.get("/api/whatsapp/workspaces/mine", headers=ravi).json()["workspaces"]
+    assert [(w["id"], w["role"]) for w in mine] == [(wid, "agent")]          # invite claimed on sign-in
+    assert wa_client.get("/api/whatsapp/workspace", headers=ravi).json()["role"] == "agent"
+    for method, path, body in (("delete", "/api/whatsapp/workspace", None),
+                               ("post", "/api/whatsapp/team", {"email": "x@y.zz"}),
+                               ("put", "/api/whatsapp/workspace/connection", {"access_token": "x"})):
+        r = getattr(wa_client, method)(path, headers=ravi, **({"json": body} if body else {}))
+        assert r.status_code == 403, path
+    wa_client.post("/api/whatsapp/contacts", json={"phone": "919811112222", "name": "Meera"}, headers=ravi)
+    a = wa_client.post("/api/whatsapp/conversations/919811112222/assign", json={"uid": "r1"}, headers=owner).json()
+    assert a["assigned_name"] == "Ravi"
+    assert wa_client.post("/api/whatsapp/conversations/919811112222/assign", json={"uid": "stranger"},
+                          headers=owner).status_code == 400
+    wa_client.post("/api/whatsapp/conversations/919811112222/notes", json={"body": "2 left in stock"}, headers=ravi)
+    thread = wa_client.get("/api/whatsapp/conversations/919811112222", headers=ravi).json()
+    assert [(n["author_name"], n["body"]) for n in thread["notes"]] == [("Ravi", "2 left in stock")]
+    rep = wa_client.get("/api/whatsapp/reports?days=7", headers=owner).json()
+    assert rep["days"] == 7 and len(rep["daily"]) == 7
+    steps = wa_client.get("/api/whatsapp/setup", headers=owner).json()
+    assert any(s["key"] == "team" and s["done"] for s in steps["steps"])
+    # Removing a member revokes access and unassigns their chats.
+    assert wa_client.delete("/api/whatsapp/team/ravi@shop.in", headers=owner).status_code == 200
+    assert wa_client.get("/api/whatsapp/workspace", headers=ravi).status_code == 401
+    assert wa_client.get("/api/whatsapp/conversations/919811112222", headers=owner).json()["contact"]["assigned_uid"] == ""

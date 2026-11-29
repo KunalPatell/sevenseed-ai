@@ -675,9 +675,9 @@ body.js .reveal.in{opacity:1;transform:none}
 
 /* Floating action buttons */
 .fab-stack{position:fixed;right:22px;bottom:22px;z-index:400;display:flex;flex-direction:column;gap:12px;align-items:center}
-.fab{width:50px;height:50px;border-radius:50%;border:1px solid var(--border-hi);background:var(--bg-2);color:var(--text);font-size:17px;cursor:pointer;box-shadow:var(--shadow);display:grid;place-items:center;transition:all var(--t);opacity:0;transform:translateY(10px) scale(.8);pointer-events:none}
-.fab.show{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
-.fab:hover{transform:translateY(-3px) scale(1.05)}
+button.fab{width:50px;height:50px;border-radius:50%;border:1px solid var(--border-hi);background:var(--bg-2);color:var(--text);font-size:17px;cursor:pointer;box-shadow:var(--shadow);display:grid;place-items:center;transition:all var(--t);opacity:0;transform:translateY(10px) scale(.8);pointer-events:none}
+button.fab.show{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+button.fab:hover{transform:translateY(-3px) scale(1.05)}
 .fab-chat{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border-color:transparent;opacity:1;transform:none;pointer-events:auto;box-shadow:0 10px 30px rgba(var(--primary-rgb),.4)}
 .fab-chat:hover{transform:translateY(-3px) scale(1.05)}
 

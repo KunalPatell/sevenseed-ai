@@ -54,6 +54,26 @@
     .step { border:1px solid var(--line); border-radius:12px; padding:12px; margin-top:10px; background:var(--panel2); }
     .step .hd { display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:700; font-size:13px; }
     .empty { color:var(--mut); font-size:13px; padding:20px; text-align:center; }
+    .progress { height:8px; border-radius:99px; background:var(--panel2); border:1px solid var(--line); overflow:hidden; margin:10px 0 4px; }
+    .progress > i { display:block; height:100%; background:var(--acc); border-radius:99px; transition:width .4s; }
+    .check { display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:13px; }
+    .check:last-child { border-bottom:0; }
+    .check .ic { width:22px; height:22px; border-radius:50%; flex:0 0 22px; display:grid; place-items:center; font-size:11px; border:1px solid var(--line); color:var(--mut); }
+    .check.done .ic { background:var(--acc); border-color:var(--acc); color:#fff; }
+    .check.done b { color:var(--mut); text-decoration:line-through; font-weight:600; }
+    .check .hint { color:var(--mut); font-size:12px; margin-top:2px; line-height:1.45; }
+    .bars { display:flex; align-items:flex-end; gap:3px; height:150px; padding:8px 0 0; border-bottom:1px solid var(--line); }
+    .bars .day { flex:1; display:flex; flex-direction:column; justify-content:flex-end; gap:1px; min-width:3px; height:100%; }
+    .bars .day i { display:block; border-radius:3px 3px 0 0; }
+    .bars .day i.in { background:var(--acc2); } .bars .day i.out { background:color-mix(in srgb,var(--acc) 55%,var(--panel2)); }
+    .legend { display:flex; gap:14px; font-size:12px; color:var(--mut); margin-top:8px; }
+    .legend span::before { content:''; display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; background:var(--c); }
+    .hbar { display:grid; grid-template-columns:140px 1fr 48px; gap:10px; align-items:center; font-size:13px; margin:7px 0; }
+    .hbar .t { height:10px; border-radius:99px; background:var(--panel2); overflow:hidden; } .hbar .t i { display:block; height:100%; background:var(--acc); }
+    .notes { margin-top:12px; border-top:1px dashed var(--line); padding-top:10px; }
+    .note-item { background:color-mix(in srgb,var(--warn) 10%,var(--panel2)); border:1px solid color-mix(in srgb,var(--warn) 30%,var(--line)); border-radius:10px; padding:8px 10px; font-size:13px; margin-bottom:6px; white-space:pre-wrap; }
+    .note-item small { display:block; color:var(--mut); font-size:11px; margin-top:3px; }
+    .roleban { background:color-mix(in srgb,var(--acc) 10%,var(--panel)); border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line)); border-radius:12px; padding:10px 14px; font-size:13px; margin-bottom:14px; display:none; }
   </style>
 </head>
 <body>
@@ -81,6 +101,7 @@
   <h1>WhatsApp Workspace</h1>
   <p class="sub">Connect your own WhatsApp Business number and run it from here: a shared inbox, opt-in broadcasts with your approved templates, keyword flows, and a bot that answers only from documents you give it, handing the chat to a person when it can't. There's no platform fee. Meta bills your account directly for messages.</p>
 
+  <div class="roleban" id="roleban"></div>
   <div class="tabs" id="tabs">
     <button data-t="setup" class="on"><i class="fas fa-plug"></i> Setup</button>
     <button data-t="inbox" data-need="1"><i class="fas fa-inbox"></i> Inbox</button>
@@ -88,6 +109,8 @@
     <button data-t="contacts" data-need="1"><i class="fas fa-address-book"></i> Contacts</button>
     <button data-t="flows" data-need="1"><i class="fas fa-diagram-project"></i> Flows</button>
     <button data-t="bot" data-need="1"><i class="fas fa-robot"></i> Knowledge &amp; bot</button>
+    <button data-t="team" data-need="1"><i class="fas fa-user-group"></i> Team</button>
+    <button data-t="reports" data-need="1"><i class="fas fa-chart-column"></i> Reports</button>
     <button data-t="cost"><i class="fas fa-calculator"></i> Cost calculator</button>
     <button data-t="meta-plus"><i class="fas fa-layer-group"></i> Interactive &amp; Flows JSON</button>
   </div>
@@ -119,6 +142,12 @@
         <div class="g3" style="margin-top:14px" id="stats"></div>
       </div>
 
+      <div class="card" id="ck-card">
+        <div class="row" style="margin:0;justify-content:space-between"><h3><i class="fas fa-list-check" style="color:var(--acc)"></i> Getting started</h3><span class="note" id="ck-progress"></span></div>
+        <div class="progress"><i id="ck-bar" style="width:0"></i></div>
+        <div id="ck-list"></div>
+      </div>
+
       <div class="g2">
         <div class="card">
           <h3>2 · Connect WhatsApp</h3>
@@ -142,12 +171,50 @@
     </div>
   </section>
 
+  <!-- TEAM -->
+  <section class="pane" id="p-team">
+    <div class="g2">
+      <div class="card">
+        <h3>Your team</h3>
+        <p class="h">Teammates answer chats from their own Sevenseed account. They can use the inbox, contacts and notes. Only the owner can change the WhatsApp connection, the bot, flows, broadcasts, the team or delete the workspace.</p>
+        <div id="tm-list" class="empty">Loading…</div>
+      </div>
+      <div class="card" id="tm-invite-card">
+        <h3>Invite a teammate</h3>
+        <p class="h">Enter the email they use (or will use) for their Sevenseed account. They get access the moment they sign in with it, and this workspace appears in their account.</p>
+        <label>Email</label><input id="tm-email" type="email" placeholder="teammate@yourbusiness.com">
+        <div class="row"><button class="btn p" id="tm-add"><i class="fas fa-user-plus"></i> Invite</button></div>
+        <div class="msg" id="tm-msg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORTS -->
+  <section class="pane" id="p-reports">
+    <div class="card">
+      <div class="row" style="margin:0;justify-content:space-between">
+        <div><h3>How your WhatsApp is doing</h3><p class="h" style="margin:0">Counted from this workspace's own message log. Nothing is estimated.</p></div>
+        <select id="rp-days" style="width:auto"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select>
+      </div>
+      <div class="g3" style="margin-top:14px" id="rp-tiles"></div>
+    </div>
+    <div class="card">
+      <h3>Messages per day</h3>
+      <div class="bars" id="rp-bars"></div>
+      <div class="legend"><span style="--c:var(--acc2)">Received</span><span style="--c:color-mix(in srgb,var(--acc) 55%,var(--panel2))">Sent</span><span id="rp-range" style="margin-left:auto"></span></div>
+    </div>
+    <div class="g2">
+      <div class="card"><h3>Who sent your replies</h3><div id="rp-groups"></div></div>
+      <div class="card"><h3>Replies by teammate</h3><div id="rp-people"></div><h3 style="margin-top:16px">Broadcast delivery</h3><div id="rp-bc"></div></div>
+    </div>
+  </section>
+
   <!-- INBOX -->
   <section class="pane" id="p-inbox">
     <div class="card">
       <div class="inbox">
         <div>
-          <div class="row" style="margin:0 0 8px"><select id="ib-filter"><option value="">All chats</option><option value="human">Waiting for a person</option><option value="window">Open 24h window</option></select><button class="btn sm" id="ib-refresh" title="Refresh"><i class="fas fa-rotate"></i></button></div>
+          <div class="row" style="margin:0 0 8px"><select id="ib-filter"><option value="">All chats</option><option value="human">Waiting for a person</option><option value="mine">Assigned to me</option><option value="unassigned">Waiting, not assigned</option><option value="window">Open 24h window</option></select><button class="btn sm" id="ib-refresh" title="Refresh"><i class="fas fa-rotate"></i></button></div>
           <div class="clist" id="ib-list"><div class="empty">No conversations yet.</div></div>
         </div>
         <div>
@@ -160,7 +227,13 @@
               <button class="btn" id="ib-bot"></button>
               <span class="note" id="ib-window"></span>
             </div>
+            <div class="row"><label style="margin:0">Assigned to</label><select id="ib-assign" style="width:auto;min-width:180px"></select></div>
             <div class="msg" id="ib-msg"></div>
+            <div class="notes">
+              <div class="note" style="margin-bottom:6px"><i class="fas fa-lock"></i> Internal notes: only your team sees these, never the customer.</div>
+              <div id="ib-notes"></div>
+              <div class="row" style="margin-top:6px"><input id="ib-note" placeholder="Add a note for your team…" style="flex:1"><button class="btn sm" id="ib-note-add">Add note</button></div>
+            </div>
           </div>
         </div>
       </div>
@@ -382,10 +455,106 @@ plan | Interested Plan | Dropdown | Starter,Growth,Enterprise</textarea>
       if (b.disabled) return;
       document.querySelectorAll('#tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
       document.querySelectorAll('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'p-' + b.dataset.t); });
-      var loaders = { inbox: loadInbox, send: function () { loadTemplates(); loadScheduled(); }, contacts: loadContacts, flows: loadFlows, bot: loadDocs };
+      var loaders = { inbox: function () { if (!team) loadTeam(); loadInbox(); }, send: function () { loadTemplates(); loadScheduled(); }, contacts: loadContacts, flows: loadFlows, bot: loadDocs, team: loadTeam, reports: loadReports, setup: loadSetup };
       if (loaders[b.dataset.t]) loaders[b.dataset.t]();
     };
   });
+  var team = null;
+  var OWNER_ONLY = ['ws-delete', 'ws-showkey', 'bc-send', 'bc-schedule', 'fl-new', 'fl-save', 'fl-del', 'bt-save', 'kb-add', 'kb-fetch', 'tm-invite-card'];
+  function applyRole() {
+    var agent = ws && ws.role === 'agent';
+    OWNER_ONLY.forEach(function (id) { var el = $(id); if (el) el.style.display = agent ? 'none' : ''; });
+    var cn = $('cn-save') && $('cn-save').closest('.card'); if (cn) cn.style.display = agent ? 'none' : '';
+    $('roleban').style.display = agent ? 'block' : 'none';
+    if (agent) $('roleban').innerHTML = '<i class="fas fa-user-group"></i> You\'re a team member in <b>' + esc(ws.name) + '</b>' +
+      (ws.owner_email ? ' (owner: ' + esc(ws.owner_email) + ')' : '') + '. You can answer chats, manage contacts and add notes.';
+  }
+  async function loadSetup() {
+    try {
+      var d = await api('GET', '/setup');
+      var pct = Math.round(100 * d.done / d.total);
+      $('ck-bar').style.width = pct + '%';
+      $('ck-progress').textContent = d.done + ' of ' + d.total + ' done';
+      $('ck-card').style.display = d.done >= d.total ? 'none' : '';
+      $('ck-list').innerHTML = d.steps.map(function (st) {
+        return '<div class="check' + (st.done ? ' done' : '') + '"><span class="ic">' + (st.done ? '<i class="fas fa-check"></i>' : '') + '</span><div><b>' + esc(st.title) + '</b>' +
+          (st.done ? '' : '<div class="hint">' + esc(st.hint) + '</div>') + '</div></div>';
+      }).join('');
+    } catch (e) { $('ck-card').style.display = 'none'; }
+  }
+  async function loadTeam() {
+    try { team = await api('GET', '/team'); } catch (e) { team = null; $('tm-list').textContent = e.message; return; }
+    var rows = [];
+    rows.push('<tr><td>' + esc(team.owner.email || 'Owner') + '</td><td><span class="pill g">Owner</span></td><td></td></tr>');
+    team.members.forEach(function (m) {
+      rows.push('<tr><td>' + esc(m.name ? m.name + ' · ' + m.email : m.email) + '</td><td>' + (m.uid ? '<span class="pill g">Joined</span>' : '<span class="pill y">Invited</span>') +
+        '</td><td style="text-align:right">' + (team.you.role === 'owner' ? '<button class="btn sm d" data-rm="' + esc(m.email) + '">Remove</button>' : '') + '</td></tr>');
+    });
+    $('tm-list').className = '';
+    $('tm-list').innerHTML = (team.signed_in ? '' : '<p class="note">Teams work through Sevenseed accounts. <a href="/account/?next=' + encodeURIComponent(location.pathname) + '" style="color:var(--acc)">Sign in</a> so this workspace is saved to your account first.</p>') +
+      '<table><tr><th>Person</th><th>Status</th><th></th></tr>' + rows.join('') + '</table>';
+    document.querySelectorAll('[data-rm]').forEach(function (b) {
+      b.onclick = async function () {
+        if (!confirm('Remove ' + b.dataset.rm + ' from this workspace? Their assigned chats become unassigned.')) return;
+        try { await api('DELETE', '/team/' + encodeURIComponent(b.dataset.rm)); loadTeam(); } catch (e) { say('tm-msg', e.message); }
+      };
+    });
+    fillAssign();
+  }
+  $('tm-add').onclick = async function () {
+    var btn = this; clear('tm-msg'); busy(btn, true);
+    try { var r = await api('POST', '/team', { email: $('tm-email').value.trim() }); $('tm-email').value = ''; say('tm-msg', 'Invited ' + r.invited + '. ' + r.note, true); loadTeam(); }
+    catch (e) { say('tm-msg', e.message); } busy(btn, false);
+  };
+  function people() {
+    if (!team) return [];
+    var out = [];
+    if (team.owner.uid) out.push({ uid: team.owner.uid, label: team.owner.email || 'Owner' });
+    team.members.forEach(function (m) { if (m.uid) out.push({ uid: m.uid, label: m.name || m.email }); });
+    return out;
+  }
+  function fillAssign(current) {
+    var sel = $('ib-assign'); if (!sel) return;
+    var cur = current !== undefined ? current : sel.value;
+    sel.innerHTML = '<option value="">Nobody</option>' + people().map(function (p) { return '<option value="' + esc(p.uid) + '">' + esc(p.label) + '</option>'; }).join('');
+    sel.value = cur || '';
+  }
+  function fmtDur(sec) {
+    if (sec == null) return '—';
+    if (sec < 60) return Math.round(sec) + 's';
+    if (sec < 3600) return Math.round(sec / 60) + ' min';
+    if (sec < 86400) return (sec / 3600).toFixed(1) + ' h';
+    return (sec / 86400).toFixed(1) + ' days';
+  }
+  async function loadReports() {
+    var d;
+    try { d = await api('GET', '/reports?days=' + $('rp-days').value); } catch (e) { $('rp-tiles').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
+    var auto = d.automation_rate == null ? '—' : Math.round(d.automation_rate * 100) + '%';
+    var tiles = [['Conversations', d.conversations], ['Messages received', d.messages_in], ['Messages sent', d.messages_out],
+                 ['Answered automatically', auto], ['Typical first reply by a person', fmtDur(d.median_first_reply_by_person_seconds)],
+                 ['Waiting now (not assigned)', d.waiting_now + ' (' + d.waiting_unassigned + ')']];
+    $('rp-tiles').innerHTML = tiles.map(function (c) { return '<div class="stat"><b>' + esc(c[1]) + '</b><span>' + esc(c[0]) + '</span></div>'; }).join('');
+    var max = Math.max.apply(null, d.daily.map(function (x) { return x.in + x.out; }).concat([1]));
+    $('rp-bars').innerHTML = d.daily.map(function (x) {
+      return '<div class="day" title="' + esc(x.date) + ': ' + x.in + ' received, ' + x.out + ' sent"><i class="out" style="height:' + (100 * x.out / max) + '%"></i><i class="in" style="height:' + (100 * x.in / max) + '%"></i></div>';
+    }).join('');
+    $('rp-range').textContent = d.daily.length ? d.daily[0].date + ' → ' + d.daily[d.daily.length - 1].date : '';
+    var names = { people: 'Your team', automated: 'Bot & flows', broadcast: 'Broadcasts', system: 'Opt-in/out & handoff notices' };
+    var g = d.outbound_by_group, gmax = Math.max.apply(null, Object.values(g).concat([1]));
+    $('rp-groups').innerHTML = Object.keys(g).length ? Object.keys(g).map(function (k) {
+      return '<div class="hbar"><span>' + esc(names[k] || k) + '</span><span class="t"><i style="width:' + (100 * g[k] / gmax) + '%"></i></span><b>' + g[k] + '</b></div>';
+    }).join('') + '<p class="note">Customer questions answered by the bot or a flow: <b>' + d.answered_automatically + '</b>; by a person: <b>' + d.answered_by_people + '</b>.</p>' : '<div class="empty">No messages sent in this period.</div>';
+    var pp = d.replies_by_person, pmax = Math.max.apply(null, Object.values(pp).concat([1]));
+    $('rp-people').innerHTML = Object.keys(pp).length ? Object.keys(pp).map(function (k) {
+      return '<div class="hbar"><span>' + esc(k) + '</span><span class="t"><i style="width:' + (100 * pp[k] / pmax) + '%"></i></span><b>' + pp[k] + '</b></div>';
+    }).join('') : '<div class="empty">Replies sent while signed in to Sevenseed are counted per person here.</div>';
+    var bc = d.broadcast_status, bcTotal = Object.values(bc).reduce(function (a, b) { return a + b; }, 0);
+    $('rp-bc').innerHTML = bcTotal ? ['sent', 'delivered', 'read', 'failed'].filter(function (k) { return bc[k]; }).map(function (k) {
+      return '<div class="hbar"><span>' + k[0].toUpperCase() + k.slice(1) + '</span><span class="t"><i style="width:' + (100 * bc[k] / bcTotal) + '%"></i></span><b>' + bc[k] + '</b></div>';
+    }).join('') + '<p class="note">Each message shows its latest status from Meta, so a read message counts once under Read.</p>' : '<div class="empty">No broadcasts in this period.</div>';
+  }
+  $('rp-days').onchange = loadReports;
+
   function lockTabs() { document.querySelectorAll('#tabs button[data-need]').forEach(function (b) { b.disabled = !ws; b.title = ws ? '' : 'Create or open a workspace first'; }); }
 
   // ── workspace
@@ -406,7 +575,7 @@ plan | Interested Plan | Dropdown | Starter,Growth,Enterprise</textarea>
     $('wh-tok').textContent = ws.verify_token;
     var b = ws.bot; $('bt-on').checked = b.enabled; $('bt-prov').value = b.ai_provider; $('bt-ins').value = b.instructions;
     $('bt-hand').value = b.handoff_text; $('bt-min').value = b.min_score; $('bt-keynow').textContent = b.ai_key ? '(saved ' + b.ai_key + ')' : '(none saved)';
-    loadStats();
+    loadStats(); applyRole(); loadSetup();
   }
   function renderAccount() {
     var signIn = '<a href="/account/?next=' + encodeURIComponent(location.pathname) + '">Sign in to Sevenseed</a>';
@@ -474,10 +643,18 @@ plan | Interested Plan | Dropdown | Starter,Growth,Enterprise</textarea>
   async function refreshInbox() {
     try {
       var d = await api('GET', '/conversations'), f = $('ib-filter').value;
-      var list = d.conversations.filter(function (c) { return !f || (f === 'human' ? c.needs_human : c.in_window); });
+      var me = team && team.you ? team.you.uid : '';
+      var list = d.conversations.filter(function (c) {
+        if (!f) return true;
+        if (f === 'human') return c.needs_human;
+        if (f === 'mine') return me && c.assigned_uid === me;
+        if (f === 'unassigned') return c.needs_human && !c.assigned_uid;
+        return c.in_window;
+      });
       $('ib-list').innerHTML = list.length ? list.map(function (c) {
         return '<div class="citem' + (c.phone === current ? ' on' : '') + '" data-p="' + esc(c.phone) + '"><div class="n"><span>' + esc(c.name || '+' + c.phone) + '</span>' +
-          (c.needs_human ? '<span class="pill y">needs you</span>' : c.in_window ? '<span class="pill g">open</span>' : '') + '</div><div class="l">' + (c.direction === 'out' ? 'You: ' : '') + esc(c.body) + '</div></div>';
+          (c.needs_human ? '<span class="pill y">needs you</span>' : c.in_window ? '<span class="pill g">open</span>' : '') + '</div><div class="l">' + (c.direction === 'out' ? 'You: ' : '') + esc(c.body) + '</div>' +
+          (c.assigned_name ? '<div class="l"><i class="fas fa-user"></i> ' + esc(c.assigned_name) + '</div>' : '') + '</div>';
       }).join('') : '<div class="empty">No conversations' + (f ? ' match this filter' : ' yet. Once the webhook is connected, incoming messages appear here') + '.</div>';
       $('ib-list').querySelectorAll('.citem').forEach(function (el) { el.onclick = function () { current = el.dataset.p; refreshInbox(); }; });
       if (current) openChat(current);
@@ -488,7 +665,7 @@ plan | Interested Plan | Dropdown | Starter,Growth,Enterprise</textarea>
     var d = await api('GET', '/conversations/' + p), c = d.contact, chat = $('ib-chat'), atBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;
     $('ib-head').innerHTML = '<b>' + esc(c.name || '+' + c.phone) + '</b> <span class="mono">+' + esc(c.phone) + '</span> ' + (c.opted_out ? '<span class="pill r">opted out</span> ' : c.opted_in ? '<span class="pill g">opted in</span> ' : '') + (c.bot_paused ? '<span class="pill y">bot paused</span>' : '');
     chat.innerHTML = d.messages.map(function (m) {
-      var st = m.direction === 'out' ? (m.status || '') + (m.source && m.source !== 'manual' ? ' · ' + m.source : '') : '';
+      var st = m.direction === 'out' ? (m.status || '') + (m.source && m.source !== 'manual' ? ' · ' + m.source.replace(/^scheduled:\d+$/, 'scheduled broadcast') : '') + (m.sent_by ? ' · by ' + m.sent_by : '') : '';
       return '<div class="bub ' + m.direction + '">' + esc(m.body) + '<small>' + esc(when(m.ts)) + (st ? ' · ' + esc(st) : '') + (m.error ? ' · <span style="color:var(--bad)">' + esc(m.error) + '</span>' : '') + '</small></div>';
     }).join('');
     if (atBottom || !loadInbox.quiet) chat.scrollTop = chat.scrollHeight; loadInbox.quiet = false;
@@ -497,7 +674,22 @@ plan | Interested Plan | Dropdown | Starter,Growth,Enterprise</textarea>
     $('ib-send').disabled = !c.in_window;
     $('ib-bot').innerHTML = c.bot_paused ? '<i class="fas fa-robot"></i> Hand back to bot' : '<i class="fas fa-hand"></i> Take over (pause bot)';
     $('ib-bot').onclick = async function () { await api('PATCH', '/contacts/' + c.phone, { bot_paused: !c.bot_paused, needs_human: false }); openChat(c.phone); };
+    fillAssign(c.assigned_uid || '');
+    $('ib-assign').disabled = !people().length;
+    $('ib-assign').title = people().length ? '' : 'Sign in to Sevenseed and invite teammates (Team tab) to assign chats.';
+    $('ib-assign').onchange = async function () {
+      try { await api('POST', '/conversations/' + c.phone + '/assign', { uid: this.value }); refreshInbox(); } catch (e) { say('ib-msg', e.message); }
+    };
+    $('ib-notes').innerHTML = (d.notes || []).map(function (n) {
+      return '<div class="note-item">' + esc(n.body) + '<small>' + esc(n.author_name || '') + ' · ' + esc(when(n.ts)) + '</small></div>';
+    }).join('');
   }
+  $('ib-note-add').onclick = async function () {
+    var t = $('ib-note').value.trim(); if (!t || !current) return; busy(this, true);
+    try { await api('POST', '/conversations/' + current + '/notes', { body: t }); $('ib-note').value = ''; openChat(current); }
+    catch (e) { say('ib-msg', e.message); } busy(this, false);
+  };
+  $('ib-note').onkeydown = function (ev) { if (ev.key === 'Enter') $('ib-note-add').click(); };
   $('ib-send').onclick = async function () {
     var t = $('ib-text').value.trim(); if (!t || !current) return; busy(this, true); clear('ib-msg');
     try { var r = await api('POST', '/send', { to: current, text: t }); if (!r.ok) say('ib-msg', r.error); else $('ib-text').value = ''; await api('PATCH', '/contacts/' + current, { needs_human: false }).catch(function(){}); openChat(current); }
