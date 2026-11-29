@@ -235,6 +235,13 @@ class _Translator:
         s = _RE_AUTOINC.sub("BIGSERIAL PRIMARY KEY", sql)
         s = _RE_NOW.sub("to_char(now() AT TIME ZONE 'utc', 'YYYY-MM-DD HH24:MI:SS')", s)
         s = re.sub(r"\bADD\s+COLUMN\s+(?!IF\s+NOT\s+EXISTS)", "ADD COLUMN IF NOT EXISTS ", s, flags=re.I)
+        # SQLite's REAL is an 8-byte double; Postgres REAL is a 4-byte float that
+        # silently rounds unix timestamps by minutes. Use DOUBLE PRECISION.
+        if re.match(r"^\s*(CREATE|ALTER)\b", s, re.I):
+            s = re.sub(r"\bREAL\b", "DOUBLE PRECISION", s, flags=re.I)
+        # Unix time "now" and SQLite's rowid helper, both common in venture code.
+        s = re.sub(r"strftime\(\s*'%s'\s*,\s*'now'\s*\)", "CAST(extract(epoch from now()) AS DOUBLE PRECISION)", s, flags=re.I)
+        s = re.sub(r"\blast_insert_rowid\(\s*\)", "lastval()", s, flags=re.I)
         s = s.rstrip().rstrip(";")
         returns_id = False
 

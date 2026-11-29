@@ -55,6 +55,7 @@ export default function AppShell() {
 
   useEffect(() => {
     setUser(Auth.user());
+    Auth.syncSevenseed().then((u) => { if (u) setUser(u); else if (!Auth.token()) setUser(null); });
     const savedTheme = localStorage.getItem("comonk_theme");
     if (savedTheme === "light") setTheme("light");
     setReady(true);

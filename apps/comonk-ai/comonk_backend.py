@@ -38,7 +38,17 @@ from questions import get_questions_for_role
 _DATA_DIR = "/data" if os.path.exists("/data") and os.access("/data", os.W_OK) else os.path.dirname(os.path.abspath(__file__))
 _DB = os.path.join(_DATA_DIR, "comonk.db")
 
+try:
+    # Postgres when the hub provides DATABASE_URL (accounts, applications and
+    # interview history survive redeploys); the local SQLite file otherwise.
+    from sevenseed_common import store as _store
+except Exception:  # standalone run without apps/shared
+    _store = None
+
+
 def _db():
+    if _store is not None and _store.backend() == "postgres":
+        return _store.connect("comonk", _DB)
     conn = sqlite3.connect(_DB, timeout=15)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
@@ -157,6 +167,8 @@ def _migrate():
     """Add columns to existing DBs (CREATE TABLE IF NOT EXISTS won't add them)."""
     cols = [
         ("users", "profile_json", "TEXT DEFAULT ''"),
+        ("users", "ss_uid", "TEXT DEFAULT ''"),
+        ("applications", "followup_notified_at", "REAL DEFAULT 0"),
         ("applications", "custom_company_name", "TEXT DEFAULT ''"),
         ("autopilot_runs", "id", "INTEGER PRIMARY KEY AUTOINCREMENT"),
         ("autopilot_drafts", "id", "INTEGER PRIMARY KEY AUTOINCREMENT"),
@@ -197,16 +209,45 @@ def _make_token(user_id: int) -> str:
         c.execute("INSERT INTO sessions (user_id,token,expires_at) VALUES (?,?,?)", (user_id, tok, exp))
     return tok
 
-def _auth(token: str):
-    if not token or not token.startswith("Bearer "):
+# The signed-in Sevenseed account for this request (set by middleware below).
+import contextvars as _cv
+_ss_user_var: "_cv.ContextVar[dict | None]" = _cv.ContextVar("comonk_ss_user", default=None)
+
+
+def _sevenseed_user() -> Optional[dict]:
+    """The Comonk user for the signed-in Sevenseed account, created on first visit.
+
+    One Sevenseed login opens Comonk too: no second sign-up and no OTP. The
+    account is matched by email, so someone who already registered on Comonk
+    with the same email keeps their history.
+    """
+    ss = _ss_user_var.get()
+    if not ss or not ss.get("email"):
         return None
-    tok = token[7:]
+    email = ss["email"].strip().lower()
     with _db() as c:
-        row = c.execute(
-            "SELECT u.* FROM users u JOIN sessions s ON u.id=s.user_id WHERE s.token=? AND s.expires_at>?",
-            (tok, time.time())
-        ).fetchone()
+        row = c.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
+        if not row:
+            c.execute("INSERT INTO users (name,email,password_hash,is_email_verified,ss_uid) VALUES (?,?,?,?,?)",
+                      (ss.get("name") or email.split("@")[0], email,
+                       _hash_pw(secrets.token_urlsafe(24)), 0, ss["uid"]))
+            row = c.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
+        elif not (row["ss_uid"] if "ss_uid" in row.keys() else ""):
+            c.execute("UPDATE users SET ss_uid=? WHERE id=?", (ss["uid"], row["id"]))
     return dict(row) if row else None
+
+
+def _auth(token: str):
+    if token and token.startswith("Bearer "):
+        tok = token[7:]
+        with _db() as c:
+            row = c.execute(
+                "SELECT u.* FROM users u JOIN sessions s ON u.id=s.user_id WHERE s.token=? AND s.expires_at>?",
+                (tok, time.time())
+            ).fetchone()
+        if row:
+            return dict(row)
+    return _sevenseed_user()
 
 # No hardcoded fallback - a fixed default here would be a known, public admin
 # password for anyone who reads this (now-public) source file. Render's
@@ -436,20 +477,143 @@ class TokenBucketRateLimiter:
 
 _api_limiter = TokenBucketRateLimiter(requests=20, window=60)
 
+# ── progress summary + follow-up reminders ──────────────────────────────────
+@app.get("/api/me/summary")
+def my_summary(request: Request):
+    """Real numbers for the dashboard, counted from this user's own data."""
+    user = _auth(request.headers.get("Authorization", ""))
+    if not user:
+        return {"signed_in": False}
+    now = time.time()
+    with _db() as c:
+        apps_rows = c.execute("SELECT status, next_followup_at FROM applications WHERE user_id=?", (user["id"],)).fetchall()
+        iv = c.execute("SELECT scores FROM interview_sessions WHERE user_id=?", (user["id"],)).fetchall()
+        lp = c.execute("SELECT status FROM learning_progress WHERE user_id=?", (user["id"],)).fetchall()
+    by_status: dict = {}
+    for r in apps_rows:
+        by_status[r["status"]] = by_status.get(r["status"], 0) + 1
+    due = sum(1 for r in apps_rows if r["status"] == "applied" and r["next_followup_at"] and r["next_followup_at"] <= now)
+    scores = []
+    answered = 0
+    for r in iv:
+        try:
+            sc = json.loads(r["scores"] or "[]")
+        except ValueError:
+            sc = []
+        vals = [x.get("score") if isinstance(x, dict) else x for x in sc]
+        vals = [float(v) for v in vals if isinstance(v, (int, float))]
+        if vals:
+            answered += 1
+            scores.append(sum(vals) / len(vals))
+    profile = {}
+    try:
+        profile = json.loads(user.get("profile_json") or "{}") or {}
+    except ValueError:
+        pass
+    checks = {"name": bool(user.get("name")), "target_role": bool(user.get("target_role")), "city": bool(user.get("city")),
+              "skills": bool(profile.get("skills")), "resume": bool(profile.get("resume_text") or profile.get("experience")),
+              "phone": bool(user.get("phone"))}
+    return {
+        "signed_in": True,
+        "applications": {"total": len(apps_rows), "by_status": by_status, "followups_due": due},
+        "interviews": {"sessions": len(iv), "scored": answered,
+                       "average_score": round(sum(scores) / len(scores), 1) if scores else None},
+        "learning": {"total": len(lp), "done": sum(1 for r in lp if r["status"] == "done")},
+        "profile": {"complete": sum(checks.values()), "of": len(checks),
+                    "missing": [k for k, v in checks.items() if not v]},
+    }
+
+
+def _followups_scan(job: dict) -> dict:
+    """Tell signed-in users when an application is due for a follow-up. Repeats hourly."""
+    try:
+        from sevenseed_common import notifications
+    except Exception:
+        return {"ok": True, "result": {"skipped": "notifications unavailable"}}
+    now = time.time()
+    sent = 0
+    with _db() as c:
+        rows = c.execute(
+            "SELECT a.id, a.company_id, a.custom_company_name, a.next_followup_at, u.ss_uid "
+            "FROM applications a JOIN users u ON u.id=a.user_id "
+            "WHERE a.status='applied' AND a.next_followup_at>0 AND a.next_followup_at<=? "
+            "AND (a.followup_notified_at IS NULL OR a.followup_notified_at<a.next_followup_at-1) "
+            "AND u.ss_uid<>''", (now,)).fetchall()
+        for r in rows[:200]:
+            name = r["custom_company_name"] or (COMPANIES[r["company_id"]].get("name", "the company")
+                                                if r["company_id"] is not None and 0 <= r["company_id"] < len(COMPANIES) else "the company")
+            notifications.notify(r["ss_uid"], f"Time to follow up with {name}",
+                                 "You applied a while ago and haven't heard back. A short, polite follow-up "
+                                 "email often gets a reply. Comonk can draft it for you.",
+                                 app="comonk-ai", link="/comonk-ai/app/", level="action")
+            c.execute("UPDATE applications SET followup_notified_at=? WHERE id=?", (r["next_followup_at"], r["id"]))
+            sent += 1
+    return {"ok": True, "result": {"reminders": sent}, "requeue": {"payload": job.get("payload") or {}, "delay": 3600}}
+
+
+_JOB_HANDLERS = {"followups.scan": _followups_scan}
+
+
+@app.post("/api/_jobs/run")
+async def _run_job(request: Request):
+    """Called only by the Sevenseed hub's job runner (HMAC-signed body)."""
+    body = await request.body()
+    try:
+        from sevenseed_common import jobs as _jobs
+    except Exception:
+        return JSONResponse({"ok": False, "error": "background jobs are not available"}, status_code=503)
+    if not _jobs.verify_body(body, request.headers.get(_jobs.JOB_HEADER)):
+        return JSONResponse({"detail": "Not Found"}, status_code=404)
+    job = json.loads(body)
+    handler = _JOB_HANDLERS.get(job.get("kind"))
+    if not handler:
+        return JSONResponse({"ok": False, "error": f"unknown job kind {job.get('kind')!r}"}, status_code=400)
+    try:
+        return await asyncio.to_thread(handler, job)
+    except Exception as exc:
+        return JSONResponse({"ok": False, "error": f"{type(exc).__name__}: {exc}"}, status_code=500)
+
+
+def _ensure_followup_job() -> None:
+    """Keep exactly one hourly follow-up scan queued (only under the hub)."""
+    try:
+        from sevenseed_common import jobs as _jobs
+        live = [j for j in _jobs.list_jobs(app="comonk-ai", kind="followups.scan", limit=20)
+                if j["status"] in ("queued", "running")]
+        if not live:
+            _jobs.enqueue("comonk-ai", "followups.scan", {}, label="Comonk follow-up reminders", max_attempts=5)
+    except Exception as e:
+        print(f"[comonk] follow-up job not scheduled: {e}")
+
+
+_ensure_followup_job()
+
+
 @app.middleware("http")
 async def api_key_override_middleware(request: Request, call_next):
-    groq_key_var.set(request.headers.get("x-groq-key", ""))
-    gemini_key_var.set(request.headers.get("x-gemini-key", ""))
-    openai_key_var.set(request.headers.get("x-openai-key", ""))
+    h = request.headers
+    # Comonk's own header names first, then the Sevenseed-wide ones the hub
+    # fills from the user's saved keys (/account/).
+    groq_key_var.set(h.get("x-groq-key", "") or h.get("x-groq-api-key", ""))
+    gemini_key_var.set(h.get("x-gemini-key", "") or h.get("x-gemini-api-key", ""))
+    openai_key_var.set(h.get("x-openai-key", "") or h.get("x-openai-api-key", ""))
+    try:
+        from sevenseed_common import identity as _identity
+        _ss_user_var.set(_identity.current_user(request))
+    except Exception:
+        _ss_user_var.set(None)
     serpapi_key_var.set(request.headers.get("x-serpapi-key", ""))
     huggingface_token_var.set(request.headers.get("x-huggingface-token", ""))
-    mistral_key_var.set(request.headers.get("x-mistral-key", ""))
+    mistral_key_var.set(h.get("x-mistral-key", "") or h.get("x-mistral-api-key", ""))
     return await call_next(request)
 
 @app.middleware("http")
 async def rate_limit_middleware(request: Request, call_next):
     if request.url.path.startswith("/api/"):
-        ip = request.client.host if request.client else "unknown"
+        # Behind the Sevenseed hub every request arrives from 127.0.0.1, so the
+        # limit would be shared by all visitors. Use the real client address.
+        fwd = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+        ip = fwd or (request.client.host if request.client else "unknown")
         if not _api_limiter.check(ip):
             return JSONResponse(
                 status_code=429,
@@ -985,8 +1149,8 @@ def api_match(req: MatchRequest, request: Request):
 @app.post("/api/applications")
 def add_application(req: ApplicationRequest, request: Request):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")
@@ -1044,8 +1208,8 @@ def add_application(req: ApplicationRequest, request: Request):
 @app.get("/api/applications")
 def list_applications(request: Request, status: Optional[str] = None):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")
@@ -1085,8 +1249,8 @@ def list_applications(request: Request, status: Optional[str] = None):
 @app.patch("/api/applications/{app_id}")
 def update_application(app_id: int, req: ApplicationPatchRequest, request: Request):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")
@@ -1144,8 +1308,8 @@ def update_application(app_id: int, req: ApplicationPatchRequest, request: Reque
 @app.delete("/api/applications/{app_id}")
 def delete_application_endpoint(app_id: int, request: Request):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")
@@ -1166,8 +1330,8 @@ def delete_application_endpoint(app_id: int, request: Request):
 @app.get("/api/applications/board")
 def get_applications_board(request: Request):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")
@@ -1212,8 +1376,8 @@ def get_applications_board(request: Request):
 @app.get("/api/applications/followups")
 def get_due_followups(request: Request):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")
@@ -1245,8 +1409,8 @@ def get_due_followups(request: Request):
 @app.get("/api/referrals/{company_id}")
 def api_referral_finder(company_id: int, request: Request):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")
@@ -1325,8 +1489,8 @@ def api_referral_finder(company_id: int, request: Request):
 @app.post("/api/autopilot/run")
 def api_autopilot_run(req: AutopilotRunRequest, request: Request):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")
@@ -1447,8 +1611,8 @@ def api_autopilot_run(req: AutopilotRunRequest, request: Request):
 @app.get("/api/autopilot/{run_id}")
 def api_autopilot_detail(run_id: int, request: Request):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")
@@ -1478,8 +1642,8 @@ def api_autopilot_detail(run_id: int, request: Request):
 @app.post("/api/autopilot/{run_id}/approve")
 async def api_autopilot_approve(run_id: int, req: AutopilotApproveRequest, request: Request):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")
@@ -1594,8 +1758,8 @@ async def api_autopilot_approve(run_id: int, req: AutopilotApproveRequest, reque
 @app.get("/api/autopilot/history")
 def api_autopilot_history(request: Request):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")
@@ -1611,8 +1775,8 @@ def api_autopilot_history(request: Request):
 @app.post("/api/applications/{app_id}/mark-replied")
 def api_mark_replied(app_id: int, request: Request):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")
@@ -1670,8 +1834,8 @@ def api_mark_replied(app_id: int, request: Request):
 @app.post("/api/applications/{app_id}/followup")
 def api_generate_followup(app_id: int, request: Request):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")
@@ -1716,8 +1880,8 @@ def api_generate_followup(app_id: int, request: Request):
 @app.post("/api/mock-interview/voice/start")
 def api_voice_interview_start(req: VoiceInterviewStartRequest, request: Request):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")
@@ -1771,8 +1935,8 @@ def api_voice_interview_start(req: VoiceInterviewStartRequest, request: Request)
 @app.post("/api/mock-interview/voice/answer")
 def api_voice_interview_answer(req: VoiceInterviewAnswerRequest, request: Request):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")
@@ -1863,8 +2027,8 @@ def api_voice_interview_answer(req: VoiceInterviewAnswerRequest, request: Reques
 @app.post("/api/jd-gap")
 def api_jd_gap(req: JdGapRequest, request: Request):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")
@@ -1921,8 +2085,8 @@ def api_jd_gap(req: JdGapRequest, request: Request):
 @app.post("/api/tailor-resume")
 def api_tailor_resume(req: TailorResumeRequest, request: Request):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")
@@ -1957,8 +2121,8 @@ def api_tailor_resume(req: TailorResumeRequest, request: Request):
 @app.get("/api/learning/plan")
 def api_learning_plan(request: Request):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")
@@ -1990,8 +2154,8 @@ def api_learning_plan(request: Request):
 @app.patch("/api/learning/{task_id}")
 def api_update_learning_task(task_id: int, req: LearningPatchRequest, request: Request):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")
@@ -2011,8 +2175,8 @@ def api_update_learning_task(task_id: int, req: LearningPatchRequest, request: R
 @app.get("/api/learning/progress")
 def api_learning_progress(request: Request):
     auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(401, "Missing Authorization Header")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
     user = _auth(auth_header)
     if not user:
         raise HTTPException(401, "Invalid session")

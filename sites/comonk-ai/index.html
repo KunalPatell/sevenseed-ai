@@ -2,492 +2,163 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Comonk AI — AI Career Intelligence Platform</title>
-  <meta name="description" content="Comonk is a free, AI-native career platform for the Ahmedabad/Gandhinagar tech market — resume tailoring, an approval-gated AI application autopilot, mock interviews with real-time scoring, and a full application tracker, all in one place.">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Comonk — Your AI career coach, from resume to offer</title>
+  <meta name="description" content="Comonk is a free AI career coach: check your resume against a job description, practise interviews with scored feedback, find matching companies, track every application and get reminded when it's time to follow up.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Comonk AI — AI Career Intelligence Platform">
-  <meta property="og:description" content="Comonk is a free, AI-native career platform for the Ahmedabad/Gandhinagar tech market — resume tailoring, an approval-gated AI application autopilot, mock interviews with real-time scoring, and a full application tracker, all in one place.">
-  <meta property="og:url" content="https://sevenseed.onrender.com/comonk/">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Comonk AI — AI Career Intelligence Platform">
-  <meta name="twitter:description" content="Comonk is a free, AI-native career platform for the Ahmedabad/Gandhinagar tech market — resume tailoring, an approval-gated AI application autopilot, mock interviews with real-time scoring, and a full application tracker, all in one place.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🧠%3C/text%3E%3C/svg%3E">
-  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <meta property="og:title" content="Comonk — Your AI career coach, from resume to offer">
+  <meta property="og:description" content="Resume checks, scored mock interviews, company matches and an application tracker that reminds you to follow up.">
+  <meta property="og:url" content="https://sevenseed.onrender.com/comonk-ai/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🧭%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="style.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="stylesheet" href="/site-shell.css">
   <link rel="stylesheet" href="/tool-finder.css">
+  <link rel="stylesheet" href="/brand.css">
+  <style>
+    .pipe { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .pipe div { border:1px solid var(--line); border-radius:12px; padding:10px; text-align:center; background:var(--bg); }
+    .pipe b { display:block; font:700 22px var(--display); } .pipe small { color:var(--mut); font-size:12px; }
+    .meter { height:8px; border-radius:99px; background:var(--bg-3); overflow:hidden; } .meter i { display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); }
+  </style>
 </head>
-<body data-variant="technical-mono" style="--font-display:'Space Grotesk', 'JetBrains Mono', monospace">
+<body style="--accent:#6366f1;--accent-2:#a855f7">
 <a class="skip-link" href="#main-content">Skip to main content</a>
-<span id="top"></span>
 
-<div class="preloader" id="preloader">
-  <div class="pl-glow pl-glow-1"></div>
-  <div class="pl-glow pl-glow-2"></div>
-  <div class="pl-content">
-    <div class="pl-logo">
-      <div class="pl-icon-wrap"><i class="fas fa-brain pl-icon"></i><span class="pl-ring"></span></div>
-      <div class="pl-name">Comonk AI</div>
+<nav class="b-nav" aria-label="Primary">
+  <div class="wrap">
+    <a class="b-logo" href="/comonk-ai/"><span class="mark"><i class="fas fa-compass" aria-hidden="true"></i></span><span>Comonk <small class="hide-sm">by Sevenseed</small></span></a>
+    <div class="b-links" id="navLinks">
+      <a href="#features">What it does</a>
+      <a href="#tools">Free tools</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
     </div>
-    <div class="pl-progress">
-      <div class="pl-bar-track"><div class="pl-bar" id="plBar"></div></div>
-      <div class="pl-text">INITIALIZING SYSTEM… <span id="plPct">0</span>%</div>
+    <div class="b-actions">
+      <a class="b-icon" id="searchBtn" href="/workstations.html" aria-label="Find a tool (Ctrl or Command + K)" title="Find a tool (Ctrl+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
+      <button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button>
+      <a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/comonk-ai/app/">Sign in</a>
+      <button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
     </div>
-  </div>
-</div>
-<div class="grain" aria-hidden="true"></div>
-<div class="scroll-progress" id="scrollProgress"></div>
-<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
-
-<nav class="nav" aria-label="Primary">
-  <a class="logo" href="#top">
-    <span class="logo-icon"><i class="fas fa-brain"></i></span>
-    <span class="logo-text">Comonk <span class="logo-accent">AI</span></span>
-  </a>
-  <div class="nav-links" id="navLinks">
-        <a href="/" style="color:#818cf8;font-weight:700;"><i class="fas fa-seedling"></i> Sevenseed Hub</a>
-    <a href="#byok-vault" style="color:#f59e0b;font-weight:700;"><i class="fas fa-key"></i> Self API & Token Vault</a>
-    <a href="resume-analyzer.html"><i class="fas fa-file-lines" style="color:var(--accent,#0ea5e9)"></i> ATS Optimizer</a>
-    <a href="interview-arena.html"><i class="fas fa-terminal" style="color:var(--accent,#0ea5e9)"></i> Mock Interview</a>
-    <a href="salary-insights.html"><i class="fas fa-money-bill-trend-up" style="color:var(--accent,#0ea5e9)"></i> Salary Intel</a>
-    <a href="#feature-suites">Labs</a>
-    <a href="#faq">FAQ</a>
-  </div>
-  <div class="nav-right">
-    <a class="icon-btn" id="searchBtn" href="/workstations.html" aria-label="Find a tool" title="Find a tool (Ctrl or Command+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
-    <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle light / dark theme" title="Toggle theme"><i class="fas fa-moon"></i></button>
-    <a class="btn btn-ghost" href="/comonk-ai/app/"><i class="fas fa-wand-magic-sparkles"></i> Launch App</a>
-    <a class="btn btn-primary" href="https://comonk-ai.onrender.com" target="_blank" rel="noopener"><i class="fas fa-rocket"></i> Launch</a>
-    <button class="hamburger" id="hamburger" type="button" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
   </div>
 </nav>
 
 <main id="main-content" tabindex="-1">
-<header class="hero">
-  <div class="hero-lamp"></div>
-  <div class="hero-lamp-line"></div>
-  <div class="liquid-mesh"></div>
-  <div class="meteors-container">
-    <span class="meteor" style="--top:8%; --left:22%; --delay:0s; --duration:3.8s;"></span>
-    <span class="meteor" style="--top:26%; --left:68%; --delay:1.2s; --duration:5.2s;"></span>
-    <span class="meteor" style="--top:6%; --left:88%; --delay:2.4s; --duration:4.1s;"></span>
-    <span class="meteor" style="--top:38%; --left:14%; --delay:3.6s; --duration:4.8s;"></span>
-    <span class="meteor" style="--top:16%; --left:52%; --delay:0.7s; --duration:5.5s;"></span>
-  </div>
-  <div class="hero-glow"></div>
-  <div class="hero-grid" data-scroll-parallax style="--depth:.55"></div>
-  
-  <div class="hero-content">
-    <div class="hero-pill" data-blur-in style="--i:0"><i class="fas fa-microchip"></i> <span class="scramble">AI Career Copilot · LangGraph Agents · 100% Free</span></div>
-    <h1 class="hero-title" data-blur-in style="--i:1">Your AI-powered <span class="grad">career copilot</span><br>for landing the job you want</h1>
-    <p class="hero-sub" data-blur-in style="--i:2">Comonk is a free, AI-native career platform for the Ahmedabad/Gandhinagar tech market — resume tailoring, an approval-gated AI application autopilot, mock interviews with real-time scoring, and a full application tracker, all in one place.</p>
-    <div class="hero-actions" data-blur-in style="--i:3">
-      <a class="btn btn-primary lg" href="https://comonk-ai.onrender.com" target="_blank" rel="noopener"><i class="fas fa-rocket"></i> Launch Comonk</a><a class="btn btn-ghost lg" href="#services"><i class="fas fa-microchip"></i> See the AI</a>
-    </div>
-    <div class="stats-row" data-blur-in style="--i:4">
-        <div class="hs"><div class="hs-num count">2,000+</div><div class="hs-lbl">Companies Tracked</div></div>
-        <div class="hs-sep"></div>
-        <div class="hs"><div class="hs-num count">40+</div><div class="hs-lbl">AI Career Tools</div></div>
-        <div class="hs-sep"></div>
-        <div class="hs"><div class="hs-num count">100%</div><div class="hs-lbl">Free Forever</div></div>
-        <div class="hs-sep"></div>
-        <div class="hs"><div class="hs-num count">24/7</div><div class="hs-lbl">AI Copilot</div></div>
-    </div>
-    <div class="hero-marquee" data-blur-in style="--i:5"><div class="marquee-track"><span>Resume AI</span><span>ATS Optimizer</span><span>Mock Interviews</span><span>Job Autopilot</span><span>Salary Insights</span><span>LinkedIn AI</span><span>Application Tracker</span><span>Cover Letters</span><span>Skill Roadmaps</span><span>RAG Job Matching</span><span>Resume AI</span><span>ATS Optimizer</span><span>Mock Interviews</span><span>Job Autopilot</span><span>Salary Insights</span><span>LinkedIn AI</span><span>Application Tracker</span><span>Cover Letters</span><span>Skill Roadmaps</span><span>RAG Job Matching</span></div></div>
-  </div>
-
-  <div class="hero-3d-stage" id="hero3dStage">
-    <canvas id="hero3dCanvas"></canvas>
-    <div class="aura-telemetry left"><span class="aura-dot"></span> 120 FPS WebGL · PBR Engine</div>
-    <div class="aura-telemetry right"><i class="fas fa-arrows-spin"></i> 360° Drag & Orbit</div>
-  </div>
-</header>
-
-<section class="pillars-band">
-  <div class="pillars-inner">
-        <div class="pillar reveal"><div class="pillar-ic"><i class="fas fa-gift"></i></div><div class="pillar-txt"><strong>100% Free</strong><span>No subscription, no paywall, ever.</span></div></div>
-        <div class="pillar reveal"><div class="pillar-ic"><i class="fas fa-robot"></i></div><div class="pillar-txt"><strong>AI Autopilot</strong><span>Matches and drafts outreach for your approval.</span></div></div>
-        <div class="pillar reveal"><div class="pillar-ic"><i class="fas fa-diagram-project"></i></div><div class="pillar-txt"><strong>Application Tracker</strong><span>Every stage, every follow-up, one board.</span></div></div>
-        <div class="pillar reveal"><div class="pillar-ic"><i class="fas fa-microphone-lines"></i></div><div class="pillar-txt"><strong>Real Interview Practice</strong><span>Voice, video, and scored PDF reports.</span></div></div>
-  </div>
-</section>
-
-<section class="section" id="feature-suites" style="padding-top:40px; padding-bottom:60px;">
-  <div class="sec-head reveal">
-    <div class="eyebrow"><i class="fas fa-cubes"></i> Career Acceleration Engines</div>
-    <h2 class="sec-title">Interactive AI Career Workstations</h2>
-    <p class="sec-sub">Production-grade career intelligence tools engineered with inspiration from Jobscan, Interviewing.io, and Levels.fyi.</p>
-  </div>
-  <div class="bento-showcase bento-grid-3">
-        <div class="border-beam-card bento-wide" id="byok-vault">
+  <header class="b-hero">
+    <div class="wrap">
       <div>
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
-          <span style="font-size:32px;">🔑</span>
-          <span style="font-size:11px; padding:4px 10px; border-radius:99px; background:rgba(245,158,11,0.15); color:#fbbf24; border:1px solid rgba(245,158,11,0.3);">100% Free · Bring Your Own Key</span>
+        <span class="eyebrow"><i class="fas fa-compass" aria-hidden="true"></i> Free AI career coach</span>
+        <h1>From resume to offer, <em>with a coach that remembers</em></h1>
+        <p class="lead">Check your resume against the job you want, practise interviews and get scored, find companies that match your skills, and track every application. Comonk reminds you when it's time to follow up.</p>
+        <div class="b-cta">
+          <a class="btn btn-primary btn-lg" href="/comonk-ai/app/"><i class="fas fa-rocket" aria-hidden="true"></i> Open your career dashboard</a>
+          <a class="btn btn-lg" href="#tools">Try a free tool <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
         </div>
-        <h3 style="font-size:22px; font-weight:700; color:#fff; margin-bottom:8px;">Self API & Token Vault (BYOK)</h3>
-        <p style="font-size:14px; color:var(--text-2); line-height:1.6; margin-bottom:14px;">Use your personal Groq, OpenAI, or Gemini API keys to unlock unlimited mock interviews, ATS resume audits, and AI career guidance with 0 platform fees. Keys stay encrypted in your local browser and are never stored on our servers.</p>
-        <div style="background:rgba(15,23,42,0.6); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:16px;">
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
-            <select id="quickVaultProvider" onchange="window.checkQuickBYOKStatus ? window.checkQuickBYOKStatus() : null" style="background:var(--bg-2,#1e293b); color:#fff; border:1px solid var(--border-hi,#334155); border-radius:8px; padding:8px 12px; font-size:13px; outline:none; cursor:pointer;">
-              <option value="groq">Groq (Llama 3.3 70B - Free)</option>
-              <option value="gemini">Google Gemini 2.5 / 1.5 Flash</option>
-              <option value="openai">OpenAI (GPT-4o-mini)</option>
-              <option value="mistral">Mistral AI</option>
-            </select>
-            <div style="position:relative; flex:1; min-width:200px;">
-              <input type="password" id="quickVaultKey" placeholder="Paste API key (gsk_... or AIza...)" style="width:100%; box-sizing:border-box; background:var(--bg-2,#1e293b); color:#fff; border:1px solid var(--border-hi,#334155); border-radius:8px; padding:8px 36px 8px 12px; font-size:13px; outline:none;" />
-              <button type="button" onclick="const f=document.getElementById('quickVaultKey');f.type=f.type==='password'?'text':'password';" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--text-3,#94a3b8); cursor:pointer; font-size:13px;" title="Show/Hide"><i class="fas fa-eye"></i></button>
-            </div>
-            <button type="button" class="btn btn-primary sm" onclick="window.saveQuickBYOK ? window.saveQuickBYOK() : null" style="white-space:nowrap;"><i class="fas fa-key"></i> Save to Vault</button>
-          </div>
-          <div id="quickVaultStatus" style="font-size:12px; color:var(--text-3); display:flex; align-items:center; gap:6px;">
-            <i class="fas fa-shield-halved" style="color:#10b981;"></i> AES-GCM Client Vault: Ready. Select provider and save.
-          </div>
+        <div class="b-proof">
+          <span><i class="fas fa-circle-check" aria-hidden="true"></i> Free with your own AI key</span>
+          <span><i class="fas fa-building" aria-hidden="true"></i> 3,000+ Ahmedabad IT &amp; AI companies</span>
+          <span><i class="fas fa-bell" aria-hidden="true"></i> Follow-up reminders</span>
         </div>
       </div>
-      <a class="btn btn-primary" href="/byok.html"><i class="fas fa-key"></i> Connect Self API & Tokens →</a>
-    </div>
-
-    <div class="border-beam-card">
-      <div>
-        <div style="font-size:32px; margin-bottom:12px;">📄</div>
-        <h3 style="font-size:20px; font-weight:700; color:#fff; margin-bottom:8px;">Jobscan ATS Optimizer</h3>
-        <p style="font-size:14px; color:var(--text-2); line-height:1.6; margin-bottom:20px;">Live resume vs job description semantic matching score, missing keyword pill badges, formatting checks, and AI bullet rewrites.</p>
-      </div>
-      <a class="btn btn-primary" href="resume-analyzer.html"><i class="fas fa-file-lines"></i> Launch ATS Optimizer →</a>
-    </div>
-
-    <div class="border-beam-card">
-      <div>
-        <div style="font-size:32px; margin-bottom:12px;">🎙️</div>
-        <h3 style="font-size:20px; font-weight:700; color:#fff; margin-bottom:8px;">Interviewing.io Mock Arena</h3>
-        <p style="font-size:14px; color:var(--text-2); line-height:1.6; margin-bottom:20px;">Simulated 45-minute FAANG technical interview room with integrated code editor, rubric evaluations, audio chimes, and instant feedback.</p>
-      </div>
-      <a class="btn btn-primary" href="interview-arena.html"><i class="fas fa-terminal"></i> Enter Mock Arena →</a>
-    </div>
-
-    <div class="border-beam-card">
-      <div>
-        <div style="font-size:32px; margin-bottom:12px;">📊</div>
-        <h3 style="font-size:20px; font-weight:700; color:#fff; margin-bottom:8px;">Levels.fyi Salary Intelligence</h3>
-        <p style="font-size:14px; color:var(--text-2); line-height:1.6; margin-bottom:20px;">Accurate compensation breakdown by Base, Stock, and Bonus percentiles across Indian startups, MNC GCCs, and US remote roles.</p>
-      </div>
-      <a class="btn btn-primary" href="salary-insights.html"><i class="fas fa-money-bill-trend-up"></i> Explore Salaries →</a>
-    </div>
-  </div>
-</section>
-
-
-<section class="section" id="live-comonk-deck" style="padding-top:10px;padding-bottom:60px;">
-  <div class="sec-head reveal">
-    <div class="eyebrow"><i class="fas fa-briefcase"></i> Live Career Intelligence &amp; STAR Interview Workbench</div>
-    <h2 class="sec-title">Levels.fyi Tech Compensation Calculator &amp; Live STAR Grader</h2>
-    <p class="sec-sub">Benchmark Indian tech salaries across Bengaluru, Hyderabad, Pune &amp; NCR, and grade your behavioral interview answers against Amazon Bar-Raiser STAR rubrics.</p>
-  </div>
-  <div class="reveal" style="max-width:1200px;margin:0 auto;background:rgba(15,23,42,0.82);border:1px solid rgba(56,189,248,0.32);border-radius:24px;padding:26px;">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;">
-      <div style="background:rgba(2,6,23,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:20px;">
-        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#38bdf8;margin-bottom:6px;"><i class="fas fa-coins"></i> Indian Tech CTC Benchmark (Levels.fyi Engine)</div>
-        <select id="cmHomeRoleSelect" style="width:100%;background:#0f172a;border:1px solid rgba(255,255,255,0.15);color:#fff;padding:10px;border-radius:10px;font-size:13px;margin-bottom:10px;">
-          <option value="sde2">SDE-2 Full-Stack / Backend (3–6 YOE)</option>
-          <option value="aiml">Senior AI / ML Engineer — LLMs &amp; RAG (4–8 YOE)</option>
-          <option value="pm">Technical Product Manager (4–7 YOE)</option>
-        </select>
-        <div id="cmHomeSalaryResult" style="font-size:13px;color:#cbd5e1;line-height:1.6;"></div>
-        <a href="salary-insights.html" class="btn btn-primary sm" style="margin-top:10px;">Open Full Salary Radar →</a>
-      </div>
-      <div style="background:rgba(2,6,23,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:20px;">
-        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#34d399;margin-bottom:6px;"><i class="fas fa-microphone-lines"></i> Live STAR Response Telemetry Grader</div>
-        <textarea id="cmHomeStarInput" rows="3" style="width:100%;background:#0f172a;border:1px solid rgba(255,255,255,0.15);color:#fff;padding:10px;border-radius:10px;font-size:12.5px;margin-bottom:8px;">When checkout latency spiked to 1.8s during Diwali sale (Situation), I redesigned Redis caching and async payment webhooks (Action), cutting p99 latency by 64% and recovering ₹1.4Cr GMV (Result).</textarea>
-        <div id="cmHomeStarResult" style="font-size:12.5px;color:#34d399;font-weight:700;"></div>
-        <a href="interview-coach.html" class="btn btn-ghost sm" style="margin-top:8px;">Open Voice Interview Coach →</a>
+      <div class="preview" aria-label="Example of the Comonk dashboard">
+        <div class="preview-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span style="margin-left:8px">Example · your Comonk dashboard</span></div>
+        <div class="preview-body">
+          <div class="pipe"><div><b>12</b><small>Applied</small></div><div><b>4</b><small>Replied</small></div><div><b>2</b><small>Interview</small></div><div><b>1</b><small>Offer</small></div></div>
+          <div class="p-row"><span class="ic" style="background:#f59e0b"><i class="fas fa-bell" aria-hidden="true"></i></span><div><b>Time to follow up with a company</b><small>Applied 7 days ago · no reply yet</small></div><span class="tag tag-warn">Today</span></div>
+          <div class="p-row"><span class="ic" style="background:#6366f1"><i class="fas fa-microphone" aria-hidden="true"></i></span><div><b>Mock interview scored</b><small>Backend developer · 5 questions</small></div><span class="tag tag-good">7.8 / 10</span></div>
+          <div class="p-row" style="display:block"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><b>Resume vs job description</b><span class="mut">72% keyword match</span></div><div class="meter"><i style="width:72%"></i></div></div>
+        </div>
       </div>
     </div>
-  </div>
-</section>
-<script>
-(function(){
-  const roles = {
-    'sde2': '<div>Median Base: <strong>₹28.5 LPA</strong> · RSU/Bonus: <strong>₹9.5 LPA</strong></div><div>Total Target CTC (Bengaluru/Hyd): <strong style="color:#34d399;font-size:16px;">₹38.0 LPA</strong> (P75: ₹48.5 LPA)</div>',
-    'aiml': '<div>Median Base: <strong>₹36.0 LPA</strong> · RSU/Bonus: <strong>₹14.0 LPA</strong></div><div>Total Target CTC (AI/LLM Specialist): <strong style="color:#34d399;font-size:16px;">₹50.0 LPA</strong> (P75: ₹64.0 LPA)</div>',
-    'pm': '<div>Median Base: <strong>₹31.0 LPA</strong> · ESOP/Bonus: <strong>₹10.0 LPA</strong></div><div>Total Target CTC: <strong style="color:#34d399;font-size:16px;">₹41.0 LPA</strong> (P75: ₹52.0 LPA)</div>'
-  };
-  function updSal() { document.getElementById('cmHomeSalaryResult').innerHTML = roles[document.getElementById('cmHomeRoleSelect').value] || ''; }
-  function updStar() {
-    const txt = document.getElementById('cmHomeStarInput').value || '';
-    const hasMetric = /%|₹|\$|ms|x\\b|\d+/i.test(txt);
-    const words = txt.trim().split(/\s+/).filter(Boolean).length;
-    const score = Math.min(98, 60 + (hasMetric ? 25 : 0) + Math.min(13, Math.round(words / 3)));
-    document.getElementById('cmHomeStarResult').textContent = `Bar-Raiser STAR Score: ${score}/100 · ${hasMetric ? '✓ Quantified Impact Detected' : '⚠ Add % or ₹ metrics to boost Result score'}`;
-  }
-  document.getElementById('cmHomeRoleSelect').addEventListener('change', updSal);
-  document.getElementById('cmHomeStarInput').addEventListener('input', updStar);
-  updSal(); updStar();
-})();
-</script>
+  </header>
 
-<section class="ai-strip">
-  <span class="ai-strip-label"><i class="fas fa-bolt"></i> Powered by a production-grade AI stack</span>
-  <div class="ai-marquee"><div class="marquee-track ai-track"><span class="ai-chip"><i class="fas fa-microchip"></i>LangGraph Multi-Agent</span><span class="ai-chip"><i class="fas fa-microchip"></i>Groq LLaMA 3.3 70B</span><span class="ai-chip"><i class="fas fa-microchip"></i>ChromaDB RAG</span><span class="ai-chip"><i class="fas fa-microchip"></i>MiniLM Embeddings</span><span class="ai-chip"><i class="fas fa-microchip"></i>FastAPI</span><span class="ai-chip"><i class="fas fa-microchip"></i>LangGraph Multi-Agent</span><span class="ai-chip"><i class="fas fa-microchip"></i>Groq LLaMA 3.3 70B</span><span class="ai-chip"><i class="fas fa-microchip"></i>ChromaDB RAG</span><span class="ai-chip"><i class="fas fa-microchip"></i>MiniLM Embeddings</span><span class="ai-chip"><i class="fas fa-microchip"></i>FastAPI</span></div></div>
-</section>
-
-<section class="trust-strip">
-  <div class="trust-item"><i class="fas fa-lock"></i> Your API keys stay in your browser — never sent to our servers</div>
-  <div class="trust-item"><i class="fas fa-headset"></i> Real support at hello@comonk.ai</div>
-  <div class="trust-item"><i class="fas fa-seedling"></i> Part of the Sevenseed AI venture portfolio</div>
-  <button class="trust-item trust-print" id="printBtn" type="button"><i class="fas fa-file-arrow-down"></i> Download overview</button>
-</section>
-
-<section class="section about" id="about">
-  <div class="about-grid">
-    <div class="about-copy reveal">
-      <div class="eyebrow">Est. 2026 · AI Career Intelligence Platform</div>
-      <h2 class="sec-title left">Free AI career intelligence, built for the Ahmedabad/Gandhinagar tech market.</h2>
-      <p>Comonk is a 100% free AI career platform — resume parsing and RAG-based company matching, an ATS optimizer, LinkedIn profile optimization, salary intelligence, and AI-generated career roadmaps, all powered by a LangGraph multi-agent engine on Groq LLaMA 3.3 70B.</p><p>Beyond search, Comonk runs your job hunt end-to-end: an approval-gated AI autopilot matches and drafts outreach to the best-fit companies, a full application tracker keeps every stage organised with automatic follow-ups, and voice/video mock interviews score your answers and generate a PDF report.</p>
-    </div>
-    <aside class="about-card glow reveal">
-      <div class="about-card-ic"><i class="fas fa-brain"></i></div>
-      <h3>Why Comonk?</h3>
-      <ul class="hl-list">
-          <li><i class="fas fa-check"></i>Free RAG-based company matching</li>
-          <li><i class="fas fa-check"></i>Approval-gated AI application autopilot</li>
-          <li><i class="fas fa-check"></i>Voice & video mock interviews with PDF reports</li>
-          <li><i class="fas fa-check"></i>Full application tracker with follow-up automation</li>
-      </ul>
-    </aside>
-  </div>
-</section>
-
-<section class="section" id="services">
-  <div class="eyebrow center">AI CAREER TOOLS</div>
-  <h2 class="sec-title">Everything your job search needs, in one AI platform</h2>
-  <div class="svc-grid">
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic p"><i class="fas fa-robot"></i></div><h4>AI Application Autopilot</h4><p>Matches your resume against thousands of companies and drafts outreach for your approval — you stay in control.</p><span class="svc-tag"><i class="fas fa-bolt"></i>LangGraph Agent</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic s"><i class="fas fa-file-circle-check"></i></div><h4>ATS Resume Optimizer</h4><p>Rewrites and tailors your resume to beat applicant tracking systems and match any job description.</p><span class="svc-tag"><i class="fas fa-bolt"></i>LLM + RAG</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic p"><i class="fas fa-microphone-lines"></i></div><h4>Mock Interviews</h4><p>Practice with AI-generated questions via text, voice, or recorded video — get a scored PDF report.</p><span class="svc-tag"><i class="fas fa-bolt"></i>Groq LLaMA</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic s"><i class="fas fa-money-bill-trend-up"></i></div><h4>Salary Intelligence</h4><p>Real salary estimates and offer comparison so you know your worth before you negotiate.</p><span class="svc-tag"><i class="fas fa-bolt"></i>Market Data</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic p"><i class="fas fa-diagram-project"></i></div><h4>Application Tracker</h4><p>A kanban board for every application with automatic follow-up reminders and HR-reply detection.</p><span class="svc-tag"><i class="fas fa-bolt"></i>Automation</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic s"><i class="fas fa-map"></i></div><h4>AI Career Roadmap</h4><p>A personalised, AI-generated learning roadmap from your current skills to your target role.</p><span class="svc-tag"><i class="fas fa-bolt"></i>LLM Planning</span></article>
-  </div>
-</section>
-
-
-<section class="section process" id="process">
-  <div class="eyebrow center">THE PROCESS</div>
-  <h2 class="sec-title">How Comonk works</h2>
-  <div class="proc-grid">
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">01</div><div class="proc-ic"><i class="fas fa-file-arrow-up"></i></div><h4>Upload your resume</h4><p>AI parses your skills, experience, and target role instantly.</p></div>
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">02</div><div class="proc-ic"><i class="fas fa-brain"></i></div><h4>Get matched</h4><p>RAG-based matching ranks the best-fit companies for you.</p></div>
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">03</div><div class="proc-ic"><i class="fas fa-robot"></i></div><h4>Let autopilot help</h4><p>Review and approve AI-drafted outreach to your top matches.</p></div>
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">04</div><div class="proc-ic"><i class="fas fa-chart-line"></i></div><h4>Track & land the job</h4><p>Follow every application to offer from one dashboard.</p></div>
-  </div>
-</section>
-
-<section class="impact" id="impact">
-  <div class="impact-inner">
-    <div class="eyebrow center">BY THE NUMBERS</div>
-    <h2 class="sec-title">Built to actually get you hired</h2>
-    <div class="impact-grid">
-        <div class="metric glow reveal" data-tilt><div class="metric-num count">2,000+</div><div class="metric-lbl">Companies Tracked</div><div class="metric-sub">Ahmedabad/Gandhinagar focus</div></div>
-        <div class="metric glow reveal" data-tilt><div class="metric-num count">40+</div><div class="metric-lbl">AI Tools</div><div class="metric-sub">Free, no paywall</div></div>
-        <div class="metric glow reveal" data-tilt><div class="metric-num count">100%</div><div class="metric-lbl">Free Forever</div><div class="metric-sub">No subscription</div></div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="testimonials">
-  <div class="eyebrow center">WHAT PEOPLE SAY</div>
-  <h2 class="sec-title">Trusted by the people we serve</h2>
-  <div class="tcarousel">
-    <button class="tnav tprev" id="tPrev" type="button" aria-label="Previous reviews"><i class="fas fa-chevron-left"></i></button>
-    <div class="tgrid" id="tTrack">
-        <figure class="tcard glow reveal"><div class="tstars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><blockquote>&ldquo;The autopilot found companies I'd never have thought to apply to — and I stayed in control of every message it drafted.&rdquo;</blockquote><figcaption><span class="tavatar">JS</span><span class="tmeta"><strong>Job Seeker</strong><small>Ahmedabad</small></span></figcaption></figure>
-        <figure class="tcard glow reveal"><div class="tstars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><blockquote>&ldquo;The mock interview scoring told me exactly where I was losing points before the real thing.&rdquo;</blockquote><figcaption><span class="tavatar">C</span><span class="tmeta"><strong>Candidate</strong><small>Gandhinagar</small></span></figcaption></figure>
-        <figure class="tcard glow reveal"><div class="tstars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><blockquote>&ldquo;Free, and genuinely more useful than tools I've paid for.&rdquo;</blockquote><figcaption><span class="tavatar">JS</span><span class="tmeta"><strong>Job Seeker</strong><small>Ahmedabad</small></span></figcaption></figure>
-    </div>
-    <button class="tnav tnext" id="tNext" type="button" aria-label="Next reviews"><i class="fas fa-chevron-right"></i></button>
-  </div>
-  <div class="tdots" id="tDots" aria-hidden="true"></div>
-</section>
-
-<section class="section faq-sec" id="faq">
-  <div class="eyebrow center">FAQ</div>
-  <h2 class="sec-title">Questions, answered</h2>
-  <div class="faq-list">
-        <details class="faq reveal"><summary>Is Comonk really free?<i class="fas fa-plus"></i></summary><div class="faq-a">Yes — 100% free, no subscription or paywall. It's built to help the Ahmedabad/Gandhinagar tech community find AI/ML and software roles.</div></details>
-        <details class="faq reveal"><summary>What is the AI application autopilot?<i class="fas fa-plus"></i></summary><div class="faq-a">It matches your resume against thousands of tracked companies using RAG-based scoring, then drafts outreach — but never sends anything without your explicit approval.</div></details>
-        <details class="faq reveal"><summary>Can I practice interviews with it?<i class="fas fa-plus"></i></summary><div class="faq-a">Yes — text, voice, or full video mock interviews, each scored with a detailed PDF report you can review afterward.</div></details>
-        <details class="faq reveal"><summary>Does it track my applications?<i class="fas fa-plus"></i></summary><div class="faq-a">Yes — a full kanban-style tracker with automatic follow-up reminders and HR-reply detection, so nothing falls through the cracks.</div></details>
-  </div>
-</section>
-
-<section class="section enterprise-sec" id="enterprise">
-  <div class="ent-card reveal glow" data-tilt>
-    <div class="ent-copy">
-      <div class="eyebrow"><i class="fas fa-building"></i> FOR TEAMS &amp; ENTERPRISE</div>
-      <h2 class="sec-title left">Built for institutions, not just individuals</h2>
-      <p>Comonk works with teams, institutions, and government partners who need more than the self-serve experience — a dedicated point of contact, custom rollout, and terms that fit multi-site or multi-year arrangements.</p>
-      <ul class="ent-list">
-        <li><i class="fas fa-user-tie"></i> A dedicated account contact, not a ticket queue</li>
-        <li><i class="fas fa-gears"></i> Custom integration &amp; rollout for your existing workflows</li>
-        <li><i class="fas fa-layer-group"></i> Volume, multi-site &amp; multi-year arrangements</li>
-        <li><i class="fas fa-bolt"></i> Priority response and hands-on onboarding</li>
-      </ul>
-      <a class="btn btn-primary lg" href="#contact" id="enterpriseCta"><i class="fas fa-handshake"></i> Talk to our enterprise team</a>
-    </div>
-  </div>
-</section>
-
-<section class="cta" id="contact">
-  <div class="cta-glow"></div>
-  <div class="cta-content reveal">
-    <div class="cta-badge"><i class="fas fa-microchip"></i> Est. 2026 · AI Career Intelligence Platform</div>
-    <h2>Ready to land your next AI/ML role?</h2>
-    <p>Comonk is 100% free — no subscription, no paywall. Upload your resume and let your AI career copilot take it from there.</p>
-    <div class="cta-actions">
-      <a class="btn btn-primary lg" href="https://comonk-ai.onrender.com" target="_blank" rel="noopener"><i class="fas fa-rocket"></i> Launch Comonk</a>
-      <a class="btn btn-ghost lg" href="tel:+918490861586"><i class="fas fa-phone"></i> +91 84908 61586</a>
-    </div>
-    <form class="contact-form" id="contactForm" data-email="hello@comonk.ai" data-company="Comonk AI">
-      <select id="cf-type">
-        <option value="">I'm reaching out about…</option>
-        <option value="Individual">Individual enquiry</option>
-        <option value="Business">Business enquiry</option>
-        <option value="Enterprise / Government">Enterprise / Government partnership</option>
-        <option value="Media / Press">Media / Press</option>
-      </select>
-      <div class="cf-row">
-        <input type="text" id="cf-name" placeholder="Your name" autocomplete="name" required>
-        <input type="email" id="cf-email" placeholder="Your email" autocomplete="email" required>
+  <section class="b-section alt" id="features">
+    <div class="wrap">
+      <div class="b-head center">
+        <span class="kicker">What Comonk does</span>
+        <h2>Everything for your job search, in one dashboard</h2>
+        <p>Sign in once with your Sevenseed account and your progress is saved on every device.</p>
       </div>
-      <div class="cf-row">
-        <input type="text" id="cf-org" placeholder="Company / organisation (optional)" autocomplete="organization">
-        <select id="cf-size">
-          <option value="">Team size (optional)</option>
-          <option value="Just me">Just me</option>
-          <option value="2-10">2–10</option>
-          <option value="11-50">11–50</option>
-          <option value="51-200">51–200</option>
-          <option value="200+">200+ (enterprise)</option>
-        </select>
+      <div class="grid g3">
+        <div class="card"><span class="ic"><i class="fas fa-comments" aria-hidden="true"></i></span><h3>AI career counsellor</h3><p>Ask about roles, skills, salaries or your next step and get advice based on your profile.</p></div>
+        <div class="card"><span class="ic"><i class="fas fa-file-circle-check" aria-hidden="true"></i></span><h3>Resume studio &amp; ATS check</h3><p>Compare your resume with a job description, see missing keywords and get stronger bullet points.</p></div>
+        <div class="card"><span class="ic"><i class="fas fa-microphone" aria-hidden="true"></i></span><h3>Scored mock interviews</h3><p>Answer role-specific questions by text or voice and get a score with feedback on each answer.</p></div>
+        <div class="card"><span class="ic"><i class="fas fa-building" aria-hidden="true"></i></span><h3>Company matches</h3><p>Find companies that fit your skills from a database of more than 3,000 Ahmedabad IT and AI firms.</p></div>
+        <div class="card"><span class="ic"><i class="fas fa-table-columns" aria-hidden="true"></i></span><h3>Application tracker</h3><p>Move each application from saved to offer, and get a reminder when it's time to follow up.</p></div>
+        <div class="card"><span class="ic"><i class="fas fa-route" aria-hidden="true"></i></span><h3>Learning plan &amp; roadmap</h3><p>Turn skill gaps into a step-by-step plan and tick off what you've learned.</p></div>
       </div>
-      <input type="text" id="cf-subject" placeholder="Subject">
-      <textarea id="cf-msg" rows="4" placeholder="How can we help you?" required></textarea>
-      <button type="submit" class="btn btn-primary lg"><i class="fas fa-paper-plane"></i> Send message</button>
-      <p class="cf-note" id="cf-note" role="status"></p>
-    </form>
-    <div class="cta-contact">
-      <span><i class="fas fa-envelope"></i> hello@comonk.ai</span>
-      <span><i class="fas fa-location-dot"></i> Ahmedabad, Gujarat, India</span>
+      <div style="text-align:center;margin-top:32px"><a class="btn btn-primary btn-lg" href="/comonk-ai/app/"><i class="fas fa-rocket" aria-hidden="true"></i> Open your career dashboard</a></div>
     </div>
-  </div>
-</section>
+  </section>
 
+  <section class="b-section" id="tools">
+    <div class="wrap">
+      <div class="b-head">
+        <span class="kicker">Free tools</span>
+        <h2>Quick tools, no sign-in needed</h2>
+        <p>Useful on their own. Sign in when you want your results saved.</p>
+      </div>
+      <div class="grid g3">
+        <a class="card" href="/comonk-ai/resume-analyzer.html"><span class="ic"><i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i></span><h3>Resume vs job match</h3><p>Paste a job description and your resume to see matched and missing skills.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="card" href="/comonk-ai/resume-builder.html"><span class="ic"><i class="fas fa-file-pen" aria-hidden="true"></i></span><h3>Resume builder</h3><p>Write a clean, ATS-friendly resume and save it as a PDF.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="card" href="/comonk-ai/mock-interview.html"><span class="ic"><i class="fas fa-user-tie" aria-hidden="true"></i></span><h3>Mock interview</h3><p>Practise interview answers out loud and get feedback on pace and filler words.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="card" href="/comonk-ai/ctc-calculator.html"><span class="ic"><i class="fas fa-indian-rupee-sign" aria-hidden="true"></i></span><h3>CTC to in-hand calculator</h3><p>Break a salary offer into monthly take-home pay.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="card" href="/comonk-ai/salary-insights.html"><span class="ic"><i class="fas fa-scale-balanced" aria-hidden="true"></i></span><h3>Compare two offers</h3><p>Put two offer letters side by side and see which pays more.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="card" href="/comonk-ai/behavioral-coach.html"><span class="ic"><i class="fas fa-star" aria-hidden="true"></i></span><h3>STAR answer coach</h3><p>Shape your stories into clear Situation, Task, Action, Result answers.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="b-section alt" id="how">
+    <div class="wrap">
+      <div class="b-head center"><span class="kicker">How it works</span><h2>Three steps to a smarter job search</h2></div>
+      <div class="grid g3">
+        <div class="step"><div class="num">1</div><h3>Sign in and set your goal</h3><p>Use your Sevenseed account. Add your target role, skills and resume.</p></div>
+        <div class="step"><div class="num">2</div><h3>Prepare</h3><p>Fix resume gaps, practise interviews and follow a learning plan for missing skills.</p></div>
+        <div class="step"><div class="num">3</div><h3>Apply and follow up</h3><p>Track applications. Comonk reminds you when a follow-up is due and can draft the email.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="b-section" id="faq">
+    <div class="wrap" style="max-width:820px">
+      <div class="b-head center"><span class="kicker">Questions</span><h2>Frequently asked</h2></div>
+      <div class="faq">
+        <details><summary>Is Comonk free?</summary><p>Yes. Add your own AI key (Groq and Gemini offer free ones) in your Sevenseed account and every Comonk feature works.</p></details>
+        <details><summary>Do I need a separate Comonk account?</summary><p>No. Your Sevenseed account works here. If you already have a Comonk login with the same email, your history carries over.</p></details>
+        <details><summary>How do follow-up reminders work?</summary><p>When you mark an application as applied, Comonk sets a follow-up date. When it arrives and you haven't heard back, you get a notification in your Sevenseed account.</p></details>
+        <details><summary>Where does the company list come from?</summary><p>It's a researched list of IT and AI companies in and around Ahmedabad, with their categories and websites. Always check details on the company's own site before applying.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="b-section" style="padding-top:0">
+    <div class="wrap">
+      <div class="band">
+        <div><h2>Your next job starts with one step</h2><p>Open your dashboard and add the first company you want to work for.</p></div>
+        <a class="btn btn-lg" href="/comonk-ai/app/"><i class="fas fa-rocket" aria-hidden="true"></i> Open your career dashboard</a>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer class="foot">
-  <div class="foot-grid">
-    <div class="foot-brand">
-      <a class="logo" href="#top">
-        <span class="logo-icon"><i class="fas fa-brain"></i></span>
-        <span class="logo-text">Comonk <span class="logo-accent">AI</span></span>
-      </a>
-      <p>Comonk is a free, AI-native career platform for the Ahmedabad/Gandhinagar tech market — resume tailoring, an approval-gated AI application autopilot, mock interviews with real-time scoring, and a full application tracker, all in one place.</p>
-      <div class="foot-social">
-        <a href="mailto:hello@comonk.ai" aria-label="Email"><i class="fas fa-envelope"></i></a>
-      </div>
+<footer class="b-foot">
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="b-logo" href="/comonk-ai/"><span class="mark"><i class="fas fa-compass" aria-hidden="true"></i></span>Comonk</a>
+        <p style="margin-top:12px;max-width:300px">Career guidance from the Sevenseed family. Based in Ahmedabad, India.</p></div>
+      <div><h4>Dashboard</h4><ul><li><a href="/comonk-ai/app/">Career dashboard</a></li><li><a href="#features">What it does</a></li><li><a href="#how">How it works</a></li></ul></div>
+      <div><h4>Free tools</h4><ul><li><a href="/comonk-ai/resume-analyzer.html">Resume vs job match</a></li><li><a href="/comonk-ai/mock-interview.html">Mock interview</a></li><li><a href="/comonk-ai/ctc-calculator.html">CTC calculator</a></li></ul></div>
+      <div><h4>Sevenseed</h4><ul><li><a href="/">All ventures</a></li><li><a href="/account/">Your account</a></li><li><a href="/workstations.html">All tools</a></li></ul></div>
     </div>
-    <div class="foot-col">
-      <h5>Explore</h5>
-      <ul>
-        <li><a href="#about">About</a></li>
-        <li><a href="#services">AI Tools</a></li>
-        <li><a href="#process">Process</a></li>
-        <li><a href="#faq">FAQ</a></li>
-        <li><a href="#enterprise">Enterprise</a></li>
-        <li><a href="#contact">Contact</a></li>
-        <li><button type="button" id="shortcutsBtn">Keyboard shortcuts</button></li>
-      </ul>
-    </div>
-    <div class="foot-col">
-      <h5>The AI Group</h5>
-      <ul>
-          <li><span class="foot-current">Comonk Technology</span></li>
-          <li><a href="../sevenseed/index.html">Sevenseed</a></li>
-          <li><a href="../sevenforce/index.html">Sevenforce</a></li>
-          <li><a href="../avpu/index.html">Alpaben Vipulbhai Patel University</a></li>
-          <li><a href="../decode-forest-pharmacy/index.html">Decode Forest Pharmacy</a></li>
-          <li><a href="../breakdown-factor/index.html">Breakdown Factor Construction</a></li>
-          <li><a href="../avp-charitable-trust/index.html">AVP Charitable Trust</a></li>
-          <li><a href="../avp-emart/index.html">AVP Emart</a></li>
-          <li><a href="../rakshak-ai/index.html">Rakshak AI Safety</a></li>
-      </ul>
-    </div>
-    <div class="foot-col">
-      <h5>Get in touch</h5>
-      <ul class="foot-contact">
-        <li><i class="fas fa-envelope"></i> hello@comonk.ai</li>
-        <li><i class="fas fa-phone"></i> +91 84908 61586</li>
-        <li><i class="fas fa-location-dot"></i> Ahmedabad, Gujarat, India</li>
-      </ul>
-    </div>
-  </div>
-  <div class="foot-bottom">
-    <span>© <span data-year></span> Comonk AI. All rights reserved.</span>
-    <span class="foot-venture"><i class="fas fa-seedling"></i> A Sevenseed AI venture</span>
+    <div class="legal"><span>© 2026 Sevenseed</span><span>Made in India 🇮🇳</span></div>
   </div>
 </footer>
 
-<div class="toast-stack" id="toastStack" aria-live="polite"></div>
-
-<div class="fab-stack">
-  <button class="fab" id="backToTop" type="button" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
-  <button class="fab fab-chat" id="chatToggle" type="button" aria-label="Open AI assistant"><i class="fas fa-comment-dots"></i></button>
-</div>
-
-<div class="chat-panel" id="chatPanel" aria-hidden="true">
-  <div class="chat-head">
-    <span><i class="fas fa-brain"></i> Comonk AI Assistant</span>
-    <button class="chat-close" id="chatClose" type="button" aria-label="Close assistant"><i class="fas fa-xmark"></i></button>
-  </div>
-  <div class="chat-body" id="chatBody">
-    <div class="chat-msg bot">Hi, I'm the Comonk AI Assistant — ask me about our services, how it works, or how to get in touch.</div>
-  </div>
-  <div class="chat-keybar" id="chatKeybar">
-    <span>Add a free Gemini API key for open-ended AI answers</span>
-    <input type="password" id="chatKeyInput" placeholder="Gemini API key" autocomplete="off">
-    <button type="button" id="chatKeySave" class="btn btn-ghost">Save</button>
-  </div>
-  <form class="chat-input-row" id="chatForm">
-    <input type="text" id="chatInput" placeholder="Ask a question…" autocomplete="off">
-    <button type="submit" class="btn btn-primary" aria-label="Send message"><i class="fas fa-paper-plane"></i></button>
-  </form>
-</div>
-
 <dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
-
-<div class="cmdk-overlay" id="shortcutsModal" aria-hidden="true">
-  <div class="cmdk-panel shortcuts-panel">
-    <div class="shortcuts-head">Keyboard shortcuts</div>
-    <div class="shortcuts-list">
-      <div class="shortcuts-row"><span>Open search / command palette</span><span><kbd>Ctrl</kbd>+<kbd>K</kbd></span></div>
-      <div class="shortcuts-row"><span>Toggle light / dark theme</span><span>click the sun/moon icon</span></div>
-      <div class="shortcuts-row"><span>Open this list</span><span><kbd>?</kbd></span></div>
-      <div class="shortcuts-row"><span>Close any dialog</span><span><kbd>esc</kbd></span></div>
-    </div>
-  </div>
-</div>
-
-<script id="ssData" type="application/json">{"site": "Comonk AI", "sector": "AI Career Intelligence Platform", "summary": "Comonk is a free, AI-native career platform for the Ahmedabad/Gandhinagar tech market — resume tailoring, an approval-gated AI application autopilot, mock interviews with real-time scoring, and a full application tracker, all in one place.", "about": "Comonk is a 100% free AI career platform — resume parsing and RAG-based company matching, an ATS optimizer, LinkedIn profile optimization, salary intelligence, and AI-generated career roadmaps, all powered by a LangGraph multi-agent engine on Groq LLaMA 3.3 70B. Beyond search, Comonk runs your job hunt end-to-end: an approval-gated AI autopilot matches and drafts outreach to the best-fit companies, a full application tracker keeps every stage organised with automatic follow-ups, and voice/video mock interviews score your answers and generate a PDF report.", "highlights": ["Free RAG-based company matching", "Approval-gated AI application autopilot", "Voice & video mock interviews with PDF reports", "Full application tracker with follow-up automation"], "services": [{"name": "AI Application Autopilot", "desc": "Matches your resume against thousands of companies and drafts outreach for your approval — you stay in control."}, {"name": "ATS Resume Optimizer", "desc": "Rewrites and tailors your resume to beat applicant tracking systems and match any job description."}, {"name": "Mock Interviews", "desc": "Practice with AI-generated questions via text, voice, or recorded video — get a scored PDF report."}, {"name": "Salary Intelligence", "desc": "Real salary estimates and offer comparison so you know your worth before you negotiate."}, {"name": "Application Tracker", "desc": "A kanban board for every application with automatic follow-up reminders and HR-reply detection."}, {"name": "AI Career Roadmap", "desc": "A personalised, AI-generated learning roadmap from your current skills to your target role."}], "faqs": [{"q": "Is Comonk really free?", "a": "Yes — 100% free, no subscription or paywall. It's built to help the Ahmedabad/Gandhinagar tech community find AI/ML and software roles."}, {"q": "What is the AI application autopilot?", "a": "It matches your resume against thousands of tracked companies using RAG-based scoring, then drafts outreach — but never sends anything without your explicit approval."}, {"q": "Can I practice interviews with it?", "a": "Yes — text, voice, or full video mock interviews, each scored with a detailed PDF report you can review afterward."}, {"q": "Does it track my applications?", "a": "Yes — a full kanban-style tracker with automatic follow-up reminders and HR-reply detection, so nothing falls through the cracks."}], "contact": {"email": "hello@comonk.ai", "phone": "+91 84908 61586", "location": "Ahmedabad, Gujarat, India"}, "sections": [{"label": "About", "hash": "#about"}, {"label": "AI Tools", "hash": "#services"}, {"label": "Process", "hash": "#process"}, {"label": "Impact", "hash": "#impact"}, {"label": "Reviews", "hash": "#testimonials"}, {"label": "FAQ", "hash": "#faq"}, {"label": "Enterprise", "hash": "#enterprise"}, {"label": "Contact", "hash": "#contact"}], "ventures": [{"label": "Sevenseed", "href": "/"}, {"label": "Sevenforce", "href": "/sevenforce/"}, {"label": "Alpaben Vipulbhai Patel University", "href": "/avpu/"}, {"label": "Decode Forest Pharmacy", "href": "/pharmacy/"}, {"label": "Breakdown Factor Construction", "href": "/breakdown/"}, {"label": "AVP Charitable Trust", "href": "/trust/"}, {"label": "AVP Emart", "href": "/avp-emart/"}, {"label": "Rakshak AI Safety", "href": "/rakshak-ai/"}]}</script>
-<script src="app.js"></script>
 <script src="/tool-finder.js" defer></script>
+<script src="/brand.js" defer></script>
 </body>
 </html>

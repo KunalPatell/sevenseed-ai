@@ -24,7 +24,7 @@ import { Auth } from "@/lib/auth";
 
 type Tab = "resources" | "youtube" | "news" | "cheatsheets" | "roadmaps" | "github" | "producthunt" | "planner";
 
-const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
+const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "resources", label: "Resources", icon: Library },
   { id: "youtube", label: "YouTube", icon: Video },
   { id: "news", label: "Tech News", icon: Newspaper },

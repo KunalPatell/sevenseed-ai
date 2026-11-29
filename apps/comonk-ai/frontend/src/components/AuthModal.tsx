@@ -129,6 +129,24 @@ export function AuthModal({
         </div>
 
         {tab !== "otp" && (
+          <>
+            <a
+              href="/account/?next=/comonk-ai/app/"
+              className="flex items-center justify-center gap-2 w-full py-3 mb-3 rounded-xl text-sm font-bold text-white no-underline"
+              style={{ background: "linear-gradient(115deg, #10b981, #0ea5e9)" }}
+            >
+              Continue with your Sevenseed account
+            </a>
+            <p className="text-[11px] text-center text-[#9090b0] mb-5">
+              One account for every Sevenseed venture. Your progress is saved and syncs across devices.
+            </p>
+            <div className="flex items-center gap-3 mb-5 text-[10px] uppercase tracking-wide text-[#55556a]">
+              <span className="flex-1 h-px bg-white/10" />or use a Comonk-only login<span className="flex-1 h-px bg-white/10" />
+            </div>
+          </>
+        )}
+
+        {tab !== "otp" && (
           <div className="flex gap-1 mb-6 bg-white/5 rounded-lg p-1">
             <button
               onClick={() => { setTab("login"); setError(""); }}

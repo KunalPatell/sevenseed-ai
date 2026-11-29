@@ -37,7 +37,7 @@ function byokHeaders(): Record<string, string> {
 function authHeader(): Record<string, string> {
   if (typeof window === "undefined") return {};
   const token = localStorage.getItem("comonk_token");
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  return token && token !== "sevenseed-session" ? { Authorization: `Bearer ${token}` } : {};
 }
 
 /** Public (no-auth) call - still attaches BYOK headers so demo/free endpoints

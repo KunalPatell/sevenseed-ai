@@ -347,3 +347,14 @@ def test_team_invite_roles_assignment_notes_and_reports(wa_client):
     assert wa_client.delete("/api/whatsapp/team/ravi@shop.in", headers=owner).status_code == 200
     assert wa_client.get("/api/whatsapp/workspace", headers=ravi).status_code == 401
     assert wa_client.get("/api/whatsapp/conversations/919811112222", headers=owner).json()["contact"]["assigned_uid"] == ""
+
+
+def test_real_columns_keep_full_precision():
+    # Postgres REAL is 4 bytes and would round unix timestamps by minutes.
+    sql, _ = tr("CREATE TABLE t(id INTEGER PRIMARY KEY, at REAL DEFAULT (strftime('%s','now')))")
+    assert "DOUBLE PRECISION" in sql and " REAL" not in sql
+    assert "extract(epoch from now())" in sql
+    sql, _ = tr("ALTER TABLE t ADD COLUMN seen REAL DEFAULT 0")
+    assert "DOUBLE PRECISION" in sql
+    sql, _ = tr("SELECT last_insert_rowid()")
+    assert "lastval()" in sql
