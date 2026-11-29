@@ -663,6 +663,8 @@
             <i class="fas fa-triangle-exclamation"></i> Please paste your resume text (at least 50 characters) before
             analysing.
           </div>
+          <label for="jdInput" style="display:block; margin-top:16px; margin-bottom:6px; font-weight:600;"><i class="fas fa-briefcase" style="color:#10b981; margin-right:6px;"></i>Target Job Description (Optional — enables JD skill match &amp; anti-keyword-stuffing audit)</label>
+          <textarea id="jdInput" class="form-control" rows="4" placeholder="Paste target Job Description to verify skill alignment and check for unnatural keyword repetition..."></textarea>
         </div>
         <div class="btn-row">
           <button class="btn-analyse" id="analyseBtn" onclick="runAnalysis()" type="button">
@@ -726,6 +728,7 @@
             <h4>Missing keywords to add</h4>
             <div class="kw-chips" id="missedKeywords"></div>
           </div>
+          <div id="backendMatchCard" style="display:none; margin-top:16px; padding:12px 14px; border-radius:10px; background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.28); font-size:13px; line-height:1.55;"></div>
         </div>
 
         <!-- Before / After -->
@@ -1176,6 +1179,33 @@
       // Show results
       var resultsEl = document.getElementById('resultsSection');
       resultsEl.classList.add('visible');
+
+      // Query backend /api/recruitment/resume-match for JD skill alignment + anti-stuffing warnings
+      var matchCard = document.getElementById('backendMatchCard');
+      var jdText = (document.getElementById('jdInput') && document.getElementById('jdInput').value) ? document.getElementById('jdInput').value.trim() : '';
+      if (matchCard) {
+        matchCard.style.display = 'block';
+        matchCard.innerHTML = 'Running JD skill coverage &amp; anti-keyword-stuffing audit via <code>/api/recruitment/resume-match</code>...';
+        fetch('/api/recruitment/resume-match', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ resume_text: text, job_description: jdText })
+        }).then(function (r) { return r.json(); }).then(function (d) {
+          var warns = d.anti_stuffing_warnings || [];
+          var risk = d.stuffing_risk || (warns.length ? 'ELEVATED' : 'LOW');
+          var matched = (d.matched_skills || []).slice(0, 10).map(escapeHtml).join(', ') || 'None';
+          var missing = (d.missing_skills || []).slice(0, 10).map(escapeHtml).join(', ') || 'None';
+          var xyz = d.recommended_xyz_bullet ? escapeHtml(String(d.recommended_xyz_bullet).replace(/<[^>]+>/g, '')) : '';
+          matchCard.innerHTML =
+            '<div><strong>Backend Fit Score:</strong> ' + (d.fit_score || d.ats_score || score) + '% · <strong>Keyword Stuffing Risk:</strong> <span style="color:' + (warns.length ? '#f87171' : '#34d399') + ';font-weight:700;">' + escapeHtml(risk) + '</span></div>' +
+            '<div style="margin-top:6px;"><strong>JD Matched Skills:</strong> ' + matched + '</div>' +
+            '<div><strong>JD Gaps:</strong> ' + missing + '</div>' +
+            (warns.length ? '<div style="margin-top:6px;color:#fbbf24;"><strong>Anti-Stuffing Warnings:</strong> ' + warns.map(escapeHtml).join(' · ') + '</div>' : '') +
+            (xyz ? '<div style="margin-top:6px;color:#cbd5e1;"><strong>Sample XYZ Rewrite:</strong> ' + xyz + '</div>' : '');
+        }).catch(function () {
+          matchCard.style.display = 'none';
+        });
+      }
 
       // Smooth scroll to results
       setTimeout(function () {

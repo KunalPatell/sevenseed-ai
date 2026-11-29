@@ -1,0 +1,113 @@
+/* ============================================================================
+   AVPU Design-Reference Motion & Glass Layer (avpu/ui-fx.css)
+   Inspired by 21st.dev / Aceternity UI / Aura.build / uiverse.io:
+   - Pointer-tracked spotlight borders on interactive cards (.fx-spotlight)
+   - Subtle aura mesh + grid beam hero backdrop (.fx-aura-hero)
+   - Shimmering primary CTA hover (.fx-glow-btn)
+   - Full prefers-reduced-motion accessibility support
+   ============================================================================ */
+
+.fx-aura-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background:
+    radial-gradient(600px circle at 18% 15%, rgba(56, 189, 248, 0.14), transparent 55%),
+    radial-gradient(520px circle at 84% 20%, rgba(168, 85, 247, 0.14), transparent 55%),
+    radial-gradient(480px circle at 50% 95%, rgba(16, 185, 129, 0.10), transparent 60%),
+    linear-gradient(180deg, rgba(15, 23, 42, 0.82), rgba(9, 13, 28, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.fx-aura-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse 75% 75% at 50% 35%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 35%, #000 35%, transparent 100%);
+}
+
+.fx-beam-line {
+  position: absolute;
+  top: 0;
+  left: -30%;
+  width: 60%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #38bdf8, #a855f7, transparent);
+  animation: fxBeamSlide 6.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes fxBeamSlide {
+  0% { transform: translateX(-10%); opacity: 0; }
+  20% { opacity: 0.95; }
+  80% { opacity: 0.95; }
+  100% { transform: translateX(210%); opacity: 0; }
+}
+
+.fx-spotlight {
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.fx-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(56, 189, 248, 0.14),
+    rgba(168, 85, 247, 0.06) 45%,
+    transparent 70%
+  );
+  transition: opacity 0.25s ease;
+}
+
+.fx-spotlight:hover::after {
+  opacity: 1;
+}
+
+.fx-spotlight:hover {
+  border-color: rgba(56, 189, 248, 0.42);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+}
+
+.fx-glow-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.fx-glow-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
+}
+
+.fx-pill-glass {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-beam-line { animation: none !important; opacity: 0.35; }
+  .fx-spotlight, .fx-glow-btn { transition: none !important; transform: none !important; }
+}
+

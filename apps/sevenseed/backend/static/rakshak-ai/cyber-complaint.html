@@ -92,8 +92,8 @@
       <div class="eb-left">
         <div class="eb-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
         <div class="eb-text">
-          <strong>Golden Hour Alert: Financial Cyber Fraud?</strong>
-          <span>Call 1930 immediately within 2 hours or file at cybercrime.gov.in to freeze transacted bank funds.</span>
+          <strong>Report financial cyber fraud promptly</strong>
+          <span>Call 1930 or report through <a href="https://cybercrime.gov.in/">the National Cybercrime Reporting Portal</a>. For a suspicious call or message, use <a href="https://www.sancharsaathi.gov.in/">Sanchar Saathi Chakshu</a>.</span>
         </div>
       </div>
       <a href="tel:1930" class="eb-call"><i class="fa-solid fa-phone-volume"></i> Call 1930 Helpline</a>
@@ -206,12 +206,12 @@ Incident Details:
 - Sequence of Events: ${story}
 
 Please generate a professional, formatted document including:
-1. FORMAL COMPLAINT LETTER addressed to "The Inspector / Officer-in-Charge, Cyber Crime Police Station" with Subject Line, Complainant details, chronology of incident, and formal prayer for FIR registration and bank account freezing.
+1. FORMAL COMPLAINT LETTER addressed to "The Inspector / Officer-in-Charge, Cyber Crime Police Station" with Subject Line, Complainant details, chronology of incident, and a request for the appropriate authority to review and take action.
 2. RELEVANT STATUTORY SECTIONS:
    - Information Technology Act, 2000 (e.g. Sec 66, 66C, 66D, 43, etc.)
    - Bharatiya Nyaya Sanhita, 2023 (BNS) / IPC corresponding sections (e.g. Sec 318(4) cheating, 319, 336 forgery, etc.)
 3. EVIDENCE CHECKLIST FOR COMPLAINANT (Bank statements, UTR numbers, screenshot hashes, SMS headers, call recordings).
-4. IMMEDIATE PRESERVATION & RECOVERY ACTIONS (1930 helpline, bank nodal officer escalation, CIRP lien marking).
+4. OFFICIAL REPORTING OPTIONS (National Cybercrime Reporting Portal and 1930 for financial cyber fraud). Avoid predicting a fund freeze or recovery.
 
 Format with clear headers, professional legal tone, and bullet points.`;
 
@@ -219,7 +219,7 @@ Format with clear headers, professional legal tone, and bullet points.`;
         const reply = await Vertex.ask(prompt, { temperature: 0.2 });
         await Vertex.typeInto(out, reply, 1);
       } catch (err) {
-        out.innerHTML = `<span style="color:#f87171;">⚠️ Error generating complaint: ${err.message}<br><br>Make sure the Vertex server is running: <code>cd vertex_dev && node server.js</code></span>`;
+        out.textContent = 'Could not generate the draft. Check your AI connection or use the official portal above.';
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Generate Police Complaint';
@@ -230,7 +230,15 @@ Format with clear headers, professional legal tone, and bullet points.`;
       const text = document.getElementById('complaintOutput').innerText;
       if (!text || text.includes('Ready to Generate')) return;
       navigator.clipboard.writeText(text);
-      alert('Formal Complaint copied to clipboard!');
+      const outEl = document.getElementById('complaintOutput') || document.body;
+      let n = document.getElementById('copyToastNotice');
+      if (!n && outEl.parentElement) {
+        n = document.createElement('div');
+        n.id = 'copyToastNotice';
+        n.style.cssText = 'margin-top:8px;padding:8px 12px;border-radius:8px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#a7f3d0;font-size:12.5px;';
+        outEl.parentElement.appendChild(n);
+      }
+      if (n) n.textContent = '✓ Formal complaint copied to clipboard. Submit at cybercrime.gov.in or call 1930.';
     }
   </script>
 </body>

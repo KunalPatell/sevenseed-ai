@@ -304,7 +304,8 @@ Generate a formal ISO 9001 / IS 456 / OSHA-compliant Engineering Site Visit & CA
     document.addEventListener('DOMContentLoaded', () => {
       Vertex.showStatus('aiStatus');
       calcRpnMatrix();
-      generateReport();
+      // AI runs only when the visitor asks: auto-running spent the shared free quota on every page view.
+      document.getElementById('reportOutput').textContent = 'Fill in the site observation, then press the button to draft the report with AI.';
     });
   </script>
 </body>

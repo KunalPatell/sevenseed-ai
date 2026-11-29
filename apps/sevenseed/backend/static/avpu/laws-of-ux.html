@@ -460,7 +460,7 @@ function startMillerTest() {
   setTimeout(() => {
     flashEl.innerText = '• • • • • • •';
     document.getElementById('millerFeedback').innerHTML = `
-      Can you recall the 7 digits? <button class="btn btn-ghost sm" onclick="alert('Digits were: ' + ${randomDigits})">Reveal</button>
+      Can you recall the 7 digits? <button class="btn btn-ghost sm" onclick="document.getElementById('millerFeedback').textContent='Digits were: ${randomDigits}'">Reveal</button>
     `;
   }, 1500);
 }

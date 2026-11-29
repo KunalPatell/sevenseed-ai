@@ -331,6 +331,15 @@ app.include_router(_feat_router)
 # Wave's WhatsApp workspace: real Cloud API sends, webhook inbox, flows, knowledge-base bot
 from whatsapp import router as _wa_router
 app.include_router(_wa_router)
+# Background jobs run by the Sevenseed hub (scheduled broadcasts)
+from jobs_endpoint import router as _jobs_router
+app.include_router(_jobs_router)
+# Shared Brain AI context + 10-employee orchestration + Owl chains + company intel
+from brain_workspace import router as _brain_router
+app.include_router(_brain_router)
+# Omnichannel Plus: Telegram Bot, Payment Links (UPI/Razorpay/Stripe), Shopify/Woo/Zoho, Social Autopilot
+from omnichannel_plus import router as _omni_router
+app.include_router(_omni_router)
 
 @app.get("/app")
 def _sf_dashboard():

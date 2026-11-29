@@ -279,15 +279,18 @@
 
   <main class="nt-wrap">
     <div class="nt-head">
-      <div class="nt-badge"><i class="fa-solid fa-link-slash"></i> Offline heuristic check</div>
+      <div class="nt-badge"><i class="fa-solid fa-link-slash"></i> Offline Heuristics + Server DNS &amp; Homograph Audit</div>
       <h1 class="nt-title">Is This Link Safe to Tap?</h1>
-      <p class="nt-sub">Paste a link from SMS, WhatsApp or email. We analyse the address itself for scam patterns — nothing is opened or sent to any server.</p>
+      <p class="nt-sub">Paste a link from SMS, WhatsApp or email. Instant URL structure checks run locally, or run a non-fetching server DNS/punycode/lookalike audit without visiting the URL.</p>
     </div>
 
     <div class="nt-grid">
       <section class="nt-card">
         <h2><i class="fa-solid fa-magnifying-glass"></i> Paste a link</h2>
         <div class="nt-f"><label for="u">URL</label><textarea id="u" rows="3" spellcheck="false" placeholder="https://..." oninput="calc()"></textarea></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px;">
+          <button class="nt-btn pri" type="button" id="serverAuditBtn" onclick="runServerUrlAudit()"><i class="fa-solid fa-server"></i> Deep DNS &amp; Punycode Audit</button>
+        </div>
         <p style="font-size:12.5px;color:var(--text-3);margin-bottom:8px">Try an example:</p>
         <div class="nt-chips">
           <button class="nt-chip" type="button" onclick="ex(0)">Fake bank KYC</button>
@@ -310,6 +313,10 @@
         <div class="nt-card">
           <h2><i class="fa-solid fa-circle-info"></i> Parsed address</h2>
           <div class="nt-mono" id="parsed" style="font-size:13px;line-height:1.8;word-break:break-all;color:var(--text-2)">—</div>
+        </div>
+        <div class="nt-card" id="serverAuditCard" style="display:none;">
+          <h2><i class="fa-solid fa-network-wired"></i> Server DNS &amp; Homograph Inspection</h2>
+          <div id="serverAuditBody" style="font-size:13px;line-height:1.7;color:var(--text-2);"></div>
         </div>
       </section>
     </div>
@@ -440,6 +447,46 @@
       a.style.boxShadow='0 0 14px rgba(var(--primary-rgb,249,115,22),.25)';
     });
   })();
+  </script>
+  <script>
+  async function runServerUrlAudit() {
+    const rawUrl = (document.getElementById('u')?.value || '').trim();
+    const card = document.getElementById('serverAuditCard');
+    const body = document.getElementById('serverAuditBody');
+    const btn = document.getElementById('serverAuditBtn');
+    if (!card || !body) return;
+    card.style.display = 'block';
+    if (!rawUrl) {
+      body.textContent = 'Paste a URL first to run server-side DNS & punycode inspection.';
+      return;
+    }
+    btn.disabled = true;
+    body.textContent = 'Resolving DNS & auditing domain heuristics without fetching remote HTML...';
+    const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    try {
+      const res = await fetch('/api/rakshak/url-audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: rawUrl })
+      });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.detail || ('HTTP ' + res.status));
+      const ipsText = (d.ips && d.ips.length) ? d.ips.join(', ') : (d.dns_resolved ? 'Resolved' : 'Not resolved / Unreachable');
+      const flagsHtml = (d.flags && d.flags.length)
+        ? '<ul style="margin:8px 0 0 18px;">' + d.flags.map(f => '<li>' + esc(f) + '</li>').join('') + '</ul>'
+        : '<div style="margin-top:6px;color:#34d399;">No punycode, private-IP SSRF, or impersonation red flags triggered in server audit.</div>';
+      const color = d.risk_score >= 55 ? '#f87171' : (d.risk_score >= 25 ? '#fbbf24' : '#34d399');
+      body.innerHTML =
+        '<div><strong>Server Verdict:</strong> <span style="font-family:\'JetBrains Mono\',monospace;color:' + color + ';font-weight:800;">' + esc(d.verdict) + ' (' + esc(d.risk_score) + '/100)</span></div>' +
+        '<div style="margin-top:4px;"><strong>DNS Resolution:</strong> <code>' + esc(ipsText) + '</code></div>' +
+        flagsHtml +
+        (d.guidance ? '<div style="margin-top:8px;color:#94a3b8;font-size:12px;">' + esc(d.guidance) + '</div>' : '');
+    } catch (err) {
+      body.textContent = 'Server audit failed: ' + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }
   </script>
 
 </body>

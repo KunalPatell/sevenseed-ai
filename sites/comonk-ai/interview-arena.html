@@ -221,15 +221,15 @@
       <button onclick="closeTokenModal()" style="background:none; border:none; color:#94a3b8; font-size:18px; cursor:pointer;"><i class="fas fa-xmark"></i></button>
     </div>
     <p style="font-size:13px; color:var(--text-2, #94a3b8); margin-bottom:18px; line-height:1.5;">
-      Sevenseed Studio is <strong>100% Free</strong>. We provide a pre-seeded working Gemini token, or you can plug in your own private API key:
+      Sevenseed Studio is <strong>100% Free</strong>. AI features use your own Gemini API key (free from Google AI Studio). It is stored only in this browser:
     </p>
     <div style="margin-bottom:16px;">
       <label style="display:block; font-size:12px; font-weight:700; color:#e2e8f0; margin-bottom:6px;">Google Gemini API Key</label>
       <input type="password" id="customGeminiKey" class="add-input" style="width:100%; box-sizing:border-box; padding:10px 14px; background:var(--bg-2); border:1px solid var(--border); color:#fff; border-radius:8px;" placeholder="AIzaSy...">
-      <span style="font-size:11px; color:#64748b; margin-top:4px; display:block;">Active Key: Pre-seeded studio Gemini token verified & operational.</span>
+      <span style="font-size:11px; color:#64748b; margin-top:4px; display:block;">No shared key is provided. Without a key, the non-AI tools on this page still work.</span>
     </div>
     <div style="display:flex; gap:10px; justify-content:flex-end;">
-      <button class="btn btn-ghost sm" onclick="resetStudioKey()">Reset to Default</button>
+      <button class="btn btn-ghost sm" onclick="resetStudioKey()">Remove my key</button>
       <button class="btn btn-primary sm" onclick="saveCustomKey()">Save Token</button>
     </div>
   </div>
@@ -398,7 +398,14 @@ function speakQuestion() {
     msg.pitch = 0.95;
     window.speechSynthesis.speak(msg);
   } else {
-    alert('Voice synthesis not supported in this browser.');
+    let n = document.getElementById('arenaVoiceNotice');
+    if (!n) {
+      n = document.createElement('div');
+      n.id = 'arenaVoiceNotice';
+      n.style.cssText = 'margin:8px 0;padding:8px 12px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);color:#fde68a;font-size:12.5px;';
+      (document.getElementById('codeInput') || document.body).parentElement?.appendChild(n);
+    }
+    n.textContent = 'Voice synthesis is not supported in this browser — read the prompt visually.';
   }
 }
 
@@ -410,7 +417,14 @@ function toggleMicRecording() {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
   if (!SpeechRecognition) {
-    alert("Voice speech recognition is not supported in this browser. Please use Google Chrome, Microsoft Edge, or Safari.");
+    let n = document.getElementById('arenaVoiceNotice');
+    if (!n) {
+      n = document.createElement('div');
+      n.id = 'arenaVoiceNotice';
+      n.style.cssText = 'margin:8px 0;padding:8px 12px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);color:#fde68a;font-size:12.5px;';
+      (document.getElementById('codeInput') || document.body).parentElement?.appendChild(n);
+    }
+    n.textContent = 'Speech recognition requires Chrome/Edge/Safari — type your answer in the editor below.';
     return;
   }
 
@@ -467,7 +481,8 @@ function toggleMicRecording() {
     micRecognition.start();
   } catch(e) {
     console.error('Failed starting mic:', e);
-    alert('Could not access microphone: ' + e.message);
+    let n = document.getElementById('arenaVoiceNotice');
+    if (n) n.textContent = 'Microphone access unavailable: ' + e.message;
   }
 }
 
@@ -504,7 +519,14 @@ async function runAndEvaluate() {
   const btn = document.getElementById('btnRunEval');
 
   if (!code) {
-    alert("Please write your code or response before submitting.");
+    let n = document.getElementById('arenaVoiceNotice');
+    if (!n) {
+      n = document.createElement('div');
+      n.id = 'arenaVoiceNotice';
+      n.style.cssText = 'margin:8px 0;padding:8px 12px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);color:#fde68a;font-size:12.5px;';
+      (document.getElementById('codeInput') || document.body).parentElement?.appendChild(n);
+    }
+    n.textContent = 'Write your solution or explanation in the response box before submitting.';
     return;
   }
 

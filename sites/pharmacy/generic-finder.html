@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Jan Aushadhi Generic Medicine Savings Finder — Decode Pharmacy</title>
@@ -116,7 +116,7 @@
       <button onclick="closeByokModal()" style="background:none; border:none; color:#94a3b8; font-size:18px; cursor:pointer;"><i class="fas fa-xmark"></i></button>
     </div>
     <p style="font-size:13px; color:#94a3b8; margin-bottom:18px; line-height:1.6;">
-      All generic salt comparisons run <strong>100% free</strong>. You can use Sevenseed Studio's pre-configured Gemini token, or add your personal Gemini/OpenAI API key below.
+      All deterministic PMBJP salt comparisons run <strong>100% free</strong> without an API key. Add your personal Gemini key below for optional clinical Q&amp;A, or manage all 6 providers in <a href="/byok.html" style="color:#34d399;">BYOK Vault</a>.
     </p>
     <div style="margin-bottom:16px;">
       <label style="display:block; font-size:12px; font-weight:700; color:#cbd5e1; margin-bottom:6px;">Google Gemini API Token</label>
@@ -140,6 +140,7 @@
     <div class="nav-links" style="display:flex; gap:18px; font-size:14px;">
       <a href="index.html">Home</a>
       <a href="generic-finder.html" style="color:#34d399; font-weight:600;"><i class="fas fa-pills" style="color:#10b981;"></i> Generic Salt Finder</a>
+      <a href="lab-decoder.html"><i class="fas fa-vials" style="color:#38bdf8;"></i> Lab Decoder</a>
       <a href="interaction-checker.html"><i class="fas fa-triangle-exclamation" style="color:#f59e0b;"></i> Drug Interactions</a>
       <a href="prescription-ocr.html"><i class="fas fa-file-prescription" style="color:#60a5fa;"></i> Prescription OCR</a>
       <a href="hospital-finder.html"><i class="fas fa-hospital" style="color:#f43f5e;"></i> Hospital Radar</a>
@@ -162,7 +163,7 @@
       <span><strong>100% Free Health Platform:</strong> Compare retail branded medicines to PMBJP Jan Aushadhi generic equivalents.</span>
     </div>
     <div style="display:flex; align-items:center; gap:10px;">
-      <span class="byok-status-pill" id="activeProviderPill"><i class="fas fa-bolt"></i> Live Gemini AI Active</span>
+      <span class="byok-status-pill" id="activeProviderPill"><i class="fas fa-bolt"></i> Catalog + BYOK Ready</span>
       <button class="byok-btn" onclick="openByokModal()"><i class="fas fa-sliders"></i> BYOK Settings</button>
     </div>
   </div>
@@ -229,6 +230,29 @@
     </div>
   </div>
 
+  <!-- Prescription Savings Calculator + Live openFDA Clinical Label -->
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:18px; margin:24px 0 32px;">
+    <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(52,211,153,0.28); border-radius:16px; padding:20px;">
+      <h3 style="font-size:16px; font-weight:800; color:#fff; margin-bottom:6px;"><i class="fas fa-calculator" style="color:#34d399; margin-right:6px;"></i> Monthly Prescription Rupee Savings</h3>
+      <p style="font-size:12.5px; color:#94a3b8; margin-bottom:10px;">Enter one medicine per line (e.g. <code>Dolo 650 x 2</code>, <code>Pan-D x 1</code>, <code>Glycomet GP 1 x 2</code>) to compute real PMBJP monthly &amp; annual rupee savings.</p>
+      <textarea id="rxItemsInput" rows="3" style="width:100%; background:#0b1222; border:1px solid rgba(255,255,255,0.12); border-radius:10px; color:#fff; padding:10px; font-size:13px; box-sizing:border-box;">Dolo 650 x 2
+Pan-D x 1
+Glycomet GP 1 x 2</textarea>
+      <button class="btn btn-primary sm" style="margin-top:10px;" onclick="calculateRxSavings()"><i class="fas fa-indian-rupee-sign"></i> Calculate Prescription Savings</button>
+      <div id="rxSavingsResult" style="margin-top:12px; font-size:12.5px; color:#cbd5e1; line-height:1.55;"></div>
+    </div>
+
+    <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(56,189,248,0.28); border-radius:16px; padding:20px;">
+      <h3 style="font-size:16px; font-weight:800; color:#fff; margin-bottom:6px;"><i class="fas fa-book-medical" style="color:#38bdf8; margin-right:6px;"></i> Live openFDA Clinical Label Lookup</h3>
+      <p style="font-size:12.5px; color:#94a3b8; margin-bottom:10px;">Query official U.S. FDA Structured Product Labeling via <code>/api/health/fda-label</code> for active salts &amp; clinical warnings.</p>
+      <div style="display:flex; gap:8px;">
+        <input id="fdaDrugInput" type="text" value="metformin" placeholder="Salt name (e.g. paracetamol, metformin, atorvastatin)" style="flex:1; background:#0b1222; border:1px solid rgba(255,255,255,0.12); border-radius:10px; color:#fff; padding:9px 12px; font-size:13px;">
+        <button class="btn btn-primary sm" onclick="lookupFdaLabel()"><i class="fas fa-search"></i> Lookup</button>
+      </div>
+      <div id="fdaLabelResult" style="margin-top:12px; font-size:12.5px; color:#cbd5e1; line-height:1.55; max-height:180px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
   <!-- Full Common Medicines Benchmark Table -->
   <h2 class="sec-h"><i class="fas fa-table-list" style="color:#34d399; margin-right:8px;"></i> Verified Generic Bio-Equivalent Catalog</h2>
   <div class="table-card">
@@ -273,6 +297,7 @@
   <p style="color:#475569; font-size:11.5px;">All PMBJP prices and codes are benchmarked against official Bureau of Pharma PSUs of India (BPPI) standard rates.</p>
 </footer>
 
+<script src="/vertex_client.js"></script>
 <script>
 const STUDIO_GEMINI_KEY = "";
 
@@ -301,9 +326,8 @@ function resetToStudioKey() {
   localStorage.removeItem('user_gemini_key');
   localStorage.removeItem('ss_key_gemini');
   document.getElementById('modalKeyGemini').value = '';
-  document.getElementById('activeProviderPill').innerHTML = '<i class="fas fa-bolt"></i> Live Gemini AI Active';
+  document.getElementById('activeProviderPill').innerHTML = '<i class="fas fa-bolt"></i> Using Verified PMBJP / Backend Lookup';
   closeByokModal();
-  alert('Reset to default Sevenseed Studio Gemini key.');
 }
 
 function saveCustomTokens() {
@@ -312,9 +336,8 @@ function saveCustomTokens() {
     localStorage.setItem('user_gemini_key', g);
     localStorage.setItem('ss_key_gemini', g);
   }
-  document.getElementById('activeProviderPill').innerHTML = '<i class="fas fa-check-double"></i> Custom BYOK Active';
+  document.getElementById('activeProviderPill').innerHTML = '<i class="fas fa-check-double"></i> Custom BYOK Active (Saved Locally)';
   closeByokModal();
-  alert('API Tokens saved locally in your browser!');
 }
 
 var genericList = [
@@ -457,32 +480,33 @@ async function searchGeneric() {
     var reply = await callGeminiReliable(prompt, apiKey);
     var lines = reply.split('\n');
     var parsed = {
-      generic_name: q + ' Generic Salt',
+      generic_name: q + ' (Unverified Salt — confirm on label)',
       branded_name: q,
-      branded_price: 150.00,
-      generic_price: 25.00,
-      savings_pct: 83,
-      use_case: "Prescription Formulation",
-      jan_aushadhi_code: "PMBJP-GEN",
-      advice: "WHO-GMP bio-equivalent formulation. Consume as prescribed by physician."
+      branded_price: null,
+      generic_price: null,
+      savings_pct: null,
+      use_case: "Consult pharmacist / official PMBJP list",
+      jan_aushadhi_code: "Not matched",
+      advice: "Verify salt composition and NPPA/PMBJP ceiling price with a licensed pharmacist before substituting."
     };
 
     lines.forEach(function(l) {
       if (l.startsWith('GENERIC_NAME:')) parsed.generic_name = l.replace('GENERIC_NAME:', '').trim();
-      if (l.startsWith('BRANDED_PRICE:')) parsed.branded_price = parseFloat(l.replace('BRANDED_PRICE:', '').replace(/[^\d.]/g, '')) || 120;
-      if (l.startsWith('GENERIC_PRICE:')) parsed.generic_price = parseFloat(l.replace('GENERIC_PRICE:', '').replace(/[^\d.]/g, '')) || 20;
-      if (l.startsWith('SAVINGS_PCT:')) parsed.savings_pct = parseInt(l.replace('SAVINGS_PCT:', '').replace(/[^\d]/g, '')) || 80;
+      if (l.startsWith('BRANDED_PRICE:')) { var bp = parseFloat(l.replace('BRANDED_PRICE:', '').replace(/[^\d.]/g, '')); if (bp > 0) parsed.branded_price = bp; }
+      if (l.startsWith('GENERIC_PRICE:')) { var gp = parseFloat(l.replace('GENERIC_PRICE:', '').replace(/[^\d.]/g, '')); if (gp > 0) parsed.generic_price = gp; }
+      if (l.startsWith('SAVINGS_PCT:')) { var sp = parseInt(l.replace('SAVINGS_PCT:', '').replace(/[^\d]/g, ''), 10); if (sp > 0) parsed.savings_pct = sp; }
       if (l.startsWith('USE_CASE:')) parsed.use_case = l.replace('USE_CASE:', '').trim();
       if (l.startsWith('PMBJP_CODE:')) parsed.jan_aushadhi_code = l.replace('PMBJP_CODE:', '').trim();
       if (l.startsWith('ADVICE:')) parsed.advice = l.replace('ADVICE:', '').trim();
     });
 
-    // Add to generic list & update UI
-    genericList.unshift(parsed);
-    renderTable();
+    if (typeof parsed.branded_price === 'number' && typeof parsed.generic_price === 'number') {
+      genericList.unshift(parsed);
+      renderTable();
+    }
     displayMatch(parsed);
   } catch(err) {
-    document.getElementById('clinicalAdviceText').innerText = 'Could not fetch live PMBJP data for "' + q + '". Please verify the spelling or check the catalog below.';
+    document.getElementById('clinicalAdviceText').innerText = 'Not found in verified PMBJP catalog for "' + q + '". Connect a BYOK key or ask your pharmacist / check janaushadhi.gov.in.';
   } finally {
     btn.innerHTML = origHtml;
     btn.disabled = false;
@@ -492,20 +516,75 @@ async function searchGeneric() {
 function displayMatch(match) {
   document.getElementById('bName').innerText = match.branded_name;
   document.getElementById('bSalt').innerText = match.use_case;
-  document.getElementById('bPrice').innerText = '₹' + match.branded_price.toFixed(2);
+  document.getElementById('bPrice').innerText = (typeof match.branded_price === 'number') ? ('₹' + match.branded_price.toFixed(2)) : 'Unverified MRP';
 
   document.getElementById('gName').innerText = match.generic_name;
-  document.getElementById('gCode').innerText = 'Jan Aushadhi Code: ' + match.jan_aushadhi_code + ' · WHO-GMP Bio-Equivalent';
-  document.getElementById('gPrice').innerText = '₹' + match.generic_price.toFixed(2);
+  document.getElementById('gCode').innerText = 'Jan Aushadhi Code: ' + (match.jan_aushadhi_code || 'Unverified') + ' · WHO-GMP Bio-Equivalent';
+  document.getElementById('gPrice').innerText = (typeof match.generic_price === 'number') ? ('₹' + match.generic_price.toFixed(2)) : 'Unverified';
 
-  var diff = match.branded_price - match.generic_price;
-  document.getElementById('saveDiff').innerText = 'You save ₹' + diff.toFixed(2) + ' per strip (' + match.savings_pct + '% less)!';
-  document.getElementById('savePct').innerText = match.savings_pct + '% Cheaper';
+  if (typeof match.branded_price === 'number' && typeof match.generic_price === 'number') {
+    var diff = match.branded_price - match.generic_price;
+    document.getElementById('saveDiff').innerText = 'You save ₹' + diff.toFixed(2) + ' per strip (' + match.savings_pct + '% less)!';
+    document.getElementById('savePct').innerText = match.savings_pct + '% Cheaper';
+  } else {
+    document.getElementById('saveDiff').innerText = 'Price not verified in local PMBJP catalog — check official Kendra rate before purchase.';
+    document.getElementById('savePct').innerText = 'Unverified Price';
+  }
 
   if (match.advice) {
     document.getElementById('clinicalAdviceText').innerText = match.advice;
   } else {
     document.getElementById('clinicalAdviceText').innerHTML = '<strong>' + match.generic_name + '</strong> is bio-equivalent to <strong>' + match.branded_name + '</strong>. Manufactured to stringent Indian Pharmacopoeia (IP) standards with zero efficacy compromise.';
+  }
+}
+
+async function calculateRxSavings() {
+  var box = document.getElementById('rxSavingsResult');
+  var lines = (document.getElementById('rxItemsInput').value || '').split(/\r?\n/).map(function(s) { return s.trim(); }).filter(Boolean);
+  var items = lines.map(function(line) {
+    var m = line.match(/^(.*?)(?:\s*[x*]\s*(\d+(?:\.\d+)?))?$/i);
+    return { medicine: (m ? m[1] : line).trim(), strips_per_month: m && m[2] ? parseFloat(m[2]) : 1 };
+  });
+  box.innerHTML = 'Computing monthly PMBJP savings...';
+  try {
+    var res = await fetch('/api/health/prescription-savings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items: items })
+    });
+    var d = await res.json();
+    if (!res.ok) throw new Error(d.detail || ('HTTP ' + res.status));
+    var rowsHtml = (d.line_items || []).map(function(it) {
+      return '<div>&bull; <strong>' + String(it.queried_name).replace(/</g, '&lt;') + '</strong> &rarr; ' + String(it.generic_salt).replace(/</g, '&lt;') + ' (' + it.pmbjp_code + '): save <strong>₹' + it.monthly_savings_inr + '/mo</strong> (' + it.savings_pct + '%)</div>';
+    }).join('');
+    var unmatched = (d.unmatched && d.unmatched.length) ? '<div style="color:#fbbf24;margin-top:4px;">Unmatched (not in catalog): ' + d.unmatched.map(function(u) { return String(u).replace(/</g, '&lt;'); }).join(', ') + '</div>' : '';
+    box.innerHTML = '<div style="color:#34d399;font-weight:700;">Monthly Savings: ₹' + d.monthly_savings_inr + ' &middot; Annual Savings: ₹' + d.annual_savings_inr + '</div>' +
+      '<div style="margin-top:6px;">' + rowsHtml + '</div>' + unmatched +
+      '<div style="color:#94a3b8;font-size:11.5px;margin-top:6px;">' + String(d.note || '').replace(/</g, '&lt;') + '</div>';
+  } catch (err) {
+    box.textContent = 'Error: ' + err.message;
+  }
+}
+
+async function lookupFdaLabel() {
+  var drug = (document.getElementById('fdaDrugInput').value || '').trim();
+  var box = document.getElementById('fdaLabelResult');
+  if (!drug) return;
+  box.textContent = 'Querying U.S. openFDA API via /api/health/fda-label...';
+  try {
+    var res = await fetch('/api/health/fda-label?drug=' + encodeURIComponent(drug));
+    var d = await res.json();
+    if (!d.found) {
+      box.textContent = d.note || ('No openFDA label matched "' + drug + '".');
+      return;
+    }
+    var warn = String((d.warnings && d.warnings[0]) || d.boxed_warning || 'See full FDA label').slice(0, 320);
+    var ind = String((d.indications && d.indications[0]) || '').slice(0, 260);
+    box.innerHTML = '<div style="color:#38bdf8;font-weight:700;">' + String(d.brand_name || d.generic_name || drug).replace(/</g, '&lt;') + ' (' + String(d.source || 'openFDA').replace(/</g, '&lt;') + ')</div>' +
+      (ind ? '<div style="margin-top:4px;"><strong>Indications:</strong> ' + ind.replace(/</g, '&lt;') + '</div>' : '') +
+      '<div style="margin-top:4px;color:#fbbf24;"><strong>Warnings:</strong> ' + warn.replace(/</g, '&lt;') + '</div>';
+  } catch (err) {
+    box.textContent = 'openFDA lookup failed: ' + err.message;
   }
 }
 

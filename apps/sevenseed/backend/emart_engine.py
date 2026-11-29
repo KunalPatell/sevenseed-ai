@@ -379,3 +379,65 @@ _comparator_instance = EnhancedEcomComparator()
 
 def compare_ecommerce_products(query: str, serpapi_key: Optional[str] = None) -> Dict[str, Any]:
     return _comparator_instance.compare_products(query, serpapi_key)
+
+
+def calculate_landed_price(
+    base_price_inr: float,
+    coupon_discount_inr: float = 0.0,
+    bank_discount_pct: float = 10.0,
+    bank_discount_cap_inr: float = 2000.0,
+    bank_min_order_inr: float = 5000.0,
+    cashback_pct: float = 0.0,
+    shipping_inr: float = 0.0,
+    emi_months: int = 0,
+    emi_interest_pct: float = 15.0,
+) -> Dict[str, Any]:
+    """
+    Computes true landed out-of-pocket price in INR factoring coupon stacking,
+    bank instant discount caps & minimum order rules, shipping, cashback, and EMI interest.
+    Works strictly on shopper-entered numbers.
+    """
+    base = max(0.0, float(base_price_inr))
+    coupon = min(base, max(0.0, float(coupon_discount_inr)))
+    after_coupon = max(0.0, base - coupon)
+
+    bank_eligible = after_coupon >= max(0.0, float(bank_min_order_inr))
+    raw_bank_disc = after_coupon * (max(0.0, float(bank_discount_pct)) / 100.0) if bank_eligible else 0.0
+    bank_disc = min(raw_bank_disc, max(0.0, float(bank_discount_cap_inr))) if bank_eligible else 0.0
+
+    net_before_shipping = max(0.0, after_coupon - bank_disc)
+    ship = max(0.0, float(shipping_inr))
+    checkout_payable = net_before_shipping + ship
+
+    emi_interest_total = 0.0
+    monthly_emi = 0.0
+    if emi_months and int(emi_months) > 0 and checkout_payable > 0:
+        n = int(emi_months)
+        r = (max(0.0, float(emi_interest_pct)) / 100.0) / 12.0
+        if r > 0:
+            factor = (1.0 + r) ** n
+            monthly_emi = checkout_payable * r * factor / max(1e-9, factor - 1.0)
+            emi_interest_total = max(0.0, (monthly_emi * n) - checkout_payable)
+        else:
+            monthly_emi = checkout_payable / n
+
+    cashback_amt = net_before_shipping * (max(0.0, min(50.0, float(cashback_pct))) / 100.0)
+    true_landed = max(0.0, checkout_payable + emi_interest_total - cashback_amt)
+    total_saved = max(0.0, base + ship - true_landed)
+
+    return {
+        "status": "success",
+        "base_price_inr": round(base, 2),
+        "coupon_discount_inr": round(coupon, 2),
+        "bank_discount_applied_inr": round(bank_disc, 2),
+        "bank_offer_eligible": bank_eligible,
+        "shipping_inr": round(ship, 2),
+        "checkout_payable_inr": round(checkout_payable, 2),
+        "cashback_reward_inr": round(cashback_amt, 2),
+        "emi_months": int(emi_months or 0),
+        "monthly_emi_inr": round(monthly_emi, 2),
+        "emi_interest_cost_inr": round(emi_interest_total, 2),
+        "true_landed_price_inr": round(true_landed, 2),
+        "net_savings_vs_sticker_inr": round(total_saved, 2),
+        "effective_discount_pct": round((total_saved / base) * 100.0, 1) if base > 0 else 0.0,
+    }

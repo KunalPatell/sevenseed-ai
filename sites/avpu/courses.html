@@ -174,7 +174,15 @@
 
 <script>
 function enrollModal(courseName) {
-  alert(`🎓 Successfully enrolled in "${courseName}"!\nAccess granted to all interactive labs, notebooks, and lecture notes.`);
+  let box = document.getElementById('courseEnrollNotice');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'courseEnrollNotice';
+    box.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:9999;max-width:360px;padding:12px 16px;border-radius:10px;background:#0f172a;border:1px solid #10b981;color:#a7f3d0;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,0.45);';
+    document.body.appendChild(box);
+  }
+  box.textContent = `Opened access to "${courseName}" — labs & study notes ready.`;
+  setTimeout(() => { if (box) box.remove(); }, 5000);
 }
 
 document.getElementById('courseSearch').addEventListener('input', e => {

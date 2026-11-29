@@ -89,13 +89,15 @@
     <button data-t="flows" data-need="1"><i class="fas fa-diagram-project"></i> Flows</button>
     <button data-t="bot" data-need="1"><i class="fas fa-robot"></i> Knowledge &amp; bot</button>
     <button data-t="cost"><i class="fas fa-calculator"></i> Cost calculator</button>
+    <button data-t="meta-plus"><i class="fas fa-layer-group"></i> Interactive &amp; Flows JSON</button>
   </div>
 
   <!-- SETUP -->
   <section class="pane on" id="p-setup">
     <div class="card" id="ws-none">
       <h3>1 · Create your workspace</h3>
-      <p class="h">A workspace holds your connection, contacts, messages, flows and documents. Its key is kept only in this browser. Save it somewhere safe, because it's the only way back in.</p>
+      <p class="h">A workspace holds your connection, contacts, messages, flows and documents. If you're signed in to Sevenseed, it's saved to your account and opens on any device. If not, its key is kept only in this browser, so save it somewhere safe.</p>
+      <div class="note" id="ws-acct-none" style="margin-bottom:6px"></div>
       <label>Business name</label><input id="ws-name" placeholder="e.g. Asha Sarees">
       <div class="row"><button class="btn p" id="ws-create"><i class="fas fa-plus"></i> Create workspace</button></div>
       <label style="margin-top:18px">…or open an existing workspace with its key</label>
@@ -106,7 +108,7 @@
     <div id="ws-some" style="display:none">
       <div class="card">
         <div class="row" style="margin:0;justify-content:space-between">
-          <div><h3 id="ws-title"></h3><div class="note" id="ws-status"></div></div>
+          <div><h3 id="ws-title"></h3><div class="note" id="ws-status"></div><div class="note" id="ws-acct"></div></div>
           <div class="row" style="margin:0">
             <button class="btn sm" id="ws-showkey"><i class="fas fa-key"></i> Show workspace key</button>
             <button class="btn sm" id="ws-logout">Close</button>
@@ -188,8 +190,14 @@
         <div class="row"><button class="btn" id="bc-dry"><i class="fas fa-users"></i> Count recipients</button><button class="btn p" id="bc-send"><i class="fas fa-bullhorn"></i> Send broadcast</button></div>
         <div class="msg" id="bc-msg"></div>
         <div id="bc-fail"></div>
+        <label style="margin-top:16px">…or send it later, by itself</label>
+        <div class="row" style="margin-top:0"><input type="datetime-local" id="bc-when" style="flex:1"><button class="btn" id="bc-schedule"><i class="fas fa-clock"></i> Schedule</button></div>
+        <p class="note" style="margin-top:6px">The server sends a scheduled broadcast on its own, so you can close this page. Recipients are counted again when it runs, so anyone who opts out before then is skipped. If you're signed in to Sevenseed, you'll get a notification when it finishes.</p>
+        <div class="msg" id="bc-smsg"></div>
       </div>
     </div>
+    <div class="card"><div class="row" style="margin:0;justify-content:space-between"><h3>Scheduled broadcasts</h3><button class="btn sm" id="sc-refresh"><i class="fas fa-rotate"></i> Refresh</button></div>
+      <div id="sc-list" class="empty">None yet.</div></div>
     <div class="card"><div class="row" style="margin:0;justify-content:space-between"><h3>Your templates</h3><button class="btn sm" id="tp-refresh"><i class="fas fa-rotate"></i> Reload from Meta</button></div>
       <p class="h">Create and edit templates in WhatsApp Manager. Meta reviews them, and only APPROVED ones can be sent.</p><div id="tp-list" class="empty">Not loaded.</div></div>
   </section>
@@ -294,6 +302,55 @@
       <div class="g3" style="margin-top:14px" id="cc-out"></div>
     </div>
   </section>
+
+  <!-- INTERACTIVE, TEMPLATES & FLOW JSON -->
+  <section class="pane" id="p-meta-plus">
+    <div class="g2">
+      <div class="card">
+        <h3>Send Interactive Buttons / List Message</h3>
+        <p class="h">Sends up to 3 native Reply Buttons or 4&ndash;10 interactive List rows inside the active 24h window.</p>
+        <label>Customer Phone (with country code)</label><input id="ix-to" placeholder="919812345678">
+        <label>Body Message</label><textarea id="ix-body" placeholder="Choose an option below:"></textarea>
+        <label>Options (one per line, up to 10)</label><textarea id="ix-opts" placeholder="Track Order&#10;Speak to Agent&#10;Pricing"></textarea>
+        <div class="row"><button class="btn p" id="ix-go"><i class="fas fa-paper-plane"></i> Send Interactive</button></div>
+        <div class="msg" id="ix-msg"></div>
+      </div>
+
+      <div class="card">
+        <h3>Submit Meta Template for Review</h3>
+        <p class="h">Submits a template directly to <code>/{waba_id}/message_templates</code> on your connected Meta WABA.</p>
+        <div class="g2">
+          <div><label>Template Name (snake_case)</label><input id="mt-name" placeholder="order_shipped_v1"></div>
+          <div><label>Category</label><select id="mt-cat"><option value="UTILITY">UTILITY</option><option value="MARKETING">MARKETING</option><option value="AUTHENTICATION">AUTHENTICATION</option></select></div>
+        </div>
+        <div class="g2">
+          <div><label>Language</label><input id="mt-lang" value="en_US"></div>
+          <div><label>Header Text (optional)</label><input id="mt-hdr" placeholder="Order Update"></div>
+        </div>
+        <label>Body Text</label><textarea id="mt-body" placeholder="Hi {{1}}, your order {{2}} is on the way."></textarea>
+        <label>Footer Text (optional)</label><input id="mt-ftr" placeholder="Reply STOP to opt out">
+        <div class="row"><button class="btn p" id="mt-go"><i class="fas fa-upload"></i> Submit Template</button></div>
+        <div class="msg" id="mt-msg"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>WhatsApp Flow v6.0 JSON Builder &amp; Validator</h3>
+      <p class="h">Generates and validates an official Meta WhatsApp Flow v6.0 JSON screen schema ready for Flows Manager.</p>
+      <div class="g3">
+        <div><label>Screen ID</label><input id="fw-id" value="LEAD_INTAKE"></div>
+        <div><label>Screen Title</label><input id="fw-title" value="Book a Demo"></div>
+        <div><label>Submit Button Label</label><input id="fw-sub" value="Submit"></div>
+      </div>
+      <label>Fields (one per line: <code>name | label | field_type | opt1,opt2</code> — types: TextInput, TextArea, RadioButtonsGroup, Dropdown)</label>
+      <textarea id="fw-fields" style="min-height:95px">full_name | Full Name | TextInput
+email | Work Email | TextInput
+plan | Interested Plan | Dropdown | Starter,Growth,Enterprise</textarea>
+      <div class="row"><button class="btn p" id="fw-go"><i class="fas fa-code"></i> Build &amp; Validate Flow JSON</button></div>
+      <div class="msg" id="fw-msg"></div>
+      <pre id="fw-out" class="mono" style="background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:10px;overflow:auto;display:none;"></pre>
+    </div>
+  </section>
 </main>
 
 <script>
@@ -303,7 +360,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
                 set: function (k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
-  var cred = store.get(KEY), ws = null, templates = [], current = null, editing = null, steps = [];
+  var cred = store.get(KEY), ws = null, templates = [], current = null, editing = null, steps = [], account = null;
 
   function say(id, text, ok) { var m = $(id); m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = text; }
   function clear(id) { $(id).className = 'msg'; $(id).textContent = ''; }
@@ -325,7 +382,8 @@
       if (b.disabled) return;
       document.querySelectorAll('#tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
       document.querySelectorAll('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'p-' + b.dataset.t); });
-      ({ inbox: loadInbox, send: loadTemplates, contacts: loadContacts, flows: loadFlows, bot: loadDocs })[b.dataset.t] && ({ inbox: loadInbox, send: loadTemplates, contacts: loadContacts, flows: loadFlows, bot: loadDocs })[b.dataset.t]();
+      var loaders = { inbox: loadInbox, send: function () { loadTemplates(); loadScheduled(); }, contacts: loadContacts, flows: loadFlows, bot: loadDocs };
+      if (loaders[b.dataset.t]) loaders[b.dataset.t]();
     };
   });
   function lockTabs() { document.querySelectorAll('#tabs button[data-need]').forEach(function (b) { b.disabled = !ws; b.title = ws ? '' : 'Create or open a workspace first'; }); }
@@ -333,6 +391,7 @@
   // ── workspace
   function renderWs() {
     lockTabs();
+    renderAccount();
     $('ws-none').style.display = ws ? 'none' : '';
     $('ws-some').style.display = ws ? '' : 'none';
     if (!ws) return;
@@ -349,7 +408,23 @@
     $('bt-hand').value = b.handoff_text; $('bt-min').value = b.min_score; $('bt-keynow').textContent = b.ai_key ? '(saved ' + b.ai_key + ')' : '(none saved)';
     loadStats();
   }
+  function renderAccount() {
+    var signIn = '<a href="/account/?next=' + encodeURIComponent(location.pathname) + '">Sign in to Sevenseed</a>';
+    var none = account && account.signed_in
+      ? '<i class="fas fa-circle-check" style="color:var(--acc)"></i> Signed in as ' + esc(account.email) + '. A new workspace is saved to your account.'
+      : '<i class="fas fa-user"></i> ' + signIn + ' to keep your workspace on all your devices without copying a key.';
+    $('ws-acct-none').innerHTML = none;
+    $('ws-acct').innerHTML = !ws ? '' : (ws.on_account
+      ? '<i class="fas fa-cloud" style="color:var(--acc)"></i> Saved to your Sevenseed account'
+      : (account && account.signed_in ? '' : signIn + ' to save this workspace to your account.'));
+  }
+  async function loadAccount() {
+    try { account = await api('GET', '/workspaces/mine'); } catch (e) { account = null; }
+    return account;
+  }
   async function loadWs() {
+    await loadAccount();
+    if (!cred && account && account.workspaces && account.workspaces.length) cred = account.workspaces[0].id;
     if (!cred) { ws = null; return renderWs(); }
     try { ws = await api('GET', '/workspace'); } catch (e) { ws = null; if (/credential|not found/i.test(e.message)) { cred = null; store.set(KEY, null); } say('ws-msg', e.message); }
     renderWs();
@@ -365,15 +440,19 @@
   }
   $('ws-create').onclick = async function () {
     busy(this, true);
-    try { var r = await api('POST', '/workspaces', { name: $('ws-name').value.trim() || 'My business' }); cred = r.credential; store.set(KEY, cred); ws = r.workspace; renderWs(); $('ws-keyshow').style.display = ''; $('ws-keyshow').textContent = 'Workspace key (save it): ' + cred; }
+    try { var r = await api('POST', '/workspaces', { name: $('ws-name').value.trim() || 'My business' }); cred = r.credential; store.set(KEY, cred); ws = r.workspace; await loadAccount(); renderWs(); $('ws-keyshow').style.display = ''; $('ws-keyshow').textContent = 'Workspace key (save it): ' + cred; }
     catch (e) { say('ws-msg', e.message); } busy(this, false);
   };
   $('ws-open').onclick = function () { cred = $('ws-key').value.trim(); store.set(KEY, cred); loadWs(); };
-  $('ws-showkey').onclick = function () { var k = $('ws-keyshow'); k.style.display = k.style.display ? '' : 'none'; k.textContent = 'Workspace key: ' + cred; };
+  $('ws-showkey').onclick = function () {
+    var k = $('ws-keyshow'); k.style.display = k.style.display ? '' : 'none';
+    k.textContent = cred && cred.indexOf('.') > 0 ? 'Workspace key: ' + cred
+      : 'This workspace opens through your Sevenseed account. Its full key was shown once, when it was created.';
+  };
   $('ws-logout').onclick = function () { cred = null; store.set(KEY, null); ws = null; renderWs(); };
   $('ws-delete').onclick = async function () {
     if (!confirm('Delete this workspace and everything in it (credentials, contacts, messages, flows, documents)? This cannot be undone.')) return;
-    try { await api('DELETE', '/workspace'); cred = null; store.set(KEY, null); ws = null; renderWs(); } catch (e) { alert(e.message); }
+    try { await api('DELETE', '/workspace'); cred = null; store.set(KEY, null); ws = null; renderWs(); } catch (e) { say('ws-msg', e.message); }
   };
   $('cn-save').onclick = async function () {
     busy(this, true); clear('cn-msg');
@@ -459,6 +538,45 @@
     catch (e) { say('s1-msg', e.message); } busy(this, false);
   };
   function bcBody(extra) { var t = (fillTpl.ok || [])[$('bc-tpl').value]; if (!t) throw new Error('Pick an approved template.'); return Object.assign({ template: t.name, language: t.language, params: vars('bc'), tag: $('bc-tag').value.trim() }, extra); }
+  function statusPill(j) {
+    var map = { queued: ['y', 'Scheduled'], running: ['y', 'Sending'], done: ['g', 'Finished'], failed: ['r', 'Failed'], cancelled: ['', 'Cancelled'] };
+    var m = map[j.status] || ['', j.status];
+    return '<span class="pill ' + m[0] + '">' + m[1] + '</span>';
+  }
+  async function loadScheduled() {
+    try {
+      var d = await api('GET', '/broadcast/scheduled');
+      if (!d.available) { $('sc-list').innerHTML = 'Scheduling needs the Sevenseed hub.'; return; }
+      $('sc-list').className = d.jobs.length ? '' : 'empty';
+      $('sc-list').innerHTML = d.jobs.length ? '<table><tr><th>When</th><th>Template</th><th>Tag</th><th>Status</th><th>Sent / failed</th><th></th></tr>' + d.jobs.map(function (j) {
+        var err = j.last_error ? '<div class="note" style="color:var(--bad)">' + esc(j.last_error) + '</div>' : '';
+        return '<tr><td>' + esc(when(j.run_at)) + '</td><td class="mono">' + esc(j.template) + '</td><td>' + esc(j.tag || 'all') + '</td><td>' + statusPill(j) + err +
+          '</td><td>' + j.sent + ' / ' + j.failed + '</td><td>' + (j.status === 'queued' ? '<button class="btn sm d" data-cancel="' + j.id + '">Cancel</button>' : '') + '</td></tr>';
+      }).join('') + '</table>' : 'None yet.';
+      document.querySelectorAll('[data-cancel]').forEach(function (b) {
+        b.onclick = async function () {
+          if (!confirm('Cancel this scheduled broadcast?')) return;
+          try { await api('DELETE', '/broadcast/scheduled/' + b.dataset.cancel); loadScheduled(); } catch (e) { say('bc-smsg', e.message); }
+        };
+      });
+    } catch (e) { $('sc-list').textContent = e.message; }
+  }
+  $('sc-refresh').onclick = loadScheduled;
+  $('bc-schedule').onclick = async function () {
+    var btn = this; clear('bc-smsg');
+    var v = $('bc-when').value;
+    if (!v) return say('bc-smsg', 'Pick a date and time.');
+    var at = new Date(v);
+    if (isNaN(at) || at < new Date(Date.now() - 60000)) return say('bc-smsg', 'Pick a time in the future.');
+    busy(btn, true);
+    try {
+      var r = await api('POST', '/broadcast/schedule', bcBody({ run_at: at.toISOString() }));
+      say('bc-smsg', 'Scheduled for ' + at.toLocaleString() + ' (' + r.eligible_now + ' opted-in recipient(s) right now).' +
+        (r.notify ? ' You\'ll be notified when it finishes.' : ' Sign in to Sevenseed to get a notification when it finishes.'), true);
+      loadScheduled();
+    } catch (e) { say('bc-smsg', e.message); }
+    busy(btn, false);
+  };
   $('bc-dry').onclick = async function () { clear('bc-msg'); try { var r = await api('POST', '/broadcast', bcBody({ dry_run: true })); say('bc-msg', r.eligible + ' opted-in recipient(s) would get this.', true); } catch (e) { say('bc-msg', e.message); } };
   $('bc-send').onclick = async function () {
     var btn = this; clear('bc-msg'); $('bc-fail').innerHTML = '';
@@ -595,6 +713,61 @@
   }
   try { var sv = JSON.parse(store.get(CC_KEY) || '{}'); CATS.forEach(function (c) { if (sv[c[0]]) { document.querySelector('[data-n="' + c[0] + '"]').value = sv[c[0]][0]; document.querySelector('[data-r="' + c[0] + '"]').value = sv[c[0]][1]; } }); $('cc-fee').value = sv.fee || ''; $('cc-mk').value = sv.mk || ''; $('cc-seat').value = sv.seat || ''; } catch (e) {}
   document.querySelectorAll('#p-cost input').forEach(function (i) { i.oninput = calc; }); calc();
+
+  $('ix-go').onclick = async function () {
+    clear('ix-msg');
+    if (!cred) { say('ix-msg', 'Create or open a WhatsApp workspace in Setup first.'); return; }
+    busy(this, true);
+    try {
+      var opts = $('ix-opts').value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+      var r = await api('POST', '/send-interactive', { to: $('ix-to').value.trim(), body_text: $('ix-body').value.trim(), options: opts });
+      say('ix-msg', 'Interactive message sent (' + (r.kind || opts.length + ' options') + ').', true);
+    } catch (e) { say('ix-msg', e.message); }
+    busy(this, false);
+  };
+
+  $('mt-go').onclick = async function () {
+    clear('mt-msg');
+    if (!cred) { say('mt-msg', 'Create or open a WhatsApp workspace in Setup first.'); return; }
+    busy(this, true);
+    try {
+      var r = await api('POST', '/templates', {
+        name: $('mt-name').value.trim(),
+        category: $('mt-cat').value,
+        language: $('mt-lang').value.trim() || 'en_US',
+        header_text: $('mt-hdr').value.trim(),
+        body_text: $('mt-body').value.trim(),
+        footer_text: $('mt-ftr').value.trim()
+      });
+      say('mt-msg', 'Template submitted: ' + (r.template_name || 'ok'), true);
+      loadTemplates(true);
+    } catch (e) { say('mt-msg', e.message); }
+    busy(this, false);
+  };
+
+  $('fw-go').onclick = async function () {
+    clear('fw-msg');
+    busy(this, true);
+    try {
+      var fields = $('fw-fields').value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) {
+        var parts = l.split('|').map(function (x) { return x.trim(); });
+        var opts = (parts[3] || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+        return { name: parts[0] || 'field', label: parts[1] || parts[0] || 'Field', field_type: parts[2] || 'TextInput', required: true, options: opts };
+      });
+      var r = await api('POST', '/flow-json/validate', {
+        screen_id: $('fw-id').value.trim(),
+        title: $('fw-title').value.trim(),
+        submit_label: $('fw-sub').value.trim(),
+        fields: fields
+      });
+      var out = $('fw-out');
+      out.style.display = 'block';
+      out.textContent = JSON.stringify(r.flow_json, null, 2);
+      if (r.valid) say('fw-msg', 'Valid WhatsApp Flow v6.0 JSON schema generated.', true);
+      else say('fw-msg', 'Validation errors: ' + (r.errors || []).join('; '));
+    } catch (e) { say('fw-msg', e.message); }
+    busy(this, false);
+  };
 
   loadWs();
 })();

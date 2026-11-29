@@ -2,8 +2,10 @@
 """
 Sevenseed Hub - Authentication & BYOK Vault API Router.
 """
+import os
+import re
 from typing import Optional, List
-from fastapi import APIRouter, Depends, HTTPException, status, Header, Response
+from fastapi import APIRouter, Cookie, Depends, HTTPException, status, Header, Response
 from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import Session
 
@@ -19,6 +21,7 @@ from auth.security import (
 )
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 # Pydantic Schemas
@@ -38,18 +41,35 @@ class APIKeySaveRequest(BaseModel):
     api_key: str
 
 
+_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
+_PROVIDERS = ["groq", "gemini", "openai", "anthropic", "openrouter", "mistral", "cohere"]
+
+
+def _set_login_cookie(response: Response, token: str) -> None:
+    # HTTP-only so page scripts can't read it; every venture under this domain
+    # receives it, which is what makes one account work across all of them.
+    response.set_cookie(
+        key="access_token", value=token, httponly=True, max_age=_COOKIE_MAX_AGE,
+        samesite="lax", secure=bool(os.getenv("RENDER")), path="/",
+    )
+
+
 def get_current_user_and_workspace(
-    authorization: Optional[str] = Header(None), db: Session = Depends(get_db)
+    authorization: Optional[str] = Header(None),
+    access_token: Optional[str] = Cookie(None),
+    db: Session = Depends(get_db),
 ) -> tuple[User, Workspace]:
-    """Dependency to extract authenticated User and Workspace from JWT Authorization Header."""
-    if not authorization or not authorization.startswith("Bearer "):
+    """Dependency: the signed-in User and Workspace, from the Bearer header or login cookie."""
+    token = ""
+    if authorization and authorization.startswith("Bearer "):
+        token = authorization.split(" ", 1)[1].strip()
+    token = token or (access_token or "").strip()
+    if not token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing or invalid Authorization header",
+            detail="Sign in to continue",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    
-    token = authorization.split(" ")[1]
     payload = decode_access_token(token)
     if not payload or "sub" not in payload:
         raise HTTPException(
@@ -80,9 +100,13 @@ def get_current_user_and_workspace(
 
 
 @router.post("/register")
-def register(req: UserRegisterRequest, db: Session = Depends(get_db)):
+def register(req: UserRegisterRequest, response: Response, db: Session = Depends(get_db)):
     """Register a new user and create their default workspace."""
     email_clean = req.email.strip().lower()
+    if not _EMAIL_RE.match(email_clean):
+        raise HTTPException(status_code=400, detail="Enter a valid email address")
+    if len(req.password or "") < 8:
+        raise HTTPException(status_code=400, detail="Password must be at least 8 characters")
     existing = db.query(User).filter(User.email == email_clean).first()
     if existing:
         raise HTTPException(status_code=400, detail="User with this email already exists")
@@ -121,7 +145,8 @@ def register(req: UserRegisterRequest, db: Session = Depends(get_db)):
     
     # Issue Access Token
     token = create_access_token({"sub": user.id, "workspace_id": workspace.id, "email": user.email})
-    
+    _set_login_cookie(response, token)
+
     return {
         "access_token": token,
         "token_type": "bearer",
@@ -157,14 +182,7 @@ def login(req: UserLoginRequest, response: Response, db: Session = Depends(get_d
     ws_id = workspace.id if workspace else None
     token = create_access_token({"sub": user.id, "workspace_id": ws_id, "email": user.email})
     
-    # Set HTTP-only Cookie for security
-    response.set_cookie(
-        key="access_token",
-        value=token,
-        httponly=True,
-        max_age=60 * 60 * 24 * 7,
-        samesite="lax",
-    )
+    _set_login_cookie(response, token)
     
     return {
         "access_token": token,
@@ -212,8 +230,10 @@ def save_api_key(
     user, workspace = user_and_ws
     provider_clean = req.provider.strip().lower()
     
-    if provider_clean not in ["groq", "gemini", "openai", "anthropic"]:
+    if provider_clean not in _PROVIDERS:
         raise HTTPException(status_code=400, detail="Unsupported API provider")
+    if len((req.api_key or "").strip()) < 8:
+        raise HTTPException(status_code=400, detail="That does not look like an API key")
         
     encrypted = encrypt_api_key(req.api_key)
     
@@ -261,3 +281,29 @@ def list_api_keys(
         })
         
     return {"keys": result}
+
+
+@router.delete("/keys/{provider}")
+def delete_api_key(
+    provider: str,
+    user_and_ws: tuple[User, Workspace] = Depends(get_current_user_and_workspace),
+    db: Session = Depends(get_db),
+):
+    """Remove a saved key from the workspace vault."""
+    user, workspace = user_and_ws
+    n = (
+        db.query(UserAPIKey)
+        .filter(UserAPIKey.workspace_id == workspace.id, UserAPIKey.provider == provider.strip().lower())
+        .delete()
+    )
+    db.commit()
+    if not n:
+        raise HTTPException(status_code=404, detail="No saved key for that provider")
+    return {"status": "deleted", "provider": provider.strip().lower()}
+
+
+@router.post("/logout")
+def logout(response: Response):
+    """Sign out everywhere on this domain by clearing the login cookie."""
+    response.delete_cookie("access_token", path="/")
+    return {"status": "signed_out"}

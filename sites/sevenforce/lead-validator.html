@@ -235,8 +235,25 @@ Sevenforce AI Workforce</div>
 
   async function verifyEmail() {
     const email = document.getElementById('inputEmail').value.trim();
+    const emailDraftBox = document.getElementById('emailDraftBox');
+    function showLvNotice(msg, err) {
+      let n = document.getElementById('lvInlineNotice');
+      const anchor = emailDraftBox || document.getElementById('inputEmail');
+      if (!n && anchor && anchor.parentElement) {
+        n = document.createElement('div');
+        n.id = 'lvInlineNotice';
+        n.style.cssText = 'margin:8px 0;padding:8px 12px;border-radius:8px;font-size:12.5px;';
+        anchor.parentElement.appendChild(n);
+      }
+      if (n) {
+        n.style.background = err ? 'rgba(239,68,68,0.14)' : 'rgba(16,185,129,0.14)';
+        n.style.border = err ? '1px solid rgba(239,68,68,0.4)' : '1px solid rgba(16,185,129,0.4)';
+        n.style.color = err ? '#fecaca' : '#a7f3d0';
+        n.textContent = msg;
+      }
+    }
     if (!email) {
-      alert('Please enter an email address.');
+      showLvNotice('Please enter an email address first.', true);
       return;
     }
 
@@ -269,7 +286,7 @@ Sevenforce AI Workforce</div>
 
     } catch (err) {
       console.error('Validation error:', err);
-      alert('Error during email verification.');
+      showLvNotice('Email verification failed: ' + err.message, true);
     } finally {
       btn.disabled = false;
       btn.innerHTML = '<i class="fas fa-shield-check"></i> Run 4-Tier Verification';
@@ -305,7 +322,7 @@ Sevenforce AI Workforce</div>
       }
     } catch (err) {
       console.error('Outreach generation error:', err);
-      alert('Error communicating with outreach engine.');
+      showLvNotice('Outreach synthesis failed: ' + err.message, true);
     } finally {
       btn.disabled = false;
       btn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i> Synthesize Cold Email';
@@ -315,7 +332,7 @@ Sevenforce AI Workforce</div>
   function copyEmail() {
     const text = document.getElementById('emailDraftBox').innerText;
     navigator.clipboard.writeText(text);
-    alert('Cold email draft copied to clipboard!');
+    showLvNotice('✓ Cold email draft copied to clipboard.', false);
   }
 </script>
 </body>

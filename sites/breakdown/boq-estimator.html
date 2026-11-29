@@ -137,19 +137,19 @@
   <!-- Material Takeoff Summary Tiles -->
   <div class="mat-grid" id="matSummary">
     <div class="mat-card">
-      <div class="mat-val" id="valCement">1,120 Bags</div>
+      <div class="mat-val" id="valCement">—</div>
       <div class="mat-lbl">OPC/PPC Cement (50kg)</div>
     </div>
     <div class="mat-card">
-      <div class="mat-val" id="valSteel">8.4 MT</div>
+      <div class="mat-val" id="valSteel">—</div>
       <div class="mat-lbl">TMT Fe-550D Rebar</div>
     </div>
     <div class="mat-card">
-      <div class="mat-val" id="valSand">145 m³</div>
+      <div class="mat-val" id="valSand">—</div>
       <div class="mat-lbl">M-Sand / Coarse Sand</div>
     </div>
     <div class="mat-card">
-      <div class="mat-val" id="valAgg">210 m³</div>
+      <div class="mat-val" id="valAgg">—</div>
       <div class="mat-lbl">10mm/20mm Aggregate</div>
     </div>
   </div>
@@ -177,8 +177,39 @@
       <div style="font-size:13px; color:var(--text-3); text-transform:uppercase; margin-bottom:4px;">Grand Project Estimate (Subtotal + 15% CP &amp; Overhead + 18% GST)</div>
       <div class="grand-total" id="grandTotal">₹21,12,393</div>
     </div>
-    <div style="display:flex; gap:10px;">
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="runServerBoqEstimate()" style="background:#38bdf8; color:#020617; font-weight:800;"><i class="fas fa-server"></i> Sync CPWD Server Engine</button>
       <button class="btn btn-primary" onclick="window.print()" style="background:#f59e0b; color:#000; font-weight:800;"><i class="fas fa-file-pdf"></i> Export Bill of Quantities (BOQ)</button>
+    </div>
+  </div>
+  <div id="boqNoticeBanner" role="status" style="display:none; margin-top:12px; padding:11px 16px; border-radius:10px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.35); color:#bae6fd; font-size:13px;"></div>
+
+  <!-- SkyCiv Beam Solver & Hilti Anchor Structural Engineering Workbench -->
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:20px; margin-top:26px;">
+    <div style="background:var(--bg-1, #0c1222); border:1px solid var(--border, rgba(255,255,255,0.1)); border-radius:16px; padding:20px;">
+      <h3 style="margin:0 0 6px; font-size:16px; font-weight:800; color:#fff;"><i class="fas fa-diagram-project" style="color:#38bdf8;"></i> Beam Bending &amp; IS 456 Deflection Solver</h3>
+      <p style="margin:0 0 12px; font-size:12.5px; color:var(--text-2, #94a3b8);">Euler-Bernoulli simply supported beam check against IS 456 L/250 serviceability limit.</p>
+      <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; margin-bottom:12px;">
+        <div class="boq-field"><label>Span (m)</label><input id="beamSpan" type="number" step="0.5" value="6.0" class="boq-inp"></div>
+        <div class="boq-field"><label>UDL w (kN/m)</label><input id="beamUdl" type="number" step="1" value="24.0" class="boq-inp"></div>
+        <div class="boq-field"><label>Mid Point Load P (kN)</label><input id="beamPoint" type="number" step="1" value="40.0" class="boq-inp"></div>
+        <div class="boq-field"><label>MOI I (cm&sup4;)</label><input id="beamMoi" type="number" step="100" value="8500" class="boq-inp"></div>
+      </div>
+      <button type="button" class="btn btn-primary sm" onclick="solveStructuralBeam()"><i class="fas fa-calculator"></i> Solve Beam Reactions</button>
+      <div id="beamSolverOut" style="margin-top:12px; font-size:12.5px; font-family:'JetBrains Mono',monospace; color:#cbd5e1;"></div>
+    </div>
+
+    <div style="background:var(--bg-1, #0c1222); border:1px solid var(--border, rgba(255,255,255,0.1)); border-radius:16px; padding:20px;">
+      <h3 style="margin:0 0 6px; font-size:16px; font-weight:800; color:#fff;"><i class="fas fa-anchor" style="color:#f59e0b;"></i> Post-Installed Rebar / Anchor Embedment</h3>
+      <p style="margin:0 0 12px; font-size:12.5px; color:var(--text-2, #94a3b8);">Compute minimum epoxy anchor embedment depth, pullout resistance &amp; utilization.</p>
+      <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; margin-bottom:12px;">
+        <div class="boq-field"><label>Tensile Load (kN)</label><input id="ancLoad" type="number" step="1" value="45" class="boq-inp"></div>
+        <div class="boq-field"><label>Rebar Dia (mm)</label><input id="ancDia" type="number" step="2" value="16" class="boq-inp"></div>
+        <div class="boq-field"><label>Concrete fck (MPa)</label><input id="ancFck" type="number" step="5" value="30" class="boq-inp"></div>
+        <div class="boq-field"><label>Built-up Ref (sqft)</label><input id="ancArea" type="number" step="100" value="2500" class="boq-inp"></div>
+      </div>
+      <button type="button" class="btn btn-primary sm" onclick="solveHiltiAnchor()"><i class="fas fa-ruler-combined"></i> Check Anchor Embedment</button>
+      <div id="hiltiOut" style="margin-top:12px; font-size:12.5px; font-family:'JetBrains Mono',monospace; color:#cbd5e1;"></div>
     </div>
   </div>
 </div>
@@ -193,15 +224,15 @@
       <button onclick="closeTokenModal()" style="background:none; border:none; color:#94a3b8; font-size:18px; cursor:pointer;"><i class="fas fa-xmark"></i></button>
     </div>
     <p style="font-size:13px; color:var(--text-2, #94a3b8); margin-bottom:18px; line-height:1.5;">
-      Sevenseed Studio is <strong>100% Free</strong>. We provide a pre-seeded working Gemini token, or you can plug in your own private API key:
+      Sevenseed Studio is <strong>100% Free</strong>. AI features use your own Gemini API key (free from Google AI Studio). It is stored only in this browser:
     </p>
     <div style="margin-bottom:16px;">
       <label style="display:block; font-size:12px; font-weight:700; color:#e2e8f0; margin-bottom:6px;">Google Gemini API Key</label>
       <input type="password" id="customGeminiKey" class="boq-inp" placeholder="AIzaSy...">
-      <span style="font-size:11px; color:#64748b; margin-top:4px; display:block;">Active Key: Pre-seeded studio Gemini token verified & operational.</span>
+      <span style="font-size:11px; color:#64748b; margin-top:4px; display:block;">No shared key is provided. Without a key, the non-AI tools on this page still work.</span>
     </div>
     <div style="display:flex; gap:10px; justify-content:flex-end;">
-      <button class="btn btn-ghost sm" onclick="resetStudioKey()">Reset to Default</button>
+      <button class="btn btn-ghost sm" onclick="resetStudioKey()">Remove my key</button>
       <button class="btn btn-primary sm" onclick="saveCustomKey()">Save Token</button>
     </div>
   </div>
@@ -331,10 +362,10 @@ Respond strictly in valid JSON format matching this exact schema (no markdown, j
     const data = JSON.parse(clean);
 
     if (data.summary) {
-      document.getElementById('valCement').innerText = data.summary.cementBags || '1,120 Bags';
-      document.getElementById('valSteel').innerText = data.summary.steelMT || '8.5 MT';
-      document.getElementById('valSand').innerText = data.summary.sandM3 || '150 m³';
-      document.getElementById('valAgg').innerText = data.summary.aggM3 || '220 m³';
+      document.getElementById('valCement').innerText = data.summary.cementBags || '—';
+      document.getElementById('valSteel').innerText = data.summary.steelMT || '—';
+      document.getElementById('valSand').innerText = data.summary.sandM3 || '—';
+      document.getElementById('valAgg').innerText = data.summary.aggM3 || '—';
     }
 
     if (Array.isArray(data.items) && data.items.length > 0) {
@@ -344,8 +375,7 @@ Respond strictly in valid JSON format matching this exact schema (no markdown, j
   } catch(err) {
     btn.disabled = false;
     btn.innerHTML = '<i class="fas fa-bolt"></i> Generate BOQ';
-    alert("AI BOQ generation finished. Displaying default CPWD DSR schedule.");
-    renderTable();
+    await runServerBoqEstimate();
   }
 }
 
@@ -419,6 +449,100 @@ renderTable();
     requestAnimationFrame(renderCursor);
   }
 })();
+</script>
+<script>
+async function runServerBoqEstimate() {
+  const scope = document.getElementById('projectScope')?.value || '';
+  const mArea = scope.replace(/,/g, '').match(/(\d+(?:\.\d+)?)\s*(?:sq\.?\s*ft|sqft)/i);
+  const mFloors = scope.match(/(\d+)\s*-?\s*(?:story|storey|floor)/i);
+  const builtup_sqft = mArea ? parseFloat(mArea[1]) : 2400;
+  const floors = mFloors ? Math.max(1, parseInt(mFloors[1], 10)) : 2;
+  const notice = document.getElementById('boqNoticeBanner');
+  try {
+    const res = await fetch('/api/boq-calculate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ builtup_sqft, floors, grade: 'standard' })
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.detail || ('HTTP ' + res.status));
+    if (d.items && d.items.length) {
+      boqItems = d.items.map((it, idx) => ({
+        code: 'CPWD-SR-' + (idx + 1),
+        desc: it.item,
+        unit: 'Unit',
+        rate: it.rate,
+        qty: it.qty
+      }));
+      renderTable();
+    }
+    if (d.grandTotal && document.getElementById('grandTotal')) {
+      document.getElementById('grandTotal').textContent = '₹' + Number(d.grandTotal).toLocaleString('en-IN');
+    }
+    if (notice) {
+      notice.style.display = 'block';
+      notice.textContent = `Computed via ${d.engine || 'CPWD Server Engine'} for ${builtup_sqft.toLocaleString()} sq.ft × ${floors} floor(s). Total incl. 15% OH & 18% GST: ₹${Number(d.grandTotal || 0).toLocaleString('en-IN')}.`;
+    }
+  } catch (err) {
+    if (notice) {
+      notice.style.display = 'block';
+      notice.textContent = 'Using local CPWD DSR schedule (server BOQ call unavailable: ' + err.message + ').';
+    }
+    renderTable();
+  }
+}
+
+async function solveStructuralBeam() {
+  const out = document.getElementById('beamSolverOut');
+  out.textContent = 'Solving beam reactions...';
+  try {
+    const res = await fetch('/api/skyciv/beam-solver', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        span_m: parseFloat(document.getElementById('beamSpan').value) || 6.0,
+        load_kn_per_m: parseFloat(document.getElementById('beamUdl').value) || 24.0,
+        point_load_kn: parseFloat(document.getElementById('beamPoint').value) || 40.0,
+        elastic_modulus_gpa: 200.0,
+        moment_of_inertia_cm4: parseFloat(document.getElementById('beamMoi').value) || 8500.0
+      })
+    });
+    const d = await res.json();
+    out.innerHTML =
+      `<div>Reactions Ra/Rb: <strong>${d.reaction_a_kn} kN</strong> · M_max: <strong>${d.max_moment_knm} kN·m</strong></div>` +
+      `<div>Deflection: <strong>${d.max_deflection_mm} mm</strong> (Allowable L/250: ${d.allowable_l250_mm} mm)</div>` +
+      `<div style="color:${String(d.is456_status).startsWith('PASS') ? '#34d399' : '#fbbf24'}; margin-top:4px;">${d.is456_status}</div>`;
+  } catch (err) {
+    out.textContent = 'Beam solver error: ' + err.message;
+  }
+}
+
+async function solveHiltiAnchor() {
+  const out = document.getElementById('hiltiOut');
+  out.textContent = 'Computing anchor embedment...';
+  try {
+    const res = await fetch('/api/hilti/anchor-design', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tensile_load_kn: parseFloat(document.getElementById('ancLoad').value) || 45.0,
+        rebar_dia_mm: parseFloat(document.getElementById('ancDia').value) || 16.0,
+        concrete_grade_mpa: parseFloat(document.getElementById('ancFck').value) || 30.0,
+        area_sqft: parseFloat(document.getElementById('ancArea').value) || 2500.0
+      })
+    });
+    const d = await res.json();
+    out.innerHTML =
+      `<div>Min Embedment: <strong>${d.required_embedment_mm} mm</strong> · Capacity: <strong>${d.design_pullout_capacity_kn} kN</strong></div>` +
+      `<div>Utilization: <strong>${d.utilization_pct}%</strong> · Mortar: ${d.adhesive_mortar}</div>` +
+      `<div style="color:#94a3b8; margin-top:4px;">RSMeans Est. Civil Ref: ₹${Number(d.rsmeans_estimated_cost_inr || 0).toLocaleString('en-IN')}</div>`;
+  } catch (err) {
+    out.textContent = 'Anchor design error: ' + err.message;
+  }
+}
+
+solveStructuralBeam();
+solveHiltiAnchor();
 </script>
 </body>
 </html>

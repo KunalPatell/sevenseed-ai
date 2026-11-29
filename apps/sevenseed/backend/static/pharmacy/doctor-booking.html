@@ -250,7 +250,17 @@
       } catch(e){}
       closeModal();
       renderAppts();
-      alert('Consultation Confirmed! Appointment ID: ' + newAppt.id + ' at ' + newAppt.slot + '. Room link ready.');
+      var g = document.getElementById('docGrid');
+      if (g && g.parentElement) {
+        var b = document.getElementById('bookingConfirmNotice');
+        if (!b) {
+          b = document.createElement('div');
+          b.id = 'bookingConfirmNotice';
+          b.style.cssText = 'margin:0 0 18px;padding:12px 16px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#a7f3d0;font-size:13.5px;';
+          g.parentElement.insertBefore(b, g);
+        }
+        b.textContent = 'Appointment Saved Locally! Reference ID: ' + newAppt.id + ' at ' + newAppt.slot + '.';
+      }
     }
 
     function renderAppts() {

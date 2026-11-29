@@ -240,9 +240,17 @@ function updateSequences() {
 }
 
 function copyStep(num) {
-  const text = document.getElementById('step' + num + 'Text').innerText;
+  const el = document.getElementById('step' + num + 'Text');
+  const text = el.innerText;
   navigator.clipboard.writeText(text).then(() => {
-    alert(`Touch ${num} copied to clipboard!`);
+    let n = document.getElementById('rrCopyToast');
+    if (!n && el.parentElement) {
+      n = document.createElement('div');
+      n.id = 'rrCopyToast';
+      n.style.cssText = 'margin-top:6px;font-size:12px;color:#34d399;';
+      el.parentElement.appendChild(n);
+    }
+    if (n) n.textContent = `✓ Touch ${num} copied to clipboard.`;
   });
 }
 

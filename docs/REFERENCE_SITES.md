@@ -1,5 +1,90 @@
 # Sevenseed Platform — Master Reference Benchmark Architecture
 
+## Comparable sites for each Sevenseed venture
+
+Reviewed 21 November 2026. These 32 additions cover the Sevenseed Hub and the eight product areas, including Rakshak AI. They were selected for overlap in user tasks, with priority given to India-specific services where geography affects eligibility, prices, reporting or availability.
+
+Each row links to a public product page or official documentation for the workflow. The companion report records what Sevenseed should adopt, reuse, improve, link out to or defer. [Comparable-site research and feature decisions](research/competitive_research.md#comparable-site-research-and-feature-decisions)
+
+### Sevenseed Hub
+
+| Site | Comparable workflow |
+| --- | --- |
+| [Startup India MAARG](https://maarg.startupindia.gov.in/) | Founder mentoring and purpose-led requests. |
+| [F6S](https://www.f6s.com/programs) | Startup program discovery and individual program application pages. |
+| [Antler India](https://www.antler.co/location/india) | Founder residency uses a defined cohort and an application process. |
+
+### AVPU
+
+| Site | Comparable workflow |
+| --- | --- |
+| [fast.ai](https://course.fast.ai/) | Practical deep learning course with lessons, notebooks and deployment material. |
+| [Kaggle Learn](https://www.kaggle.com/learn) | Short tutorials paired with exercises and feedback. Kaggle’s official repository documents exercise checks. |
+| [Full Stack Deep Learning](https://fullstackdeeplearning.com/course/2022/) | Lectures, labs and practical materials cover the lifecycle of an AI project. |
+
+### Comonk AI
+
+| Site | Comparable workflow |
+| --- | --- |
+| [Teal](https://www.tealhq.com/tools/job-tracker) | Job application tracking connects saved roles to preparation and resume work. |
+| [Huntr](https://huntr.co/product/job-tracker) | An application board organizes job-search activity and offers board export. |
+| [National Career Service](https://ncs.gov.in/) | Official Indian career portal lists job fairs and jobseeker services. |
+| [Forage](https://www.theforage.com/) | Role-based simulations use realistic tasks and model answers. |
+
+### Sevenforce
+
+| Site | Comparable workflow |
+| --- | --- |
+| [Activepieces](https://www.activepieces.com/docs/flows/building-flows) | Flows organize a trigger and actions with testable step data. |
+| [Make](https://www.make.com/) | Error handling records incomplete runs and retries eligible failures. |
+| [Dify](https://docs.dify.ai/en/cloud/use-dify/nodes/knowledge-retrieval) | Knowledge retrieval passes matching content into workflows, with citations in chatflow responses. |
+| [Pipedream](https://pipedream.com/docs/workflows) | Workflow docs describe event history settings, retries and data retention. The provider announces a 31 March 2027 shutdown for Workflows and String. |
+
+### AVP E-Mart
+
+| Site | Comparable workflow |
+| --- | --- |
+| [PriceBefore](https://www.pricebefore.com/) | India-focused retailer-link price history and tracking. |
+| [idealo](https://www.idealo.co.uk/magazine/faqs) | Offer comparison accounts for total price and differences between merchant offers. |
+| [Pangoly](https://pangoly.com/en/pc-builder) | A parts checklist builds a PC configuration and checks compatibility. |
+
+### Decode Forest Pharmacy
+
+| Site | Comparable workflow |
+| --- | --- |
+| [Ayushman Bharat PM-JAY](https://hem.nha.gov.in/search) | An official empanelled-hospital discovery workflow supports PM-JAY referral. |
+| [eSanjeevani](https://esanjeevani.mohfw.gov.in/) | Public teleconsultation is linked from government health services. |
+| [e-RaktKosh](https://www.eraktkosh.mohfw.gov.in/BLDAHIMS/bloodbank/stockAvailability.cnt) | Blood centre stock search filters location and blood details. |
+| [MedlinePlus](https://medlineplus.gov/lab-tests/) | Plain-language explanations describe what test results can mean and how ranges vary. |
+
+### Breakdown Factor
+
+| Site | Comparable workflow |
+| --- | --- |
+| [Bluebeam Revu](https://support.bluebeam.com/revu/how-to/set-the-page-scale-on-drawing.html) | Drawing measurements are tied to page scale and calibration. |
+| [Fieldwire](https://www.fieldwire.com/) | Mobile fieldwork supports offline access for available project content and sync when connectivity returns. |
+| [Mitti by SafetyCulture](https://mitti.com/library) | Reusable inspection templates support structured checks and corrective actions. |
+| [CompanyCam](https://help.companycam.com/en/articles/6828430-editing-and-annotating-photos) | Project photos support editing and annotations. |
+
+### AVP Charitable Trust
+
+| Site | Comparable workflow |
+| --- | --- |
+| [GlobalGiving](https://www.globalgiving.org/nonprofits/) | Project updates are subject to periodic reporting. |
+| [iVolunteer](https://www.ivolunteer.in/search) | Volunteer opportunity discovery includes listings and role details. |
+| [NGO Darpan](https://ngodarpan.gov.in/) | NITI Aayog describes NGO Darpan as infrastructure supporting voluntary organizations and their registry details. |
+
+### Rakshak AI
+
+| Site | Comparable workflow |
+| --- | --- |
+| [Sanchar Saathi Chakshu](https://www.sancharsaathi.gov.in/) | DoT describes Chakshu for reporting suspected fraud communications. |
+| [National Consumer Helpline](https://www.consumerhelpline.gov.in/public/index.php) | Department of Consumer Affairs provides a pre-litigation grievance channel. |
+| [Google Safe Browsing](https://safebrowsing.google.com/) | Google documents a public website safety status check and browser warnings. |
+| [CERT-In](https://www.cert-in.org.in/AwarenessBooklets.jsp) | Public awareness materials support defensive online safety education. |
+
+---
+
 This document is the comprehensive reference engineering manual for **Sevenseed** (`e:\main\apps\sevenseed`) and its 8 incubated ventures. It extracts down to the level of mechanic, algorithm, and data pipeline the features of **24 world-class benchmark websites** across:
 1. **EdTech, Knowledge Graphs, Gamification & Decision Science**
 2. **Growth Engineering, Viral Loops & Marketing Teardowns**
@@ -574,5 +659,53 @@ All four remaining items from Section 5 above have now been resolved, verified w
   6. **Flows**: keyword triggers (`*` = catch-all) running steps for text, ask-and-save, buttons/list with branching, answer from knowledge base, handoff, and end.
   7. **Knowledge bot**: BM25 retrieval over pasted text or fetched public pages (private addresses blocked); the LLM (workspace's own Groq/OpenAI/Gemini key) answers only from retrieved passages, otherwise the chat is handed to a person.
   8. **Cost calculator**: the user enters Meta's current rates; nothing pre-filled.
-- **Not built** (and not claimed on the page): Telegram, payment links, Shopify/WooCommerce/Zoho sync, WhatsApp Flows (forms), template creation (done in WhatsApp Manager).
+- **Now built in Omnichannel & Meta Extensions ([`apps/sevenforce/backend/omnichannel_plus.py`](../apps/sevenforce/backend/omnichannel_plus.py), [`apps/sevenforce/backend/whatsapp.py`](../apps/sevenforce/backend/whatsapp.py), [`omnichannel-hub.html`](../apps/sevenseed/backend/static/sevenforce/omnichannel-hub.html))**: Telegram BotFather workspace & keyword flows, NPCI UPI deep links + Razorpay/Stripe gateway links, SSRF-checked Shopify/WooCommerce/Zoho CRM sync, HITL-gated Social Autopilot queue, Meta template submission (`/{waba_id}/message_templates`), interactive Reply Buttons/List sender, and WhatsApp Flow v6.0 JSON schema builder & validator.
 - **Limits**: the free host sleeps when idle, so the first webhook after a quiet spell is slow (Meta retries); SQLite on the host's disk is lost on redeploy unless a persistent disk is attached.
+
+---
+
+## 9. Build Log — 2026-11-20 (Honest Tools, 6-Provider BYOK, Sevenforce Brain AI + Owl Chains, AutoMusk Sandbox & Cross-Venture Reference Parity)
+
+1. **Universal 6-Provider BYOK Gateway ([`llm_gateway.py`](../apps/sevenseed/backend/llm_gateway.py), [`vertex_client.js`](../apps/sevenseed/backend/static/vertex_client.js), [`byok.html`](../apps/sevenseed/backend/static/byok.html))**:
+   - Unified `groq`, `gemini`, `openai`, `anthropic`, `mistral`, and `openrouter` support (`try_complete()`, `/api/llm/health`, `/api/llm/ask`, `/api/llm/chat`) plus `reasoning_effort="low"` handling for `gpt-oss`. Removed `isDemo` mock bypasses across venture `app.js` bundles so requests execute against the live backend.
+2. **Honest Core Engines & Reference-Site Parity**:
+   - **Web3 ([`web3_engine.py`](../apps/sevenseed/backend/web3_engine.py), [`web3-studio.html`](../apps/sevenseed/backend/static/web3-studio.html))**: Real EVM/Solana public RPC telemetry & tx proof verification (`0x` SHA-256 calldata match), and honest `not_available` response on `/api/web3/execute`.
+   - **Pharmacy ([`health_engine.py`](../apps/sevenseed/backend/health_engine.py), [`pharmacy/generic-finder.html`](../apps/sevenseed/backend/static/pharmacy/generic-finder.html))**: Eliminated invented generic prices/safe claims (`status="not_in_list"` / `"UNKNOWN"` for unknown drug pairs) and added `POST /api/health/prescription-savings` (PMBJP monthly/annual INR savings) + `GET /api/health/fda-label` (openFDA Clinical Label lookup).
+   - **Trust / E-Mart / Breakdown / Comonk ([`automusk_router.py`](../apps/sevenseed/backend/automusk_router.py))**: Added `POST /api/trust/form-10bd-prep` (PAN/Schedule VII CSV export), `POST /api/emart/landed-price` (coupon + bank cap + shipping + EMI + cashback calculator), `POST /api/breakdown/export-boq-csv` (IS 1200 CSV BOQ), and anti-keyword-stuffing warnings in [`recruitment_engine.py`](../apps/sevenseed/backend/recruitment_engine.py) + [`comonk-ai/resume-scorer.html`](../apps/sevenseed/backend/static/comonk-ai/resume-scorer.html).
+3. **Sevenforce Brain AI, 10 Employees, Owl Chains & AutoMusk Sandbox**:
+   - **Brain AI & Owl Orchestration ([`brain_workspace.py`](../apps/sevenforce/backend/brain_workspace.py))**: SQLite Brain DNA, SSRF-safe URL/doc ingestion + BM25 retrieval, 10 specialized employees + 12 recipes, Owl sequential handoff chains with HITL approval (`/runs/{id}/approve`), and SSRF-safe live company intelligence (`/api/brain/company-intel`), wired into [`brain-ai.html`](../apps/sevenseed/backend/static/sevenforce/brain-ai.html), [`employees.html`](../apps/sevenseed/backend/static/sevenforce/employees.html), [`workflows.html`](../apps/sevenseed/backend/static/sevenforce/workflows.html), [`company-intel.html`](../apps/sevenseed/backend/static/sevenforce/company-intel.html), and [`swarm-choreographer.html`](../apps/sevenseed/backend/static/sevenforce/swarm-choreographer.html).
+   - **AutoMusk Spec-Plan-Verify Workspace ([`devin-terminal.html`](../apps/sevenseed/backend/static/sevenforce/devin-terminal.html), [`automusk_router.py`](../apps/sevenseed/backend/automusk_router.py))**: Spec persistence, BYOK/scaffold architecture planning, AST + restricted built-in Python assertion verifier, HITL approval gate (`409` on unverified specs unless `force=true`), and `/api/agent/workflows` alias.
+4. **Honest Static Pages & Verification**:
+   - Replaced `setTimeout`/fake-alert flows in [`ask-ai.html`](../apps/sevenseed/backend/static/ask-ai.html), [`avpu/gyan-ai-tutor.html`](../apps/sevenseed/backend/static/avpu/gyan-ai-tutor.html), [`avpu/voice-tutor.html`](../apps/sevenseed/backend/static/avpu/voice-tutor.html), [`rakshak-ai/sentinel-vision.html`](../apps/sevenseed/backend/static/rakshak-ai/sentinel-vision.html), and [`rakshak-ai/fir-generator.html`](../apps/sevenseed/backend/static/rakshak-ai/fir-generator.html); mirrored all updates across `sites/` and venture alias folders with regression coverage in [`tests/test_honest_tools.py`](../tests/test_honest_tools.py).
+
+---
+
+## 10. Deep Reference-Site Feature & Functionality Audit (2026-11-21)
+
+Full adopt-vs-reject matrix across all curated reference sites is documented in [`REFERENCE_SITES_DEEP_SCAN.md`](REFERENCE_SITES_DEEP_SCAN.md), covering:
+- **Keep Zero-Cost Honesty**: Removed fake `$19/mo` / `$79/mo` Stripe checkout buttons from `pricing.html` & `sevenseed/pricing.html` in favor of 100% Free BYOK + Open APIs.
+- **High-Value Adopted Capabilities**:
+  - **Decode Pharmacy**: 13-panel Lab Biomarker Decoder & race-free CKD-EPI 2021 eGFR (`POST /api/health/lab-decode`, `pharmacy/lab-decoder.html`), offline `.ics` reminder export, zero `alert()` dialogs.
+  - **Rakshak AI**: Web Crypto SHA-1 HIBP k-anonymity password breach check (`GET /api/rakshak/pwned-range`), server-side DNS/SSRF/punycode URL inspection (`POST /api/rakshak/url-audit`), zero fake DEFCON lockouts.
+  - **AVP E-Mart**: Persistent SQLite price-snapshot watchlist & inflated-MRP detector (`GET/POST /api/emart/price-watch` on `price-tracker.html`).
+  - **Breakdown Factor**: CPWD/IS-1200 BOQ API integration, SkyCiv beam & Hilti anchor calculators on `boq-estimator.html`, and Procore-style field punch-list observation tracking (`GET/POST/PATCH /api/breakdown/observations` on `defect-scanner.html`).
+  - **Comonk AI / AVPU / Trust / Sevenforce**: 4-yr ESOP/RSU vesting & `/api/recruitment/ctc-calculate` sync on `ctc-calculator.html`, DPDP-safe QR/OTP attendance + pre/post outcome delta tracker (`avpu/attendance-outcomes.html`), accurate Form 10BD/10BE filing disclosures (`trust/tax-exemption.html`), and clean inline error/status banners replacing blocking `alert()` prompts.
+
+---
+
+## 10. Feature decisions for every reference site — 2026-11-21
+
+Site-by-site decisions (Build / Fix / Improve / Have / Skip, with reasons) for all 122 registry sites plus the extras above, checked against the current code: [`REFERENCE_FEATURE_DECISIONS.md`](REFERENCE_FEATURE_DECISIONS.md). It also lists existing pages that still show invented data (price-tracker histories, salary table, certificate "verification", barcode samples) and a ranked build order.
+
+---
+
+## 10. Deep Reference-Site Feature & Functionality Audit (2026-11-21)
+
+Full adopt-vs-reject matrix across all curated reference sites is documented in [`REFERENCE_SITES_DEEP_SCAN.md`](REFERENCE_SITES_DEEP_SCAN.md), covering:
+- **Keep Zero-Cost Honesty**: Removed fake `$19/mo` / `$79/mo` Stripe checkout buttons from `pricing.html` & `sevenseed/pricing.html` in favor of 100% Free BYOK + Open APIs.
+- **High-Value Adopted Capabilities**:
+  - **Decode Pharmacy**: 13-panel Lab Biomarker Decoder & race-free CKD-EPI 2021 eGFR (`POST /api/health/lab-decode`, `pharmacy/lab-decoder.html`), offline `.ics` reminder export, zero `alert()` dialogs.
+  - **Rakshak AI**: Web Crypto SHA-1 HIBP k-anonymity password breach check (`GET /api/rakshak/pwned-range`), server-side DNS/SSRF/punycode URL inspection (`POST /api/rakshak/url-audit`), zero fake DEFCON lockouts.
+  - **AVP E-Mart**: Persistent SQLite price-snapshot watchlist & inflated-MRP detector (`GET/POST /api/emart/price-watch` on `price-tracker.html`).
+  - **Breakdown Factor**: CPWD/IS-1200 BOQ API integration, SkyCiv beam & Hilti anchor calculators on `boq-estimator.html`, and Procore-style field punch-list observation tracking (`GET/POST/PATCH /api/breakdown/observations` on `defect-scanner.html`).
+  - **Comonk AI / AVPU / Trust / Sevenforce**: 4-yr ESOP/RSU vesting & `/api/recruitment/ctc-calculate` sync on `ctc-calculator.html`, DPDP-safe QR/OTP attendance + pre/post outcome delta tracker (`avpu/attendance-outcomes.html`), accurate Form 10BD/10BE filing disclosures (`trust/tax-exemption.html`), and clean inline error/status banners replacing blocking `alert()` prompts.

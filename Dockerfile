@@ -28,6 +28,8 @@ RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r ./
 
 # Copy all backend services + pre-built static frontends
 COPY --chown=user apps/sevenseed/backend/ $HOME/app/apps/sevenseed/backend/
+# Shared by the hub and every venture: durable Postgres store + signed identity.
+COPY --chown=user apps/shared/ $HOME/app/apps/shared/
 COPY --chown=user apps/avp-emart/backend/ $HOME/app/apps/avp-emart/backend/
 COPY --chown=user apps/avpu/backend/ $HOME/app/apps/avpu/backend/
 COPY --chown=user apps/breakdown-factor/backend/ $HOME/app/apps/breakdown-factor/backend/

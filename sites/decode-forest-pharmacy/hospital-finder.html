@@ -127,7 +127,7 @@
     <div class="hero-banner-overlay">
       <div class="hero-banner-caption">
         <i class="fas fa-satellite-dish" style="color:#34d399;"></i>
-        <span>Live Emergency Geo-Locator · Real-Time Bed & Blood Bank Availability</span>
+        <span>Hospital directory · Confirm services directly with the facility</span>
       </div>
     </div>
   </div>
@@ -138,14 +138,14 @@
       <div class="hl-icon hl-red"><i class="fas fa-truck-medical"></i></div>
       <div class="hl-info">
         <div class="hl-label">Emergency Ambulance</div>
-        <div class="hl-number"><a href="tel:112">112 / 108</a></div>
+        <div class="hl-number"><a href="tel:112">112</a></div>
       </div>
     </div>
     <div class="hotline-card">
       <div class="hl-icon hl-red"><i class="fas fa-droplet"></i></div>
       <div class="hl-info">
-        <div class="hl-label">24x7 Blood Bank Helpline</div>
-        <div class="hl-number"><a href="tel:104">104</a></div>
+        <div class="hl-label">Official Blood Centre Directory</div>
+        <div class="hl-number"><a href="https://www.eraktkosh.mohfw.gov.in/BLDAHIMS/bloodbank/stockAvailability.cnt">e-RaktKosh</a></div>
       </div>
     </div>
     <div class="hotline-card">
@@ -162,11 +162,11 @@
     <div class="filter-row">
       <div class="search-box">
         <i class="fas fa-search"></i>
-        <input type="text" id="hospSearch" placeholder="Search hospital name, specialty, or area..." onkeyup="filterHospitals()">
+        <input type="text" id="hospSearch" placeholder="Search hospital name, specialty, or area..." oninput="filterHospitals()">
       </div>
     </div>
     <div class="city-tabs" id="cityTabs">
-      <button class="city-btn active" onclick="setCity('all', this)">All Cities (8)</button>
+      <button class="city-btn active" onclick="setCity('all', this)">All Cities</button>
       <button class="city-btn" onclick="setCity('New Delhi', this)">New Delhi</button>
       <button class="city-btn" onclick="setCity('Mumbai', this)">Mumbai</button>
       <button class="city-btn" onclick="setCity('Bengaluru', this)">Bengaluru</button>
@@ -176,22 +176,13 @@
     </div>
   </div>
 
+  <p id="hospitalStatus" role="status" style="margin:12px 0;"></p>
+  <p style="margin:12px 0;"><a href="https://hem.nha.gov.in/search">Find PM-JAY empanelled hospitals</a> · Confirm eligibility and services with the provider.</p>
+
   <!-- Hospitals Grid -->
   <div class="hosp-grid" id="hospitalsList">
     <!-- Populated via JavaScript from data/hospitals.json -->
   </div>
-
-  <!-- Free Health Camps Section -->
-  <section class="camp-sec">
-    <div class="sec-head">
-      <div class="sub-hero-pill" style="margin-bottom:10px;"><i class="fas fa-hand-holding-heart"></i> Free Healthcare for All</div>
-      <h2>Upcoming Free Health & Blood Donation Camps</h2>
-      <p>Organized in collaboration with AVP Charitable Trust & Jan Aushadhi Kendras. Free doctor consultations and generic medicines provided.</p>
-    </div>
-    <div class="camps-grid" id="campsList">
-      <!-- Populated via JavaScript -->
-    </div>
-  </section>
 
 </main>
 
@@ -215,128 +206,96 @@
 </footer>
 
 <script>
-var allHospitals = [];
-var selectedCity = 'all';
+let allHospitals = [];
+let selectedCity = 'all';
+let directoryRequest;
 
-// Load Hospitals Data from API or local fallback
-fetch('/api/health/emergency-directory?city=Ahmedabad')
-  .then(function(res) { return res.json(); })
-  .then(function(data) {
-    if (data.hospitals && data.hospitals.length > 0) {
-      allHospitals = data.hospitals;
-      renderHospitals(allHospitals);
-    } else {
-      throw new Error('Fallback to local json');
+function cityKey(city) {
+  return String(city || '').trim().toLowerCase().replace(/^new delhi$/, 'delhi');
+}
+
+async function loadDirectory() {
+  directoryRequest?.abort();
+  const request = new AbortController();
+  directoryRequest = request;
+  const city = selectedCity;
+  const status = document.getElementById('hospitalStatus');
+  status.textContent = 'Loading hospital directory…';
+  allHospitals = [];
+  document.getElementById('hospitalsList').replaceChildren();
+  try {
+    const response = await fetch('/api/health/emergency-directory?' + new URLSearchParams({city}), {signal: request.signal});
+    if (!response.ok) throw new Error('Directory unavailable');
+    const data = await response.json();
+    if (!Array.isArray(data.hospitals)) throw new Error('Invalid directory response');
+    if (request.signal.aborted) return;
+    allHospitals = data.hospitals.filter(h => h.type !== 'Generic Pharmacy Store');
+    status.textContent = 'Reference listings. Call the facility to confirm current services.';
+  } catch (error) {
+    if (request.signal.aborted) return;
+    try {
+      const response = await fetch('data/hospitals.json', {signal: request.signal});
+      if (!response.ok) throw new Error('Offline directory unavailable');
+      const data = await response.json();
+      if (request.signal.aborted) return;
+      allHospitals = Array.isArray(data.hospitals) ? data.hospitals : [];
+      status.textContent = 'Showing the bundled directory. Confirm current services directly.';
+    } catch (offlineError) {
+      if (request.signal.aborted) return;
+      status.textContent = 'Directory unavailable. Try again or use the official hospital search above.';
+      return;
     }
-  })
-  .catch(function() {
-    fetch('data/hospitals.json')
-      .then(function(res) { return res.json(); })
-      .then(function(data) {
-        allHospitals = data.hospitals || [];
-        renderHospitals(allHospitals);
-      })
-      .catch(function(err) {
-        console.error('Failed loading hospitals.json:', err);
-      });
-  });
-
-// Load Camps Data
-fetch('data/medicines.json')
-  .then(function(res) { return res.json(); })
-  .then(function(data) {
-    var camps = data.upcoming_free_camps || [];
-    renderCamps(camps);
-  })
-  .catch(function(err) {
-    console.error('Failed loading medicines.json:', err);
-  });
-
-function setCity(city, btn) {
-  selectedCity = city;
-  var btns = document.querySelectorAll('.city-btn');
-  btns.forEach(function(b) { b.classList.remove('active'); });
-  btn.classList.add('active');
+  }
   filterHospitals();
 }
 
-function filterHospitals() {
-  var q = (document.getElementById('hospSearch').value || '').toLowerCase().trim();
-  var filtered = allHospitals.filter(function(h) {
-    var matchCity = selectedCity === 'all' || h.city === selectedCity;
-    var matchQuery = !q || 
-      h.name.toLowerCase().includes(q) || 
-      h.city.toLowerCase().includes(q) || 
-      h.address.toLowerCase().includes(q) ||
-      (h.specialties && h.specialties.some(function(s){ return s.toLowerCase().includes(q); }));
-    return matchCity && matchQuery;
+function setCity(city, button) {
+  selectedCity = city;
+  document.querySelectorAll('.city-btn').forEach(tab => {
+    tab.classList.toggle('active', tab === button);
+    tab.setAttribute('aria-pressed', String(tab === button));
   });
-  renderHospitals(filtered);
+  loadDirectory();
 }
 
-function renderHospitals(list) {
-  var container = document.getElementById('hospitalsList');
-  if (!container) return;
-  if (list.length === 0) {
-    container.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:40px; color:var(--text-3); font-size:16px;">No hospitals found matching your criteria. Try clearing search or choosing another city.</div>';
+function filterHospitals() {
+  const query = document.getElementById('hospSearch').value.trim().toLowerCase();
+  const results = allHospitals.filter(hospital =>
+    (selectedCity === 'all' || cityKey(hospital.city) === cityKey(selectedCity)) &&
+    [hospital.name, hospital.address, hospital.city, ...(hospital.specialties || [])]
+      .some(field => String(field || '').toLowerCase().includes(query))
+  );
+  const container = document.getElementById('hospitalsList');
+  container.replaceChildren();
+  if (!results.length) {
+    container.textContent = 'No directory listings match this search. Try the official hospital search above.';
     return;
   }
-  container.innerHTML = list.map(function(h) {
-    var specHtml = (h.specialties || []).map(function(s) {
-      return '<span class="spec-pill">' + s + '</span>';
-    }).join('');
+  for (const hospital of results) {
+    const card = document.createElement('article');
+    card.className = 'hosp-card';
+    const title = document.createElement('h3');
+    title.className = 'hosp-name';
+    title.textContent = hospital.name;
+    const address = document.createElement('p');
+    address.className = 'hosp-address';
+    address.textContent = hospital.address || hospital.city;
+    card.append(title, address);
 
-    var cleanPhone = (h.emergency_24x7 || h.phone || '').split('/')[0].trim();
-
-    return '<div class="hosp-card">' +
-      '<div class="hosp-top">' +
-        '<h3 class="hosp-name">' + h.name + '</h3>' +
-        '<span class="badge-verified"><i class="fas fa-check-circle"></i> Verified</span>' +
-      '</div>' +
-      '<div class="hosp-address"><i class="fas fa-location-dot" style="color:#ef4444; margin-right:6px;"></i>' + h.address + '</div>' +
-      '<div class="hosp-meta-row">' +
-        '<span class="meta-tag"><i class="fas fa-bed"></i> <strong>' + h.beds + ' Beds</strong> (' + h.icu_beds + ' ICU)</span>' +
-        (h.ayushman_bharat ? '<span class="meta-tag" style="border-color:#10b981; color:#34d399;"><i class="fas fa-shield"></i> Ayushman Bharat</span>' : '') +
-        (h.blood_bank_24x7 ? '<span class="meta-tag" style="border-color:#ef4444; color:#f87171;"><i class="fas fa-droplet"></i> 24x7 Blood</span>' : '') +
-      '</div>' +
-      '<div class="spec-pills">' + specHtml + '</div>' +
-      '<div class="hosp-actions">' +
-        '<a href="tel:' + cleanPhone.replace(/[^0-9+]/g, '') + '" class="call-btn call-red"><i class="fas fa-phone-volume"></i> 24x7 Emergency: ' + cleanPhone + '</a>' +
-      '</div>' +
-    '</div>';
-  }).join('');
+    const phone = String(hospital.phone || hospital.emergency_24x7 || '').split('/')[0].trim();
+    const number = phone.replace(/[^0-9+]/g, '');
+    if (/^\+?\d{7,15}$/.test(number)) {
+      const link = document.createElement('a');
+      link.className = 'call-btn call-ghost';
+      link.href = 'tel:' + number;
+      link.textContent = 'Call facility: ' + phone;
+      card.append(link);
+    }
+    container.append(card);
+  }
 }
 
-function renderCamps(camps) {
-  var container = document.getElementById('campsList');
-  if (!container) return;
-  container.innerHTML = camps.map(function(c) {
-    var sHtml = (c.services || []).map(function(s) {
-      return '<li><i class="fas fa-check"></i> ' + s + '</li>';
-    }).join('');
-    return '<div class="camp-card">' +
-      '<span class="camp-badge"><i class="fas fa-calendar-check"></i> ' + c.dates + ' · ' + c.city + '</span>' +
-      '<h3 class="camp-title">' + c.title + '</h3>' +
-      '<div class="camp-info">' +
-        '<div><i class="fas fa-map-pin" style="color:#ef4444; margin-right:6px;"></i>' + c.venue + '</div>' +
-        '<div style="margin-top:4px;"><i class="fas fa-users" style="color:#38bdf8; margin-right:6px;"></i>' + c.registered_count + ' Citizens Registered</div>' +
-      '</div>' +
-      '<ul class="camp-services">' + sHtml + '</ul>' +
-      '<a href="tel:' + c.helpline + '" class="call-btn call-ghost" style="width:100%;"><i class="fas fa-phone"></i> Helpline: ' + c.helpline + '</a>' +
-    '</div>';
-  }).join('');
-}
-
-// Theme handler
-var tBtn = document.getElementById('themeToggle');
-if (tBtn) {
-  tBtn.addEventListener('click', function() {
-    var now = document.documentElement.getAttribute('data-theme') || 'dark';
-    var next = now === 'light' ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('ss-theme', next);
-  });
-}
+loadDirectory();
 </script>
 </body>
 </html>

@@ -64,7 +64,13 @@
       desc: 'Shared WhatsApp inbox, journey flows and broadcast campaigns.' },
     { slug: 'sevenforce-waba-hub', cat: 'growth', href: '/sevenforce/waba-automation-hub.html', icon: 'fa-whatsapp',
       title: 'WhatsApp Workspace', source: 'Sevenforce · Meta WhatsApp Cloud API (your own account)', badge: 'New',
-      desc: 'Connect your own WhatsApp Business number: shared inbox, opt-in template broadcasts, keyword flows, and a bot that answers only from your documents.' },
+      desc: 'Connect your own WhatsApp Business number: shared inbox, opt-in template broadcasts, keyword flows, interactive messages & Flows JSON.' },
+    { slug: 'sevenforce-brain-ai', cat: 'growth', href: '/sevenforce/brain-ai.html', icon: 'fa-brain',
+      title: 'Brain AI & 10 Employees', source: 'Sevenforce · Shared BM25 Memory + Owl Chains', badge: 'New',
+      desc: 'Company DNA + BM25 knowledge retrieval powering 10 AI employees, multi-step Owl handoffs & HITL approvals.' },
+    { slug: 'sevenforce-omnichannel', cat: 'growth', href: '/sevenforce/omnichannel-hub.html', icon: 'fa-plug',
+      title: 'Omnichannel & Connectors', source: 'Sevenforce · Telegram, UPI/Razorpay/Stripe, Shopify/Woo/Zoho', badge: 'New',
+      desc: 'Telegram BotFather workspace, zero-fee UPI deep links, Razorpay/Stripe links, Shopify/Woo/Zoho sync & Social HITL queue.' },
     { slug: 'price-comparator', cat: 'growth', href: 'price-comparator.html', icon: 'fa-cart-shopping',
       title: 'Price Comparator', source: 'price-com · bestseller-analytics',
       desc: 'Multi-store e-commerce price comparison, arbitrage savings and bestseller velocity.' },
@@ -365,6 +371,7 @@
     });
 
     document.addEventListener('keydown', function (e) {
+      if (e.defaultPrevented || input.offsetParent === null) return;
       if ((e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) &&
           document.activeElement.tagName !== 'INPUT' &&
           document.activeElement.tagName !== 'TEXTAREA') {

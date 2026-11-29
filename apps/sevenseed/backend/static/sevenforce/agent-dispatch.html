@@ -1030,7 +1030,17 @@ ORDER BY avg_cac DESC;
       const brief = document.getElementById('taskBrief').value.trim();
       const taskType = document.getElementById('taskType').value;
       if (!brief && !taskType) {
-        alert('Please write a brief or select a task type first.');
+        const out = document.getElementById('dispatchLog') || document.getElementById('briefInput')?.parentElement;
+        if (out) {
+          let n = document.getElementById('dispatchInlineNotice');
+          if (!n) {
+            n = document.createElement('div');
+            n.id = 'dispatchInlineNotice';
+            n.style.cssText = 'margin:8px 0;padding:8px 12px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);color:#fde68a;font-size:12.5px;';
+            out.parentElement.insertBefore(n, out);
+          }
+          n.textContent = 'Enter a task brief or select a task type before dispatching.';
+        }
         return;
       }
       const btn = document.getElementById('dispatchBtn');

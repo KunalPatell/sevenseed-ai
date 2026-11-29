@@ -115,6 +115,7 @@
   </div>
 </div>
 
+<script src="/vertex_client.js"></script>
 <script>
 // Grounded Knowledge Base derived from e:\Project\Portfolio\backend\app\knowledge.py
 const KNOWLEDGE = [
@@ -181,14 +182,12 @@ function askChip(query) {
   sendUserMsg();
 }
 
-function sendUserMsg() {
+async function sendUserMsg() {
   const input = document.getElementById('userInput');
   const text = input.value.trim();
   if(!text) return;
 
   const msgs = document.getElementById('chatMsgs');
-  
-  // Append user message
   const userDiv = document.createElement('div');
   userDiv.className = 'msg user';
   userDiv.innerText = text;
@@ -196,30 +195,72 @@ function sendUserMsg() {
   input.value = '';
   msgs.scrollTop = msgs.scrollHeight;
 
-  // Simulate semantic lookup
-  setTimeout(() => {
-    let matchedAnswer = null;
-    const lower = text.toLowerCase();
+  const t0 = performance.now();
+  const modeEl = document.getElementById('modeIndicator');
+  let replyHtml = '';
 
+  // 1. Live Client/Server BYOK LLM via Vertex.chat (/api/llm/chat)
+  try {
+    const hasKey = window.Vertex && Vertex.getAllKeys && Object.values(Vertex.getAllKeys()).some(Boolean);
+    if (hasKey && Vertex.chat) {
+      if (modeEl) modeEl.innerHTML = '<i class="fas fa-bolt"></i> Streaming via BYOK LLM (/api/llm/chat)';
+      const r = await Vertex.chat(
+        [
+          { role: 'system', content: 'You are the Sevenseed Venture Copilot covering AVPU, Comonk AI, Sevenforce, AVP E-Mart, Decode Forest Pharmacy, Breakdown Factor, Rakshak AI, and AVP Charitable Trust. Answer accurately, honestly, and concisely.' },
+          { role: 'user', content: text }
+        ],
+        { temperature: 0.4, max_tokens: 650 }
+      );
+      if (r && r.text) {
+        replyHtml = String(r.text).replace(/</g, '&lt;').replace(/\n/g, '<br>');
+        if (modeEl) modeEl.innerHTML = '<i class="fas fa-check-circle"></i> BYOK AI (' + (r.provider || 'LLM') + ')';
+      }
+    }
+  } catch (e) {}
+
+  // 2. Fallback to backend /api/founder endpoint
+  if (!replyHtml) {
+    try {
+      const sid = localStorage.getItem('ss_founder_sid') || ('ss_' + Date.now());
+      localStorage.setItem('ss_founder_sid', sid);
+      const res = await fetch('/api/founder', {
+        method: 'POST',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, (window.Vertex && Vertex.byokHeaders) ? Vertex.byokHeaders() : {}),
+        body: JSON.stringify({ message: text, session_id: sid })
+      });
+      if (res.ok) {
+        const d = await res.json();
+        if (d && d.reply) {
+          replyHtml = String(d.reply).replace(/</g, '&lt;').replace(/\n/g, '<br>');
+          if (modeEl) modeEl.innerHTML = '<i class="fas fa-server"></i> Backend Founder Assistant (/api/founder)';
+        }
+      }
+    } catch (e) {}
+  }
+
+  // 3. Honest Offline Grounded Knowledge Base Fallback
+  if (!replyHtml) {
+    const lower = text.toLowerCase();
     for(const item of KNOWLEDGE) {
       if(item.triggers.some(t => lower.includes(t))) {
-        matchedAnswer = item.answer;
+        replyHtml = item.answer;
         break;
       }
     }
-
-    if(!matchedAnswer) {
-      matchedAnswer = `<b>I searched the Sevenseed knowledge base for "${text}":</b><br><br>
-The Sevenseed ecosystem unites 7 specialized ventures (AVPU, Comonk AI, AVP E-Mart, Rakshak AI, Decode Forest Pharmacy, Breakdown Factor, and AVP Charitable Trust) under the 100% Free Public Software thesis.<br><br>
-Try clicking one of the suggested prompt chips below to dive into specific algorithms, pricing elasticity curves, ATS resume rules, or biometric dossiers.`;
+    if (!replyHtml) {
+      replyHtml = `<b>Offline Knowledge Search ("${text.replace(/</g, '&lt;')}"):</b><br><br>No BYOK key or live LLM backend responded. Configure a free Groq/Gemini/OpenAI key in <a href="byok.html" style="color:#10b981;">byok.html</a> for open-ended answers across all Sevenseed ventures.`;
     }
+    if (modeEl) modeEl.innerHTML = '<i class="fas fa-circle-check"></i> Offline Grounded Knowledge';
+  }
 
-    const botDiv = document.createElement('div');
-    botDiv.className = 'msg bot';
-    botDiv.innerHTML = matchedAnswer;
-    msgs.appendChild(botDiv);
-    msgs.scrollTop = msgs.scrollHeight;
-  }, 180);
+  const latEl = document.getElementById('latNum');
+  if (latEl) latEl.textContent = Math.round(performance.now() - t0) + 'ms';
+
+  const botDiv = document.createElement('div');
+  botDiv.className = 'msg bot';
+  botDiv.innerHTML = replyHtml;
+  msgs.appendChild(botDiv);
+  msgs.scrollTop = msgs.scrollHeight;
 }
 </script>
 

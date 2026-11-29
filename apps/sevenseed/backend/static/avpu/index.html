@@ -21,8 +21,20 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    .avpu-workbench-grid { display:grid; grid-template-columns:var(--workbench-columns); gap:20px; }
+    .avpu-workbench-grid > * { min-width:0; }
+    @media (max-width:760px) {
+      .avpu-workbench-grid { grid-template-columns:minmax(0,1fr); }
+      .avpu-workbench-grid > div > div:first-child { flex-wrap:wrap; }
+      .avpu-tab-btn, .avpu-workbench-grid .btn { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+    }
+  </style>
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/tool-finder.css">
 </head>
 <body data-variant="editorial" style="--font-display:'Fraunces', Georgia, serif">
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <span id="top"></span>
 
 <div class="preloader" id="preloader">
@@ -43,7 +55,7 @@
 <div class="scroll-progress" id="scrollProgress"></div>
 <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
-<nav class="nav">
+<nav class="nav" aria-label="Primary">
   <a class="logo" href="#top">
     <span class="logo-icon"><i class="fas fa-graduation-cap"></i></span>
     <span class="logo-text">AVP <span class="logo-accent">University</span></span>
@@ -51,25 +63,29 @@
   <div class="nav-links" id="navLinks">
         <a href="/" style="color:#818cf8;font-weight:700;"><i class="fas fa-seedling"></i> Sevenseed Hub</a>
     <a href="learn-dag.html"><i class="fas fa-project-diagram" style="color:var(--accent,#3b82f6)"></i> Learn DAG</a>
+    <a href="progress-dashboard.html"><i class="fas fa-chart-line" style="color:var(--accent,#3b82f6)"></i> Progress</a>
     <a href="topic-search.html"><i class="fas fa-magnifying-glass" style="color:var(--accent,#3b82f6)"></i> Search</a>
     <a href="review-queue.html"><i class="fas fa-repeat" style="color:var(--accent,#3b82f6)"></i> Review Queue</a>
+    <a href="video-course.html"><i class="fas fa-circle-play" style="color:var(--accent,#3b82f6)"></i> Video to Course</a>
     <a href="duo-league.html"><i class="fas fa-trophy" style="color:var(--accent,#3b82f6)"></i> Duolingo</a>
     <a href="code-lab.html"><i class="fas fa-code" style="color:var(--accent,#3b82f6)"></i> Code Lab</a>
     <a href="laws-of-ux.html"><i class="fas fa-brain" style="color:var(--accent,#3b82f6)"></i> UX Laws</a>
+    <a href="attendance-outcomes.html"><i class="fas fa-user-shield" style="color:var(--accent,#3b82f6)"></i> Attendance &amp; Outcomes</a>
     <a href="100-day-challenge.html"><i class="fas fa-calendar-check" style="color:var(--accent,#3b82f6)"></i> 100 Days AI</a>
     <a href="/byok.html" style="color:#f59e0b;font-weight:700;"><i class="fas fa-key"></i> BYOK Vault</a>
     <a href="#feature-suites">Labs</a>
     <a href="#faq">FAQ</a>
   </div>
   <div class="nav-right">
-    <button class="icon-btn" id="searchBtn" type="button" aria-label="Search (Ctrl+K)" title="Search (Ctrl+K)"><i class="fas fa-magnifying-glass"></i></button>
+    <a class="icon-btn" id="searchBtn" href="/workstations.html" aria-label="Find a tool" title="Find a tool (Ctrl or Command+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
     <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle light / dark theme" title="Toggle theme"><i class="fas fa-moon"></i></button>
     <a class="btn btn-ghost" href="/avpu/app/"><i class="fas fa-wand-magic-sparkles"></i> Launch App</a>
     <a class="btn btn-primary" href="#contact"><i class="fas fa-envelope"></i> Contact</a>
-    <button class="hamburger" id="hamburger" aria-label="Menu"><i class="fas fa-bars"></i></button>
+    <button class="hamburger" id="hamburger" type="button" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
   </div>
 </nav>
 
+<main id="main-content" tabindex="-1">
 <header class="hero">
   <div class="hero-lamp"></div>
   <div class="hero-lamp-line"></div>
@@ -270,7 +286,7 @@
 
     <!-- TAB 1: LEARN-ANYTHING DAG -->
     <div class="avpu-tab-pane" id="avpu-tab-dag">
-      <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:center;">
+      <div class="avpu-workbench-grid" style="--workbench-columns:1.5fr 1fr;align-items:center;">
         <div style="background:rgba(2,6,23,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <span style="font-size:12px;font-weight:700;color:#93c5fd;"><i class="fas fa-sitemap"></i> Click any node in the Prerequisite DAG to inspect syllabus</span>
@@ -285,7 +301,7 @@
 
     <!-- TAB 2: FREECODECAMP CODE LAB -->
     <div class="avpu-tab-pane" id="avpu-tab-code" style="display:none;">
-      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:20px;">
+      <div class="avpu-workbench-grid" style="--workbench-columns:1.3fr 1fr;">
         <div style="background:#050814;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <span style="font-size:12px;font-family:'JetBrains Mono',monospace;color:#34d399;">challenge_cosine_similarity.js</span>
@@ -305,7 +321,7 @@
 
     <!-- TAB 3: DUOLINGO & SM-2 FLASHCARD -->
     <div class="avpu-tab-pane" id="avpu-tab-duo" style="display:none;">
-      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:center;">
+      <div class="avpu-workbench-grid" style="--workbench-columns:1.3fr 1fr;align-items:center;">
         <div style="background:rgba(2,6,23,0.75);border:1px solid rgba(245,158,11,0.35);border-radius:16px;padding:22px;text-align:center;">
           <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#fbbf24;margin-bottom:6px;" id="homeSm2Topic">SUPERMEMO SM-2 FLASHCARD · EASE 2.50</div>
           <div id="homeSm2Prompt" style="font-size:17px;font-weight:700;color:#fff;margin-bottom:12px;">What is the time complexity of Self-Attention in a standard Transformer with sequence length N?</div>
@@ -334,7 +350,7 @@
 
     <!-- TAB 4: MENTAL MODELS & UX LAWS -->
     <div class="avpu-tab-pane" id="avpu-tab-models" style="display:none;">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <div class="avpu-workbench-grid" style="--workbench-columns:1fr 1fr;">
         <div style="background:rgba(2,6,23,0.75);border:1px solid rgba(168,85,247,0.3);border-radius:16px;padding:20px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <span style="font-size:11px;font-weight:800;text-transform:uppercase;color:#c084fc;">Farnam Street Decision Matrix</span>
@@ -359,7 +375,7 @@
 
     <!-- TAB 5: MARKETING & CREATOR FLYWHEEL -->
     <div class="avpu-tab-pane" id="avpu-tab-growth" style="display:none;">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <div class="avpu-workbench-grid" style="--workbench-columns:1fr 1fr;">
         <div style="background:rgba(2,6,23,0.75);border:1px solid rgba(236,72,153,0.3);border-radius:16px;padding:20px;">
           <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#f472b6;margin-bottom:6px;">MarketingExamples.com Hero Copy Teardown</div>
           <div style="font-size:12px;color:#f87171;margin-bottom:6px;">❌ <strong>Before (Vague):</strong> "Next-gen omnichannel enterprise synergy workflow software."</div>
@@ -726,6 +742,8 @@
   </div>
 </section>
 
+</main>
+
 <footer class="foot">
   <div class="foot-grid">
     <div class="foot-brand">
@@ -735,9 +753,6 @@
       </a>
       <p>A future-ready university where AI tutors, adaptive learning paths, and intelligent placement engines help every student learn faster, build real skills, and graduate career-ready.</p>
       <div class="foot-social">
-        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
         <a href="mailto:admissions@avpu.edu.in" aria-label="Email"><i class="fas fa-envelope"></i></a>
       </div>
     </div>
@@ -808,13 +823,7 @@
   </form>
 </div>
 
-<div class="cmdk-overlay" id="cmdkOverlay" aria-hidden="true">
-  <div class="cmdk-panel">
-    <div class="cmdk-input-row"><i class="fas fa-magnifying-glass"></i><input type="text" id="cmdkInput" placeholder="Search sections, AI tools, FAQs, ventures…" autocomplete="off"></div>
-    <div class="cmdk-list" id="cmdkList"></div>
-    <div class="cmdk-hint"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate</span><span><kbd>&crarr;</kbd> select</span><span><kbd>esc</kbd> close</span></div>
-  </div>
-</div>
+<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
 
 <div class="cmdk-overlay" id="shortcutsModal" aria-hidden="true">
   <div class="cmdk-panel shortcuts-panel">
@@ -830,5 +839,6 @@
 
 <script id="ssData" type="application/json">{"site": "AVP University", "sector": "AI-Powered Higher Education", "summary": "A future-ready university where AI tutors, adaptive learning paths, and intelligent placement engines help every student learn faster, build real skills, and graduate career-ready.", "about": "Alpaben Vipulbhai Patel University reimagines higher education for the AI era. Every learner gets a personal AI tutor, an adaptive curriculum, and instant feedback — so no one is left behind and no one is held back. We pair AI-driven learning with real industry projects and a semantic placement engine, so students graduate with the knowledge, skills, and job matches to launch their careers.", "highlights": ["Personal AI tutor for every student", "Adaptive, ML-personalised curriculum", "Semantic AI placement matching", "Research copilot for projects"], "services": [{"name": "AI Tutor & Doubt Solver", "desc": "A 24/7 LLM tutor answers questions and explains concepts from your own course material."}, {"name": "Adaptive Learning Paths", "desc": "ML models personalise each student's curriculum to their pace and performance."}, {"name": "AI Placement Matcher", "desc": "Semantic vector search matches students to the right companies and roles."}, {"name": "Automated Assessment", "desc": "AI grades assignments and returns instant, detailed, actionable feedback."}, {"name": "Research Copilot", "desc": "An AI assistant for literature review, summarisation, and academic drafting."}, {"name": "Smart Admissions", "desc": "AI counselling guides every applicant to the program that fits them best."}], "faqs": [{"q": "How does the AI tutor work?", "a": "A Groq LLaMA-powered assistant, grounded in your course material via RAG, answers questions and explains concepts 24/7."}, {"q": "Are the programs accredited?", "a": "We are actively pursuing accreditation and recognition from national education bodies."}, {"q": "Do you offer scholarships?", "a": "Yes — merit and need-based scholarships, including support through the AVP Charitable Trust."}, {"q": "Is there placement support?", "a": "A semantic AI placement engine plus a dedicated cell provide matching, training, and interview prep."}], "contact": {"email": "admissions@avpu.edu.in", "phone": "+91 84908 61586", "location": "Anand, Gujarat, India"}, "sections": [{"label": "About", "hash": "#about"}, {"label": "AI Tools", "hash": "#services"}, {"label": "Live Demo", "hash": "#sandbox"}, {"label": "Process", "hash": "#process"}, {"label": "Impact", "hash": "#impact"}, {"label": "Reviews", "hash": "#testimonials"}, {"label": "FAQ", "hash": "#faq"}, {"label": "Enterprise", "hash": "#enterprise"}, {"label": "Contact", "hash": "#contact"}], "ventures": [{"label": "Comonk Technology", "href": "/comonk-ai/"}, {"label": "Sevenseed", "href": "/"}, {"label": "Sevenforce", "href": "/sevenforce/"}, {"label": "Decode Forest Pharmacy", "href": "/pharmacy/"}, {"label": "Breakdown Factor Construction", "href": "/breakdown/"}, {"label": "AVP Charitable Trust", "href": "/trust/"}, {"label": "AVP Emart", "href": "/avp-emart/"}, {"label": "Rakshak AI Safety", "href": "/rakshak-ai/"}]}</script>
 <script src="app.js"></script>
+<script src="/tool-finder.js" defer></script>
 </body>
 </html>

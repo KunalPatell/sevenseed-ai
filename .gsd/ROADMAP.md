@@ -43,3 +43,4 @@
 ### Phase 5: Playwright Browser E2E Verification & Deploy Smoke Readiness
 **Status**: ⬜ Not Started
 **Objective**: Run interactive Playwright browser E2E checks across all upgraded flows (`progress-dashboard`, `code-lab`, `learn-dag`, `review-queue`, `lab-decoder`, `price-comparator`, `password-checker`, `defect-scanner`), verify zero console/JS errors, confirm full `pytest` & mirror parity, and validate Render deploy smoke script.
+

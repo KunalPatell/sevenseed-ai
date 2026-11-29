@@ -212,9 +212,7 @@ def verify_code_assertions(
 
 
 def issue_verifiable_certificate(student_name: str, course_slug: str, student_id: Optional[str] = None) -> Dict[str, Any]:
-    """
-    Issues a tamper-proof SHA-256 cryptographic certificate verifiable at /avpu/verify.html
-    """
+    """Generate a self-reported completion record in the legacy certificate format."""
     sid = student_id or f"STU-{abs(hash(student_name)) % 90000 + 10000}"
     timestamp = int(time.time())
     iso_date = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime(timestamp))
@@ -235,6 +233,7 @@ def issue_verifiable_certificate(student_name: str, course_slug: str, student_id
         "issued_at": iso_date,
         "sha256_fingerprint": cert_hash,
         "verification_url": f"/avpu/verify.html?cert={cert_id}",
+        "verification_status": "unverified",
         "issuer": "Alpaben Vipulbhai Patel University (AVPU) & Sevenseed AI Labs"
     }
 

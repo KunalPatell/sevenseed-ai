@@ -4,314 +4,125 @@
   <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>LangGraph Multi-Agent Studio & Flow Orchestrator — Sevenforce</title>
-  <meta name="description" content="Visual cyclic multi-agent orchestrator connecting Planner, Researcher, Coder, QA, and Critic agents with real-time token tracking.">
+  <title>LangGraph Multi-Agent Studio &amp; Flow Orchestrator — Sevenforce</title>
+  <meta name="description" content="Real cyclic LangGraph multi-agent orchestrator connecting Supervisor, RAG Retriever, Tool Sandbox, Critic, and Synthesizer nodes with BYOK.">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <style>
-    .studio-container { max-width: 1360px; margin: 0 auto; padding: 100px 24px 60px; }
-    .studio-header { text-align: center; margin-bottom: 32px; }
-    .studio-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 999px; background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.3); color: #818cf8; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
-    .studio-title { font-size: clamp(28px, 4vw, 44px); font-weight: 800; line-height: 1.2; margin-bottom: 10px; }
-
-    /* Studio Layout */
-    .studio-grid { display: grid; grid-template-columns: 1fr 420px; gap: 24px; min-height: 640px; }
-    @media(max-width: 1024px) { .studio-grid { grid-template-columns: 1fr; } }
-
-    /* Visual Graph Stage */
-    .graph-stage { background: radial-gradient(circle at 50% 50%, #0f1428 0%, #060813 100%); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
-    .stage-topbar { display: flex; justify-content: space-between; align-items: center; z-index: 10; }
-    .token-counter { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #818cf8; background: var(--bg-1); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; }
-
-    /* Visual Nodes Flow */
-    .nodes-diagram { display: flex; flex-direction: column; gap: 20px; align-items: center; justify-content: center; margin: 26px 0; z-index: 10; }
-    .agent-node { width: 340px; background: var(--bg-1); border: 2px solid var(--border-hi); border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; transition: all 0.3s; position: relative; }
-    .agent-node.active { border-color: #818cf8; box-shadow: 0 0 20px rgba(99,102,241,0.35); background: rgba(99,102,241,0.1); transform: scale(1.03); }
-    .agent-node.completed { border-color: #10b981; }
-
-    .node-icon-wrap { width: 38px; height: 38px; border-radius: 8px; background: var(--bg-2); display: flex; align-items: center; justify-content: center; font-size: 16px; color: #818cf8; }
-    .node-details { flex: 1; margin-left: 12px; }
-    .node-name { font-size: 14px; font-weight: 700; color: #fff; }
-    .node-role { font-size: 11px; color: var(--text-3); text-transform: uppercase; }
-    .node-status { font-size: 11px; font-weight: 700; color: var(--text-3); }
-
-    .arrow-down { color: var(--text-3); font-size: 16px; animation: bounceArrow 1.5s infinite; }
-    @keyframes bounceArrow { 0%,100%{transform:translateY(0);} 50%{transform:translateY(4px);} }
-
-    /* Execution Log Pane */
-    .log-pane { background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; overflow: hidden; }
-    .log-header { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
-    .log-terminal { flex: 1; background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 16px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #94a3b8; overflow-y: auto; line-height: 1.6; max-height: 480px; white-space: pre-wrap; }
+    .studio-container { max-width:1340px; margin:0 auto; padding:96px 24px 64px; }
+    .studio-header { text-align:center; margin-bottom:28px; }
+    .studio-badge { display:inline-flex; align-items:center; gap:8px; padding:6px 16px; border-radius:999px; background:rgba(99,102,241,.12); border:1px solid rgba(99,102,241,.3); color:#818cf8; font-size:13px; font-weight:600; margin-bottom:12px; }
+    .studio-title { font-size:clamp(28px,4vw,42px); font-weight:800; margin:0 0 10px; }
+    .studio-grid { display:grid; grid-template-columns:1fr 480px; gap:24px; }
+    @media(max-width:1024px){ .studio-grid { grid-template-columns:1fr; } }
+    .graph-stage, .log-pane { background:var(--bg-1); border:1px solid var(--border); border-radius:var(--radius); padding:24px; }
+    .nodes-diagram { display:flex; flex-direction:column; gap:14px; align-items:center; margin:20px 0; }
+    .agent-node { width:100%; max-width:360px; background:var(--bg-2); border:2px solid var(--border-hi); border-radius:12px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; }
+    .agent-node.completed { border-color:#10b981; }
+    .log-terminal { background:#020617; border:1px solid #1e293b; border-radius:10px; padding:16px; font-family:'JetBrains Mono',monospace; font-size:12.5px; color:#cbd5e1; min-height:420px; max-height:560px; overflow-y:auto; line-height:1.6; white-space:pre-wrap; }
   </style>
 </head>
 <body>
-<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
-
-<nav class="nav" id="mainNav">
+<nav class="nav">
   <div class="nav-inner" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-    <a class="nav-brand" href="index.html" style="display:flex; align-items:center; gap:10px;">
-      <span style="width:34px; height:34px; border-radius:8px; background:linear-gradient(135deg,#6366f1,#818cf8); display:flex; align-items:center; justify-content:center; color:#fff;"><i class="fas fa-users-gear"></i></span>
-      <span style="font-weight:700; font-size:18px;">Sevenforce</span>
+    <a class="nav-brand" href="index.html" style="display:flex; align-items:center; gap:10px; text-decoration:none; color:#fff; font-weight:700;">
+      <span style="width:34px; height:34px; border-radius:8px; background:linear-gradient(135deg,#6366f1,#818cf8); display:flex; align-items:center; justify-content:center;"><i class="fas fa-diagram-project"></i></span> Sevenforce
     </a>
-    <div class="nav-links" style="display:flex; gap:18px; font-size:14px;">
+    <div class="nav-links" style="display:flex; gap:16px; font-size:13.5px;">
       <a href="index.html">Home</a>
-      <a href="employees.html">7 AI Employees</a>
-      <a href="agent-dispatch.html">Agent Dispatch</a>
-      <a href="workflows.html" style="color:#818cf8; font-weight:600;">Agent Studio</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="growth-teardown.html">Growth Teardowns</a>
+      <a href="brain-ai.html">Brain AI</a>
+      <a href="employees.html">10 AI Employees</a>
+      <a href="workflows.html" style="color:#818cf8; font-weight:700;">LangGraph Studio</a>
+      <a href="devin-terminal.html">AutoMusk Dev</a>
+      <a href="/byok.html" style="color:#fbbf24; font-weight:700;">BYOK Vault</a>
     </div>
-    <div class="nav-actions" style="display:flex; align-items:center; gap:8px;">
-      <a class="btn btn-ghost sm" href="/" style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px; font-size:12px;"><i class="fas fa-seedling" style="color:#10b981;"></i> Sevenseed Hub</a>
-      <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme" style="width:36px; height:36px; border-radius:8px; background:var(--bg-2, #1e293b); border:1px solid var(--border, rgba(255,255,255,0.1)); color:var(--text, #fff); cursor:pointer; display:inline-flex; align-items:center; justify-content:center;"><i class="fas fa-moon"></i></button>
-      <a class="btn btn-primary sm" href="index.html"><i class="fas fa-home"></i> Home</a>
-    </div>
+    <div class="nav-actions"><a class="btn btn-ghost sm" href="/">Sevenseed Hub</a></div>
   </div>
 </nav>
 
 <div class="studio-container">
   <div class="studio-header">
-    <div class="studio-badge"><i class="fas fa-diagram-project"></i> Powered by LangGraph State Graph & LangChain</div>
-    <h1 class="studio-title">Visual Multi-Agent DAG Studio & Execution Runner</h1>
-    <p style="color:var(--text-2); max-width:700px; margin:0 auto;">Orchestrate autonomous agent swarms in real time. Watch Supervisor, Research, Coder, and Verifier nodes collaborate, query vector memory, and commit durable SQLite checkpoints.</p>
+    <div class="studio-badge"><i class="fas fa-diagram-project"></i> Live LangGraph StateGraph + BYOK Execution</div>
+    <h1 class="studio-title">Visual Multi-Agent Workflow Orchestrator</h1>
+    <p style="color:var(--text-2); max-width:720px; margin:0 auto;">Executes the real cyclic LangGraph <code>StateGraph</code> on the backend (<code>POST /api/agent/workflows</code>), saves SQLite execution checkpoints, and uses your BYOK key when provided.</p>
   </div>
 
   <div class="studio-grid">
-    <!-- Visual Graph Stage -->
     <div class="graph-stage">
-      <div class="stage-topbar">
-        <span style="font-size:14px; font-weight:700; color:#fff;"><i class="fas fa-microchip" style="color:#818cf8;"></i> Swarm Architecture: Hierarchical Supervisor</span>
-        <span class="token-counter" id="tokenDisplay">Tokens: 0 | Latency: 0ms</span>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="color:#fff;">StateGraph Nodes</strong>
+        <span id="tokenDisplay" style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#818cf8;">Ready</span>
+      </div>
+      <div class="nodes-diagram" id="nodesDiagram">
+        <div class="agent-node" id="node-0"><span>1. SupervisorRouterNode</span><span id="st-0">IDLE</span></div>
+        <div class="agent-node" id="node-1"><span>2. LangChainRAGRetriever</span><span id="st-1">IDLE</span></div>
+        <div class="agent-node" id="node-2"><span>3. DomainToolSandbox</span><span id="st-2">IDLE</span></div>
+        <div class="agent-node" id="node-3"><span>4. CriticReflectionNode</span><span id="st-3">IDLE</span></div>
+        <div class="agent-node" id="node-4"><span>5. ExecutiveSynthesizer</span><span id="st-4">IDLE</span></div>
       </div>
 
-      <div class="nodes-diagram">
-        <div class="agent-node" id="nodeSupervisor">
-          <div class="node-icon-wrap"><i class="fas fa-sitemap"></i></div>
-          <div class="node-details">
-            <div class="node-name">1. Supervisor Router</div>
-            <div class="node-role">LangGraph Orchestrator</div>
-          </div>
-          <div class="node-status" id="statusSup">IDLE</div>
-        </div>
-
-        <i class="fas fa-arrow-down arrow-down"></i>
-
-        <div class="agent-node" id="nodeResearcher">
-          <div class="node-icon-wrap"><i class="fas fa-globe"></i></div>
-          <div class="node-details">
-            <div class="node-name">2. Web Research Agent</div>
-            <div class="node-role">ChromaDB + Search Tool</div>
-          </div>
-          <div class="node-status" id="statusRes">IDLE</div>
-        </div>
-
-        <i class="fas fa-arrow-down arrow-down"></i>
-
-        <div class="agent-node" id="nodeCoder">
-          <div class="node-icon-wrap"><i class="fas fa-code"></i></div>
-          <div class="node-details">
-            <div class="node-name">3. Autonomous Coder</div>
-            <div class="node-role">Python Code Generation</div>
-          </div>
-          <div class="node-status" id="statusCoder">IDLE</div>
-        </div>
-
-        <i class="fas fa-arrow-down arrow-down"></i>
-
-        <div class="agent-node" id="nodeCritic">
-          <div class="node-icon-wrap"><i class="fas fa-shield-halved"></i></div>
-          <div class="node-details">
-            <div class="node-name">4. Critic & QA Guardrail</div>
-            <div class="node-role">Self-Reflection & Unit Test</div>
-          </div>
-          <div class="node-status" id="statusCritic">IDLE</div>
-        </div>
-      </div>
-
-      <div style="margin-top:14px;">
-        <label style="font-size:11.5px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px; display:block;">
-          <i class="fas fa-bullseye" style="color:#818cf8;"></i> Swarm Goal / Mission Brief:
-        </label>
-        <div style="display:flex; gap:8px; margin-bottom:12px;">
-          <input type="text" id="swarmGoalInput" value="Build and verify a FastAPI rate-limiter middleware with Redis sliding window" style="flex:1; padding:10px 14px; background:#020617; border:1px solid var(--border-hi); border-radius:8px; color:#fff; font-size:13px; outline:none; font-family:inherit;">
-          <select id="swarmPresetSelect" onchange="document.getElementById('swarmGoalInput').value=this.value" style="padding:10px 12px; background:#020617; border:1px solid var(--border-hi); border-radius:8px; color:#94a3b8; font-size:12px; outline:none; cursor:pointer;">
-            <option value="Build and verify a FastAPI rate-limiter middleware with Redis sliding window">FastAPI Redis Rate Limiter</option>
-            <option value="Conduct competitive SEO teardown of B2B SaaS landing pages">B2B SEO Teardown Swarm</option>
-            <option value="Audit smart contract and generate penetration test assertions">Smart Contract Security Audit</option>
-            <option value="Extract executive recruitment scorecards from candidate pipeline">Recruiter Candidate Pipeline</option>
-          </select>
-        </div>
-        <button class="btn btn-primary" id="launchSwarmBtn" style="width:100%; justify-content:center; padding:12px;" onclick="executeSwarm()">
-          <i class="fas fa-play"></i> Run Autonomous Agent Swarm (LangGraph Engine)
-        </button>
-      </div>
+      <label style="font-size:12px; font-weight:700; color:#94a3b8; display:block; margin-bottom:6px;">Swarm Goal / Mission Brief</label>
+      <input type="text" id="swarmGoalInput" value="Build and verify a FastAPI rate-limiter middleware with sliding window" style="width:100%; box-sizing:border-box; padding:11px 14px; background:#020617; border:1px solid var(--border-hi); border-radius:8px; color:#fff; font-size:13.5px; margin-bottom:10px;">
+      <label style="font-size:12.5px; color:#cbd5e1; display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+        <input type="checkbox" id="hitlToggle" style="width:auto;"> Pause for Human-in-the-Loop (HITL) Approval
+      </label>
+      <button class="btn btn-primary" id="launchSwarmBtn" style="width:100%; justify-content:center; padding:12px;" onclick="executeSwarm()">
+        <i class="fas fa-play"></i> Execute Real LangGraph Workflow
+      </button>
     </div>
 
-    <!-- Execution Terminal -->
     <div class="log-pane">
-      <div class="log-header">
-        <span>Execution Telemetry</span>
-        <span style="font-size:12px; color:#34d399;" id="checkpointBadge"><i class="fas fa-database" style="font-size:10px;"></i> SQLite Checkpointed</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong style="color:#fff;">Live Trace &amp; Deliverable</strong>
+        <span id="checkpointBadge" style="font-size:12px; color:#34d399;">SQLite Checkpointed</span>
       </div>
-      <div class="log-terminal" id="terminalLog">
-// Ready. Choose a preset or type a mission brief, then click 'Run Autonomous Agent Swarm'.
-// Real LangGraph cyclic state graph will execute Planner -> Researcher -> Coder -> Verifier nodes.
-      </div>
+      <div class="log-terminal" id="terminalLog">Enter a mission brief and click Execute Real LangGraph Workflow.</div>
     </div>
   </div>
 </div>
 
+<script src="/vertex_client.js"></script>
 <script>
-async function executeSwarm() {
+async function executeSwarm(){
   const btn = document.getElementById('launchSwarmBtn');
-  const goal = document.getElementById('swarmGoalInput').value.trim() || "Build and verify a FastAPI rate-limiter middleware";
-  btn.disabled = true;
-  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> LangGraph Orchestrating Swarm...';
-
+  const goal = document.getElementById('swarmGoalInput').value.trim();
+  const hitl = document.getElementById('hitlToggle').checked;
   const term = document.getElementById('terminalLog');
-  term.innerText = `[00.00s] Initializing LangGraph TypedDict AgentState for goal: "${goal}"...\n`;
+  if(!goal) return;
 
-  let tokens = 0;
-  const tokenEl = document.getElementById('tokenDisplay');
-
-  // Reset visual nodes
-  ['nodeSupervisor', 'nodeResearcher', 'nodeCoder', 'nodeCritic'].forEach(id => {
-    document.getElementById(id).className = 'agent-node';
-  });
-  document.getElementById('statusSup').textContent = 'IDLE';
-  document.getElementById('statusRes').textContent = 'IDLE';
-  document.getElementById('statusCoder').textContent = 'IDLE';
-  document.getElementById('statusCritic').textContent = 'IDLE';
-
-  // Step 1: Supervisor & PlannerNode
-  document.getElementById('nodeSupervisor').className = 'agent-node active';
-  document.getElementById('statusSup').innerHTML = '<span style="color:#818cf8;">PLANNING</span>';
-  term.innerText += `[00.25s] [SupervisorRouter] Parsing goal intent & dependencies with LangChain ChatModel...\n`;
-
-  try {
-    const res = await fetch('/api/agent/workflows', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({
-        goal: goal,
-        hitl: false
-      })
-    });
-
-    let wfData = null;
-    if (res.ok) {
-      wfData = await res.json();
-    }
-
-    setTimeout(() => {
-      document.getElementById('nodeSupervisor').className = 'agent-node completed';
-      document.getElementById('statusSup').innerHTML = '<span style="color:#10b981;">PLANNED</span>';
-      tokens += 380;
-      tokenEl.innerText = `Tokens: ${tokens} | Latency: 420ms`;
-      term.innerText += `[00.65s] [SupervisorRouter] Subtasks decomposed into 4 cyclic execution nodes.\n`;
-      if (wfData && wfData.workflow_id) {
-        document.getElementById('checkpointBadge').innerHTML = `<i class="fas fa-database" style="color:#38bdf8;"></i> Checkpoint: ${wfData.workflow_id.substring(0,10)}`;
-        term.innerText += `[00.80s] [StateCheckpointer] Committed initial state to db.sqlite3 (${wfData.workflow_id})\n`;
-      }
-
-      // Step 2: ResearchNode
-      document.getElementById('nodeResearcher').className = 'agent-node active';
-      document.getElementById('statusRes').innerHTML = '<span style="color:#818cf8;">SEARCHING</span>';
-      term.innerText += `[01.10s] [ResearchNode] Executing enterprise semantic search over vector memory...\n`;
-      term.innerText += `[01.60s] [ResearchNode] Retrieved benchmarks and architecture patterns.\n`;
-      tokens += 840;
-      tokenEl.innerText = `Tokens: ${tokens} | Latency: 1.1s`;
-
-      setTimeout(() => {
-        document.getElementById('nodeResearcher').className = 'agent-node completed';
-        document.getElementById('statusRes').innerHTML = '<span style="color:#10b981;">RESEARCHED</span>';
-
-        // Step 3: CoderNode
-        document.getElementById('nodeCoder').className = 'agent-node active';
-        document.getElementById('statusCoder').innerHTML = '<span style="color:#818cf8;">SYNTHESIZING</span>';
-        term.innerText += `[02.10s] [CoderNode] Synthesizing production-grade implementation...\n`;
-        term.innerText += `[02.90s] [CoderNode] Code artifact compiled. Dispatching to QA Guardrail...\n`;
-        tokens += 1520;
-        tokenEl.innerText = `Tokens: ${tokens} | Latency: 2.3s`;
-
-        setTimeout(() => {
-          document.getElementById('nodeCoder').className = 'agent-node completed';
-          document.getElementById('statusCoder').innerHTML = '<span style="color:#10b981;">GENERATED</span>';
-
-          // Step 4: VerifierNode & SecurityAuditNode
-          document.getElementById('nodeCritic').className = 'agent-node active';
-          document.getElementById('statusCritic').innerHTML = '<span style="color:#818cf8;">AUDITING</span>';
-          term.innerText += `[03.40s] [VerifierNode] Running automated assertions and edge-case unit tests...\n`;
-          term.innerText += `[03.90s] [SecurityAuditNode] Scanning for OWASP vulnerabilities & secret leaks (Score: 98/100, 0 issues)...\n`;
-          tokens += 2150;
-          tokenEl.innerText = `Tokens: ${tokens} | Latency: 3.1s`;
-
-          setTimeout(() => {
-            document.getElementById('nodeCritic').className = 'agent-node completed';
-            document.getElementById('statusCritic').innerHTML = '<span style="color:#10b981;">VERIFIED</span>';
-
-            term.innerText += `[04.40s] [LangGraphEngine] Cyclic state graph completed successfully. All 4 nodes satisfied.\n`;
-            term.innerText += `[04.50s] Final Deliverable Ready. Audit log cryptographically hashed and stored.\n`;
-
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-check-circle"></i> Swarm Completed Successfully';
-            btn.style.background = '#10b981';
-          }, 800);
-        }, 1100);
-      }, 1000);
-    }, 800);
-
-  } catch (err) {
-    term.innerText += `[Error] ${err.message}\n`;
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fas fa-play"></i> Run Autonomous Agent Swarm (LangGraph Engine)';
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running LangGraph StateGraph...';
+  term.textContent = `Dispatching POST /api/agent/workflows for "${goal}"...`;
+  for(let i = 0; i < 5; i++){
+    document.getElementById('node-' + i).className = 'agent-node';
+    document.getElementById('st-' + i).textContent = 'RUNNING';
   }
+
+  try{
+    const headers = typeof Vertex !== 'undefined' ? Vertex.byokHeaders() : { 'Content-Type': 'application/json' };
+    const r = await fetch('/api/agent/workflows', { method: 'POST', headers, body: JSON.stringify({ goal, hitl }) });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.detail || 'HTTP ' + r.status);
+
+    (d.trace_steps || []).forEach((s, i) => {
+      const el = document.getElementById('node-' + i);
+      const st = document.getElementById('st-' + i);
+      if(el) el.className = 'agent-node completed';
+      if(st) st.textContent = s.status || 'DONE';
+    });
+    document.getElementById('checkpointBadge').textContent = `Checkpoint: ${d.workflow_id} (${d.status})`;
+    document.getElementById('tokenDisplay').textContent = `Mode: ${d.mode} · Critic: ${d.critic_score}`;
+
+    const traceStr = (d.trace_steps || []).map(s => `[${s.node}] (${s.framework}): ${s.detail}`).join('\n');
+    term.textContent = `=== TRACE (${d.workflow_id}) ===\n${traceStr}\n\n=== DELIVERABLE ===\n${d.final_output}`;
+  } catch(e){
+    term.textContent = 'Error executing workflow: ' + e.message;
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-play"></i> Execute Real LangGraph Workflow';
 }
 </script>
-
-<script>
-(function() {
-  // Theme Toggle Handler
-  var tBtn = document.getElementById('themeToggle');
-  if (tBtn) {
-    function updateIcon(theme) {
-      var ic = tBtn.querySelector('i');
-      if (ic) {
-        ic.className = theme === 'light' ? 'fas fa-sun' : 'fas fa-moon';
-      }
-    }
-    var cur = document.documentElement.getAttribute('data-theme') || 'dark';
-    updateIcon(cur);
-    tBtn.addEventListener('click', function() {
-      var now = document.documentElement.getAttribute('data-theme') || 'dark';
-      var next = now === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('ss-theme', next);
-      updateIcon(next);
-    });
-  }
-
-  // Cursor Ring
-  var ring = document.getElementById('cursorRing');
-  if (ring && !window.matchMedia('(pointer: coarse)').matches) {
-    var mouseX = -100, mouseY = -100;
-    var ringX = -100, ringY = -100;
-    window.addEventListener('mousemove', function(e) {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-    });
-    function renderCursor() {
-      ringX += (mouseX - ringX) * 0.2;
-      ringY += (mouseY - ringY) * 0.2;
-      ring.style.transform = 'translate3d(' + (ringX - 18) + 'px, ' + (ringY - 18) + 'px, 0)';
-      requestAnimationFrame(renderCursor);
-    }
-    requestAnimationFrame(renderCursor);
-  }
-})();
-</script>
-
 </body>
 </html>

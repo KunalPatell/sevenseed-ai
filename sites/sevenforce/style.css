@@ -329,6 +329,13 @@ body.js .reveal.in{opacity:1;transform:none}
   .stats-row{border-radius:14px}
   .cf-row{grid-template-columns:1fr}
   .ai-strip{flex-direction:column;gap:14px}
+  .ai-marquee{align-self:stretch;max-width:100%}
+  .hero-content{min-width:0;max-width:100%}
+  .nav{gap:8px}
+  .nav > .logo{min-width:0}
+  .nav .logo-text{overflow-wrap:anywhere}
+  .nav-right{gap:6px}
+  .nav-right > .btn-primary{display:none}
   .pillars-inner{grid-template-columns:1fr}
   .pillar{border-right:none;border-bottom:1px solid var(--border)}
   .pillar:last-child{border-bottom:none}

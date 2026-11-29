@@ -414,7 +414,15 @@
 
         <div class="goal-box">
           <input type="text" id="goalInput" class="goal-input" placeholder="Enter high-level swarm mission..." value="Launch a B2B SaaS Customer Onboarding Engine for Fintech">
+          <select id="swarmModeSelect" class="goal-input" style="max-width:210px; font-size:12.5px;" aria-label="Execution Engine">
+            <option value="owl">Owl Agent Chain + HITL</option>
+            <option value="langgraph">LangGraph 5-Node StateGraph</option>
+          </select>
           <button class="btn-dispatch" id="launchBtn" onclick="startSwarmExecution()"><i class="fas fa-play"></i> Dispatch Swarm</button>
+        </div>
+        <div id="hitlBanner" style="display:none; margin-top:12px; padding:10px 14px; border-radius:10px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35); color:#fde68a; font-size:13px; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span id="hitlText">Owl chain paused awaiting human approval.</span>
+          <button class="r-chip active" id="hitlApproveBtn" onclick="approveActiveChain()"><i class="fas fa-check"></i> Approve Final Handoff</button>
         </div>
       </div>
 
@@ -668,225 +676,175 @@
       });
     }
 
-    /* 4. DYNAMIC DOMAIN-AWARE DELIVERABLES GENERATOR */
-    function generateDomainPlan(goal) {
-      var g = goal.toLowerCase();
+    /* 5. REAL EXECUTION ENGINE (/sevenforce/api/brain/chain & /api/langgraph/execute) */
+    var activeChainRunId = null;
 
-      // Case A: Computer Vision / Bowling / Defect Detection
-      if (g.includes('bowling') || g.includes('vision') || g.includes('defect') || g.includes('image')) {
-        return [
-          {
-            agent: 'supervisor',
-            name: 'Supervisor Agent',
-            color: '#a855f7',
-            deliverable: 'Task Decomposition Matrix (Computer Vision Pipeline):\n• Sub-task 1: Maya drafts clinical/spec defect classification hierarchy.\n• Sub-task 2: Devin scaffolds OpenCV & YOLOv8 high-speed ball inspection pipeline.\n• Sub-task 3: Echo structures automation reachout to manufacturing plants.\n• Sub-task 4: Sentinel verifies ASTM safety & calibration accuracy benchmarks.',
-            nextEdges: [['supervisor', 'maya', '#ec4899'], ['supervisor', 'devin', '#38bdf8']]
-          },
-          {
-            agent: 'maya',
-            name: 'Maya (Domain Copywriter)',
-            color: '#ec4899',
-            deliverable: 'Specification & Precision Framing:\n\nHeadline: "Sub-Millimeter Rotational Surface Inspection for Performance Bowling Balls"\nSubdeck: "Automate microscopic crack, core imbalance, and pin placement audits at 60 FPS on production conveyors."\n\nMetric 1: 99.8% precision at detecting micro-voids under 0.2mm.\nMetric 2: Dual-camera strobe synchronization with 8ms frame latency.',
-            nextEdges: [['maya', 'echo', '#f59e0b']]
-          },
-          {
-            agent: 'devin',
-            name: 'Devin (CV Software Engineer)',
-            color: '#38bdf8',
-            deliverable: 'Python OpenCV & YOLOv8 Defect Tracking Pipeline:\n\n```python\nimport cv2\nimport numpy as np\nfrom ultralytics import YOLO\n\nclass BowlingBallDefectAnalyzer:\n    def __init__(self, model_path="best.pt"):\n        self.model = YOLO(model_path)\n        self.bg_subtractor = cv2.createBackgroundSubtractorMOG2(history=500, varThreshold=16)\n\n    def inspect_frame(self, frame):\n        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)\n        results = self.model.predict(rgb, conf=0.75, imgsz=640)\n        defects = []\n        for box in results[0].boxes:\n            cls_id = int(box.cls[0])\n            confidence = float(box.conf[0])\n            defects.append({"class": results[0].names[cls_id], "conf": round(confidence, 4)})\n        return {"passed": len(defects) == 0, "defects": defects}\n```\n• Validated: 120 FPS frame ingestion without buffer lag.',
-            nextEdges: [['devin', 'sentinel', '#10b981']]
-          },
-          {
-            agent: 'echo',
-            name: 'Echo (SDR Outbound)',
-            color: '#f59e0b',
-            deliverable: 'Targeted Manufacturing Plant Outreach:\n\nSubject: Reducing bowling ball batch rejection rates at {{facility_name}}\n\n"Hi {{lead_name}}, saw your plant is expanding precision manufacturing lines. Manual visual audits miss 14% of micro-surface cracks. Our high-speed CV inspection flags subsurface blemishes in 12ms before polishing. Open to a 5-minute side-by-side test footage review?"',
-            nextEdges: [['echo', 'sentinel', '#10b981']]
-          },
-          {
-            agent: 'sentinel',
-            name: 'Sentinel (Quality & ASTM Auditor)',
-            color: '#10b981',
-            deliverable: 'ASTM F1092 & USBC Compliance Audit:\n\n✓ USBC Specification 4.2 (Surface Hardness & Micro-Pitting): Compliant.\n✓ Camera Calibration Tolerance: Margin of error < 0.05mm.\n✓ Conveyor E-Stop Integration: Latency 14ms (under 50ms OSHA requirement).\n\nFINAL SWARM VERDICT: PRODUCTION PIPELINE READY FOR HARDWARE DEPLOYMENT',
-            nextEdges: []
-          }
-        ];
-      }
-
-      // Case B: Tele-Pharmacy / Healthcare / Rx OCR
-      if (g.includes('pharmacy') || g.includes('drug') || g.includes('medicine') || g.includes('health')) {
-        return [
-          {
-            agent: 'supervisor',
-            name: 'Supervisor Agent',
-            color: '#a855f7',
-            deliverable: 'Task Decomposition Matrix (Tele-Pharmacy Ecosystem):\n• Sub-task 1: Maya writes patient reassurance & Jan Aushadhi generic savings copy.\n• Sub-task 2: Devin builds Tesseract OCR + RxNorm generic salt recommender.\n• Sub-task 3: Echo configures doctor & clinic onboarding sequences.\n• Sub-task 4: Sentinel verifies CDSCO Schedule H drug compliance & DPDP Act 2023.',
-            nextEdges: [['supervisor', 'maya', '#ec4899'], ['supervisor', 'devin', '#38bdf8']]
-          },
-          {
-            agent: 'maya',
-            name: 'Maya (Health Copywriter)',
-            color: '#ec4899',
-            deliverable: 'Patient Value Proposition & Trust Messaging:\n\nHeadline: "Affordable Prescription Healthcare with Jan Aushadhi Generic Equivalents"\nSubdeck: "Snap a photo of your doctor prescription. Our clinical AI matches certified generic salts with up to 85% price savings."\n\nTrust Pillar: 100% CDSCO-approved generic formulations verified by licensed pharmacists.',
-            nextEdges: [['maya', 'echo', '#f59e0b']]
-          },
-          {
-            agent: 'devin',
-            name: 'Devin (HealthTech Engineer)',
-            color: '#38bdf8',
-            deliverable: 'FastAPI Rx OCR & Generic Salt Matching Engine:\n\n```python\n@router.post("/api/v1/prescription/match-generic")\nasync def match_generic(file: UploadFile = File(...)):\n    image_bytes = await file.read()\n    extracted_text = pytesseract.image_to_string(Image.open(io.BytesIO(image_bytes)))\n    matched_salts = rx_norm_engine.search_salts(extracted_text)\n    jan_aushadhi = db.query(PMBJPItem).filter(PMBJPItem.salt.in_(matched_salts)).all()\n    return {"prescription_text": extracted_text[:120], "generic_options": jan_aushadhi, "savings_pct": 78.4}\n```\n• Unit Tests: 8 tests passing, 0 clinical safety regressions.',
-            nextEdges: [['devin', 'sentinel', '#10b981']]
-          },
-          {
-            agent: 'echo',
-            name: 'Echo (Medical Partner Outbound)',
-            color: '#f59e0b',
-            deliverable: 'Clinic & Hospital Partner Reachout:\n\nSubject: Digital generic dispensary integration for {{clinic_name}}\n\n"Dr. {{doctor_last_name}}, 40% of patients fail to complete prescribed antibiotic cycles due to branded medicine costs. Our digital dispensary provides automated Jan Aushadhi salt alternatives with 1-click home delivery."',
-            nextEdges: [['echo', 'sentinel', '#10b981']]
-          },
-          {
-            agent: 'sentinel',
-            name: 'Sentinel (Medical & Legal Auditor)',
-            color: '#10b981',
-            deliverable: 'CDSCO & DPDP Act 2023 Audit Verdict:\n\n✓ Drugs and Cosmetics Act (Schedule H / H1): Verified prescription mandatory before dispatch.\n✓ Patient Health Info (PHI) Encryption: AES-GCM 256-bit client encryption.\n✓ Pharmacist Sign-Off Protocol: Human-in-the-loop validation enforced.\n\nFINAL SWARM VERDICT: CLINICAL WORKFLOW VALIDATED FOR DEPLOYMENT',
-            nextEdges: []
-          }
-        ];
-      }
-
-      // Default: B2B SaaS / General Autonomous Workspace
-      return [
-        {
-          agent: 'supervisor',
-          name: 'Supervisor Agent',
-          color: '#a855f7',
-          deliverable: 'Task Decomposition Matrix:\n• Sub-task 1: Maya creates high-contrast value prop & landing page copy.\n• Sub-task 2: Devin scaffolds async FastAPI customer verification endpoint.\n• Sub-task 3: Echo configures 3-touch outbound cold email sequence.\n• Sub-task 4: Sentinel audits DPDP Act 2023 data compliance & liability terms.',
-          nextEdges: [['supervisor', 'maya', '#ec4899'], ['supervisor', 'devin', '#38bdf8']]
-        },
-        {
-          agent: 'maya',
-          name: 'Maya (Copywriter)',
-          color: '#ec4899',
-          deliverable: 'Landing Page Value Proposition & Hero Copy:\n\nHeadline: "Zero-Latency Onboarding for Frontier Fintech Teams"\nSubdeck: "Eliminate 84% of KYC verification friction with self-sovereign cryptographic token validation."\nCTA: "Deploy Autonomous Workspace →"\n\nBullet 1: Instant verification with zero server-side credential persistence.\nBullet 2: Sub-400ms Webhook dispatch for instant account activation.',
-          nextEdges: [['maya', 'echo', '#f59e0b']]
-        },
-        {
-          agent: 'devin',
-          name: 'Devin (Software Engineer)',
-          color: '#38bdf8',
-          deliverable: 'FastAPI Production Microservice Scaffold:\n\n```python\n@router.post("/v1/onboard/verify")\nasync def verify_kyc(payload: KYCVerificationSchema, db: AsyncSession = Depends(get_db)):\n    token_hash = sha256_client_token(payload.auth_sig)\n    verified = await kyc_engine.verify_credential(payload.citizen_id, token_hash)\n    return {"status": "verified", "account_id": verified.account_id, "audit_ref": verified.ref_id}\n```\n• Tests: 6 assertions passing (100% branch coverage).\n• Latency: 18ms p99 benchmark.',
-          nextEdges: [['devin', 'sentinel', '#10b981']]
-        },
-        {
-          agent: 'echo',
-          name: 'Echo (SDR Outbound)',
-          color: '#f59e0b',
-          deliverable: '3-Touch Cold Outbound Campaign:\n\nTouch 1 (Subject: 84% KYC drop-off fix for {{company}}):\n"Hi {{first_name}}, saw your team is expanding onboarding. Most fintechs lose 30%+ of users at manual KYC. Our self-sovereign verification takes 18ms."\n\nTouch 2 (Evidence & Case Study):\n"Here is how 3 neo-banks cut onboarding CAC by 42% without platform fees."\n\nTouch 3 (Breakup):\n"Assuming onboarding is not your priority this quarter. Unsubscribing you now."',
-          nextEdges: [['echo', 'sentinel', '#10b981']]
-        },
-        {
-          agent: 'sentinel',
-          name: 'Sentinel (Legal & Risk Auditor)',
-          color: '#10b981',
-          deliverable: 'Compliance Audit & Risk Verdict:\n\n✓ DPDP Act 2023 Section 8 (Data Minimization): Compliant. No biometric data stored on disk.\n✓ ISO 27001 Annex A.10 Cryptography: AES-GCM 256-bit client-side keys enforced.\n✓ SLA Liability: Standard B2B limit capped at 12 months fee.\n\nFINAL SWARM VERDICT: APPROVED FOR PRODUCTION DISPATCH',
-          nextEdges: []
-        }
-      ];
+    function _escHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
-    /* 5. EXECUTION ENGINE WITH STREAMING TYPEWRITER */
-    function startSwarmExecution() {
+    function _renderStepCard(feed, step) {
+      var node = NODES.find(function(n){ return n.id === step.agent; });
+      if (node) node.state = 'complete';
+      var card = document.createElement('div');
+      card.className = 'log-step';
+      card.style.setProperty('--agent-color', step.color || '#a855f7');
+      card.innerHTML =
+        '<div class="log-top">' +
+          '<div class="log-agent">' +
+            '<div class="agent-avatar" style="background:' + (step.color || '#a855f7') + '; color:#fff;">' + _escHtml((step.name || 'A')[0]) + '</div>' +
+            '<div>' + _escHtml(step.name) + '</div>' +
+          '</div>' +
+          '<span class="log-status status-complete"><i class="fas fa-check"></i> ' + _escHtml(step.badge || 'Complete') + '</span>' +
+        '</div>' +
+        '<div class="log-content" style="white-space:pre-wrap;">' + _escHtml(step.deliverable) + '</div>';
+      feed.appendChild(card);
+      collectedDeliverables.push('### ' + step.name + '\n' + step.deliverable + '\n');
+      (step.nextEdges || []).forEach(function(e){ spawnPulse(e[0], e[1], e[2]); });
+    }
+
+    async function startSwarmExecution() {
       if (isRunning) return;
       var goal = document.getElementById('goalInput').value.trim();
       if (!goal) return;
 
       isRunning = true;
+      activeChainRunId = null;
+      document.getElementById('hitlBanner').style.display = 'none';
       collectedDeliverables = [];
+      NODES.forEach(function(n){ n.state = 'running'; });
       document.getElementById('launchBtn').disabled = true;
-      document.getElementById('launchBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Swarm Executing...';
+      document.getElementById('launchBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running Backend Swarm...';
 
       var feed = document.getElementById('feedLogs');
       feed.innerHTML = '';
       switchFeedTab('timeline');
 
-      var plan = generateDomainPlan(goal);
+      var mode = (document.getElementById('swarmModeSelect') || {}).value || 'owl';
+      var wsCred = localStorage.getItem('sf_brain_workspace') || localStorage.getItem('sf_workspace_id') || '';
+      var hdrs = Object.assign({ 'Content-Type': 'application/json' }, (window.Vertex && Vertex.byokHeaders) ? Vertex.byokHeaders() : {});
+      if (wsCred) hdrs['X-SF-Workspace'] = wsCred;
+      if (!hdrs['X-Groq-API-Key'] && localStorage.getItem('byok_groq_key')) {
+        hdrs['X-Groq-API-Key'] = localStorage.getItem('byok_groq_key');
+      }
+
       var t0 = Date.now();
       var timer = setInterval(function(){
         document.getElementById('execLatency').innerText = ((Date.now() - t0) / 1000).toFixed(2) + 's';
-      }, 50);
+      }, 60);
 
-      function runStep(idx) {
-        if (idx >= plan.length) {
-          clearInterval(timer);
-          isRunning = false;
-          document.getElementById('launchBtn').disabled = false;
-          document.getElementById('launchBtn').innerHTML = '<i class="fas fa-play"></i> Dispatch Swarm';
-          playBeep(880, 'sine', 0.25);
-          return;
-        }
-
-        var step = plan[idx];
-        var node = NODES.find(function(n){ return n.id === step.agent; });
-        if (node) node.state = 'running';
-
-        // Create log card with typewriter content container
-        var card = document.createElement('div');
-        card.className = 'log-step active';
-        card.style.setProperty('--agent-color', step.color);
-        card.innerHTML = 
-          '<div class="log-top">' +
-            '<div class="log-agent">' +
-              '<div class="agent-avatar" style="background:' + step.color + '; color:#fff;">' + step.name[0] + '</div>' +
-              '<div>' + step.name + '</div>' +
-            '</div>' +
-            '<span class="log-status status-running"><i class="fas fa-circle-notch fa-spin"></i> Streaming Tokens</span>' +
-          '</div>' +
-          '<div class="log-content"><span class="txt-body"></span><span class="cursor-blink"></span></div>';
-
-        feed.appendChild(card);
-        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-        var txtContainer = card.querySelector('.txt-body');
-        var fullText = step.deliverable;
-        var charIdx = 0;
-        var streamSpeed = Math.max(8, Math.min(25, 1200 / fullText.length));
-
-        // Save code if Devin
-        if (step.agent === 'devin') {
-          latestDevinCode = fullText;
-          document.getElementById('codePanel').textContent = fullText;
-        }
-
-        var typeInterval = setInterval(function() {
-          txtContainer.textContent = fullText.slice(0, charIdx);
-          charIdx += 4;
-          if (charIdx % 32 === 0) playBeep(580 + (charIdx % 100), 'triangle', 0.02);
-
-          if (charIdx >= fullText.length) {
-            clearInterval(typeInterval);
-            txtContainer.textContent = fullText;
-            card.querySelector('.cursor-blink').remove();
-
-            if (node) node.state = 'complete';
-            card.classList.remove('active');
-            card.querySelector('.log-status').className = 'log-status status-complete';
-            card.querySelector('.log-status').innerHTML = '<i class="fas fa-check"></i> Complete';
-
-            collectedDeliverables.push('### ' + step.name + '\n' + step.deliverable + '\n');
-
-            // Send pulses
-            step.nextEdges.forEach(function(e){
-              spawnPulse(e[0], e[1], e[2]);
+      try {
+        if (mode === 'langgraph') {
+          document.getElementById('engineMode').innerText = 'LangGraph StateGraph (/api/langgraph/execute)';
+          var lgRes = await fetch('/api/langgraph/execute', {
+            method: 'POST',
+            headers: hdrs,
+            body: JSON.stringify({ query: goal, venture_filter: 'auto' })
+          });
+          var lgData = await lgRes.json();
+          if (!lgRes.ok) throw new Error(lgData.detail || ('HTTP ' + lgRes.status));
+          var traces = lgData.trace_steps || [];
+          var nodeIds = ['supervisor', 'maya', 'devin', 'echo', 'sentinel'];
+          var colors = ['#a855f7', '#ec4899', '#38bdf8', '#f59e0b', '#10b981'];
+          traces.forEach(function(tr, idx){
+            var nid = nodeIds[idx % nodeIds.length];
+            var col = colors[idx % colors.length];
+            var body = typeof tr === 'string' ? tr : JSON.stringify(tr, null, 2);
+            _renderStepCard(feed, {
+              agent: nid,
+              name: (tr && tr.node) ? ('LangGraph Node: ' + tr.node) : ('Node #' + (idx + 1)),
+              color: col,
+              badge: 'Critic ' + (lgData.critic_score ?? 'N/A'),
+              deliverable: body,
+              nextEdges: idx < nodeIds.length - 1 ? [[nid, nodeIds[idx + 1], col]] : []
             });
-
-            setTimeout(function() {
-              runStep(idx + 1);
-            }, 600);
+          });
+          if (lgData.final_response) {
+            _renderStepCard(feed, {
+              agent: 'sentinel',
+              name: 'Executive Synthesizer Output',
+              color: '#10b981',
+              badge: 'Done',
+              deliverable: lgData.final_response
+            });
           }
-        }, streamSpeed);
+          document.getElementById('codePanel').textContent = JSON.stringify({
+            langchain_prompt: lgData.langchain_prompt,
+            tool_computation: lgData.tool_computation
+          }, null, 2);
+        } else {
+          document.getElementById('engineMode').innerText = 'Sevenforce Owl Chain (/sevenforce/api/brain/chain)';
+          var chainRes = await fetch('/sevenforce/api/brain/chain', {
+            method: 'POST',
+            headers: hdrs,
+            body: JSON.stringify({
+              goal: goal,
+              require_approval: true,
+              steps: [
+                { employee: 'seema', instruction: 'Analyze ICP, research signals, and market positioning for: ' + goal },
+                { employee: 'viva', instruction: 'Draft technical architecture and customer workflow plan for: ' + goal },
+                { employee: 'milli', instruction: 'Create outbound email & WhatsApp follow-up sequence for: ' + goal },
+                { employee: 'kavi', instruction: 'Run risk, compliance & QA verification checklist for: ' + goal }
+              ]
+            })
+          });
+          var chData = await chainRes.json();
+          if (!chainRes.ok) throw new Error(chData.detail || ('HTTP ' + chainRes.status));
+          activeChainRunId = chData.run_id || null;
+          var steps = chData.steps || [];
+          var mapIds = ['supervisor', 'maya', 'devin', 'echo', 'sentinel'];
+          var cols = ['#a855f7', '#ec4899', '#38bdf8', '#f59e0b', '#10b981'];
+          steps.forEach(function(st, i){
+            var nid = mapIds[i % mapIds.length];
+            var col = cols[i % cols.length];
+            var outTxt = st.output || st.response || JSON.stringify(st);
+            _renderStepCard(feed, {
+              agent: nid,
+              name: 'Owl Employee: ' + (st.employee_name || st.employee || nid) + (st.mode ? ' [' + st.mode + ']' : ''),
+              color: col,
+              badge: st.status || 'completed',
+              deliverable: outTxt,
+              nextEdges: i < steps.length - 1 ? [[nid, mapIds[(i + 1) % mapIds.length], col]] : []
+            });
+            if (i === 1) document.getElementById('codePanel').textContent = outTxt;
+          });
+          if (chData.status === 'awaiting_approval' && activeChainRunId) {
+            document.getElementById('hitlBanner').style.display = 'flex';
+            document.getElementById('hitlText').textContent = 'Run ' + activeChainRunId + ' completed ' + steps.length + ' steps and is awaiting HITL approval.';
+          }
+        }
+        playBeep(880, 'sine', 0.2);
+      } catch (err) {
+        NODES.forEach(function(n){ n.state = 'idle'; });
+        feed.innerHTML = '<div class="log-step" style="--agent-color:#ef4444;"><div class="log-top"><div class="log-agent">Swarm Error</div><span class="log-status" style="color:#f87171;">Failed</span></div><div class="log-content">' + _escHtml(err.message) + '</div></div>';
+      } finally {
+        clearInterval(timer);
+        document.getElementById('execLatency').innerText = ((Date.now() - t0) / 1000).toFixed(2) + 's';
+        isRunning = false;
+        document.getElementById('launchBtn').disabled = false;
+        document.getElementById('launchBtn').innerHTML = '<i class="fas fa-play"></i> Dispatch Swarm';
       }
+    }
 
-      runStep(0);
+    async function approveActiveChain() {
+      if (!activeChainRunId) return;
+      var btn = document.getElementById('hitlApproveBtn');
+      btn.disabled = true;
+      try {
+        var wsCred = localStorage.getItem('sf_brain_workspace') || localStorage.getItem('sf_workspace_id') || '';
+        var hdrs = wsCred ? { 'X-SF-Workspace': wsCred } : {};
+        var res = await fetch('/sevenforce/api/brain/runs/' + encodeURIComponent(activeChainRunId) + '/approve?approver=Swarm%20Operator', {
+          method: 'POST',
+          headers: hdrs
+        });
+        var data = await res.json();
+        if (!res.ok) throw new Error(data.detail || ('HTTP ' + res.status));
+        document.getElementById('hitlText').textContent = 'Run ' + activeChainRunId + ' HITL APPROVED.';
+      } catch (err) {
+        document.getElementById('hitlText').textContent = 'Approval failed: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     /* 6. TABS & EXPORT */
@@ -909,7 +867,8 @@
 
     function downloadSwarmReport() {
       if (!collectedDeliverables.length) {
-        alert('Please run the swarm first to generate deliverables.');
+        var feed = document.getElementById('feedLogs');
+        feed.innerHTML = '<div style="padding:18px; color:#fbbf24;">Please dispatch the swarm first before exporting deliverables.</div>' + feed.innerHTML;
         return;
       }
       var blob = new Blob([
@@ -928,8 +887,8 @@
     /* 7. BYOK MODAL HANDLERS */
     function openByokModal() {
       document.getElementById('byokModal').classList.add('open');
-      var k = localStorage.getItem('byok_groq_key') || '';
-      document.getElementById('groqKeyInput').value = k;
+      var k = (window.Vertex && Vertex.getKey) ? Vertex.getKey('groq') : (localStorage.getItem('byok_groq_key') || '');
+      document.getElementById('groqKeyInput').value = k || '';
     }
     function closeByokModal() {
       document.getElementById('byokModal').classList.remove('open');
@@ -938,10 +897,12 @@
       var k = document.getElementById('groqKeyInput').value.trim();
       if (k) {
         localStorage.setItem('byok_groq_key', k);
-        document.getElementById('engineMode').innerText = 'Active Groq BYOK (LLaMA 3.3 70B)';
+        if (window.Vertex && Vertex.setKey) Vertex.setKey('groq', k);
+        document.getElementById('engineMode').innerText = 'Active Groq BYOK';
       }
       closeByokModal();
     }
   </script>
+  <script src="/vertex_client.js"></script>
 </body>
 </html>

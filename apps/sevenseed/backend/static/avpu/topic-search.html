@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="ui-fx.css">
   <style>
     .ts-container { max-width: 940px; margin: 0 auto; padding: 120px 24px 80px; }
     .ts-header { text-align: center; margin-bottom: 32px; }
@@ -103,6 +104,7 @@
     </a>
     <div class="nav-links" style="display:flex; gap:18px; font-size:14px;">
       <a href="index.html">Home</a>
+      <a href="progress-dashboard.html">Progress</a>
       <a href="topic-search.html" style="color:var(--primary-l); font-weight:600;">Search</a>
       <a href="modules.html">Varsity</a>
       <a href="learn-dag.html">DAG Graph</a>
@@ -149,6 +151,13 @@
 
   <div class="results" id="results"></div>
   <div id="pathMount"></div>
+  <div id="aiExplainMount" style="display:none; margin-top:20px; background:var(--bg-1); border:1px solid rgba(56,189,248,0.35); border-radius:var(--radius); padding:20px 24px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+      <strong style="font-size:15px; color:#fff;"><i class="fas fa-sparkles" style="color:#38bdf8;"></i> BYOK AI Concept Explainer</strong>
+      <span id="aiExplainProvider" style="font-size:11px; font-family:'JetBrains Mono',monospace; color:#94a3b8;"></span>
+    </div>
+    <div id="aiExplainBody" style="font-size:13.5px; line-height:1.7; color:var(--text-2);"></div>
+  </div>
 
   <div class="algo-note">
     <h3>How the resolver works</h3>
@@ -171,7 +180,9 @@
   </div>
 </div>
 
+<script src="/vertex_client.js"></script>
 <script src="data/topics.js"></script>
+<script src="ui-fx.js"></script>
 <script>
 /* ============================================================
    AVPU topic search — the search-first front door.
@@ -464,10 +475,10 @@ function render(q) {
         '<p>That topic isn\'t on AVPU yet — so rather than showing you an empty page, hand the query to the path ' +
            'generator and it will build a syllabus for it from scratch.</p>' +
         '<div class="miss-actions">' +
-          '<a class="btn btn-primary" href="ai-learning-path.html?goal=' + encodeURIComponent(norm) + '">' +
+          '<button type="button" class="btn btn-primary" onclick="askByokExplainer(' + JSON.stringify(norm) + ')"><i class="fas fa-sparkles"></i> Explain with BYOK AI</button>' +
+          '<a class="btn btn-ghost" href="ai-learning-path.html?goal=' + encodeURIComponent(norm) + '">' +
             '<i class="fas fa-wand-magic-sparkles"></i> Generate a path for “' + escapeHtml(norm) + '”</a>' +
           '<a class="btn btn-ghost" href="courses.html"><i class="fas fa-book"></i> Browse all courses</a>' +
-          '<a class="btn btn-ghost" href="ai-tutor.html"><i class="fas fa-comments"></i> Ask the AI tutor</a>' +
         '</div>' +
       '</div>';
     return;
@@ -559,8 +570,44 @@ function renderPath(item) {
         '<a class="btn btn-primary" href="learn-dag.html#' + item.nodeId + '"><i class="fas fa-project-diagram"></i> Open this path on the DAG</a>' +
         '<a class="btn btn-ghost" href="review-queue.html"><i class="fas fa-repeat"></i> Drill these concepts</a>' +
         '<a class="btn btn-ghost" href="ai-learning-path.html?goal=' + encodeURIComponent(nodeById(item.nodeId).title) + '"><i class="fas fa-calendar-days"></i> Turn it into a weekly schedule</a>' +
+        '<button type="button" class="btn btn-ghost" onclick="askByokExplainer(' + JSON.stringify(nodeById(item.nodeId).title) + ')"><i class="fas fa-sparkles" style="color:#38bdf8;"></i> Explain with BYOK AI</button>' +
       '</div>' +
     '</div>';
+}
+
+async function askByokExplainer(topic) {
+  const mount = document.getElementById('aiExplainMount');
+  const body = document.getElementById('aiExplainBody');
+  const prov = document.getElementById('aiExplainProvider');
+  if (!mount || !body) return;
+  mount.style.display = 'block';
+  prov.textContent = 'Querying /api/llm/chat...';
+  body.textContent = 'Synthesizing intuition, core formula, and 1 hands-on practice step for "' + topic + '"...';
+  try {
+    const headers = (typeof Vertex !== 'undefined' && Vertex.byokHeaders) ? Vertex.byokHeaders() : { 'Content-Type': 'application/json' };
+    const res = await fetch('/api/llm/chat', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        messages: [
+          { role: 'system', content: 'You are a concise university CS/AI instructor. Explain the requested topic in 4 short bullet points: (1) Core Intuition, (2) Key Mechanism/Formula, (3) Common Pitfall, (4) One 15-minute exercise.' },
+          { role: 'user', content: 'Explain: ' + topic }
+        ],
+        temperature: 0.3,
+        max_tokens: 400
+      })
+    });
+    const d = await res.json();
+    if (res.ok && d.reply) {
+      prov.textContent = 'Provider: ' + (d.provider || 'BYOK');
+      body.innerHTML = escapeHtml(d.reply).replace(/\n/g, '<br>');
+      return;
+    }
+    throw new Error(d.detail || d.message || 'No BYOK key active');
+  } catch (err) {
+    prov.textContent = 'BYOK key required';
+    body.innerHTML = 'Live AI concept explanations use your own free API key (Groq, Gemini, OpenAI, Anthropic, Mistral, or OpenRouter). Configure one in <a href="/byok.html" style="color:#38bdf8;text-decoration:underline;">BYOK Vault</a>, or use the offline prerequisite path and SM-2 decks above.';
+  }
 }
 
 /* ---------- input handling ---------- */

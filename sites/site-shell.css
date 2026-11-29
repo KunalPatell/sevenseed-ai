@@ -1,0 +1,31 @@
+.skip-link {
+  position: fixed;
+  z-index: 10000;
+  top: .75rem;
+  left: .75rem;
+  max-width: calc(100% - 1.5rem);
+  padding: .7rem 1rem;
+  border: 2px solid currentColor;
+  border-radius: .55rem;
+  background: #fff;
+  color: #111827;
+  font: 700 .95rem/1.2 Inter, system-ui, sans-serif;
+  text-decoration: none;
+  transform: translateY(calc(-100% - 1.5rem));
+  transition: transform .16s ease;
+}
+
+.skip-link:focus {
+  outline: 3px solid #38bdf8;
+  outline-offset: 3px;
+  transform: translateY(0);
+}
+
+#main-content {
+  display: block;
+  scroll-margin-top: 5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-link { transition: none; }
+}

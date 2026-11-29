@@ -117,9 +117,10 @@
         <p>Completed <strong id="completedCount" style="color:#fff;">12</strong> of 100 Days · Current Streak: <strong style="color:#f59e0b;">12 Days 🔥</strong></p>
       </div>
     </div>
-    <div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <button class="btn btn-ghost sm" onclick="resetProgress()"><i class="fas fa-redo"></i> Reset Tracker</button>
-      <button class="btn btn-primary sm" onclick="alert('Progress saved to browser storage!')"><i class="fas fa-cloud-upload-alt"></i> Sync Progress</button>
+      <button class="btn btn-primary sm" onclick="document.getElementById('c100Status').textContent='Progress persisted in localStorage.'"><i class="fas fa-cloud-upload-alt"></i> Sync Progress</button>
+      <span id="c100Status" style="font-size:12px;color:#34d399;"></span>
     </div>
   </div>
 
@@ -216,7 +217,10 @@ function updateProgress() {
 
 function submitArtifact(day) {
   const url = prompt(`Enter GitHub or live URL for Day ${day} artifact:`);
-  if (url) alert(`Artifact for Day ${day} successfully linked!`);
+  if (url) {
+    const st = document.getElementById('c100Status');
+    if (st) st.textContent = `Linked Day ${day} artifact: ${url}`;
+  }
 }
 
 function resetProgress() {

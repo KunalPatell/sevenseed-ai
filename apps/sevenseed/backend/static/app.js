@@ -429,61 +429,24 @@ document.querySelectorAll('.btn').forEach(function(btn){
       payload = { drugs: [payload.drug1 || '', payload.drug2 || ''].filter(Boolean) };
     }
 
-    // Shared domain localStorage verification
-    var token = localStorage.getItem('sevenforce_token') || localStorage.getItem('auth_token') || '';
-    var hasKeys = localStorage.getItem('user_groq_key') || 
-                  localStorage.getItem('user_gemini_key') || 
-                  localStorage.getItem('user_openai_key') || 
-                  localStorage.getItem('user_mistral_key') || 
-                  localStorage.getItem('user_serpapi_key') || 
-                  localStorage.getItem('user_huggingface_key');
-    var isDemo = !token && !hasKeys;
-
-    if (isDemo) {
-      // Offline/Demo Preview Fallback
-      setTimeout(function(){
-        var data;
-        if (endpoint.indexOf('/evaluate') !== -1) {
-          data = { score: 90, evaluation: "Venture proposal successfully analyzed. Strong AI leverage. Recommendations: Implement unified local storage BYOK, scale RAG indexes." };
-        } else if (endpoint.indexOf('/interview-generate') !== -1) {
-          data = { questions: ["Tell me about a time you handled a resource starvation bug in Windows.", "How do you set reload=False dynamically in Uvicorn?", "Explain the difference between LangGraph and simple chain executors."] };
-        } else if (endpoint.indexOf('/study-plan') !== -1) {
-          data = { study_plan: ["Day 1: Basics of data structures (1hr study, 1hr practice)", "Day 2: Pandas dataframes and cleaning", "Day 3: Aggregations and groupby", "Day 4: Data visualization with Matplotlib", "Day 5: Real-world dataset analysis case study", "Day 6: Final project review", "Day 7: Performance profiling and optimization"] };
-        } else if (endpoint.indexOf('/interactions') !== -1) {
-          data = { interaction_found: true, severity: "High Danger", contraindication: "Aspirin combined with Warfarin significantly increases the risk of internal bleeding. Avoid co-administration without doctor review.", recommendation: "Consult a cardiologist immediately for safer alternatives." };
-        } else if (endpoint.indexOf('/boq') !== -1) {
-          data = { materials_required: { cement: "675 bags", sand: "1,800 cu ft", bricks: "33,750 pcs", steel: "4.5 tons" }, estimated_cost_inr: "₹ 27,00,000", duration_weeks: 24, quality_grade: payload.quality || "Premium" };
-        } else if (endpoint.indexOf('/needs') !== -1) {
-          data = { recommended_trust_aid: ["Deploying clean water filter plant (fluoride treatment)", "Initiating mobile primary school transport van", "Financing a local community health center weekly camp"] };
-        } else if (endpoint.indexOf('/compare') !== -1) {
-          data = { query: payload.query || "iPhone 15 Pro Max", results: [{ site: "Amazon India", price: "₹1,34,900", availability: "In Stock" }, { site: "Flipkart", price: "₹1,35,500", availability: "Out of Stock" }, { site: "Vijay Sales", price: "₹1,34,000", availability: "In Stock", best_value: true }, { site: "Croma", price: "₹1,36,000", availability: "In Stock" }] };
-        } else {
-          data = { success: true, mode: "Static Preview Mock Output" };
-        }
-        
-        output.textContent = '💡 DEMO MODE (Preview Output):\n' + JSON.stringify(data, null, 2) + '\n\n💡 To run this live with real LLM inference, configure your free API Keys in BYOK or visit Sevenforce: /sevenforce/';
-        btn.disabled = false;
-        btn.innerHTML = btnText;
-      }, 700);
-      return;
-    }
-
-    // Live Execution headers
+    // Live Execution headers (always execute against real backend; forward all 6 BYOK headers)
+    var token = localStorage.getItem("sevenforce_token") || localStorage.getItem("auth_token") || "";
     var headers = { "Content-Type": "application/json" };
     if (token) headers["Authorization"] = "Bearer " + token;
-    
-    var groq = localStorage.getItem("user_groq_key");
-    if (groq) headers["X-Groq-API-Key"] = groq;
-    var gemini = localStorage.getItem("user_gemini_key");
-    if (gemini) headers["X-Gemini-API-Key"] = gemini;
-    var openai = localStorage.getItem("user_openai_key");
-    if (openai) headers["X-OpenAI-API-Key"] = openai;
-    var serpapi = localStorage.getItem("user_serpapi_key");
-    if (serpapi) headers["X-SerpAPI-Key"] = serpapi;
-    var huggingface = localStorage.getItem("user_huggingface_key");
-    if (huggingface) headers["X-HuggingFace-API-Key"] = huggingface;
-    var mistral = localStorage.getItem("user_mistral_key");
-    if (mistral) headers["X-Mistral-API-Key"] = mistral;
+    var _kmap = [
+      ["user_groq_key", "ss_key_groq", "ss_apikey_groq", "X-Groq-API-Key"],
+      ["user_gemini_key", "ss_key_gemini", "ss_apikey_gemini", "X-Gemini-API-Key"],
+      ["user_openai_key", "ss_key_openai", "ss_apikey_openai", "X-OpenAI-API-Key"],
+      ["user_anthropic_key", "ss_key_anthropic", "ss_apikey_anthropic", "X-Anthropic-API-Key"],
+      ["user_mistral_key", "ss_key_mistral", "ss_apikey_mistral", "X-Mistral-API-Key"],
+      ["user_openrouter_key", "ss_key_openrouter", "ss_apikey_openrouter", "X-OpenRouter-API-Key"],
+      ["user_serpapi_key", "ss_key_serpapi", "ss_apikey_serpapi", "X-SerpAPI-Key"],
+      ["user_huggingface_key", "ss_key_huggingface", "ss_apikey_huggingface", "X-HuggingFace-API-Key"]
+    ];
+    _kmap.forEach(function(item){
+      var val = localStorage.getItem(item[0]) || localStorage.getItem(item[1]) || localStorage.getItem(item[2]);
+      if (val) headers[item[3]] = val;
+    });
 
     fetch(endpoint, {
       method: 'POST',
@@ -578,81 +541,6 @@ function toast(msg, type){
     });
     dots.forEach(function(d, i){ d.classList.toggle('active', i === idx); });
   }, { passive: true });
-})();
-
-// Command palette (Ctrl/Cmd+K) — searches sections, AI tools, FAQs and group ventures
-(function(){
-  var overlay = document.getElementById('cmdkOverlay');
-  var input = document.getElementById('cmdkInput');
-  var list = document.getElementById('cmdkList');
-  var openBtn = document.getElementById('searchBtn');
-  if (!overlay || !input || !list) return;
-
-  var dataEl = document.getElementById('ssData');
-  var data = {};
-  try { data = JSON.parse(dataEl ? dataEl.textContent : '{}'); } catch(e){}
-
-  var items = [];
-  (data.sections || []).forEach(function(s){ items.push({ label: s.label, sub: 'Section', hash: s.hash }); });
-  (data.services || []).forEach(function(s){ items.push({ label: s.name, sub: 'AI Tool', hash: '#services' }); });
-  (data.faqs || []).forEach(function(f){ items.push({ label: f.q, sub: 'FAQ', hash: '#faq' }); });
-  (data.ventures || []).forEach(function(v){ items.push({ label: v.label, sub: 'Sevenseed Venture', href: v.href }); });
-
-  var active = 0, filtered = items.slice();
-
-  function render(){
-    list.innerHTML = '';
-    if (!filtered.length){ list.innerHTML = '<div class="cmdk-empty">No results</div>'; return; }
-    filtered.forEach(function(item, i){
-      var row = document.createElement('div');
-      row.className = 'cmdk-item' + (i === active ? ' active' : '');
-      row.innerHTML = '<strong>' + item.label + '</strong><small>' + item.sub + '</small>';
-      row.addEventListener('mouseenter', function(){ active = i; render(); });
-      row.addEventListener('click', function(){ go(item); });
-      list.appendChild(row);
-    });
-  }
-  function go(item){
-    close();
-    if (item.href) window.location.href = item.href;
-    else if (item.hash) {
-      var target = document.querySelector(item.hash);
-      if (target) target.scrollIntoView({ behavior: 'smooth' });
-      history.replaceState(null, '', item.hash);
-    }
-  }
-  function filter(){
-    var q = input.value.trim().toLowerCase();
-    filtered = !q ? items.slice() : items.filter(function(it){ return it.label.toLowerCase().indexOf(q) !== -1; });
-    active = 0;
-    render();
-  }
-  function open(){
-    overlay.classList.add('open');
-    overlay.setAttribute('aria-hidden', 'false');
-    input.value = '';
-    filter();
-    setTimeout(function(){ input.focus(); }, 30);
-  }
-  function close(){
-    overlay.classList.remove('open');
-    overlay.setAttribute('aria-hidden', 'true');
-  }
-
-  if (openBtn) openBtn.addEventListener('click', open);
-  overlay.addEventListener('click', function(e){ if (e.target === overlay) close(); });
-  input.addEventListener('input', filter);
-  document.addEventListener('keydown', function(e){
-    var mod = e.ctrlKey || e.metaKey;
-    if (mod && e.key.toLowerCase() === 'k'){ e.preventDefault(); if (overlay.classList.contains('open')) close(); else open(); }
-    if (!overlay.classList.contains('open')) return;
-    if (e.key === 'Escape'){ close(); }
-    else if (e.key === 'ArrowDown'){ e.preventDefault(); active = Math.min(active + 1, filtered.length - 1); render(); }
-    else if (e.key === 'ArrowUp'){ e.preventDefault(); active = Math.max(active - 1, 0); render(); }
-    else if (e.key === 'Enter'){ e.preventDefault(); if (filtered[active]) go(filtered[active]); }
-  });
-
-  render();
 })();
 
 // AI assistant — Gemini BYOK when a key is saved, keyword-matched fallback otherwise
@@ -1629,175 +1517,6 @@ document.addEventListener('mousemove', function(e) {
     btn.addEventListener('mouseleave', function() {
       btn.style.transform = 'translate(0px, 0px)';
     });
-  });
-})();
-
-// ═══════════════════════════════════════════════════════════════════════════
-// GLOBAL COMMAND PALETTE (CTRL+K) & WORKSTATION OMNIBOX ENGINE
-// ═══════════════════════════════════════════════════════════════════════════
-(function initGlobalCommandPalette() {
-  var overlay = document.getElementById('cmdkOverlay');
-  var input = document.getElementById('cmdkInput');
-  var list = document.getElementById('cmdkList');
-  var searchBtn = document.getElementById('searchBtn');
-
-  if (!overlay || !input || !list) return;
-
-  var WORKSTATIONS = [
-    { title: "Voice & Behavioral Mock Interview Studio", cat: "Comonk AI", url: "/comonk/mock-interview.html", icon: "fa-headset", badge: "Speech AI" },
-    { title: "Executive ATS Resume Builder", cat: "Comonk AI", url: "/comonk/resume-builder.html", icon: "fa-file-invoice", badge: "ATS Studio" },
-    { title: "Technical Coding Arena & Interview Coach", cat: "Comonk AI", url: "/comonk/interview-arena.html", icon: "fa-code", badge: "FAANG Arena" },
-    { title: "Indian Tech CTC Benchmark & Salary Intel", cat: "Comonk AI", url: "/comonk/salary-insights.html", icon: "fa-money-bill-trend-up", badge: "CTC Model" },
-    { title: "Sentinel CCTV Threat Radar & BNS 2023 FIR", cat: "Rakshak AI", url: "/rakshak-ai/threat-radar.html", icon: "fa-radar", badge: "Vision Radar" },
-    { title: "SFace Biometric Forensics & Sec 63 BSA Dossier", cat: "Rakshak AI", url: "/rakshak-ai/face-matcher.html", icon: "fa-id-badge", badge: "Forensics" },
-    { title: "DPDP Act Digital Privacy Compliance Auditor", cat: "Rakshak AI", url: "/rakshak-ai/dpdp-auditor.html", icon: "fa-file-shield", badge: "DPDP Law" },
-    { title: "5-Store Price Arbitrage & Coupon Auto-Tester", cat: "AVP E-Mart", url: "/avp-emart/deal-radar.html", icon: "fa-tags", badge: "Arbitrage" },
-    { title: "15-Factor Elasticity & Dynamic Price Engine", cat: "AVP E-Mart", url: "/avp-emart/pricing-intelligence.html", icon: "fa-chart-line", badge: "Elasticity" },
-    { title: "Devin Autonomous Virtual Terminal & ROI Modeler", cat: "Sevenforce", url: "/sevenforce/devin-terminal.html", icon: "fa-terminal", badge: "Agent Swarm" },
-    { title: "Candidate Outreach Sequence Generator", cat: "Sevenforce", url: "/sevenforce/recruiter-reachout.html", icon: "fa-paper-plane", badge: "Outbound" },
-    { title: "Knowledge DAG Prerequisite Resolver", cat: "AVPU", url: "/avpu/learn-dag.html", icon: "fa-network-wired", badge: "Kahn DAG" },
-    { title: "SuperMemo SM-2 Spaced Repetition Review Queue", cat: "AVPU", url: "/avpu/review-queue.html", icon: "fa-layer-group", badge: "SM-2 Engine" },
-    { title: "Clinical Drug-Drug Interaction Safety Radar", cat: "Pharmacy", url: "/decode-forest-pharmacy/drug-interaction.html", icon: "fa-triangle-exclamation", badge: "Pharmacology" },
-    { title: "Clinical Emergency Care & Wallace Body Map", cat: "Pharmacy", url: "/decode-forest-pharmacy/clinical-protocols.html", icon: "fa-notes-medical", badge: "Emergency Care" },
-    { title: "CPWD DSR 2023 Civil BOQ Takeoff Estimator", cat: "Breakdown", url: "/breakdown-factor/boq-estimator.html", icon: "fa-calculator", badge: "CPWD DSR" },
-    { title: "Concrete Crack Forensics & Schmidt Hammer NDT", cat: "Breakdown", url: "/breakdown-factor/crack-forensics.html", icon: "fa-magnifying-glass-chart", badge: "Forensics" },
-    { title: "Section 80G Form 10BE Tax Exemption & Ledger", cat: "Trust", url: "/avp-charitable-trust/tax-exemption.html", icon: "fa-certificate", badge: "Form 10BE" },
-    { title: "Section 135 Mandatory 2% CSR Spend Auditor", cat: "Trust", url: "/avp-charitable-trust/csr-grant-auditor.html", icon: "fa-file-invoice-dollar", badge: "CSR Law" },
-    { title: "Socratic Venture Copilot (Dual-Mode RAG)", cat: "Studio Hub", url: "/ask-ai.html", icon: "fa-comments", badge: "Studio AI" },
-    { title: "Zero-Margin Client-Side BYOK Key Vault", cat: "Studio Hub", url: "/byok.html", icon: "fa-key", badge: "BYOK Vault" },
-    { title: "AngelList Syndicate & RUV Waterfall Modeler", cat: "Studio Hub", url: "/syndicate-ruv.html", icon: "fa-chart-pie", badge: "SPV Returns" },
-    { title: "YC TAM / SAM / SOM Market Sizing Calculator", cat: "Studio Hub", url: "/market-sizing.html", icon: "fa-calculator", badge: "YC Sizing" },
-    { title: "Brain AI & Task Recipes (Sintra.ai & Automusk)", cat: "Sevenforce", url: "/sevenforce/brain-ai.html", icon: "fa-brain", badge: "Sintra Engine" },
-    { title: "Smartprix 3-Way Tech Spec Comparator", cat: "AVP E-Mart", url: "/avp-emart/spec-compare.html", icon: "fa-scale-balanced", badge: "Smartprix" },
-    { title: "Buyhatke 90-Day Price Trend & Verdict", cat: "AVP E-Mart", url: "/avp-emart/price-tracker.html", icon: "fa-chart-line", badge: "Buyhatke" },
-    { title: "FreeCodeCamp In-Browser Code Lab", cat: "AVPU", url: "/avpu/code-lab.html", icon: "fa-code", badge: "FreeCodeCamp" },
-    { title: "Duolingo Gamified Diamond Arena", cat: "AVPU", url: "/avpu/duo-league.html", icon: "fa-trophy", badge: "Duolingo" },
-    { title: "Cognitive Laws of UX Test Benches", cat: "AVPU", url: "/avpu/laws-of-ux.html", icon: "fa-brain", badge: "Laws of UX" },
-    { title: "Marketing Examples Before-vs-After Teardowns", cat: "Comonk AI", url: "/comonk/marketing-examples.html", icon: "fa-sliders", badge: "MarketingExamples" },
-    { title: "100-Day AI Engineering Challenge", cat: "AVPU", url: "/avpu/100-day-challenge.html", icon: "fa-calendar-check", badge: "100 Days AI" },
-    { title: "GrowthInReverse Founder Flywheel Simulator", cat: "Sevenforce", url: "/sevenforce/growth-teardown.html", icon: "fa-chart-simple", badge: "GrowthInReverse" }
-  ];
-
-  var activeIndex = 0;
-  var filteredItems = [];
-
-  function playChirp() {
-    try {
-      var ctx = new (window.AudioContext || window.webkitAudioContext)();
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(600, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.08);
-      gain.gain.setValueAtTime(0.04, ctx.currentTime);
-      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.08);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.08);
-    } catch(e){}
-  }
-
-  function openPalette() {
-    overlay.setAttribute('aria-hidden', 'false');
-    overlay.style.display = 'flex';
-    input.value = '';
-    renderItems(WORKSTATIONS);
-    input.focus();
-    playChirp();
-  }
-
-  function closePalette() {
-    overlay.setAttribute('aria-hidden', 'true');
-    overlay.style.display = 'none';
-  }
-
-  function renderItems(items) {
-    filteredItems = items;
-    activeIndex = 0;
-    list.innerHTML = '';
-    if (!items.length) {
-      list.innerHTML = '<div style="padding:20px; text-align:center; color:#64748b; font-size:13px;">No matching workstations found. Try "interview", "radar", "boq", or "deal".</div>';
-      return;
-    }
-
-    items.forEach(function(it, idx) {
-      var row = document.createElement('a');
-      row.href = it.url;
-      row.className = 'cmd-item' + (idx === 0 ? ' selected' : '');
-      row.innerHTML = 
-        '<div class="cmd-item-left">' +
-          '<div class="cmd-item-icon"><i class="fas ' + it.icon + '"></i></div>' +
-          '<div>' +
-            '<div style="font-weight:700; color:#fff; font-size:13px;">' + it.title + '</div>' +
-            '<div style="font-size:11px; color:#64748b;">' + it.cat + '</div>' +
-          '</div>' +
-        '</div>' +
-        '<span class="cmd-item-badge">' + it.badge + '</span>';
-      
-      row.addEventListener('click', playChirp);
-      list.appendChild(row);
-    });
-  }
-
-  // Key event listeners
-  window.addEventListener('keydown', function(e) {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      if (overlay.style.display === 'flex') closePalette();
-      else openPalette();
-    }
-    if (e.key === 'Escape' && overlay.style.display === 'flex') {
-      closePalette();
-    }
-    if (overlay.style.display === 'flex') {
-      var rows = list.querySelectorAll('.cmd-item');
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        if (rows.length) {
-          rows[activeIndex].classList.remove('selected');
-          activeIndex = (activeIndex + 1) % rows.length;
-          rows[activeIndex].classList.add('selected');
-          rows[activeIndex].scrollIntoView({ block: 'nearest' });
-        }
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        if (rows.length) {
-          rows[activeIndex].classList.remove('selected');
-          activeIndex = (activeIndex - 1 + rows.length) % rows.length;
-          rows[activeIndex].classList.add('selected');
-          rows[activeIndex].scrollIntoView({ block: 'nearest' });
-        }
-      } else if (e.key === 'Enter') {
-        if (filteredItems[activeIndex]) {
-          e.preventDefault();
-          playChirp();
-          window.location.href = filteredItems[activeIndex].url;
-        }
-      }
-    }
-  });
-
-  if (searchBtn) {
-    searchBtn.addEventListener('click', openPalette);
-  }
-
-  overlay.addEventListener('click', function(e) {
-    if (e.target === overlay) closePalette();
-  });
-
-  input.addEventListener('input', function() {
-    var q = input.value.toLowerCase().trim();
-    if (!q) {
-      renderItems(WORKSTATIONS);
-      return;
-    }
-    var matches = WORKSTATIONS.filter(function(it) {
-      return it.title.toLowerCase().indexOf(q) !== -1 ||
-             it.cat.toLowerCase().indexOf(q) !== -1 ||
-             it.badge.toLowerCase().indexOf(q) !== -1;
-    });
-    renderItems(matches);
   });
 })();
 

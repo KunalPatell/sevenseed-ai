@@ -10,15 +10,30 @@ import bcrypt
 import jwt
 from cryptography.fernet import Fernet
 
-# JWT Configuration
-JWT_SECRET = os.getenv("JWT_SECRET", "sevenseed_super_secret_jwt_key_2026_change_in_prod")
+import logging
+import secrets as _secrets
+
+_log = logging.getLogger("sevenseed.auth")
+
+# JWT Configuration. There used to be a hard-coded fallback secret here, which
+# meant anyone who read this file could mint a login token for any user when
+# the env var was missing. Now a missing secret means a random one per boot:
+# logins still work, they just reset when the server restarts.
+JWT_SECRET = (os.getenv("JWT_SECRET") or os.getenv("AUTH_SECRET") or "").strip()
+SECRET_IS_EPHEMERAL = not JWT_SECRET
+if SECRET_IS_EPHEMERAL:
+    JWT_SECRET = _secrets.token_urlsafe(48)
+    _log.warning("JWT_SECRET is not set: using a random secret, so logins and saved "
+                 "API keys stop working after every restart. Set JWT_SECRET and VAULT_KEY.")
 JWT_ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
 
-# AES-256 Key Derivation for BYOK Encryption
+# AES-256 Key Derivation for BYOK Encryption. VAULT_KEY is separate from the
+# JWT secret so the login secret can be rotated without losing saved keys.
 def _get_fernet_key() -> bytes:
-    """Derive 32-byte url-safe base64 key from JWT_SECRET."""
-    digest = hashlib.sha256(JWT_SECRET.encode("utf-8")).digest()
+    """Derive 32-byte url-safe base64 key from VAULT_KEY (or JWT_SECRET)."""
+    material = (os.getenv("VAULT_KEY") or "").strip() or JWT_SECRET
+    digest = hashlib.sha256(material.encode("utf-8")).digest()
     return base64.urlsafe_b64encode(digest)
 
 fernet = Fernet(_get_fernet_key())

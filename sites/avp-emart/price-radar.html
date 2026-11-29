@@ -578,9 +578,14 @@ function simulatePriceDrop() {
 
 async function askDealAi() {
   const q = (document.getElementById('dealQuery')?.value || '').trim();
-  if (!q) { alert('Please enter a product or price prediction question.'); return; }
-
   const resBox = document.getElementById('dealAiResult');
+  if (!q) {
+    if (resBox) {
+      resBox.style.display = 'block';
+      resBox.textContent = 'Please enter a product or deal comparison question above.';
+    }
+    return;
+  }
   resBox.style.display = 'block';
   resBox.innerHTML = '<i class="fas fa-spinner fa-spin" style="color:#10b981; margin-right:8px;"></i> Analyzing Indian e-commerce price history, bank card offers, and sale trends via Gemini AI...';
 

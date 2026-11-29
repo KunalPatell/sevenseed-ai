@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>DPDP-Safe Attendance & Normalized Outcomes Tracker — AVP University</title>
+  <meta name="description" content="Classroom OTP/QR session attendance without surveillance biometrics plus Pre/Post Hake Normalized Learning Gain analytics and CSV export.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🎓%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body.nt-body { background: var(--bg, #060609); color: var(--text, #eeeef8); font-family: 'Inter', system-ui, sans-serif; min-height: 100vh; }
+    .nt-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; background: var(--nav-glass, rgba(8,8,14,.85)); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border, rgba(255,255,255,.07)); }
+    .nt-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; color: var(--text, #eee); text-decoration: none; }
+    .nt-brand b { color: var(--primary, #f97316); }
+    .nt-links { display: flex; gap: 6px; flex-wrap: wrap; font-size: 13.5px; }
+    .nt-links a { padding: 7px 13px; border-radius: 999px; color: var(--text-2, #9aa0b8); border: 1px solid transparent; text-decoration: none; }
+    .nt-links a.on { color: var(--primary, #f97316); border-color: rgba(249,115,22,.4); background: rgba(249,115,22,.08); }
+    .nt-wrap { max-width: 1200px; margin: 0 auto; padding: 40px 24px 80px; }
+    .nt-head { text-align: center; margin-bottom: 30px; }
+    .nt-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600; margin-bottom: 12px; color: #f97316; background: rgba(249,115,22,.1); border: 1px solid rgba(249,115,22,.3); }
+    .nt-title { font-size: clamp(26px, 4vw, 42px); font-weight: 900; margin-bottom: 10px; }
+    .nt-sub { color: var(--text-2, #9aa0b8); font-size: 15px; max-width: 720px; margin: 0 auto; line-height: 1.6; }
+    .nt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 22px; margin-bottom: 24px; }
+    .nt-card { background: var(--bg-1, #0d0d16); border: 1px solid var(--border, rgba(255,255,255,.08)); border-radius: 16px; padding: 22px; }
+    .nt-card h2 { font-size: 17px; font-weight: 800; margin: 0 0 14px; display: flex; gap: 10px; align-items: center; }
+    .nt-f { margin-bottom: 12px; }
+    .nt-f label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2, #9aa0b8); margin-bottom: 5px; }
+    .nt-f input, .nt-f select { width: 100%; padding: 10px 12px; background: var(--bg-2, #12121e); border: 1px solid var(--border, rgba(255,255,255,.1)); border-radius: 9px; color: #fff; font: inherit; font-size: 13.5px; }
+    .nt-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 9px; border: 1px solid rgba(255,255,255,.15); background: #12121e; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .nt-btn.pri { background: #f97316; border-color: #f97316; color: #09090b; font-weight: 800; }
+    .code-box { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; border-radius: 12px; background: rgba(249,115,22,0.08); border: 1px dashed rgba(249,115,22,0.45); margin: 12px 0; }
+    .otp-val { font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 900; letter-spacing: 0.14em; color: #fb923c; }
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 14px 0; }
+    .stat-box { background: #12121e; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; padding: 12px; }
+    .stat-box small { display: block; font-size: 10.5px; text-transform: uppercase; color: #94a3b8; }
+    .stat-box strong { font-size: 20px; font-weight: 800; color: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,.07); text-align: left; }
+    th { font-size: 11px; text-transform: uppercase; color: #94a3b8; }
+  </style>
+</head>
+<body class="nt-body">
+  <header class="nt-nav">
+    <a href="index.html" class="nt-brand"><span>🎓</span> AVP<b>University</b></a>
+    <nav class="nt-links" aria-label="Tools">
+      <a href="index.html">Home</a>
+      <a href="progress-dashboard.html">Progress</a>
+      <a href="gpa-planner.html">GPA Planner</a>
+      <a href="attendance-outcomes.html" class="on">Attendance &amp; Outcomes</a>
+      <a href="study-planner.html">Study Planner</a>
+      <a href="courses.html">Courses</a>
+      <a href="/">Sevenseed Hub</a>
+    </nav>
+  </header>
+
+  <main class="nt-wrap">
+    <div class="nt-head">
+      <div class="nt-badge"><i class="fas fa-user-shield"></i> Privacy-First Classroom Attendance &amp; Hake Outcome Analytics</div>
+      <h1 class="nt-title">DPDP-Safe Attendance &amp; Pre/Post Outcomes</h1>
+      <p class="nt-sub">Generate rotating session OTP codes for student check-in without webcam biometrics, and measure real Pre/Post Normalized Learning Gain &langle;g&rangle; per cohort.</p>
+    </div>
+
+    <div class="nt-grid">
+      <!-- Left: Rotating Session Attendance -->
+      <section class="nt-card">
+        <h2><i class="fas fa-qrcode" style="color:#f97316;"></i> Rotating Session Attendance (Zero Biometrics)</h2>
+        <div style="display:grid; grid-template-columns:1fr 110px; gap:10px;">
+          <div class="nt-f"><label for="courseName">Course / Cohort</label><input id="courseName" value="CS-301 · Applied Algorithms"></div>
+          <div class="nt-f"><label for="ttlMins">Valid (min)</label><input id="ttlMins" type="number" min="1" max="120" value="15"></div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="nt-btn pri" onclick="generateSessionCode()"><i class="fas fa-rotate"></i> Generate Session Code</button>
+          <button type="button" class="nt-btn" onclick="exportAttendanceCsv()"><i class="fas fa-file-csv"></i> Export CSV</button>
+        </div>
+
+        <div class="code-box">
+          <div>
+            <div style="font-size:11px; color:#94a3b8; text-transform:uppercase;">Active Classroom Code</div>
+            <div id="activeCodeDisplay" class="otp-val">——</div>
+            <div id="codeExpiryNote" style="font-size:12px; color:#cbd5e1;">Click Generate to open a timed check-in window.</div>
+          </div>
+          <svg id="sessionPatternSvg" width="68" height="68" viewBox="0 0 70 70" style="background:#fff; border-radius:6px; padding:4px; flex-shrink:0;" aria-label="Visual session check pattern"></svg>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 140px auto; gap:8px; align-items:end; margin-top:14px;">
+          <div class="nt-f" style="margin:0;"><label for="learnerRoll">Roll / Pseudonym ID</label><input id="learnerRoll" placeholder="e.g. AVP-2026-014"></div>
+          <div class="nt-f" style="margin:0;"><label for="learnerCode">Enter Code</label><input id="learnerCode" placeholder="6-char OTP" style="font-family:'JetBrains Mono',monospace; text-transform:uppercase;"></div>
+          <button type="button" class="nt-btn" onclick="submitCheckIn()">Check In</button>
+        </div>
+        <div id="checkInStatus" style="margin-top:8px; font-size:12.5px; color:#34d399;"></div>
+
+        <div style="max-height:190px; overflow:auto; margin-top:12px; border:1px solid rgba(255,255,255,.07); border-radius:10px;">
+          <table>
+            <thead><tr><th>Learner ID</th><th>Course</th><th>Checked At</th></tr></thead>
+            <tbody id="attendanceBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Right: Pre / Post Learning Outcome Delta -->
+      <section class="nt-card">
+        <h2><i class="fas fa-chart-line" style="color:#38bdf8;"></i> Pre / Post Normalized Learning Gain (&langle;g&rangle;)</h2>
+        <p style="font-size:12.5px; color:#94a3b8; margin-top:0;">Hake Normalized Gain <code>g = (post - pre) / (100 - pre)</code> measures how much of the possible improvement learners achieved after instruction.</p>
+        <div style="display:grid; grid-template-columns:1.2fr 90px 90px auto; gap:8px; align-items:end; margin-bottom:12px;">
+          <div class="nt-f" style="margin:0;"><label for="outTopic">Module / Assessment</label><input id="outTopic" placeholder="Dynamic Programming"></div>
+          <div class="nt-f" style="margin:0;"><label for="preScore">Pre %</label><input id="preScore" type="number" min="0" max="99" value="42"></div>
+          <div class="nt-f" style="margin:0;"><label for="postScore">Post %</label><input id="postScore" type="number" min="0" max="100" value="81"></div>
+          <button type="button" class="nt-btn pri" onclick="addOutcomeRow()">Add</button>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-box"><small>Mean Pre</small><strong id="statPre">—</strong></div>
+          <div class="stat-box"><small>Mean Post</small><strong id="statPost">—</strong></div>
+          <div class="stat-box"><small>Avg Delta</small><strong id="statDelta" style="color:#34d399;">—</strong></div>
+          <div class="stat-box"><small>Hake Gain &langle;g&rangle;</small><strong id="statHake" style="color:#38bdf8;">—</strong></div>
+        </div>
+
+        <div style="max-height:210px; overflow:auto; border:1px solid rgba(255,255,255,.07); border-radius:10px;">
+          <table>
+            <thead><tr><th>Module</th><th>Pre</th><th>Post</th><th>Gain &langle;g&rangle;</th></tr></thead>
+            <tbody id="outcomesBody"></tbody>
+          </table>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+          <button type="button" class="nt-btn" onclick="exportOutcomesCsv()"><i class="fas fa-download"></i> Export Outcome Delta CSV</button>
+          <span style="font-size:11.5px; color:#94a3b8;">DPDP Act aligned: stores roll codes locally only.</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+<script>
+const ATT_KEY = 'avpu_dpdp_attendance_v1';
+const OUT_KEY = 'avpu_learning_outcomes_v1';
+let activeSession = { code: '', course: '', expiresAt: 0 };
+
+function escH(v) {
+  return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function renderPatternSvg(code) {
+  const svg = document.getElementById('sessionPatternSvg');
+  if (!svg) return;
+  let rects = '';
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < 7; c++) {
+      const ch = code.charCodeAt((r * 7 + c) % code.length) || 65;
+      const fill = ((ch + r * 3 + c * 5) % 2 === 0) ? '#0f172a' : '#f8fafc';
+      rects += `<rect x="${c*10}" y="${r*10}" width="10" height="10" fill="${fill}" />`;
+    }
+  }
+  svg.innerHTML = rects;
+}
+
+function generateSessionCode() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const buf = new Uint8Array(6);
+  crypto.getRandomValues(buf);
+  const code = Array.from(buf).map(b => alphabet[b % alphabet.length]).join('');
+  const mins = Math.max(1, Math.min(120, parseInt(document.getElementById('ttlMins').value, 10) || 15));
+  const course = (document.getElementById('courseName').value || 'Session').trim();
+  activeSession = { code, course, expiresAt: Date.now() + mins * 60 * 1000 };
+  document.getElementById('activeCodeDisplay').textContent = code;
+  document.getElementById('codeExpiryNote').textContent = `${course} · Valid until ${new Date(activeSession.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+  document.getElementById('learnerCode').value = code;
+  renderPatternSvg(code);
+}
+
+function loadAttendance() {
+  try { return JSON.parse(localStorage.getItem(ATT_KEY) || '[]'); } catch (_) { return []; }
+}
+
+function renderAttendance() {
+  const rows = loadAttendance();
+  const body = document.getElementById('attendanceBody');
+  body.innerHTML = rows.length
+    ? rows.map(r => `<tr><td>${escH(r.roll)}</td><td>${escH(r.course)}</td><td style="font-family:'JetBrains Mono',monospace;">${escH(r.at)}</td></tr>`).join('')
+    : '<tr><td colspan="3" style="color:#94a3b8;">No check-ins recorded yet.</td></tr>';
+}
+
+function submitCheckIn() {
+  const statusEl = document.getElementById('checkInStatus');
+  const roll = (document.getElementById('learnerRoll').value || '').trim();
+  const code = (document.getElementById('learnerCode').value || '').trim().toUpperCase();
+  if (!activeSession.code || Date.now() > activeSession.expiresAt) {
+    statusEl.style.color = '#fbbf24';
+    statusEl.textContent = 'Session window is expired or not generated yet.';
+    return;
+  }
+  if (!roll || code !== activeSession.code) {
+    statusEl.style.color = '#f87171';
+    statusEl.textContent = 'Enter Learner Roll/Pseudonym and exact active 6-char session code.';
+    return;
+  }
+  const rows = loadAttendance();
+  rows.unshift({ roll, course: activeSession.course, at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+  localStorage.setItem(ATT_KEY, JSON.stringify(rows.slice(0, 120)));
+  document.getElementById('learnerRoll').value = '';
+  statusEl.style.color = '#34d399';
+  statusEl.textContent = `Checked in ${roll} for ${activeSession.course} (no biometric data stored).`;
+  renderAttendance();
+}
+
+function exportAttendanceCsv() {
+  const rows = loadAttendance();
+  const csv = 'learner_id,course,checked_at\n' + rows.map(r => `"${String(r.roll).replace(/"/g,'""')}","${String(r.course).replace(/"/g,'""')}","${r.at}"`).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'avpu-dpdp-attendance.csv';
+  a.click();
+}
+
+const DEFAULT_OUTCOMES = [
+  { topic: 'Week 1 · Asymptotic Analysis', pre: 44, post: 82 },
+  { topic: 'Week 2 · Graph Traversal', pre: 38, post: 79 },
+  { topic: 'Week 3 · Dynamic Programming', pre: 32, post: 74 }
+];
+
+function loadOutcomes() {
+  try {
+    const raw = localStorage.getItem(OUT_KEY);
+    return raw ? JSON.parse(raw) : DEFAULT_OUTCOMES;
+  } catch (_) { return DEFAULT_OUTCOMES; }
+}
+
+function renderOutcomes() {
+  const rows = loadOutcomes();
+  const body = document.getElementById('outcomesBody');
+  let sumPre = 0, sumPost = 0, sumG = 0, gCount = 0;
+  body.innerHTML = rows.map(r => {
+    const pre = Math.min(99, Math.max(0, Number(r.pre) || 0));
+    const post = Math.min(100, Math.max(0, Number(r.post) || 0));
+    const g = (100 - pre) > 0 ? (post - pre) / (100 - pre) : 0;
+    sumPre += pre; sumPost += post; sumG += g; gCount++;
+    const tag = g >= 0.7 ? '#34d399' : (g >= 0.3 ? '#38bdf8' : '#fbbf24');
+    return `<tr><td>${escH(r.topic)}</td><td>${pre}%</td><td>${post}%</td><td style="font-family:'JetBrains Mono',monospace;color:${tag};font-weight:700;">${g.toFixed(2)}</td></tr>`;
+  }).join('');
+  if (gCount > 0) {
+    const mPre = sumPre / gCount;
+    const mPost = sumPost / gCount;
+    document.getElementById('statPre').textContent = mPre.toFixed(1) + '%';
+    document.getElementById('statPost').textContent = mPost.toFixed(1) + '%';
+    document.getElementById('statDelta').textContent = '+' + (mPost - mPre).toFixed(1) + ' pts';
+    document.getElementById('statHake').textContent = (sumG / gCount).toFixed(2);
+  }
+}
+
+function addOutcomeRow() {
+  const topic = (document.getElementById('outTopic').value || '').trim() || 'Module Assessment';
+  const pre = Math.min(99, Math.max(0, parseFloat(document.getElementById('preScore').value) || 0));
+  const post = Math.min(100, Math.max(0, parseFloat(document.getElementById('postScore').value) || 0));
+  const rows = loadOutcomes();
+  rows.push({ topic, pre, post });
+  localStorage.setItem(OUT_KEY, JSON.stringify(rows));
+  document.getElementById('outTopic').value = '';
+  renderOutcomes();
+}
+
+function exportOutcomesCsv() {
+  const rows = loadOutcomes();
+  const csv = 'module,pre_pct,post_pct,hake_normalized_gain\n' + rows.map(r => {
+    const g = (100 - r.pre) > 0 ? ((r.post - r.pre) / (100 - r.pre)).toFixed(3) : '0';
+    return `"${String(r.topic).replace(/"/g,'""')}",${r.pre},${r.post},${g}`;
+  }).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'avpu-learning-outcomes.csv';
+  a.click();
+}
+
+generateSessionCode();
+renderAttendance();
+renderOutcomes();
+</script>
+</body>
+</html>
+

@@ -21,8 +21,11 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/tool-finder.css">
 </head>
 <body data-variant="clinical-grid" style="--font-display:'IBM Plex Sans', system-ui, -apple-system, sans-serif">
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <span id="top"></span>
 
 <div class="preloader" id="preloader">
@@ -43,7 +46,7 @@
 <div class="scroll-progress" id="scrollProgress"></div>
 <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
-<nav class="nav">
+<nav class="nav" aria-label="Primary">
   <a class="logo" href="#top">
     <span class="logo-icon"><i class="fas fa-mortar-pestle"></i></span>
     <span class="logo-text">Decode Forest <span class="logo-accent">Pharmacy</span></span>
@@ -51,6 +54,7 @@
   <div class="nav-links" id="navLinks">
         <a href="/" style="color:#818cf8;font-weight:700;"><i class="fas fa-seedling"></i> Sevenseed Hub</a>
     <a href="generic-finder.html"><i class="fas fa-pills" style="color:var(--accent,#10b981)"></i> Generic Finder</a>
+    <a href="lab-decoder.html"><i class="fas fa-vials" style="color:var(--accent,#10b981)"></i> Lab Decoder</a>
     <a href="interaction-checker.html"><i class="fas fa-triangle-exclamation" style="color:var(--accent,#10b981)"></i> Drug Interactions</a>
     <a href="prescription-ocr.html"><i class="fas fa-file-prescription" style="color:var(--accent,#10b981)"></i> Prescription OCR</a>
     <a href="hospital-finder.html"><i class="fas fa-hospital" style="color:var(--accent,#10b981)"></i> Hospital Radar</a>
@@ -59,14 +63,15 @@
     <a href="#faq">FAQ</a>
   </div>
   <div class="nav-right">
-    <button class="icon-btn" id="searchBtn" type="button" aria-label="Search (Ctrl+K)" title="Search (Ctrl+K)"><i class="fas fa-magnifying-glass"></i></button>
+    <a class="icon-btn" id="searchBtn" href="/workstations.html" aria-label="Find a tool" title="Find a tool (Ctrl or Command+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
     <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle light / dark theme" title="Toggle theme"><i class="fas fa-moon"></i></button>
     <a class="btn btn-ghost" href="/decode-forest-pharmacy/app/"><i class="fas fa-wand-magic-sparkles"></i> Launch App</a>
     <a class="btn btn-primary" href="#contact"><i class="fas fa-envelope"></i> Contact</a>
-    <button class="hamburger" id="hamburger" aria-label="Menu"><i class="fas fa-bars"></i></button>
+    <button class="hamburger" id="hamburger" type="button" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
   </div>
 </nav>
 
+<main id="main-content" tabindex="-1">
 <header class="hero">
   <div class="hero-lamp"></div>
   <div class="hero-lamp-line"></div>
@@ -451,6 +456,8 @@
   </div>
 </section>
 
+</main>
+
 <footer class="foot">
   <div class="foot-grid">
     <div class="foot-brand">
@@ -460,9 +467,6 @@
       </a>
       <p>A modern pharmacy where AI reads prescriptions, checks drug interactions, and recommends affordable alternatives — with intelligent, on-time doorstep delivery you can trust.</p>
       <div class="foot-social">
-        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
         <a href="mailto:care@decodeforest.in" aria-label="Email"><i class="fas fa-envelope"></i></a>
       </div>
     </div>
@@ -533,13 +537,7 @@
   </form>
 </div>
 
-<div class="cmdk-overlay" id="cmdkOverlay" aria-hidden="true">
-  <div class="cmdk-panel">
-    <div class="cmdk-input-row"><i class="fas fa-magnifying-glass"></i><input type="text" id="cmdkInput" placeholder="Search sections, AI tools, FAQs, ventures…" autocomplete="off"></div>
-    <div class="cmdk-list" id="cmdkList"></div>
-    <div class="cmdk-hint"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate</span><span><kbd>&crarr;</kbd> select</span><span><kbd>esc</kbd> close</span></div>
-  </div>
-</div>
+<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
 
 <div class="cmdk-overlay" id="shortcutsModal" aria-hidden="true">
   <div class="cmdk-panel shortcuts-panel">
@@ -555,5 +553,6 @@
 
 <script id="ssData" type="application/json">{"site": "Decode Forest Pharmacy", "sector": "AI-Powered Pharmacy & Healthcare", "summary": "A modern pharmacy where AI reads prescriptions, checks drug interactions, and recommends affordable alternatives — with intelligent, on-time doorstep delivery you can trust.", "about": "Decode Forest Pharmacy blends genuine medicines with intelligent software. AI reads your prescription, checks for harmful drug interactions, and suggests affordable alternatives — so every order is safer and easier. With an AI health assistant, refill prediction, and route-optimised delivery, staying healthy has never been more convenient. Every product is 100% genuine and sourced from licensed distributors.", "highlights": ["AI reads & verifies prescriptions", "Automatic drug-interaction safety", "Smart affordable substitutes", "Route-optimised fast delivery"], "services": [{"name": "AI Prescription Reader", "desc": "Computer vision and OCR read handwritten prescriptions and extract medicines instantly."}, {"name": "Drug Interaction Checker", "desc": "An AI safety layer flags potentially harmful drug interactions before dispatch."}, {"name": "Smart Substitutes", "desc": "ML recommends genuine, affordable generic alternatives that save you more."}, {"name": "AI Health Assistant", "desc": "A 24/7 LLM assistant answers your medicine and wellness questions."}, {"name": "Refill Prediction", "desc": "AI predicts when you'll run out and reminds you to reorder in time."}, {"name": "Smart Delivery Routing", "desc": "Route-optimisation AI ensures the fastest possible doorstep delivery."}], "faqs": [{"q": "How does the AI read my prescription?", "a": "Computer vision and OCR extract the medicines from a photo, then our AI verifies them before a licensed pharmacist confirms the order."}, {"q": "Is the drug-interaction check reliable?", "a": "Our AI safety layer flags potential interactions for review, and a licensed pharmacist always confirms before dispatch."}, {"q": "Are your medicines genuine?", "a": "Yes — every product is 100% authentic and sourced only from licensed distributors."}, {"q": "How fast is delivery?", "a": "Route-optimisation AI enables in-city delivery within 60 minutes to a few hours."}], "contact": {"email": "care@decodeforest.in", "phone": "+91 84908 61586", "location": "Ahmedabad, Gujarat, India"}, "sections": [{"label": "About", "hash": "#about"}, {"label": "AI Tools", "hash": "#services"}, {"label": "Live Demo", "hash": "#sandbox"}, {"label": "Process", "hash": "#process"}, {"label": "Impact", "hash": "#impact"}, {"label": "Reviews", "hash": "#testimonials"}, {"label": "FAQ", "hash": "#faq"}, {"label": "Enterprise", "hash": "#enterprise"}, {"label": "Contact", "hash": "#contact"}], "ventures": [{"label": "Comonk Technology", "href": "/comonk-ai/"}, {"label": "Sevenseed", "href": "/"}, {"label": "Sevenforce", "href": "/sevenforce/"}, {"label": "Alpaben Vipulbhai Patel University", "href": "/avpu/"}, {"label": "Breakdown Factor Construction", "href": "/breakdown/"}, {"label": "AVP Charitable Trust", "href": "/trust/"}, {"label": "AVP Emart", "href": "/avp-emart/"}, {"label": "Rakshak AI Safety", "href": "/rakshak-ai/"}]}</script>
 <script src="app.js"></script>
+<script src="/tool-finder.js" defer></script>
 </body>
 </html>

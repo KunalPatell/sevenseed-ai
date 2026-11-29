@@ -845,10 +845,13 @@
 }
 
 </style>
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/tool-finder.css">
 </head>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
 <body data-variant="bold-centered" style="--font-display:'Inter', system-ui, -apple-system, sans-serif">
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <span id="top"></span>
 
 <div class="preloader" id="preloader">
@@ -869,7 +872,7 @@
 <div class="scroll-progress" id="scrollProgress"></div>
 <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
-<nav class="nav">
+<nav class="nav" aria-label="Primary">
   <a class="logo" href="#top">
     <span class="logo-icon"><i class="fas fa-seedling"></i></span>
     <span class="logo-text">Seven <span class="logo-accent">seed</span></span>
@@ -987,15 +990,16 @@
   </div>
 
   <div class="nav-right">
-    <button class="icon-btn" id="searchBtn" type="button" aria-label="Search (Ctrl+K)" title="Search (Ctrl+K)"><i class="fas fa-magnifying-glass"></i></button>
+    <a class="icon-btn" id="searchBtn" href="/workstations.html" aria-label="Find a tool" title="Find a tool (Ctrl or Command+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
     <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle light / dark theme" title="Toggle theme"><i class="fas fa-moon"></i></button>
     <a class="btn btn-ghost sm nav-btn-platform" href="/ecosystem/" style="border-color:rgba(16,185,129,0.35);"><i class="fas fa-cubes-stacked" style="color:#10b981;"></i> 3000 Platform</a>
     <a class="btn btn-primary sm nav-btn-app" href="/sevenforce/app/"><i class="fas fa-wand-magic-sparkles"></i> Launch App</a>
-    <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
+    <button class="hamburger" id="hamburger" type="button" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
   </div>
 </nav>
 <div class="nav-overlay" id="navOverlay" aria-hidden="true"></div>
 
+<main id="main-content" tabindex="-1">
 <header class="hero">
   <div class="hero-lamp"></div>
   <div class="hero-lamp-line"></div>
@@ -1013,10 +1017,9 @@
   <div class="hero-content">
     <div class="hero-pill" data-blur-in style="--i:0"><i class="fas fa-microchip"></i> <span class="scramble">AI-Native Studio · LangGraph Agents · Shared AI Infrastructure</span></div>
     <h1 class="hero-title" data-blur-in style="--i:1">We build <span class="grad">AI-native</span> companies<br>from seed to scale</h1>
-    <p class="hero-sub" data-blur-in style="--i:2">An AI-first startup studio that ideates, incubates, and launches ventures powered by LLM agents, RAG, and computer vision — on a shared AI infrastructure used across the entire portfolio.</p>
+    <p class="hero-sub" data-blur-in style="--i:2">Explore tools for learning, careers, business, and everyday decisions. Connect your own API key for AI-powered tools.</p>
     <div class="hero-actions" data-blur-in style="--i:3; gap:16px;">
-      <a class="btn btn-primary lg" href="/sevenforce/app/"><i class="fas fa-wand-magic-sparkles"></i> Launch Sevenforce App</a>
-      <a class="btn btn-ghost lg" href="#feature-suites"><i class="fas fa-layer-group"></i> Explore 35 Production Engines ↓</a>
+      <a class="btn btn-primary lg" href="/workstations.html" data-tool-finder-open><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Find a tool</a><a class="btn btn-ghost lg" href="#ventures"><i class="fas fa-layer-group" aria-hidden="true"></i> Explore ventures</a>
     </div>
     <div class="stats-row" data-blur-in style="--i:4">
         <div class="hs"><div class="hs-num count">8</div><div class="hs-lbl">AI Ventures</div></div>
@@ -2568,6 +2571,8 @@
   </div>
 </section>
 
+</main>
+
 <footer class="foot">
   <div class="foot-grid">
     <div class="foot-brand">
@@ -2577,9 +2582,6 @@
       </a>
       <p>An AI-first startup studio that ideates, incubates, and launches ventures powered by LLM agents, RAG, and computer vision — on a shared AI infrastructure used across the entire portfolio.</p>
       <div class="foot-social">
-        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
         <a href="mailto:hello@sevenseed.in" aria-label="Email"><i class="fas fa-envelope"></i></a>
       </div>
     </div>
@@ -2650,13 +2652,7 @@
   </form>
 </div>
 
-<div class="cmdk-overlay" id="cmdkOverlay" aria-hidden="true">
-  <div class="cmdk-panel">
-    <div class="cmdk-input-row"><i class="fas fa-magnifying-glass"></i><input type="text" id="cmdkInput" placeholder="Search sections, AI tools, FAQs, ventures…" autocomplete="off"></div>
-    <div class="cmdk-list" id="cmdkList"></div>
-    <div class="cmdk-hint"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate</span><span><kbd>&crarr;</kbd> select</span><span><kbd>esc</kbd> close</span></div>
-  </div>
-</div>
+<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
 
 <div class="cmdk-overlay" id="shortcutsModal" aria-hidden="true">
   <div class="cmdk-panel shortcuts-panel">
@@ -2672,6 +2668,7 @@
 
 <script id="ssData" type="application/json">{"site": "Sevenseed", "sector": "AI Venture Studio & Startup Incubator", "summary": "An AI-first startup studio that ideates, incubates, and launches ventures powered by LLM agents, RAG, and computer vision — on a shared AI infrastructure used across the entire portfolio.", "about": "Sevenseed is an AI-native startup studio behind a group of companies across technology, education, healthcare, construction, social impact, and e-commerce. We don't just fund ideas — we engineer them with AI from day one. Every venture plugs into a shared AI backbone — an LLM gateway, vector store, and multi-agent framework — so founders ship intelligent products in weeks, not years, and compound value across the whole portfolio.", "highlights": ["AI-first ventures from day one", "Shared LLM + RAG infrastructure", "Reusable multi-agent workflows", "Hands-on AI engineering support"], "services": [{"name": "AI Venture Ideation", "desc": "LLM-driven market research and idea validation surface high-potential ventures fast."}, {"name": "Shared AI Platform", "desc": "A common backbone — LLM gateway, vector store, and agent framework — reused by every company."}, {"name": "Multi-Agent Automation", "desc": "Reusable agent workflows automate operations, support, and content across the group."}, {"name": "RAG Knowledge Base", "desc": "A shared retrieval-augmented knowledge base connecting data across all ventures."}, {"name": "AI Talent & Tooling", "desc": "Shared AI engineers, MLOps, and tooling so each startup ships AI features quickly."}, {"name": "Portfolio Intelligence", "desc": "AI dashboards forecast growth and surface cross-company synergies automatically."}], "faqs": [{"q": "What makes Sevenseed AI-native?", "a": "Every venture is engineered on a shared AI backbone — LangGraph multi-agent, Groq LLaMA 3.3 70B, and ChromaDB RAG — so AI isn't bolted on, it's the foundation."}, {"q": "Do you invest in external startups?", "a": "We primarily build in-house, but we selectively partner with exceptional AI founders whose ideas fit the portfolio."}, {"q": "Which sectors do you operate in?", "a": "Technology, education, healthcare, construction, social impact, and e-commerce — all AI-powered."}, {"q": "How can I pitch an idea?", "a": "Reach out via our contact section or email — we review every serious AI proposal personally."}], "contact": {"email": "hello@sevenseed.in", "phone": "+91 84908 61586", "location": "Ahmedabad, Gujarat, India"}, "sections": [{"label": "About", "hash": "#about"}, {"label": "AI Tools", "hash": "#services"}, {"label": "Ventures", "hash": "#ventures"}, {"label": "Live Demo", "hash": "#sandbox"}, {"label": "Process", "hash": "#process"}, {"label": "Impact", "hash": "#impact"}, {"label": "Reviews", "hash": "#testimonials"}, {"label": "FAQ", "hash": "#faq"}, {"label": "Enterprise", "hash": "#enterprise"}, {"label": "Contact", "hash": "#contact"}], "ventures": [{"label": "Comonk Technology", "href": "/comonk-ai/"}, {"label": "Sevenforce", "href": "/sevenforce/"}, {"label": "Alpaben Vipulbhai Patel University", "href": "/avpu/"}, {"label": "Decode Forest Pharmacy", "href": "/pharmacy/"}, {"label": "Breakdown Factor Construction", "href": "/breakdown/"}, {"label": "AVP Charitable Trust", "href": "/trust/"}, {"label": "AVP Emart", "href": "/avp-emart/"}, {"label": "Rakshak AI Safety", "href": "/rakshak-ai/"}]}</script>
 <script src="app.js"></script>
+<script src="/tool-finder.js" defer></script>
 
 
 

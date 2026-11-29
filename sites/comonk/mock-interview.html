@@ -298,7 +298,18 @@
         btn.innerHTML = '<i class="fas fa-video-slash"></i> Stop Camera';
         statusText.innerText = 'CCTV HUD · ACTIVE';
       } catch (err) {
-        alert('Camera permission denied or camera not found. Standby mode active.');
+        statusText.innerText = 'STANDBY (CAMERA UNAVAILABLE)';
+        const aiBox = document.getElementById('answerInput')?.parentElement;
+        if (aiBox) {
+          let n = document.getElementById('mockInlineNotice');
+          if (!n) {
+            n = document.createElement('div');
+            n.id = 'mockInlineNotice';
+            n.style.cssText = 'margin:8px 0;padding:8px 12px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);color:#fde68a;font-size:12.5px;';
+            aiBox.appendChild(n);
+          }
+          n.textContent = 'Camera unavailable — continuing in text/audio standby mode.';
+        }
       }
     } else {
       camStream.getTracks().forEach(t => t.stop());
@@ -324,7 +335,17 @@
 
     if (!isRecording) {
       if (!SpeechRec) {
-        alert('Web Speech API is not supported in this browser. You can type your response directly into the answer box.');
+        const aiBox = document.getElementById('answerInput')?.parentElement;
+        if (aiBox) {
+          let n = document.getElementById('mockInlineNotice');
+          if (!n) {
+            n = document.createElement('div');
+            n.id = 'mockInlineNotice';
+            n.style.cssText = 'margin:8px 0;padding:8px 12px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);color:#fde68a;font-size:12.5px;';
+            aiBox.appendChild(n);
+          }
+          n.textContent = 'Web Speech API unavailable — type your interview answer directly in the box below.';
+        }
         return;
       }
       recognition = new SpeechRec();
@@ -403,7 +424,17 @@
   function evaluateAnswer() {
     const text = document.getElementById('answerInput').value.trim();
     if (!text) {
-      alert('Please provide an answer either by speaking into the microphone or typing.');
+      const aiBox = document.getElementById('answerInput')?.parentElement;
+      if (aiBox) {
+        let n = document.getElementById('mockInlineNotice');
+        if (!n) {
+          n = document.createElement('div');
+          n.id = 'mockInlineNotice';
+          n.style.cssText = 'margin:8px 0;padding:8px 12px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);color:#fde68a;font-size:12.5px;';
+          aiBox.appendChild(n);
+        }
+        n.textContent = 'Please speak into the microphone or type an answer before evaluating.';
+      }
       return;
     }
 
@@ -470,7 +501,17 @@
       u.rate = 1.0;
       window.speechSynthesis.speak(u);
     } else {
-      alert(q);
+      const aiBox = document.getElementById('answerInput')?.parentElement;
+      if (aiBox) {
+        let n = document.getElementById('mockInlineNotice');
+        if (!n) {
+          n = document.createElement('div');
+          n.id = 'mockInlineNotice';
+          n.style.cssText = 'margin:8px 0;padding:8px 12px;border-radius:8px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:#bae6fd;font-size:12.5px;';
+          aiBox.appendChild(n);
+        }
+        n.textContent = 'Question: ' + q;
+      }
     }
   }
 
@@ -478,7 +519,17 @@
     const k = document.getElementById('byokKey').value.trim();
     if (k) {
       localStorage.setItem('ss_byok_key', k);
-      alert('Key securely saved to client browser storage!');
+      const aiBox = document.getElementById('answerInput')?.parentElement;
+      if (aiBox) {
+        let n = document.getElementById('mockInlineNotice');
+        if (!n) {
+          n = document.createElement('div');
+          n.id = 'mockInlineNotice';
+          n.style.cssText = 'margin:8px 0;padding:8px 12px;border-radius:8px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#a7f3d0;font-size:12.5px;';
+          aiBox.appendChild(n);
+        }
+        n.textContent = 'BYOK key saved locally in browser storage.';
+      }
     }
   }
 

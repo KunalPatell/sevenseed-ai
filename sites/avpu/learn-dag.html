@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="ui-fx.css">
   <style>
     .dag-container { max-width: 1280px; margin: 0 auto; padding: 100px 24px 60px; }
     .dag-header { text-align: center; margin-bottom: 28px; }
@@ -87,6 +88,7 @@
     </a>
     <div class="nav-links" style="display:flex; gap:18px; font-size:14px;">
       <a href="index.html">Home</a>
+      <a href="progress-dashboard.html">Progress</a>
       <a href="topic-search.html">Search</a>
       <a href="modules.html">Varsity</a>
       <a href="courses.html">Courses</a>
@@ -137,7 +139,8 @@
       <div class="stage-stats">
         <span>Nodes: <strong id="nodeCount">—</strong></span>
         <span>Mastered: <strong id="masteredCount">0</strong> / <strong id="nodeTotal">—</strong></span>
-        <span>Graph Flow: <strong>DAG Topological</strong></span>
+        <span>Unlocked Next: <strong id="unlockedCount" style="color:#38bdf8;">0</strong></span>
+        <span>Flow: <strong>Kahn Topological DAG</strong></span>
       </div>
       <canvas id="dagCanvas"></canvas>
       <div class="zoom-controls">
@@ -183,19 +186,56 @@
         <a class="resource-link" href="#" target="_blank"><span>NumPy Vectorization Visual Guide</span> <i class="fas fa-external-link-alt"></i></a>
       </div>
 
-      <button class="mastery-btn not-mastered" id="masteryBtn" onclick="toggleMastery()">
-        <i class="fas fa-check-circle"></i> Mark Node as Mastered
-      </button>
+      <div id="dagActionNotice" style="display:none; margin:10px 0; padding:9px 12px; border-radius:8px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.35); color:#bae6fd; font-size:12.5px;"></div>
+      <div style="margin-top:auto; display:grid; gap:8px;">
+        <button class="mastery-btn not-mastered" id="masteryBtn" onclick="toggleMastery()">
+          <i class="fas fa-check-circle"></i> Mark Node as Mastered
+        </button>
+        <button class="btn btn-ghost sm" type="button" onclick="sendSelectedNodeToSrs()" style="width:100%; justify-content:center;">
+          <i class="fas fa-repeat" style="color:#c084fc;"></i> Add Concept Card to SM-2 Queue
+        </button>
+      </div>
     </div>
   </div>
 </div>
 
 <script src="data/topics.js"></script>
+<script src="learner-store.js"></script>
+<script src="ui-fx.js"></script>
 <script>
 // --- DAG DATA ---
 // The node graph lives in data/topics.js, shared with topic-search.html so the
 // two views can never disagree about prerequisites.
 const NODES = (window.AVPU_TOPICS && window.AVPU_TOPICS.nodes) || [];
+
+// Reverse `next` edges to compute exact Kahn prerequisite sets per node
+const PREREQ_IDS = {};
+NODES.forEach(n => { PREREQ_IDS[n.id] = []; });
+NODES.forEach(n => {
+  (n.next || []).forEach(tid => {
+    if (PREREQ_IDS[tid]) PREREQ_IDS[tid].push(n.id);
+  });
+});
+
+function isNodeUnlocked(node) {
+  if (masteredNodes.has(node.id)) return false;
+  return (PREREQ_IDS[node.id] || []).every(pid => masteredNodes.has(pid));
+}
+
+function ancestorSet(targetId) {
+  const seen = new Set([targetId]);
+  const stack = [targetId];
+  while (stack.length) {
+    const cur = stack.pop();
+    (PREREQ_IDS[cur] || []).forEach(p => {
+      if (!seen.has(p)) { seen.add(p); stack.push(p); }
+    });
+  }
+  return seen;
+}
+
+let beamPhase = 0;
+const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let selectedNodeId = 'transformers';
 let masteredNodes = new Set(JSON.parse(localStorage.getItem('avpu_mastered_dag') || '[]'));
@@ -237,34 +277,53 @@ function drawGraph() {
     ctx.beginPath(); ctx.moveTo(-500, y); ctx.lineTo(2000, y); ctx.stroke();
   }
 
+  const activeChain = ancestorSet(selectedNodeId);
+
   // Draw Edges
   NODES.forEach(node => {
     if (node.next) {
       node.next.forEach(targetId => {
         const target = NODES.find(n => n.id === targetId);
         if (target) {
-          const isHighlighted = (node.id === selectedNodeId || target.id === selectedNodeId);
-          ctx.beginPath();
-          ctx.moveTo(node.x + 90, node.y + 35);
-          
-          // Bezier curve
-          const cx1 = node.x + 90 + (target.x - (node.x + 90)) * 0.5;
-          const cy1 = node.y + 35;
-          const cx2 = node.x + 90 + (target.x - (node.x + 90)) * 0.5;
-          const cy2 = target.y + 35;
-          ctx.bezierCurveTo(cx1, cy1, cx2, cy2, target.x, target.y + 35);
+          const onActivePath = activeChain.has(node.id) && activeChain.has(target.id);
+          const isDirect = (node.id === selectedNodeId || target.id === selectedNodeId);
+          const isHighlighted = onActivePath || isDirect;
+          const sx = node.x + 180;
+          const sy = node.y + 35;
+          const tx = target.x;
+          const ty = target.y + 35;
+          const cx1 = sx + (tx - sx) * 0.5;
+          const cy1 = sy;
+          const cx2 = sx + (tx - sx) * 0.5;
+          const cy2 = ty;
 
-          ctx.strokeStyle = isHighlighted ? '#60a5fa' : 'rgba(255,255,255,0.12)';
-          ctx.lineWidth = isHighlighted ? 2.5 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.bezierCurveTo(cx1, cy1, cx2, cy2, tx, ty);
+
+          ctx.strokeStyle = onActivePath ? '#38bdf8' : (isDirect ? '#a855f7' : 'rgba(255,255,255,0.12)');
+          ctx.lineWidth = onActivePath ? 2.8 : (isDirect ? 2.2 : 1.4);
           ctx.stroke();
 
+          // Animated energy pulse dot along active prerequisite chain
+          if (onActivePath && !prefersReducedMotion) {
+            const t = beamPhase % 1;
+            const omt = 1 - t;
+            const bx = omt*omt*omt*sx + 3*omt*omt*t*cx1 + 3*omt*t*t*cx2 + t*t*t*tx;
+            const by = omt*omt*omt*sy + 3*omt*omt*t*cy1 + 3*omt*t*t*cy2 + t*t*t*ty;
+            ctx.beginPath();
+            ctx.arc(bx, by, 3.6, 0, Math.PI * 2);
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fill();
+          }
+
           // Arrowhead
-          const angle = Math.atan2(target.y + 35 - cy2, target.x - cx2);
+          const angle = Math.atan2(ty - cy2, tx - cx2);
           ctx.beginPath();
-          ctx.moveTo(target.x, target.y + 35);
-          ctx.lineTo(target.x - 8 * Math.cos(angle - Math.PI / 6), target.y + 35 - 8 * Math.sin(angle - Math.PI / 6));
-          ctx.lineTo(target.x - 8 * Math.cos(angle + Math.PI / 6), target.y + 35 - 8 * Math.sin(angle + Math.PI / 6));
-          ctx.fillStyle = isHighlighted ? '#60a5fa' : 'rgba(255,255,255,0.2)';
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(tx - 8 * Math.cos(angle - Math.PI / 6), ty - 8 * Math.sin(angle - Math.PI / 6));
+          ctx.lineTo(tx - 8 * Math.cos(angle + Math.PI / 6), ty - 8 * Math.sin(angle + Math.PI / 6));
+          ctx.fillStyle = isHighlighted ? '#38bdf8' : 'rgba(255,255,255,0.2)';
           ctx.fill();
         }
       });
@@ -275,6 +334,8 @@ function drawGraph() {
   NODES.forEach(node => {
     const isSelected = node.id === selectedNodeId;
     const isMastered = masteredNodes.has(node.id);
+    const isReady = isNodeUnlocked(node);
+    const inChain = activeChain.has(node.id);
     const matchesFilter = (activeFilter === 'all' || node.cat === activeFilter);
     const matchesSearch = !searchQuery || node.title.toLowerCase().includes(searchQuery) || node.desc.toLowerCase().includes(searchQuery);
 
@@ -288,12 +349,12 @@ function drawGraph() {
     // Card background
     ctx.beginPath();
     ctx.roundRect(node.x, node.y, w, h, r);
-    ctx.fillStyle = isSelected ? '#1e293b' : (isMastered ? '#064e3b' : '#0f172a');
+    ctx.fillStyle = isSelected ? '#1e293b' : (isMastered ? '#064e3b' : (isReady ? '#0c2340' : '#0f172a'));
     ctx.fill();
 
     // Card border
-    ctx.lineWidth = isSelected ? 2.5 : 1;
-    ctx.strokeStyle = isSelected ? '#38bdf8' : (isMastered ? '#10b981' : 'rgba(255,255,255,0.14)');
+    ctx.lineWidth = isSelected ? 2.6 : (isReady || inChain ? 1.8 : 1);
+    ctx.strokeStyle = isSelected ? '#38bdf8' : (isMastered ? '#10b981' : (isReady ? '#0ea5e9' : (inChain ? '#818cf8' : 'rgba(255,255,255,0.14)')));
     ctx.stroke();
 
     // Emoji icon box
@@ -317,11 +378,15 @@ function drawGraph() {
     ctx.fillStyle = node.tier === 'Beginner' ? '#34d399' : (node.tier === 'Intermediate' ? '#fbbf24' : '#f87171');
     ctx.fillText(node.tier + ' · ' + node.time, node.x + 52, node.y + 40);
 
-    // Mastered checkmark
+    // Status label
     if (isMastered) {
       ctx.fillStyle = '#34d399';
-      ctx.font = '12px sans-serif';
-      ctx.fillText('✔ Done', node.x + 52, node.y + 56);
+      ctx.font = '600 10.5px sans-serif';
+      ctx.fillText('✔ Mastered', node.x + 52, node.y + 56);
+    } else if (isReady) {
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '600 10.5px sans-serif';
+      ctx.fillText('● Ready Next', node.x + 52, node.y + 56);
     }
 
     ctx.globalAlpha = 1.0;
@@ -406,18 +471,63 @@ function updatePanel(node) {
 
   document.getElementById('masteredCount').innerText = masteredNodes.size;
   document.getElementById('nodeTotal').innerText = NODES.length;
+  const unEl = document.getElementById('unlockedCount');
+  if (unEl) unEl.innerText = NODES.filter(isNodeUnlocked).length;
 }
 
 function toggleMastery() {
+  const node = NODES.find(n => n.id === selectedNodeId);
   if (masteredNodes.has(selectedNodeId)) {
     masteredNodes.delete(selectedNodeId);
   } else {
     masteredNodes.add(selectedNodeId);
+    if (typeof AvpuLearner !== 'undefined' && node) {
+      AvpuLearner.recordEvent('dag_mastery', 50, 'Mastered DAG Node: ' + node.title, { nodeId: node.id });
+    }
   }
   localStorage.setItem('avpu_mastered_dag', JSON.stringify([...masteredNodes]));
-  const node = NODES.find(n => n.id === selectedNodeId);
   updatePanel(node);
   drawGraph();
+}
+
+function sendSelectedNodeToSrs() {
+  const node = NODES.find(n => n.id === selectedNodeId);
+  const noteEl = document.getElementById('dagActionNotice');
+  if (!node) return;
+  try {
+    const key = 'avpu_srs_state_v1';
+    const raw = localStorage.getItem(key);
+    const st = raw ? JSON.parse(raw) : { cards: {}, history: [], lastReviewDay: null, streak: 0, customCards: [] };
+    if (!Array.isArray(st.customCards)) st.customCards = [];
+    const cid = 'dag_' + node.id;
+    const exists = st.customCards.some(c => c.id === cid);
+    if (!exists) {
+      st.customCards.push({
+        id: cid,
+        deck: 'ai',
+        front: `Explain "${node.title}" and its prerequisites (${(node.prereqs || []).join(', ') || 'Foundational'}).`,
+        back: `${node.desc} Estimated study: ${node.time}. Key references: ${(node.resources || []).join('; ')}.`,
+        src: 'learn-dag.html#' + node.id
+      });
+      localStorage.setItem(key, JSON.stringify(st));
+    }
+    if (noteEl) {
+      noteEl.style.display = 'block';
+      noteEl.innerHTML = exists
+        ? `Card for <strong>${node.title}</strong> is already in your <a href="review-queue.html" style="color:#38bdf8;text-decoration:underline;">SM-2 Review Queue</a>.`
+        : `Added <strong>${node.title}</strong> to your <a href="review-queue.html" style="color:#34d399;text-decoration:underline;">SM-2 Review Queue</a>!`;
+    }
+  } catch (err) {
+    if (noteEl) { noteEl.style.display = 'block'; noteEl.textContent = 'Could not save to SM-2 queue: ' + err.message; }
+  }
+}
+
+if (!prefersReducedMotion) {
+  (function tickBeams() {
+    beamPhase = (beamPhase + 0.008) % 1;
+    drawGraph();
+    requestAnimationFrame(tickBeams);
+  })();
 }
 
 // Search and Filter Controls

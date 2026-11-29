@@ -46,13 +46,14 @@ def main():
     print("\n1. Synchronizing venture mirror directories & preserving bespoke pages...")
     sync_script = REPO_ROOT / "sync_mirrors.py"
     if sync_script.is_file():
-        run_cmd(f'"{sys.executable}" "{sync_script}"')
+        check_flag = " --check" if args.dry_run else ""
+        run_cmd(f'"{sys.executable}" "{sync_script}"{check_flag}')
     print("   [OK] Preserving all rich venture apps, bespoke domain tools, and Kiro feature pages.")
 
     # 1b. Sync Hub & venture sub-pages to backend static directory
     static_hub = REPO_ROOT / "apps" / "sevenseed" / "backend" / "static"
     sites_src = REPO_ROOT / "sites"
-    if static_hub.is_dir() and sites_src.is_dir():
+    if not args.dry_run and static_hub.is_dir() and sites_src.is_dir():
         import shutil
         synced_count = 0
         for root, dirs, files in os.walk(sites_src):
@@ -65,6 +66,19 @@ def main():
                     shutil.copy2(os.path.join(root, f), target_dir / f)
                     synced_count += 1
         print(f"   [OK] Synced {synced_count} distribution files from sites/ into backend/static.")
+
+    # Reject structurally incomplete or drifted website artifacts.
+    print("\n1c. Verifying website structure and artifact parity...")
+    verify_script = REPO_ROOT / "scripts" / "verify_site_structure.py"
+    run_cmd(f'"{sys.executable}" "{verify_script}"')
+    print("   [OK] Website structure and mirrors verified.")
+
+    if args.dry_run:
+        print("\n2. Previewing pending Git changes...")
+        status_output = run_cmd("git status --short")
+        print(status_output or "   [INFO] No pending changes.")
+        print("\n[DRY RUN COMPLETE] No files were staged, committed, or pushed.")
+        sys.exit(0)
 
 
     # 2. Stage changes
@@ -79,10 +93,6 @@ def main():
     else:
         run_cmd(f'git commit -m "{args.message}"')
         print(f'   [OK] Committed with message: "{args.message}"')
-
-    if args.dry_run:
-        print("\n[DRY RUN COMPLETE] Skipping remote git pushes.")
-        sys.exit(0)
 
     # 4. Push to Primary GitHub Remote (origin)
     print("\n4. Pushing to Primary GitHub Remote (origin -> main)...")

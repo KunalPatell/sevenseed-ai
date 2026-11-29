@@ -181,7 +181,7 @@
           </div>
         </div>
 
-        <div id="chatMessages" class="chat-body"></div>
+        <div id="chatMessages" class="chat-body"><p style="color:#94a3b8;padding:16px;margin:0;">Choose a role and press Start to begin the mock interview.</p></div>
 
         <div class="chat-input-bar">
           <textarea id="userInput" class="input-box" placeholder="Type your response using the STAR method (Situation, Task, Action, Result with metrics)..." oninput="evaluateStarRubricLive(this.value)" onkeydown="handleEnter(event)"></textarea>
@@ -357,7 +357,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       Vertex.showStatus('aiStatus');
-      startInterview();
+      // The interview starts when the visitor presses Start, so page views do not spend the shared AI quota.
     });
   </script>
 </body>

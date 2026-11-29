@@ -113,10 +113,11 @@
         </div>
       </div>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:12px; color:var(--text-3);">
-        <span>Grid: AI Optical Sensor Array Active</span>
-        <button class="btn btn-ghost sm" onclick="triggerAlert()"><i class="fas fa-bell"></i> Broadcast Emergency Dispatch</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:12px; color:var(--text-3); gap:10px; flex-wrap:wrap;">
+        <span>Simulation View · <a href="cv-sandbox.html" style="color:#38bdf8;">Open Real Webcam Optical Flow Sandbox</a></span>
+        <button class="btn btn-ghost sm" onclick="triggerAlert()"><i class="fas fa-phone-volume"></i> Safety Helplines &amp; Log Incident</button>
       </div>
+      <div id="safetyGuidanceBox" style="display:none; margin-top:10px; padding:12px; border-radius:10px; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); font-size:12.5px; color:#fecaca; line-height:1.5;"></div>
     </div>
 
     <!-- Telemetry Pane -->
@@ -279,11 +280,30 @@ function renderFeed() {
 }
 
 function triggerAlert() {
-  alert('🚨 EMERGENCY DISPATCH TRIGGERED!\nAutomated notification and GPS coordinates sent to Gandhinagar Police Control Room.');
+  const box = document.getElementById('safetyGuidanceBox');
+  if (box) {
+    box.style.display = 'block';
+    box.innerHTML = '<strong>Simulation Notice:</strong> This canvas does not contact police stations automatically. For real emergencies in India, call <strong>112</strong> (Police/Fire/Medical) or <strong>1930</strong> (National Cybercrime Helpline · <a href="https://cybercrime.gov.in" target="_blank" rel="noopener" style="color:#93c5fd;">cybercrime.gov.in</a>), or prepare a formal e-FIR draft in <a href="fir-generator.html" style="color:#93c5fd;">e-FIR &amp; BNS Assistant</a>.';
+  }
 }
 
 function triggerSecurityAudit() {
-  alert('📋 Security Telemetry Audit exported to encrypted audit ledger.');
+  const box = document.getElementById('safetyGuidanceBox');
+  const payload = {
+    exported_at: new Date().toISOString(),
+    channel: (document.getElementById('camName') || {}).textContent || 'CAM-01',
+    threat_hud: (document.getElementById('hudThreat') || {}).textContent || '',
+    note: 'Local simulation telemetry snapshot exported from Sentinel AI viewer'
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'rakshak-sentinel-telemetry.json';
+  a.click();
+  if (box) {
+    box.style.display = 'block';
+    box.innerHTML = '<strong>Exported:</strong> Downloaded <code>rakshak-sentinel-telemetry.json</code> locally.';
+  }
 }
 
 switchChannel('gate');

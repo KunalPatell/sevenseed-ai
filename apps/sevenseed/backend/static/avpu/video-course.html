@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Video to Course — AVPU</title>
+  <meta name="description" content="Turn a video transcript you paste into timestamped modules, a quiz and review cards that feed the AVPU spaced-repetition queue. Works without AI; optional BYOK AI drafting.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .vc-wrap { max-width: 1100px; margin: 0 auto; padding: 96px 16px 60px; }
+    .vc-head h1 { font-size: clamp(26px, 4vw, 40px); font-weight: 800; margin: 0 0 8px; }
+    .vc-head p { color: var(--text-2); max-width: 760px; margin: 0 0 22px; }
+    .vc-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius, 12px); padding: 18px; margin-bottom: 18px; }
+    .vc-card h2 { font-size: 18px; margin: 0 0 12px; }
+    .vc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 760px) { .vc-row { grid-template-columns: 1fr; } }
+    .vc-card label { display: block; font-size: 12px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+    .vc-card input[type=text], .vc-card input[type=url], .vc-card input[type=number], .vc-card textarea, .vc-card select {
+      width: 100%; box-sizing: border-box; background: var(--bg-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font: inherit; font-size: 14px; }
+    .vc-card textarea { min-height: 200px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }
+    .vc-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .vc-btn { padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-2); color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer; }
+    .vc-btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .vc-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .vc-note { font-size: 12.5px; color: var(--text-3); margin-top: 8px; }
+    .vc-status { font-size: 13px; margin-top: 10px; min-height: 18px; }
+    .vc-status.err { color: #f87171; }
+    .vc-status.ok { color: #34d399; }
+    .vc-module { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: var(--bg-2); }
+    .vc-module-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+    .vc-module-top input { flex: 1; min-width: 180px; font-weight: 700; }
+    .vc-ts { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--primary-l, #93c5fd); text-decoration: none; white-space: nowrap; }
+    .vc-sub { font-size: 12px; font-weight: 700; color: var(--text-3); margin: 10px 0 6px; text-transform: uppercase; }
+    .vc-item { display: grid; grid-template-columns: auto 1fr 1fr auto; gap: 6px; align-items: start; margin-bottom: 6px; }
+    @media (max-width: 640px) { .vc-item { grid-template-columns: auto 1fr; } .vc-item textarea:last-of-type { grid-column: 2; } }
+    .vc-item textarea { min-height: 54px !important; font-family: inherit !important; font-size: 13px !important; }
+    .vc-x { background: none; border: none; color: var(--text-3); cursor: pointer; font-size: 14px; padding: 6px; }
+    .vc-pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-3); }
+    .vc-quiz-q { margin-bottom: 14px; }
+    .vc-quiz-q .opts { display: grid; gap: 6px; margin-top: 6px; }
+    .vc-quiz-q button { text-align: left; }
+    .vc-quiz-q button.right { border-color: #34d399; color: #34d399; }
+    .vc-quiz-q button.wrong { border-color: #f87171; color: #f87171; }
+    .vc-empty { color: var(--text-3); font-size: 14px; padding: 18px 0; text-align: center; }
+    .vc-saved { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; flex-wrap: wrap; }
+    .vc-topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg-1); border-bottom: 1px solid var(--border); }
+    .vc-topbar a { color: var(--text); text-decoration: none; font-weight: 700; }
+    .vc-topbar .links { display: flex; gap: 14px; font-size: 14px; }
+    .vc-topbar .links a { font-weight: 500; color: var(--text-2); }
+    @media (max-width: 640px) { .vc-topbar .links .hide-sm { display: none; } }
+  </style>
+</head>
+<body>
+<header class="vc-topbar">
+  <a href="index.html"><i class="fas fa-graduation-cap"></i> AVPU</a>
+  <nav class="links">
+    <a href="review-queue.html">Review Queue</a>
+    <a class="hide-sm" href="courses.html">Courses</a>
+    <a class="hide-sm" href="/byok.html">AI keys</a>
+  </nav>
+</header>
+
+<main class="vc-wrap">
+  <div class="vc-head">
+    <h1>Video to Course</h1>
+    <p>Paste the transcript of a video you are allowed to study from. AVPU splits it into timestamped modules, drafts a short quiz and review cards, and lets you edit everything before the cards go into your Review Queue. Everything stays in this browser unless you choose AI drafting.</p>
+  </div>
+
+  <section class="vc-card" aria-labelledby="srcH">
+    <h2 id="srcH">1. Source</h2>
+    <div class="vc-row">
+      <div>
+        <label for="vTitle">Course title</label>
+        <input type="text" id="vTitle" placeholder="e.g. Intro to linear algebra, lecture 1" maxlength="140">
+      </div>
+      <div>
+        <label for="vUrl">Video link (optional, for timestamp links)</label>
+        <input type="url" id="vUrl" placeholder="https://www.youtube.com/watch?v=…">
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <label for="vText">Transcript</label>
+      <textarea id="vText" placeholder="Paste a transcript. Lines starting with a timestamp work best:&#10;0:00 Welcome to the lecture…&#10;1:23 A vector is…&#10;&#10;SRT and WebVTT files also work. On YouTube: … → Show transcript, then copy."></textarea>
+    </div>
+    <div class="vc-row" style="margin-top:12px">
+      <div>
+        <label for="vLen">Minutes per module</label>
+        <input type="number" id="vLen" value="5" min="1" max="60">
+      </div>
+      <div>
+        <label for="vFile">Or load a .srt / .vtt / .txt file</label>
+        <input type="file" id="vFile" accept=".srt,.vtt,.txt,text/plain">
+      </div>
+    </div>
+    <div class="vc-btns">
+      <button class="vc-btn primary" id="btnLocal" type="button"><i class="fas fa-layer-group"></i> Build course (no AI)</button>
+      <button class="vc-btn" id="btnAI" type="button"><i class="fas fa-wand-magic-sparkles"></i> Build with AI drafting</button>
+    </div>
+    <p class="vc-note">Without AI, module titles come from the most frequent terms and cards are fill-in-the-blank sentences taken from the transcript. AI drafting sends each module's transcript text to the AI provider whose key you saved on the <a href="/byok.html">AI keys page</a>; that provider's own charges apply.</p>
+    <div class="vc-status" id="srcStatus" role="status"></div>
+  </section>
+
+  <section class="vc-card" aria-labelledby="modH">
+    <h2 id="modH">2. Edit modules, quiz and cards</h2>
+    <div id="modules"><div class="vc-empty">Build a course above to see its modules here.</div></div>
+    <div class="vc-btns">
+      <button class="vc-btn primary" id="btnSave" type="button" disabled><i class="fas fa-floppy-disk"></i> Save course</button>
+      <button class="vc-btn" id="btnCards" type="button" disabled><i class="fas fa-clone"></i> Send cards to Review Queue</button>
+      <button class="vc-btn" id="btnQuiz" type="button" disabled><i class="fas fa-circle-question"></i> Take the quiz</button>
+      <button class="vc-btn" id="btnExport" type="button" disabled><i class="fas fa-download"></i> Export JSON</button>
+    </div>
+    <div class="vc-status" id="modStatus" role="status"></div>
+  </section>
+
+  <section class="vc-card" id="quizCard" hidden aria-labelledby="quizH">
+    <h2 id="quizH">Quiz</h2>
+    <div id="quiz"></div>
+  </section>
+
+  <section class="vc-card" aria-labelledby="savedH">
+    <h2 id="savedH">Saved courses</h2>
+    <div id="saved"></div>
+    <div class="vc-btns">
+      <label class="vc-btn" style="margin:0"><i class="fas fa-upload"></i> Import JSON <input type="file" id="importFile" accept=".json,application/json" hidden></label>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var COURSES_KEY = 'avpu_video_courses_v1';
+  var SRS_KEY = 'avpu_srs_state_v1';
+  var current = null;   // { id, title, url, createdAt, modules: [{title, start, end, text, quiz:[{q, options[], answer}], cards:[{front, back}]}] }
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function status(el, msg, kind) { el.textContent = msg; el.className = 'vc-status' + (kind ? ' ' + kind : ''); }
+  function readJSON(key, fallback) { try { var r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch (e) { return fallback; } }
+  function writeJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; } }
+
+  /* Stable hash so re-importing the same source never duplicates cards. */
+  function hash(str) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h.toString(36);
+  }
+
+  /* ---------- transcript parsing ---------- */
+  function toSeconds(ts) {
+    var parts = ts.replace(',', '.').split(':').map(Number);
+    if (parts.some(isNaN)) return null;
+    var s = 0;
+    for (var i = 0; i < parts.length; i++) s = s * 60 + parts[i];
+    return Math.floor(s);
+  }
+  function fmt(sec) {
+    if (sec == null) return '';
+    var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0');
+  }
+  function parseTranscript(raw) {
+    var lines = raw.replace(/\r/g, '').split('\n');
+    var segs = [];
+    var cueRe = /^(\d{1,2}:)?\d{1,2}:\d{2}([.,]\d{1,3})?\s*-->\s*/;
+    var tsRe = /^\[?((?:\d{1,2}:)?\d{1,2}:\d{2})(?:[.,]\d+)?\]?\s*[-–—]?\s*(.*)$/;
+    var pendingStart = null;
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line || line === 'WEBVTT' || /^\d+$/.test(line) || /^(NOTE|STYLE|Kind:|Language:)/.test(line)) continue;
+      if (cueRe.test(line)) { pendingStart = toSeconds(line.split('-->')[0].trim()); continue; }
+      line = line.replace(/<[^>]+>/g, '').trim();
+      if (!line) continue;
+      var m = line.match(tsRe);
+      if (m && m[2] !== undefined) {
+        var t = toSeconds(m[1]);
+        if (m[2]) segs.push({ t: t, text: m[2] }); else pendingStart = t;
+        continue;
+      }
+      if (pendingStart != null) { segs.push({ t: pendingStart, text: line }); pendingStart = null; }
+      else if (segs.length && segs[segs.length - 1].t != null && segs[segs.length - 1].cont) { segs[segs.length - 1].text += ' ' + line; }
+      else segs.push({ t: segs.length ? segs[segs.length - 1].t : null, text: line, cont: true });
+    }
+    // merge consecutive duplicate captions (common in auto-generated VTT)
+    var out = [];
+    segs.forEach(function (s) {
+      var prev = out[out.length - 1];
+      if (prev && prev.text === s.text) return;
+      out.push({ t: s.t, text: s.text });
+    });
+    return out;
+  }
+
+  function splitModules(segs, minutes) {
+    var timed = segs.some(function (s) { return s.t != null; });
+    var mods = [];
+    if (timed) {
+      var win = Math.max(1, minutes) * 60, cur = null;
+      segs.forEach(function (s) {
+        var t = s.t == null ? (cur ? cur.start : 0) : s.t;
+        if (!cur || t - cur.start >= win) { cur = { start: t, end: t, parts: [] }; mods.push(cur); }
+        cur.end = t; cur.parts.push(s.text);
+      });
+    } else {
+      // No timestamps: split by roughly 700 words per module.
+      var words = segs.map(function (s) { return s.text; }).join(' ').split(/\s+/).filter(Boolean);
+      for (var i = 0; i < words.length; i += 700) mods.push({ start: null, end: null, parts: [words.slice(i, i + 700).join(' ')] });
+    }
+    return mods.map(function (m, i) {
+      var next = mods[i + 1];
+      return { title: '', start: m.start, end: next && next.start != null ? next.start : m.end, text: m.parts.join(' ').replace(/\s+/g, ' ').trim(), quiz: [], cards: [] };
+    });
+  }
+
+  /* ---------- offline drafting ---------- */
+  var STOP = new Set('a an the and or but if then so of to in on at by for with from as is are was were be been being it its this that these those there here we you i he she they them our your their my me us do does did done have has had not no yes can could will would should may might must just also very really about into over under than too more most some any all each other such only own same what which who whom whose when where why how up down out off again further once um uh okay ok yeah like know mean going gonna want get got let lets thing things one two right well now see say said kind sort lot actually basically'.split(' '));
+  function terms(text) {
+    var counts = {};
+    (text.toLowerCase().match(/[a-z][a-z0-9'-]{2,}/g) || []).forEach(function (w) {
+      w = w.replace(/'s$/, '');
+      if (!STOP.has(w)) counts[w] = (counts[w] || 0) + 1;
+    });
+    return Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || b.length - a.length; });
+  }
+  function sentences(text) {
+    return (text.match(/[^.!?]+[.!?]+/g) || [text]).map(function (s) { return s.trim(); }).filter(function (s) { var n = s.split(/\s+/).length; return n >= 7 && n <= 40; });
+  }
+  function draftOffline(mod, allTerms) {
+    var top = terms(mod.text);
+    mod.title = top.slice(0, 3).map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join(', ') || 'Module';
+    var keys = top.slice(0, 12);
+    var used = new Set();
+    sentences(mod.text).forEach(function (s) {
+      if (mod.cards.length >= 4) return;
+      var k = keys.find(function (w) { return !used.has(w) && new RegExp('\\b' + w + '\\b', 'i').test(s); });
+      if (!k) return;
+      used.add(k);
+      var blank = s.replace(new RegExp('\\b' + k + '\\b', 'i'), '_____');
+      mod.cards.push({ front: 'Fill the blank: ' + blank, back: k });
+      if (mod.quiz.length < 2) {
+        var distract = allTerms.filter(function (w) { return w !== k && keys.indexOf(w) === -1; }).slice(0, 40);
+        var opts = [k];
+        for (var i = 0; opts.length < 4 && i < distract.length; i++) {
+          var pick = distract[(hash(s + i).charCodeAt(0) + i * 7) % distract.length];
+          if (opts.indexOf(pick) === -1) opts.push(pick);
+        }
+        if (opts.length >= 3) {
+          opts.sort(function (a, b) { return hash(s + a) < hash(s + b) ? -1 : 1; });
+          mod.quiz.push({ q: blank, options: opts, answer: opts.indexOf(k) });
+        }
+      }
+    });
+    return mod;
+  }
+
+  /* ---------- AI drafting (BYOK through /api/llm/ask) ---------- */
+  function byokHeaders() {
+    var map = [
+      ['groq', 'X-Groq-API-Key'], ['gemini', 'X-Gemini-API-Key'], ['openai', 'X-OpenAI-API-Key'],
+      ['anthropic', 'X-Anthropic-API-Key'], ['mistral', 'X-Mistral-API-Key'], ['openrouter', 'X-OpenRouter-API-Key']
+    ];
+    var h = { 'Content-Type': 'application/json' };
+    map.forEach(function (m) {
+      var p = m[0], v = null;
+      try { v = localStorage.getItem('user_' + p + '_key') || localStorage.getItem('ss_key_' + p) || localStorage.getItem('ss_apikey_' + p) || localStorage.getItem('ss_byok_' + p); } catch (e) {}
+      if (v) h[m[1]] = v;
+    });
+    return h;
+  }
+  function extractJSON(text) {
+    var m = String(text).match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('The AI reply had no JSON.');
+    return JSON.parse(m[0]);
+  }
+  async function draftAI(mod) {
+    var body = {
+      system: 'You write study material strictly from the transcript given. Never add facts that are not in it. Reply with JSON only.',
+      prompt: 'Transcript excerpt:\n"""\n' + mod.text.slice(0, 9000) + '\n"""\nReturn JSON: {"title": short module title, "quiz": [3 objects {"q": question, "options": [4 strings], "answer": index of correct option}], "cards": [4 objects {"front": question, "back": answer of at most 2 sentences}]}',
+      temperature: 0.3, maxTokens: 1400
+    };
+    var res = await fetch('/api/llm/ask', { method: 'POST', headers: byokHeaders(), body: JSON.stringify(body) });
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok) throw new Error(data.detail || ('AI request failed (HTTP ' + res.status + ')'));
+    var j = extractJSON(data.text);
+    mod.title = String(j.title || '').slice(0, 120) || mod.title;
+    mod.quiz = (Array.isArray(j.quiz) ? j.quiz : []).filter(function (q) { return q && q.q && Array.isArray(q.options) && q.options.length >= 2 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length; })
+      .slice(0, 5).map(function (q) { return { q: String(q.q), options: q.options.map(String), answer: q.answer }; });
+    mod.cards = (Array.isArray(j.cards) ? j.cards : []).filter(function (c) { return c && c.front && c.back; }).slice(0, 8).map(function (c) { return { front: String(c.front), back: String(c.back) }; });
+    return mod;
+  }
+
+  /* ---------- build ---------- */
+  function readSource() {
+    var raw = $('vText').value;
+    var segs = parseTranscript(raw);
+    if (segs.length === 0 || raw.trim().split(/\s+/).length < 40) throw new Error('Paste a transcript of at least 40 words.');
+    var mods = splitModules(segs, parseInt($('vLen').value, 10) || 5);
+    var title = $('vTitle').value.trim() || 'Untitled video course';
+    return { id: 'vc_' + hash(title + '|' + raw.trim()), title: title, url: $('vUrl').value.trim(), createdAt: new Date().toISOString(), modules: mods };
+  }
+
+  $('btnLocal').onclick = function () {
+    try {
+      var c = readSource();
+      var all = terms(c.modules.map(function (m) { return m.text; }).join(' '));
+      c.modules.forEach(function (m) { draftOffline(m, all); });
+      c.method = 'offline';
+      current = c; render();
+      status($('srcStatus'), 'Built ' + c.modules.length + ' module(s) without AI. Review the drafts below before saving.', 'ok');
+    } catch (e) { status($('srcStatus'), e.message, 'err'); }
+  };
+
+  $('btnAI').onclick = async function () {
+    var btn = this;
+    var c;
+    try { c = readSource(); } catch (e) { status($('srcStatus'), e.message, 'err'); return; }
+    if (c.modules.length > 20) { status($('srcStatus'), 'That is ' + c.modules.length + ' modules. Raise "minutes per module" to keep it to 20 or fewer AI requests.', 'err'); return; }
+    if (!confirm('This sends the transcript text of ' + c.modules.length + ' module(s) to your AI provider. Continue?')) return;
+    btn.disabled = true;
+    var all = terms(c.modules.map(function (m) { return m.text; }).join(' '));
+    var failed = 0;
+    for (var i = 0; i < c.modules.length; i++) {
+      status($('srcStatus'), 'Drafting module ' + (i + 1) + ' of ' + c.modules.length + '…');
+      try { await draftAI(c.modules[i]); }
+      catch (e) {
+        failed++;
+        draftOffline(c.modules[i], all);
+        if (i === 0 && /key|unavailable|rejected|limit/i.test(e.message)) {
+          for (var j = 1; j < c.modules.length; j++) draftOffline(c.modules[j], all);
+          failed = c.modules.length;
+          status($('srcStatus'), e.message + ' Built every module without AI instead.', 'err');
+          break;
+        }
+      }
+    }
+    btn.disabled = false;
+    c.method = failed === c.modules.length ? 'offline' : 'ai';
+    current = c; render();
+    if (failed < c.modules.length) status($('srcStatus'), 'Drafted ' + (c.modules.length - failed) + ' module(s) with AI' + (failed ? '; ' + failed + ' fell back to the no-AI draft' : '') + '. Check every answer against the video.', failed ? 'err' : 'ok');
+  };
+
+  $('vFile').onchange = function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    if (f.size > 2 * 1024 * 1024) { status($('srcStatus'), 'File is larger than 2 MB.', 'err'); return; }
+    var r = new FileReader();
+    r.onload = function () { $('vText').value = r.result; if (!$('vTitle').value) $('vTitle').value = f.name.replace(/\.[^.]+$/, ''); };
+    r.readAsText(f);
+  };
+
+  /* ---------- render + edit ---------- */
+  function tsLink(sec) {
+    if (sec == null) return '';
+    var url = current.url;
+    var label = fmt(sec);
+    if (/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(url)) {
+      try { var u = new URL(url); u.searchParams.set('t', sec + 's'); return '<a class="vc-ts" target="_blank" rel="noopener" href="' + esc(u.toString()) + '">▶ ' + label + '</a>'; } catch (e) {}
+    }
+    return '<span class="vc-ts">' + label + '</span>';
+  }
+  function render() {
+    var box = $('modules');
+    var has = current && current.modules.length;
+    ['btnSave', 'btnCards', 'btnQuiz', 'btnExport'].forEach(function (id) { $(id).disabled = !has; });
+    $('quizCard').hidden = true;
+    if (!has) { box.innerHTML = '<div class="vc-empty">Build a course above to see its modules here.</div>'; return; }
+    box.innerHTML = current.modules.map(function (m, i) {
+      return '<div class="vc-module" data-i="' + i + '">' +
+        '<div class="vc-module-top"><span class="vc-pill">Module ' + (i + 1) + '</span>' + tsLink(m.start) +
+        '<input type="text" data-f="title" value="' + esc(m.title) + '" aria-label="Module ' + (i + 1) + ' title"></div>' +
+        '<details><summary style="cursor:pointer;font-size:13px;color:var(--text-2)">Transcript (' + m.text.split(/\s+/).length + ' words)</summary><p style="font-size:13px;color:var(--text-2);max-height:180px;overflow:auto">' + esc(m.text) + '</p></details>' +
+        '<div class="vc-sub">Review cards</div>' +
+        m.cards.map(function (c, k) {
+          return '<div class="vc-item" data-k="' + k + '"><span class="vc-pill">' + (k + 1) + '</span><textarea data-f="front" aria-label="Card front">' + esc(c.front) + '</textarea><textarea data-f="back" aria-label="Card back">' + esc(c.back) + '</textarea><button class="vc-x" data-del="card" title="Remove card" aria-label="Remove card">✕</button></div>';
+        }).join('') +
+        '<button class="vc-btn" data-add="card" type="button">+ Card</button>' +
+        '<div class="vc-sub">Quiz (' + m.quiz.length + ')</div>' +
+        (m.quiz.length ? m.quiz.map(function (q, k) {
+          return '<div style="font-size:13px;margin-bottom:4px">' + (k + 1) + '. ' + esc(q.q) + ' <em style="color:var(--text-3)">— answer: ' + esc(q.options[q.answer]) + '</em> <button class="vc-x" data-delq="' + k + '" title="Remove question" aria-label="Remove question">✕</button></div>';
+        }).join('') : '<div style="font-size:13px;color:var(--text-3)">No quiz questions for this module.</div>') +
+        '</div>';
+    }).join('');
+  }
+  $('modules').addEventListener('input', function (e) {
+    var modEl = e.target.closest('.vc-module'); if (!modEl || !current) return;
+    var m = current.modules[+modEl.dataset.i], f = e.target.dataset.f;
+    if (f === 'title') m.title = e.target.value;
+    var item = e.target.closest('.vc-item');
+    if (item && (f === 'front' || f === 'back')) m.cards[+item.dataset.k][f] = e.target.value;
+  });
+  $('modules').addEventListener('click', function (e) {
+    var modEl = e.target.closest('.vc-module'); if (!modEl || !current) return;
+    var m = current.modules[+modEl.dataset.i];
+    if (e.target.dataset.del === 'card') { m.cards.splice(+e.target.closest('.vc-item').dataset.k, 1); render(); }
+    else if (e.target.dataset.add === 'card') { m.cards.push({ front: '', back: '' }); render(); }
+    else if (e.target.dataset.delq != null) { m.quiz.splice(+e.target.dataset.delq, 1); render(); }
+  });
+
+  /* ---------- save / cards / quiz / export ---------- */
+  function allCourses() { var c = readJSON(COURSES_KEY, []); return Array.isArray(c) ? c : []; }
+  $('btnSave').onclick = function () {
+    var list = allCourses().filter(function (c) { return c.id !== current.id; });
+    current.updatedAt = new Date().toISOString();
+    list.unshift(current);
+    if (writeJSON(COURSES_KEY, list)) status($('modStatus'), 'Saved in this browser.', 'ok');
+    else status($('modStatus'), 'Could not save: browser storage is full or blocked.', 'err');
+    renderSaved();
+  };
+  $('btnCards').onclick = function () {
+    var st = readJSON(SRS_KEY, null) || { cards: {}, history: [], lastReviewDay: null, streak: 0, customCards: [] };
+    if (!Array.isArray(st.customCards)) st.customCards = [];
+    var have = new Set(st.customCards.map(function (c) { return c.id; }));
+    var added = 0, skipped = 0;
+    current.modules.forEach(function (m, i) {
+      m.cards.forEach(function (c) {
+        var front = c.front.trim(), back = c.back.trim();
+        if (!front || !back) return;
+        var id = 'video_' + hash(current.id + '|' + front);
+        if (have.has(id)) { skipped++; return; }
+        have.add(id); added++;
+        st.customCards.push({ id: id, deck: 'video', front: front, back: back, src: 'video-course.html', course: current.title, module: i + 1, t: m.start });
+      });
+    });
+    if (!writeJSON(SRS_KEY, st)) { status($('modStatus'), 'Could not write to the Review Queue: browser storage is full or blocked.', 'err'); return; }
+    status($('modStatus'), added + ' card(s) added to the Review Queue' + (skipped ? ', ' + skipped + ' already there' : '') + '.', 'ok');
+  };
+  $('btnQuiz').onclick = function () {
+    var qs = [];
+    current.modules.forEach(function (m, i) { m.quiz.forEach(function (q) { qs.push({ q: q, mod: i + 1, t: m.start }); }); });
+    var box = $('quiz');
+    $('quizCard').hidden = false;
+    if (!qs.length) { box.innerHTML = '<div class="vc-empty">This course has no quiz questions.</div>'; return; }
+    var score = 0, answered = 0;
+    box.innerHTML = qs.map(function (x, n) {
+      return '<div class="vc-quiz-q" data-n="' + n + '"><strong>' + (n + 1) + '.</strong> ' + esc(x.q.q) + ' <span class="vc-pill">Module ' + x.mod + '</span> ' + tsLink(x.t) +
+        '<div class="opts">' + x.q.options.map(function (o, k) { return '<button class="vc-btn" type="button" data-k="' + k + '">' + esc(o) + '</button>'; }).join('') + '</div></div>';
+    }).join('') + '<div class="vc-status" id="quizScore"></div>';
+    box.onclick = function (e) {
+      var b = e.target.closest('button[data-k]'); if (!b) return;
+      var qEl = b.closest('.vc-quiz-q'); if (qEl.dataset.done) return;
+      qEl.dataset.done = '1';
+      var x = qs[+qEl.dataset.n], k = +b.dataset.k;
+      answered++;
+      if (k === x.q.answer) { score++; b.classList.add('right'); }
+      else { b.classList.add('wrong'); qEl.querySelectorAll('button')[x.q.answer].classList.add('right'); }
+      status($('quizScore'), score + ' of ' + answered + ' correct' + (answered === qs.length ? ' — finished.' : ''), answered === qs.length ? 'ok' : '');
+    };
+    $('quizCard').scrollIntoView({ behavior: 'smooth' });
+  };
+  function download(name, text) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  $('btnExport').onclick = function () {
+    download((current.title || 'course').replace(/[^\w-]+/g, '-').slice(0, 60) + '.json', JSON.stringify(current, null, 2));
+  };
+  $('importFile').onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var c = JSON.parse(r.result);
+        if (!c || !Array.isArray(c.modules) || !c.id) throw new Error();
+        c.modules.forEach(function (m) { m.cards = Array.isArray(m.cards) ? m.cards : []; m.quiz = Array.isArray(m.quiz) ? m.quiz : []; m.text = String(m.text || ''); m.title = String(m.title || ''); });
+        current = c; render();
+        status($('modStatus'), 'Imported "' + c.title + '". Save it to keep it.', 'ok');
+      } catch (e) { status($('modStatus'), 'That file is not a Video to Course export.', 'err'); }
+    };
+    r.readAsText(f);
+    this.value = '';
+  };
+  function renderSaved() {
+    var list = allCourses();
+    var box = $('saved');
+    if (!list.length) { box.innerHTML = '<div class="vc-empty">No saved courses yet.</div>'; return; }
+    box.innerHTML = list.map(function (c, i) {
+      var cards = c.modules.reduce(function (n, m) { return n + m.cards.length; }, 0);
+      return '<div class="vc-saved"><span><strong>' + esc(c.title) + '</strong> <span class="vc-pill">' + c.modules.length + ' modules · ' + cards + ' cards · ' + (c.method === 'ai' ? 'AI draft' : 'no-AI draft') + '</span></span>' +
+        '<span><button class="vc-btn" data-open="' + i + '" type="button">Open</button> <button class="vc-btn" data-rm="' + i + '" type="button">Delete</button></span></div>';
+    }).join('');
+  }
+  $('saved').onclick = function (e) {
+    var list = allCourses();
+    if (e.target.dataset.open != null) { current = list[+e.target.dataset.open]; render(); $('modH').scrollIntoView({ behavior: 'smooth' }); }
+    if (e.target.dataset.rm != null && confirm('Delete this course from this browser? Cards already in the Review Queue stay there.')) {
+      list.splice(+e.target.dataset.rm, 1); writeJSON(COURSES_KEY, list); renderSaved();
+    }
+  };
+  renderSaved();
+})();
+</script>
+</body>
+</html>

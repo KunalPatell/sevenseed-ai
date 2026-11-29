@@ -194,15 +194,15 @@
       <button onclick="closeTokenModal()" style="background:none; border:none; color:#94a3b8; font-size:18px; cursor:pointer;"><i class="fas fa-xmark"></i></button>
     </div>
     <p style="font-size:13px; color:var(--text-2, #94a3b8); margin-bottom:18px; line-height:1.5;">
-      Sevenseed Studio is <strong>100% Free</strong>. We provide a pre-seeded working Gemini token, or you can plug in your own private API key:
+      Sevenseed Studio is <strong>100% Free</strong>. AI features use your own Gemini API key (free from Google AI Studio). It is stored only in this browser:
     </p>
     <div style="margin-bottom:16px;">
       <label style="display:block; font-size:12px; font-weight:700; color:#e2e8f0; margin-bottom:6px;">Google Gemini API Key</label>
       <input type="password" id="customGeminiKey" class="add-input" style="width:100%; box-sizing:border-box;" placeholder="AIzaSy...">
-      <span style="font-size:11px; color:#64748b; margin-top:4px; display:block;">Active Key: Pre-seeded studio Gemini token verified & operational.</span>
+      <span style="font-size:11px; color:#64748b; margin-top:4px; display:block;">No shared key is provided. Without a key, the non-AI tools on this page still work.</span>
     </div>
     <div style="display:flex; gap:10px; justify-content:flex-end;">
-      <button class="btn btn-ghost sm" onclick="resetStudioKey()">Reset to Default</button>
+      <button class="btn btn-ghost sm" onclick="resetStudioKey()">Remove my key</button>
       <button class="btn btn-primary sm" onclick="saveCustomKey()">Save Token</button>
     </div>
   </div>
@@ -294,7 +294,17 @@ async function callGeminiReliable(prompt, apiKey) {
 
 async function scanInteractionsWithAI() {
   if (pills.length < 1) {
-    alert("Please add at least one medication or food item.");
+    const out = document.getElementById('aiResults') || document.getElementById('interactionOutput') || document.getElementById('pillList');
+    if (out) {
+      let note = document.getElementById('pillInputWarn');
+      if (!note) {
+        note = document.createElement('div');
+        note.id = 'pillInputWarn';
+        note.style.cssText = 'margin-top:10px;padding:10px 14px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.4);color:#fde68a;font-size:13px;';
+        out.parentElement.insertBefore(note, out);
+      }
+      note.textContent = 'Please add at least one medication or food item before scanning.';
+    }
     return;
   }
 

@@ -16,9 +16,8 @@ _available = True
 
 
 def _conn() -> sqlite3.Connection:
-    conn = sqlite3.connect(config.DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
+    from .storage import connect  # Postgres when DATABASE_URL is set, else SQLite
+    return connect(config.DB_PATH)
 
 
 def init() -> None:

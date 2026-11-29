@@ -4,9 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Salary Intelligence — India Tech Compensation Benchmark | Comonk AI</title>
-  <meta name="description"
-    content="Query salary ranges by role, city, and experience level. P10/P50/P90 percentiles, company pay bands, skills premiums, and AI negotiation scripts — 100% free.">
+  <title>Offer Comparison — Comonk AI</title>
+  <meta name="description" content="Compare two offers using the amounts in your offer letters.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Salary Intelligence — Comonk AI">
   <meta property="og:description"
@@ -529,27 +528,16 @@
       }
     }
   </style>
+  <style>
+    #offerComparison .si-form-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%, 215px),1fr)); }
+    #offerComparison fieldset { min-width: 0; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 10px; }
+    #offerComparison .si-fg { margin: 9px 0; }
+    #offerResults dt { color: var(--text-2); margin: 12px 0 4px; }
+    #offerResults dd { margin: 0; overflow-wrap: anywhere; }
+  </style>
 </head>
 
 <body>
-
-  <!-- Preloader -->
-  <div class="preloader" id="preloader">
-    <div class="pl-glow pl-glow-1"></div>
-    <div class="pl-glow pl-glow-2"></div>
-    <div class="pl-content">
-      <div class="pl-logo">
-        <div class="pl-icon-wrap"><i class="fas fa-brain pl-icon"></i><span class="pl-ring"></span></div>
-        <div class="pl-name">Comonk AI</div>
-      </div>
-      <div class="pl-progress">
-        <div class="pl-bar-track">
-          <div class="pl-bar" id="plBar"></div>
-        </div>
-        <div class="pl-text">LOADING SALARY DATA… <span id="plPct">0</span>%</div>
-      </div>
-    </div>
-  </div>
 
   <div class="grain" aria-hidden="true"></div>
   <div class="scroll-progress" id="scrollProgress"></div>
@@ -581,166 +569,41 @@
     </div>
   </nav>
 
-  <!-- Sub-hero -->
   <header class="sub-hero">
-    <div class="sub-hero-pill"><i class="fas fa-chart-line"></i> <span>100% Free · India Tech Compensation
-        Intelligence</span></div>
-    <h1 class="sub-hero-title">Salary <span class="grad">Intelligence</span> &amp; Offer Benchmarking</h1>
-    <p class="sub-hero-sub">Query P10 / P50 / P90 salary ranges for any role, city, and experience band. Get company pay
-      breakdowns, skills premiums, a YoE growth curve, and a personalised negotiation script — all in seconds.</p>
+    <h1 class="sub-hero-title">Compare your offers</h1>
+    <p class="sub-hero-sub">Enter annual amounts from your offer letters. Compare fixed pay and first-year cash separately from variable pay and equity.</p>
   </header>
 
   <main class="si-wrap">
-
-    <!-- ── Input card ─────────────────────────────────────────── -->
-    <div class="si-form-card reveal">
+    <form id="offerComparison" class="si-form-card">
       <div class="si-form-grid">
-        <div class="si-fg">
-          <label for="si-role"><i class="fas fa-user-tie"></i> Role</label>
-          <select id="si-role" class="si-select" aria-label="Select role">
-            <option value="software-engineer">Software Engineer</option>
-            <option value="data-scientist">Data Scientist</option>
-            <option value="product-manager">Product Manager</option>
-            <option value="devops-engineer">DevOps Engineer</option>
-            <option value="ui-ux-designer">UI/UX Designer</option>
-          </select>
-        </div>
-        <div class="si-fg">
-          <label for="si-city"><i class="fas fa-location-dot"></i> City</label>
-          <select id="si-city" class="si-select" aria-label="Select city">
-            <option value="bangalore">Bangalore</option>
-            <option value="mumbai">Mumbai</option>
-            <option value="hyderabad">Hyderabad</option>
-            <option value="pune">Pune</option>
-          </select>
-        </div>
-        <div class="si-fg">
-          <label for="si-yoe"><i class="fas fa-clock-rotate-left"></i> Experience</label>
-          <select id="si-yoe" class="si-select" aria-label="Select years of experience">
-            <option value="0-2">0 – 2 Years (Fresher / Junior)</option>
-            <option value="3-5">3 – 5 Years (Mid-Level)</option>
-            <option value="6-10">6 – 10 Years (Senior)</option>
-          </select>
-        </div>
-        <div class="si-fg" style="justify-content:flex-end">
-          <button id="si-submit" class="si-btn" type="button" onclick="runInsights()">
-            <i class="fas fa-magnifying-glass-chart"></i> Get Insights
-          </button>
-          <div class="si-err" id="si-err" role="alert">Please select all fields before getting insights.</div>
-        </div>
+        <fieldset>
+          <legend>Offer A</legend>
+          <div class="si-fg"><label for="fixedA">Annual fixed pay (₹)</label><input id="fixedA" type="number" required min="0" max="10000000000" step="0.01" class="si-select"></div>
+          <div class="si-fg"><label for="bonusA">One-time joining bonus (₹)</label><input id="bonusA" type="number" min="0" max="10000000000" step="0.01" class="si-select"></div>
+          <div class="si-fg"><label for="variableA">Annual target variable pay (₹)</label><input id="variableA" type="number" min="0" max="10000000000" step="0.01" class="si-select"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Offer B</legend>
+          <div class="si-fg"><label for="fixedB">Annual fixed pay (₹)</label><input id="fixedB" type="number" required min="0" max="10000000000" step="0.01" class="si-select"></div>
+          <div class="si-fg"><label for="bonusB">One-time joining bonus (₹)</label><input id="bonusB" type="number" min="0" max="10000000000" step="0.01" class="si-select"></div>
+          <div class="si-fg"><label for="variableB">Annual target variable pay (₹)</label><input id="variableB" type="number" min="0" max="10000000000" step="0.01" class="si-select"></div>
+        </fieldset>
       </div>
-    </div>
-
-    <!-- ── Results section (hidden until query) ──────────────── -->
-    <div id="si-results" aria-live="polite">
-
-      <!-- Print bar -->
-      <div class="si-print-bar">
-        <button class="si-print-btn" type="button" onclick="window.print()">
-          <i class="fas fa-file-arrow-down"></i> Print / Export Results
-        </button>
-      </div>
-
-      <!-- Percentile cards -->
-      <div class="si-section-head">
-        <i class="fas fa-chart-bar" aria-hidden="true"></i>
-        <h2>Salary Range</h2>
-        <span id="si-range-label">— Select a combination above</span>
-      </div>
-      <div class="si-pct-grid" id="si-pct-grid">
-        <div class="si-pct-card p10">
-          <div class="si-pct-label">P10 · Entry Band</div>
-          <div class="si-pct-value" id="si-p10">—</div>
-          <div class="si-pct-sub">10th percentile</div>
-        </div>
-        <div class="si-pct-card p50">
-          <div class="si-pct-label">P50 · Median</div>
-          <div class="si-pct-value" id="si-p50">—</div>
-          <div class="si-pct-sub">Market midpoint</div>
-        </div>
-        <div class="si-pct-card p90">
-          <div class="si-pct-label">P90 · Top Band</div>
-          <div class="si-pct-value" id="si-p90">—</div>
-          <div class="si-pct-sub">90th percentile</div>
-        </div>
-      </div>
-
-      <!-- Company pay band SVG chart -->
-      <div class="si-card">
-        <div class="si-section-head" style="margin-bottom:16px">
-          <i class="fas fa-building" aria-hidden="true"></i>
-          <h2>Company Pay Bands</h2>
-          <span id="si-company-label"></span>
-        </div>
-        <div class="si-svg-wrap">
-          <svg id="si-company-svg" viewBox="0 0 740 260" width="740" height="260" aria-label="Company pay band chart">
-            <!-- injected by JS -->
-          </svg>
-        </div>
-      </div>
-
-      <!-- YoE curve SVG chart -->
-      <div class="si-card">
-        <div class="si-section-head" style="margin-bottom:12px">
-          <i class="fas fa-arrow-trend-up" aria-hidden="true"></i>
-          <h2>Salary Growth Curve (0 – 10 YoE)</h2>
-        </div>
-        <div class="si-legend" id="si-yoe-legend">
-          <span><span class="si-legend-dot" style="background:#38bdf8;display:inline-block"></span>P10 Band</span>
-          <span><span class="si-legend-dot" style="background:#6366f1;display:inline-block"></span>P50 Median</span>
-          <span><span class="si-legend-dot" style="background:#a855f7;display:inline-block"></span>P90 Band</span>
-        </div>
-        <div class="si-svg-wrap">
-          <svg id="si-yoe-svg" viewBox="0 0 740 260" width="740" height="260"
-            aria-label="Years of experience vs salary curve chart">
-            <!-- injected by JS -->
-          </svg>
-        </div>
-      </div>
-
-      <!-- Skills premium table -->
-      <div class="si-card">
-        <div class="si-section-head" style="margin-bottom:16px">
-          <i class="fas fa-code" aria-hidden="true"></i>
-          <h2>Skills-to-Salary Impact</h2>
-        </div>
-        <table class="si-table" id="si-skills-table">
-          <thead>
-            <tr>
-              <th scope="col">Skill</th>
-              <th scope="col">Annual Premium</th>
-              <th scope="col">Impact</th>
-            </tr>
-          </thead>
-          <tbody id="si-skills-tbody"><!-- injected by JS --></tbody>
-        </table>
-      </div>
-
-      <!-- Negotiation script -->
-      <div class="si-card">
-        <div class="si-section-head" style="margin-bottom:16px">
-          <i class="fas fa-handshake" aria-hidden="true"></i>
-          <h2>Negotiation Script</h2>
-        </div>
-        <div class="si-script-box" id="si-script-box" role="region" aria-label="Negotiation script">
-          <!-- injected by JS --></div>
-      </div>
-
-      <!-- Footer CTA -->
-      <div class="si-footer-strip">
-        <h3>Ready to land your offer?</h3>
-        <p>Practice your negotiation with Comonk's AI mock interview module — get scored, then go in confident.</p>
-        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-          <a class="btn btn-primary" href="interview-arena.html"><i class="fas fa-terminal"></i> Mock Interview</a>
-          <a class="btn btn-ghost" href="resume-analyzer.html"><i class="fas fa-file-lines"></i> ATS Optimizer</a>
-        </div>
-      </div>
-
-    </div><!-- /#si-results -->
-
+      <button type="submit" class="btn btn-primary">Compare offers</button>
+    </form>
+    <section id="offerResults" class="si-form-card" aria-live="polite" hidden>
+      <h2>Annual compensation comparison</h2>
+      <dl>
+        <dt>Fixed annual pay</dt><dd id="fixedComparison"></dd>
+        <dt>First-year fixed pay plus joining bonus</dt><dd id="firstYearComparison"></dd>
+        <dt>Annual fixed pay plus target variable pay</dt><dd id="targetComparison"></dd>
+      </dl>
+      <p>Amounts are before tax. Check bonus terms, vesting and benefits in each offer letter.</p>
+    </section>
+    <p><a href="ctc-calculator.html">Estimate in-hand pay in the CTC calculator</a></p>
   </main>
 
-  <!-- Footer -->
   <footer class="foot">
     <div class="foot-grid">
       <div class="foot-brand">
@@ -799,492 +662,26 @@
        DATA + ENGINE
   ════════════════════════════════════════════════════════════════ -->
   <script>
-    'use strict';
-
-    // ── SALARY_DB ─────────────────────────────────────────────────────────────────
-    // Structure: SALARY_DB[role][city][yoe_band] → { p10, p50, p90 }  (annual CTC ₹)
-    const SALARY_DB = {
-      'software-engineer': {
-        'bangalore': { '0-2': { p10: 420000, p50: 650000, p90: 950000 }, '3-5': { p10: 700000, p50: 1050000, p90: 1600000 }, '6-10': { p10: 1100000, p50: 1700000, p90: 2800000 } },
-        'mumbai': { '0-2': { p10: 380000, p50: 600000, p90: 880000 }, '3-5': { p10: 650000, p50: 980000, p90: 1500000 }, '6-10': { p10: 1000000, p50: 1600000, p90: 2600000 } },
-        'hyderabad': { '0-2': { p10: 400000, p50: 620000, p90: 920000 }, '3-5': { p10: 680000, p50: 1020000, p90: 1550000 }, '6-10': { p10: 1050000, p50: 1650000, p90: 2700000 } },
-        'pune': { '0-2': { p10: 360000, p50: 560000, p90: 840000 }, '3-5': { p10: 600000, p50: 900000, p90: 1380000 }, '6-10': { p10: 950000, p50: 1480000, p90: 2400000 } }
-      },
-      'data-scientist': {
-        'bangalore': { '0-2': { p10: 450000, p50: 700000, p90: 1050000 }, '3-5': { p10: 750000, p50: 1150000, p90: 1800000 }, '6-10': { p10: 1200000, p50: 1900000, p90: 3200000 } },
-        'mumbai': { '0-2': { p10: 420000, p50: 660000, p90: 1000000 }, '3-5': { p10: 700000, p50: 1080000, p90: 1700000 }, '6-10': { p10: 1100000, p50: 1750000, p90: 2900000 } },
-        'hyderabad': { '0-2': { p10: 430000, p50: 680000, p90: 1020000 }, '3-5': { p10: 720000, p50: 1100000, p90: 1750000 }, '6-10': { p10: 1150000, p50: 1820000, p90: 3000000 } },
-        'pune': { '0-2': { p10: 390000, p50: 620000, p90: 940000 }, '3-5': { p10: 660000, p50: 1020000, p90: 1600000 }, '6-10': { p10: 1050000, p50: 1680000, p90: 2750000 } }
-      },
-      'product-manager': {
-        'bangalore': { '0-2': { p10: 500000, p50: 800000, p90: 1200000 }, '3-5': { p10: 900000, p50: 1400000, p90: 2200000 }, '6-10': { p10: 1500000, p50: 2500000, p90: 4000000 } },
-        'mumbai': { '0-2': { p10: 480000, p50: 760000, p90: 1150000 }, '3-5': { p10: 850000, p50: 1320000, p90: 2100000 }, '6-10': { p10: 1400000, p50: 2300000, p90: 3800000 } },
-        'hyderabad': { '0-2': { p10: 460000, p50: 740000, p90: 1120000 }, '3-5': { p10: 820000, p50: 1280000, p90: 2000000 }, '6-10': { p10: 1350000, p50: 2200000, p90: 3600000 } },
-        'pune': { '0-2': { p10: 440000, p50: 700000, p90: 1060000 }, '3-5': { p10: 780000, p50: 1220000, p90: 1900000 }, '6-10': { p10: 1280000, p50: 2080000, p90: 3400000 } }
-      },
-      'devops-engineer': {
-        'bangalore': { '0-2': { p10: 400000, p50: 620000, p90: 920000 }, '3-5': { p10: 680000, p50: 1020000, p90: 1580000 }, '6-10': { p10: 1100000, p50: 1750000, p90: 2900000 } },
-        'mumbai': { '0-2': { p10: 370000, p50: 580000, p90: 870000 }, '3-5': { p10: 640000, p50: 960000, p90: 1480000 }, '6-10': { p10: 1020000, p50: 1620000, p90: 2700000 } },
-        'hyderabad': { '0-2': { p10: 380000, p50: 600000, p90: 900000 }, '3-5': { p10: 660000, p50: 990000, p90: 1530000 }, '6-10': { p10: 1060000, p50: 1680000, p90: 2800000 } },
-        'pune': { '0-2': { p10: 350000, p50: 540000, p90: 820000 }, '3-5': { p10: 600000, p50: 900000, p90: 1400000 }, '6-10': { p10: 960000, p50: 1540000, p90: 2550000 } }
-      },
-      'ui-ux-designer': {
-        'bangalore': { '0-2': { p10: 350000, p50: 550000, p90: 820000 }, '3-5': { p10: 580000, p50: 880000, p90: 1360000 }, '6-10': { p10: 920000, p50: 1480000, p90: 2400000 } },
-        'mumbai': { '0-2': { p10: 330000, p50: 520000, p90: 780000 }, '3-5': { p10: 550000, p50: 840000, p90: 1300000 }, '6-10': { p10: 880000, p50: 1420000, p90: 2300000 } },
-        'hyderabad': { '0-2': { p10: 320000, p50: 510000, p90: 760000 }, '3-5': { p10: 540000, p50: 820000, p90: 1260000 }, '6-10': { p10: 860000, p50: 1380000, p90: 2250000 } },
-        'pune': { '0-2': { p10: 300000, p50: 480000, p90: 720000 }, '3-5': { p10: 510000, p50: 780000, p90: 1200000 }, '6-10': { p10: 820000, p50: 1320000, p90: 2150000 } }
-      }
-    };
-
-    // ── SKILLS_PREMIUM ────────────────────────────────────────────────────────────
-    // Maps skill name → annual ₹ premium
-    const SKILLS_PREMIUM = {
-      'AWS Solutions Architect': 130000,
-      'System Design': 120000,
-      'Python / ML': 110000,
-      'Kubernetes': 95000,
-      'React / Next.js': 75000,
-      'Data Analysis': 65000,
-      'TypeScript': 55000,
-      'SQL / PostgreSQL': 45000
-    };
-
-    // ── Company pay band configuration ────────────────────────────────────────────
-    // multiplier applied to P50 of selected role+city to get each company's median
-    const COMPANY_CONFIG = [
-      { name: 'TCS', type: 'Service', multiplier: 0.75 },
-      { name: 'Wipro', type: 'Service', multiplier: 0.80 },
-      { name: 'Infosys', type: 'Service', multiplier: 0.85 },
-      { name: 'Flipkart', type: 'Product', multiplier: 1.05 },
-      { name: 'Amazon', type: 'Product', multiplier: 1.18 },
-      { name: 'Goldman Sachs', type: 'BFSI', multiplier: 1.28 },
-      { name: 'JP Morgan', type: 'BFSI', multiplier: 1.35 }
-    ];
-
-    // ── Type tag colours for chart labels ────────────────────────────────────────
-    const TYPE_COLOURS = {
-      'Service': '#64748b',
-      'Product': '#0ea5e9',
-      'BFSI': '#a855f7'
-    };
-
-    // ── Role display labels ───────────────────────────────────────────────────────
-    const ROLE_LABELS = {
-      'software-engineer': 'Software Engineer',
-      'data-scientist': 'Data Scientist',
-      'product-manager': 'Product Manager',
-      'devops-engineer': 'DevOps Engineer',
-      'ui-ux-designer': 'UI/UX Designer'
-    };
-
-    const CITY_LABELS = {
-      'bangalore': 'Bangalore',
-      'mumbai': 'Mumbai',
-      'hyderabad': 'Hyderabad',
-      'pune': 'Pune'
-    };
-
-    const YOE_LABELS = {
-      '0-2': '0–2 yrs',
-      '3-5': '3–5 yrs',
-      '6-10': '6–10 yrs'
-    };
-
-    // ── Formatting helpers ────────────────────────────────────────────────────────
-    function formatINR(val) {
-      if (val >= 100000) {
-        const lakh = val / 100000;
-        return '₹' + (Number.isInteger(lakh) ? lakh : lakh.toFixed(1)) + 'L';
-      }
-      return '₹' + val.toLocaleString('en-IN');
-    }
-
-    function formatINRFull(val) {
-      return '₹' + val.toLocaleString('en-IN');
-    }
-
-    // ── Linear interpolation ──────────────────────────────────────────────────────
-    function lerp(a, b, t) { return Math.round(a + (b - a) * t); }
-
-    // ── Build YoE curve points (0 → 10) for a given percentile key ───────────────
-    // Uses band endpoints with linear interpolation inside each band
-    function buildYoeCurveForPct(cityData, pct) {
-      const pts = [];
-      for (let yr = 0; yr <= 10; yr++) {
-        let val;
-        if (yr <= 2) {
-          val = lerp(cityData['0-2'][pct], cityData['0-2'][pct], yr / 2);
-          // Start from slightly below at yr=0: interpolate p10→band[pct]
-          if (yr === 0) val = cityData['0-2'][pct];
-          else val = lerp(cityData['0-2'][pct], cityData['3-5'][pct], (yr - 0) / 5);
-        } else if (yr <= 5) {
-          val = lerp(cityData['0-2'][pct], cityData['3-5'][pct], (yr - 0) / 5);
-        } else {
-          val = lerp(cityData['3-5'][pct], cityData['6-10'][pct], (yr - 5) / 5);
-        }
-        pts.push({ yr, val });
-      }
-      return pts;
-    }
-
-    // ── Build company bands from P50 base ────────────────────────────────────────
-    function buildCompanyBands(p50) {
-      return COMPANY_CONFIG.map(function (cfg) {
-        const mid = Math.round(p50 * cfg.multiplier);
-        const lo = Math.round(mid * 0.82);
-        const hi = Math.round(mid * 1.22);
-        return { name: cfg.name, type: cfg.type, lo, mid, hi };
-      });
-    }
-
-    // ── Negotiation script builder ────────────────────────────────────────────────
-    function buildNegotiationScript(roleLabel, p50, p90, city) {
-      const cityLabel = CITY_LABELS[city] || city;
-      const ask = Math.round(p50 * 1.10);
-      const walk = Math.round(p50 * 1.08);
-      const sign = Math.round(p50 * 1.10);
-      return [
-        'Opening statement:',
-        '"Thank you for the offer. Based on my research into the ' + cityLabel + ' market for',
-        '' + roleLabel + ' roles, the median total compensation sits around',
-        '' + formatINRFull(p50) + ' annually.',
-        'Given my background and what I bring to this position, I was targeting something',
-        'closer to ' + formatINRFull(ask) + ' – ' + formatINRFull(p90) + '.',
-        'Is there flexibility to move the base or equity in that direction?"',
-        '',
-        'If they push back on base salary:',
-        '"I understand base budget constraints. Could we explore a signing bonus,',
-        'an accelerated 6-month review cycle, or additional stock / equity vesting',
-        'to bridge that gap? I want to make this work for both sides."',
-        '',
-        'If they ask for your current CTC:',
-        '"Rather than anchor to my current number, I\u2019d prefer to focus on the market',
-        'rate for this specific role in ' + cityLabel + ' \u2014 which benchmarks at ' + formatINRFull(p50) + ' median.',
-        'My expectation is ' + formatINRFull(walk) + '."',
-        '',
-        'Closing the offer:',
-        '"I\u2019m very excited about this opportunity. If you can get to ' + formatINRFull(sign) + ',',
-        'I\u2019m ready to sign by end of the week."'
-      ].join('\n');
-    }
-
-    // ── SVG helpers ───────────────────────────────────────────────────────────────
-    const NS = 'http://www.w3.org/2000/svg';
-    function svgEl(tag, attrs) {
-      const el = document.createElementNS(NS, tag);
-      Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
-      return el;
-    }
-    function svgText(content, attrs) {
-      const el = svgEl('text', attrs);
-      el.textContent = content;
-      return el;
-    }
-
-    // ── Draw company pay band chart ───────────────────────────────────────────────
-    function drawCompanyChart(companies) {
-      const svg = document.getElementById('si-company-svg');
-      while (svg.firstChild) svg.removeChild(svg.firstChild);
-
-      const W = 740, H = 260;
-      const pL = 120, pR = 90, pT = 18, pB = 44;
-      const chartW = W - pL - pR;
-      const chartH = H - pT - pB;
-      const rowH = chartH / companies.length;
-
-      // Value range
-      const allVals = [];
-      companies.forEach(function (c) { allVals.push(c.lo, c.hi); });
-      const minV = Math.min.apply(null, allVals) * 0.88;
-      const maxV = Math.max.apply(null, allVals) * 1.06;
-      const range = maxV - minV;
-      function xS(v) { return pL + (v - minV) / range * chartW; }
-
-      // Defs
-      const defs = svgEl('defs', {});
-      const grad = svgEl('linearGradient', { id: 'cBarGrad', x1: '0%', y1: '0%', x2: '100%', y2: '0%' });
-      [['0%', '#6366f1'], ['100%', '#38bdf8']].forEach(function (s) {
-        grad.appendChild(svgEl('stop', { offset: s[0], 'stop-color': s[1] }));
-      });
-      defs.appendChild(grad);
-      svg.appendChild(defs);
-
-      // Grid lines + x-axis labels
-      const ticks = 5;
-      for (let t = 0; t <= ticks; t++) {
-        const gv = minV + (range / ticks) * t;
-        const gx = xS(gv);
-        svg.appendChild(svgEl('line', {
-          x1: gx, y1: pT, x2: gx, y2: pT + chartH,
-          stroke: 'rgba(255,255,255,0.07)', 'stroke-width': '1'
-        }));
-        svg.appendChild(svgText(formatINR(gv), {
-          x: gx, y: pT + chartH + 16,
-          'text-anchor': 'middle', fill: '#9aa0b8',
-          'font-size': '10.5', 'font-family': 'Inter,sans-serif'
-        }));
-      }
-
-      // Bars
-      companies.forEach(function (c, i) {
-        const y = pT + i * rowH + rowH * 0.18;
-        const bH = rowH * 0.64;
-        const xLo = xS(c.lo);
-        const xMid = xS(c.mid);
-        const xHi = xS(c.hi);
-
-        // Range background (lo → hi)
-        svg.appendChild(svgEl('rect', {
-          x: xLo, y, width: xHi - xLo, height: bH, rx: 4,
-          fill: 'rgba(99,102,241,0.18)'
-        }));
-        // Filled median bar (lo → mid)
-        svg.appendChild(svgEl('rect', {
-          x: xLo, y, width: xMid - xLo, height: bH, rx: 4,
-          fill: 'url(#cBarGrad)'
-        }));
-        // Median tick line
-        svg.appendChild(svgEl('line', {
-          x1: xMid, y1: y - 2, x2: xMid, y2: y + bH + 2,
-          stroke: '#fff', 'stroke-width': '2', 'stroke-opacity': '0.85'
-        }));
-
-        // Company name label (left)
-        svg.appendChild(svgText(c.name, {
-          x: pL - 8, y: y + bH / 2 + 4.5,
-          'text-anchor': 'end', fill: '#e2e8f0',
-          'font-size': '12', 'font-family': 'Inter,sans-serif', 'font-weight': '600'
-        }));
-
-        // Type badge (below name)
-        svg.appendChild(svgText(c.type, {
-          x: pL - 8, y: y + bH / 2 + 17,
-          'text-anchor': 'end', fill: TYPE_COLOURS[c.type] || '#9aa0b8',
-          'font-size': '9.5', 'font-family': 'Inter,sans-serif', 'font-weight': '600',
-          'letter-spacing': '0.5'
-        }));
-
-        // Median value (right of bar)
-        svg.appendChild(svgText(formatINR(c.mid), {
-          x: xHi + 7, y: y + bH / 2 + 4.5,
-          'text-anchor': 'start', fill: '#7dd3fc',
-          'font-size': '11', 'font-family': "'JetBrains Mono',monospace", 'font-weight': '700'
-        }));
-      });
-    }
-
-    // ── Draw YoE curve (3 bands: P10, P50, P90) ───────────────────────────────────
-    function drawYoeCurve(role, city) {
-      const svg = document.getElementById('si-yoe-svg');
-      while (svg.firstChild) svg.removeChild(svg.firstChild);
-
-      const cityData = SALARY_DB[role][city];
-      const curveP10 = buildYoeCurveForPct(cityData, 'p10');
-      const curveP50 = buildYoeCurveForPct(cityData, 'p50');
-      const curveP90 = buildYoeCurveForPct(cityData, 'p90');
-
-      const W = 740, H = 260;
-      const pL = 72, pR = 32, pT = 20, pB = 44;
-      const chartW = W - pL - pR;
-      const chartH = H - pT - pB;
-
-      // Value scale across all three curves
-      const allVals = [...curveP10, ...curveP50, ...curveP90].map(function (d) { return d.val; });
-      const minV = Math.min.apply(null, allVals) * 0.88;
-      const maxV = Math.max.apply(null, allVals) * 1.06;
-      const xStep = chartW / 10;
-
-      function xS(yr) { return pL + yr * xStep; }
-      function yS(val) { return pT + chartH - (val - minV) / (maxV - minV) * chartH; }
-      function ptsStr(curve) { return curve.map(function (d) { return xS(d.yr) + ',' + yS(d.val); }).join(' '); }
-
-      // Defs
-      const defs = svgEl('defs', {});
-      const lineGrad = svgEl('linearGradient', { id: 'yLineGrad', x1: '0%', y1: '0%', x2: '100%', y2: '0%' });
-      [['0%', '#6366f1'], ['100%', '#38bdf8']].forEach(function (s) {
-        lineGrad.appendChild(svgEl('stop', { offset: s[0], 'stop-color': s[1] }));
-      });
-      // Area fill gradient (under P50)
-      const areaGrad = svgEl('linearGradient', { id: 'yAreaGrad', x1: '0%', y1: '0%', x2: '0%', y2: '100%' });
-      areaGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#6366f1', 'stop-opacity': '0.3' }));
-      areaGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#6366f1', 'stop-opacity': '0.02' }));
-      defs.appendChild(lineGrad);
-      defs.appendChild(areaGrad);
-      svg.appendChild(defs);
-
-      // Horizontal grid lines
-      for (let h = 0; h <= 4; h++) {
-        const hv = minV + (maxV - minV) * (h / 4);
-        const hy = yS(hv);
-        svg.appendChild(svgEl('line', {
-          x1: pL, y1: hy, x2: pL + chartW, y2: hy,
-          stroke: 'rgba(255,255,255,0.07)', 'stroke-width': '1'
-        }));
-        svg.appendChild(svgText(formatINR(hv), {
-          x: pL - 6, y: hy + 4,
-          'text-anchor': 'end', fill: '#9aa0b8',
-          'font-size': '10', 'font-family': 'Inter,sans-serif'
-        }));
-      }
-
-      // X-axis labels
-      for (let yr = 0; yr <= 10; yr += 2) {
-        svg.appendChild(svgText(yr + 'yr', {
-          x: xS(yr), y: pT + chartH + 18,
-          'text-anchor': 'middle', fill: '#9aa0b8',
-          'font-size': '10.5', 'font-family': 'Inter,sans-serif'
-        }));
-      }
-
-      // Area fill under P50
-      const areaPts = ptsStr(curveP50)
-        + ' ' + xS(10) + ',' + (pT + chartH)
-        + ' ' + pL + ',' + (pT + chartH);
-      svg.appendChild(svgEl('polygon', { points: areaPts, fill: 'url(#yAreaGrad)' }));
-
-      // P10 line (dashed, sky-blue)
-      svg.appendChild(svgEl('polyline', {
-        points: ptsStr(curveP10), fill: 'none',
-        stroke: '#38bdf8', 'stroke-width': '1.8',
-        'stroke-dasharray': '5 3', 'stroke-linejoin': 'round', 'stroke-linecap': 'round'
-      }));
-
-      // P90 line (dashed, purple)
-      svg.appendChild(svgEl('polyline', {
-        points: ptsStr(curveP90), fill: 'none',
-        stroke: '#a855f7', 'stroke-width': '1.8',
-        'stroke-dasharray': '5 3', 'stroke-linejoin': 'round', 'stroke-linecap': 'round'
-      }));
-
-      // P50 line (solid, gradient)
-      svg.appendChild(svgEl('polyline', {
-        points: ptsStr(curveP50), fill: 'none',
-        stroke: 'url(#yLineGrad)', 'stroke-width': '2.8',
-        'stroke-linejoin': 'round', 'stroke-linecap': 'round'
-      }));
-
-      // Dots + labels on P50 at yrs 0, 2, 5, 8, 10
-      [0, 2, 5, 8, 10].forEach(function (yr) {
-        const d = curveP50[yr];
-        const cx = xS(yr);
-        const cy = yS(d.val);
-        svg.appendChild(svgEl('circle', {
-          cx, cy, r: '5', fill: '#6366f1', stroke: '#fff', 'stroke-width': '1.5'
-        }));
-        svg.appendChild(svgText(formatINR(d.val), {
-          x: cx, y: cy - 10,
-          'text-anchor': 'middle', fill: '#7dd3fc',
-          'font-size': '10', 'font-family': "'JetBrains Mono',monospace", 'font-weight': '700'
-        }));
-      });
-    }
-
-    // ── Render skills premium table ───────────────────────────────────────────────
-    function renderSkillsTable() {
-      const entries = Object.entries(SKILLS_PREMIUM);
-      const maxPremium = Math.max.apply(null, entries.map(function (e) { return e[1]; }));
-      const tbody = document.getElementById('si-skills-tbody');
-      tbody.innerHTML = '';
-      entries.forEach(function (entry) {
-        const skill = entry[0];
-        const premium = entry[1];
-        const pct = Math.round((premium / maxPremium) * 100);
-        const tr = document.createElement('tr');
-        tr.innerHTML =
-          '<td style="font-weight:600">' + skill + '</td>' +
-          '<td><span class="si-premium-val">+' + formatINRFull(premium) + ' / yr</span></td>' +
-          '<td>' +
-          '<div class="si-skill-bar-wrap">' +
-          '<div class="si-skill-bar" style="width:' + pct + '%"></div>' +
-          '</div>' +
-          '<span style="font-size:11px;color:var(--text-3,#64748b);margin-left:8px">' + pct + '%</span>' +
-          '</td>';
-        tbody.appendChild(tr);
-      });
-    }
-
-    // ── Render negotiation script ─────────────────────────────────────────────────
-    function renderScript(scriptText) {
-      const box = document.getElementById('si-script-box');
-      // Escape HTML then highlight ₹ values
-      const escaped = scriptText
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-      box.innerHTML = escaped.replace(/(₹[\d,]+)/g, '<span class="si-script-highlight">$1</span>');
-    }
-
-    // ── Main entry: runInsights() ─────────────────────────────────────────────────
-    function runInsights() {
-      const role = document.getElementById('si-role').value;
-      const city = document.getElementById('si-city').value;
-      const yoe = document.getElementById('si-yoe').value;
-      const errEl = document.getElementById('si-err');
-
-      // Belt-and-suspenders validation
-      if (!role || !city || !yoe || !SALARY_DB[role] || !SALARY_DB[role][city] || !SALARY_DB[role][city][yoe]) {
-        errEl.classList.add('show');
-        return;
-      }
-      errEl.classList.remove('show');
-
-      const btn = document.getElementById('si-submit');
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analysing…';
-
-      // Short delay for a less jarring UI transition
-      setTimeout(function () {
-        try {
-          const band = SALARY_DB[role][city][yoe];
-          const roleLabel = ROLE_LABELS[role];
-          const companies = buildCompanyBands(band.p50);
-          const scriptText = buildNegotiationScript(roleLabel, band.p50, band.p90, city);
-
-          // Percentile display
-          document.getElementById('si-p10').textContent = formatINR(band.p10);
-          document.getElementById('si-p50').textContent = formatINR(band.p50);
-          document.getElementById('si-p90').textContent = formatINR(band.p90);
-          document.getElementById('si-range-label').textContent =
-            roleLabel + ' · ' + CITY_LABELS[city] + ' · ' + YOE_LABELS[yoe];
-          document.getElementById('si-company-label').textContent =
-            'P50 base: ' + formatINR(band.p50);
-
-          // Charts
-          drawCompanyChart(companies);
-          drawYoeCurve(role, city);
-
-          // Skills table
-          renderSkillsTable();
-
-          // Negotiation script
-          renderScript(scriptText);
-
-          // Show results panel
-          const resultsEl = document.getElementById('si-results');
-          resultsEl.classList.add('show');
-
-          // Smooth scroll after a short paint delay
-          setTimeout(function () {
-            resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }, 60);
-
-        } catch (e) {
-          console.error('Salary insights error:', e);
-        }
-
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-magnifying-glass-chart"></i> Get Insights';
-      }, 320);
-    }
-
-    // ── Keyboard shortcut: Enter key on any select triggers insights ──────────────
-    ['si-role', 'si-city', 'si-yoe'].forEach(function (id) {
-      document.getElementById(id).addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') runInsights();
-      });
-    });
+  const offerForm = document.getElementById('offerComparison');
+  const results = document.getElementById('offerResults');
+  const currency = new Intl.NumberFormat('en-IN', {style: 'currency', currency: 'INR'});
+  function amount(id) {
+    return Math.round((Number(document.getElementById(id).value) || 0) * 100);
+  }
+  function compare(id, a, b) {
+    document.getElementById(id).textContent = 'Offer A: ' + currency.format(a / 100) + ' · Offer B: ' + currency.format(b / 100);
+  }
+  offerForm.addEventListener('input', () => { results.hidden = true; });
+  offerForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const a = amount('fixedA');
+    const b = amount('fixedB');
+    compare('fixedComparison', a, b);
+    compare('firstYearComparison', a + amount('bonusA'), b + amount('bonusB'));
+    compare('targetComparison', a + amount('variableA'), b + amount('variableB'));
+    results.hidden = false;
+  });
   </script>
-
   <script src="app.js"></script>
 </body>
 

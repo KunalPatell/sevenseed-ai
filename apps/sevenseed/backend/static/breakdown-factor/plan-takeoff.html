@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Plan Takeoff — Breakdown Factor</title>
+  <meta name="description" content="Measure lengths, areas and counts on your own drawing after calibrating its scale, price each quantity with a rate and its source, and export a traceable bill of quantities.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .pt-top { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg-1); border-bottom: 1px solid var(--border); }
+    .pt-top a { color: var(--text); text-decoration: none; font-weight: 700; }
+    .pt-top .links { display: flex; gap: 14px; font-size: 14px; }
+    .pt-top .links a { font-weight: 500; color: var(--text-2); }
+    .pt-wrap { max-width: 1280px; margin: 0 auto; padding: 88px 16px 60px; }
+    .pt-wrap h1 { font-size: clamp(24px, 4vw, 36px); font-weight: 800; margin: 0 0 6px; }
+    .pt-lead { color: var(--text-2); max-width: 820px; margin: 0 0 18px; }
+    .pt-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+    @media (max-width: 1000px) { .pt-grid { grid-template-columns: 1fr; } }
+    .pt-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .pt-card h2 { font-size: 15px; margin: 0 0 10px; }
+    .pt-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
+    .pt-btn { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-2); color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+    .pt-btn.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .pt-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .pt-btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .pt-stage { position: relative; height: min(70vh, 720px); background: repeating-conic-gradient(var(--bg-2) 0 25%, var(--bg-1) 0 50%) 0 0 / 24px 24px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; touch-action: none; }
+    .pt-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+    .pt-drop { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--text-2); text-align: center; padding: 20px; }
+    .pt-drop[hidden], [hidden] { display: none !important; }
+    .pt-hint { font-size: 13px; color: var(--text-2); min-height: 20px; margin-top: 8px; }
+    .pt-hint.err { color: #f87171; }
+    .pt-scale { font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); }
+    .pt-scale.none { color: #fbbf24; border-color: rgba(251,191,36,.4); }
+    .pt-scale.ok { color: #34d399; border-color: rgba(52,211,153,.4); }
+    .pt-list { display: grid; gap: 8px; max-height: 60vh; overflow: auto; }
+    .pt-m { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: var(--bg-2); }
+    .pt-m.sel { border-color: var(--primary); }
+    .pt-m-top { display: flex; gap: 6px; align-items: center; }
+    .pt-m-top input { flex: 1; min-width: 0; }
+    .pt-m input, .pt-m select, .pt-card input, .pt-card select { background: var(--bg-1); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 13px; box-sizing: border-box; }
+    .pt-m .row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    .pt-m .row input { width: 100%; }
+    .pt-qty { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--primary-l, #93c5fd); white-space: nowrap; }
+    .pt-x { background: none; border: none; color: var(--text-3); cursor: pointer; padding: 4px 6px; }
+    .pt-tot { display: flex; justify-content: space-between; font-weight: 700; padding: 10px 2px 0; border-top: 1px solid var(--border); margin-top: 10px; }
+    .pt-small { font-size: 12px; color: var(--text-3); }
+    .pt-modal { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .pt-modal.show { display: flex; }
+    .pt-modal .box { background: var(--bg-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px; width: 100%; max-width: 360px; }
+    .pt-modal label { display: block; font-size: 12px; font-weight: 700; color: var(--text-3); margin: 10px 0 4px; }
+    .pt-modal input, .pt-modal select { width: 100%; }
+  </style>
+</head>
+<body>
+<header class="pt-top">
+  <a href="index.html"><i class="fas fa-helmet-safety"></i> Breakdown Factor</a>
+  <nav class="links">
+    <a href="boq-estimator.html">BOQ Estimator</a>
+    <a href="defect-scanner.html">Defects</a>
+  </nav>
+</header>
+
+<main class="pt-wrap">
+  <h1>Plan Takeoff</h1>
+  <p class="pt-lead">Open a drawing, set its scale from a dimension you know, then measure lengths, areas and counts. Give each quantity a rate and say where the rate came from (for example the schedule edition and item code), and export the priced list. The drawing never leaves this browser.</p>
+
+  <div class="pt-grid">
+    <section class="pt-card" aria-label="Drawing">
+      <div class="pt-tools">
+        <label class="pt-btn primary" style="margin:0"><i class="fas fa-file-arrow-up"></i> Open drawing <input type="file" id="file" accept="image/png,image/jpeg,image/webp,application/pdf" hidden></label>
+        <span id="pageCtl" hidden>
+          <button class="pt-btn" id="prevPg" type="button" aria-label="Previous page">‹</button>
+          <span class="pt-small" id="pgLbl"></span>
+          <button class="pt-btn" id="nextPg" type="button" aria-label="Next page">›</button>
+        </span>
+        <span class="pt-scale none" id="scaleLbl">Not calibrated</span>
+      </div>
+      <div class="pt-tools" role="toolbar" aria-label="Measurement tools">
+        <button class="pt-btn" data-tool="calibrate" type="button"><i class="fas fa-ruler-combined"></i> Calibrate</button>
+        <button class="pt-btn" data-tool="line" type="button"><i class="fas fa-ruler"></i> Length</button>
+        <button class="pt-btn" data-tool="area" type="button"><i class="fas fa-draw-polygon"></i> Area</button>
+        <button class="pt-btn" data-tool="count" type="button"><i class="fas fa-location-dot"></i> Count</button>
+        <button class="pt-btn" data-tool="pan" type="button"><i class="fas fa-hand"></i> Pan</button>
+        <button class="pt-btn" id="zoomIn" type="button" aria-label="Zoom in"><i class="fas fa-magnifying-glass-plus"></i></button>
+        <button class="pt-btn" id="zoomOut" type="button" aria-label="Zoom out"><i class="fas fa-magnifying-glass-minus"></i></button>
+        <button class="pt-btn" id="fit" type="button">Fit</button>
+      </div>
+      <div class="pt-stage" id="stage">
+        <canvas id="cv"></canvas>
+        <div class="pt-drop" id="drop"><i class="fas fa-compass-drafting" style="font-size:36px;opacity:.6"></i><div>Open a PDF, PNG or JPG drawing to start.<br><span class="pt-small">You can also drop the file here.</span></div></div>
+      </div>
+      <div class="pt-hint" id="hint" role="status"></div>
+    </section>
+
+    <aside class="pt-card" aria-label="Quantities">
+      <h2>Project</h2>
+      <div style="display:flex;gap:6px;margin-bottom:12px">
+        <input type="text" id="projName" placeholder="Project name" style="flex:1" maxlength="120">
+        <button class="pt-btn" id="saveProj" type="button" title="Save measurements in this browser"><i class="fas fa-floppy-disk"></i></button>
+      </div>
+      <h2>Quantities <span class="pt-small" id="mCount"></span></h2>
+      <div class="pt-list" id="list"><div class="pt-small">No measurements yet.</div></div>
+      <div class="pt-tot"><span>Total</span><span id="grand">₹0</span></div>
+      <p class="pt-small">Lines without a rate are excluded from the total. Taxes, overheads and wastage are not added.</p>
+      <div class="pt-tools" style="margin-top:10px">
+        <button class="pt-btn" id="csv" type="button"><i class="fas fa-file-csv"></i> Export CSV</button>
+        <button class="pt-btn" id="json" type="button"><i class="fas fa-download"></i> Export JSON</button>
+        <label class="pt-btn" style="margin:0"><i class="fas fa-upload"></i> Import JSON <input type="file" id="imp" accept=".json,application/json" hidden></label>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div class="pt-modal" id="calModal" role="dialog" aria-modal="true" aria-labelledby="calH">
+  <div class="box">
+    <h2 id="calH" style="margin:0 0 4px;font-size:17px">Set the scale</h2>
+    <div class="pt-small" id="calPx"></div>
+    <label for="calLen">Real length of the line you drew</label>
+    <input type="number" id="calLen" min="0" step="any" placeholder="e.g. 5">
+    <label for="calUnit">Unit</label>
+    <select id="calUnit"><option value="m">metres (m)</option><option value="mm">millimetres (mm)</option><option value="ft">feet (ft)</option></select>
+    <div class="pt-tools" style="margin-top:14px;justify-content:flex-end">
+      <button class="pt-btn" id="calCancel" type="button">Cancel</button>
+      <button class="pt-btn primary" id="calOk" type="button">Apply to this page</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var STORE = 'bf_plan_takeoff_v1';
+  var COLORS = { line: '#38bdf8', area: '#a78bfa', count: '#f59e0b', calibrate: '#34d399' };
+  var UNIT_TO_M = { m: 1, mm: 0.001, ft: 0.3048 };
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
+
+  var state = { name: '', file: '', pages: {}, items: [] };   // pages[n] = { mPerPx }
+  var pdf = null, pageNum = 1, pageCount = 1, img = null;       // img = drawn bitmap of current page
+  var view = { s: 1, x: 0, y: 0 };
+  var tool = null, draft = [], selected = null, hover = null, panning = null;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function hint(msg, err) { $('hint').textContent = msg; $('hint').className = 'pt-hint' + (err ? ' err' : ''); }
+  function uid() { return 'm' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+  function scaleOf(n) { return state.pages[n] && state.pages[n].mPerPx; }
+
+  /* ---------- geometry ---------- */
+  function dist(a, b) { return Math.hypot(b[0] - a[0], b[1] - a[1]); }
+  function polyLen(p) { var s = 0; for (var i = 1; i < p.length; i++) s += dist(p[i - 1], p[i]); return s; }
+  function polyArea(p) { var s = 0; for (var i = 0; i < p.length; i++) { var j = (i + 1) % p.length; s += p[i][0] * p[j][1] - p[j][0] * p[i][1]; } return Math.abs(s) / 2; }
+  function qtyOf(it) {
+    var k = scaleOf(it.page);
+    if (it.type === 'count') return { v: it.pts.length, u: 'nos' };
+    if (!k) return { v: null, u: it.type === 'area' ? 'm²' : 'm' };
+    return it.type === 'area' ? { v: polyArea(it.pts) * k * k, u: 'm²' } : { v: polyLen(it.pts) * k, u: 'm' };
+  }
+  function fmtQ(q) { return q.v == null ? 'needs scale' : (q.u === 'nos' ? q.v : q.v.toFixed(q.u === 'm²' ? 2 : 3)) + ' ' + q.u; }
+
+  /* ---------- rendering ---------- */
+  function resize() {
+    var r = stage.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    draw();
+  }
+  function toImg(ev) {
+    var r = cv.getBoundingClientRect();
+    return [(ev.clientX - r.left - view.x) / view.s, (ev.clientY - r.top - view.y) / view.s];
+  }
+  function fit() {
+    if (!img) return;
+    var r = stage.getBoundingClientRect();
+    view.s = Math.min(r.width / img.width, r.height / img.height) * 0.96;
+    view.x = (r.width - img.width * view.s) / 2; view.y = (r.height - img.height * view.s) / 2;
+    draw();
+  }
+  function path(pts, close) {
+    ctx.beginPath();
+    pts.forEach(function (p, i) { var X = p[0] * view.s + view.x, Y = p[1] * view.s + view.y; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+    if (close) ctx.closePath();
+  }
+  function drawItem(type, pts, isSel, isDraft) {
+    var c = COLORS[type];
+    ctx.lineWidth = isSel ? 3.5 : 2.2; ctx.strokeStyle = c; ctx.fillStyle = c;
+    if (type === 'count') {
+      pts.forEach(function (p, i) {
+        var X = p[0] * view.s + view.x, Y = p[1] * view.s + view.y;
+        ctx.beginPath(); ctx.arc(X, Y, isSel ? 8 : 6, 0, 7); ctx.fill();
+        ctx.fillStyle = '#000'; ctx.font = '600 9px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), X, Y); ctx.fillStyle = c;
+      });
+      return;
+    }
+    var all = isDraft && hover ? pts.concat([hover]) : pts;
+    if (all.length < 1) return;
+    path(all, type === 'area' && !isDraft);
+    if (type === 'area' && all.length > 2) { ctx.globalAlpha = 0.18; ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.stroke();
+    all.forEach(function (p) { ctx.beginPath(); ctx.arc(p[0] * view.s + view.x, p[1] * view.s + view.y, 3, 0, 7); ctx.fill(); });
+  }
+  function draw() {
+    var r = stage.getBoundingClientRect();
+    ctx.clearRect(0, 0, r.width, r.height);
+    if (!img) return;
+    ctx.imageSmoothingEnabled = view.s < 2;
+    ctx.drawImage(img, view.x, view.y, img.width * view.s, img.height * view.s);
+    state.items.forEach(function (it) { if (it.page === pageNum) drawItem(it.type, it.pts, it.id === selected, false); });
+    if (tool && draft.length) drawItem(tool, draft, true, true);
+  }
+
+  /* ---------- loading drawings ---------- */
+  async function renderPdfPage(n) {
+    var page = await pdf.getPage(n);
+    var vp1 = page.getViewport({ scale: 1 });
+    var scale = Math.min(4, 3000 / Math.max(vp1.width, vp1.height));
+    var vp = page.getViewport({ scale: scale });
+    var c = document.createElement('canvas'); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    img = c; pageNum = n;
+    $('pgLbl').textContent = 'Page ' + n + ' / ' + pageCount;
+    updateScaleLbl(); fit(); renderList();
+  }
+  async function openFile(f) {
+    if (!f) return;
+    if (f.size > 40 * 1024 * 1024) { hint('That file is over 40 MB.', true); return; }
+    hint('Opening ' + f.name + '…');
+    try {
+      if (state.file && state.file !== f.name && state.items.length && !confirm('Your current measurements belong to "' + state.file + '". Keep them with this new drawing?')) { state.items = []; state.pages = {}; }
+      state.file = f.name;
+      if (!state.name) { state.name = f.name.replace(/\.[^.]+$/, ''); $('projName').value = state.name; }
+      if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
+        if (!window.pdfjsLib) throw new Error('The PDF reader could not load. Check your connection, or export the page as PNG.');
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+        pageCount = pdf.numPages; $('pageCtl').hidden = pageCount < 2;
+        await renderPdfPage(Math.min(pageNum, pageCount) || 1);
+      } else {
+        pdf = null; pageCount = 1; pageNum = 1; $('pageCtl').hidden = true;
+        var url = URL.createObjectURL(f);
+        await new Promise(function (ok, bad) { var im = new Image(); im.onload = function () { img = im; ok(); }; im.onerror = function () { bad(new Error('That image could not be read.')); }; im.src = url; });
+        updateScaleLbl(); fit(); renderList();
+      }
+      $('drop').hidden = true;
+      hint(scaleOf(pageNum) ? 'Drawing open. Choose a tool.' : 'Drawing open. Start with Calibrate: click both ends of a dimension you know.');
+    } catch (e) { hint(e.message || 'Could not open that file.', true); }
+  }
+  $('file').onchange = function () { openFile(this.files[0]); this.value = ''; };
+  stage.addEventListener('dragover', function (e) { e.preventDefault(); });
+  stage.addEventListener('drop', function (e) { e.preventDefault(); openFile(e.dataTransfer.files[0]); });
+  $('prevPg').onclick = function () { if (pdf && pageNum > 1) { cancelDraft(); renderPdfPage(pageNum - 1); } };
+  $('nextPg').onclick = function () { if (pdf && pageNum < pageCount) { cancelDraft(); renderPdfPage(pageNum + 1); } };
+
+  /* ---------- tools ---------- */
+  function setTool(t) {
+    cancelDraft();
+    tool = (tool === t) ? null : t;
+    document.querySelectorAll('[data-tool]').forEach(function (b) { b.classList.toggle('on', b.dataset.tool === tool); });
+    cv.style.cursor = tool === 'pan' ? 'grab' : 'crosshair';
+    var msg = {
+      calibrate: 'Click both ends of a dimension whose real length you know.',
+      line: 'Click points along the run. Double-click or press Enter to finish; Esc cancels.',
+      area: 'Click the corners of the area. Double-click or press Enter to close it.',
+      count: 'Click each item to count it. Press Enter or pick another tool when done.',
+      pan: 'Drag to move the drawing. Scroll or use the zoom buttons to zoom.'
+    };
+    hint(tool ? msg[tool] : '');
+  }
+  document.querySelectorAll('[data-tool]').forEach(function (b) { b.onclick = function () { if (!img) { hint('Open a drawing first.', true); return; } setTool(b.dataset.tool); }; });
+  function cancelDraft() { draft = []; hover = null; lastClick = 0; draw(); }
+  function finishDraft() {
+    if (!tool || tool === 'pan' || tool === 'calibrate') return;
+    var min = tool === 'area' ? 3 : tool === 'line' ? 2 : 1;
+    if (draft.length < min) { hint(tool === 'area' ? 'An area needs at least three corners.' : 'Add at least ' + min + ' point(s).', true); return; }
+    var n = state.items.filter(function (i) { return i.type === tool; }).length + 1;
+    var it = { id: uid(), type: tool, page: pageNum, pts: draft.slice(), name: ({ line: 'Length ', area: 'Area ', count: 'Count ' })[tool] + n, rate: '', rateSrc: '', code: '' };
+    state.items.push(it); selected = it.id; draft = []; hover = null;
+    renderList(); draw();
+    hint('Added "' + it.name + '" — ' + fmtQ(qtyOf(it)) + '. Give it a rate on the right.');
+  }
+
+  var lastClick = 0, lastXY = [0, 0];
+  cv.addEventListener('pointerdown', function (e) {
+    if (!img) return;
+    if (tool === 'pan' || e.button === 1) { panning = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y }; cv.setPointerCapture(e.pointerId); return; }
+    if (!tool) { pick(toImg(e)); return; }
+    var p = toImg(e), now = Date.now();
+    var isDouble = draft.length && now - lastClick < 350 && Math.abs(e.clientX - lastXY[0]) < 8 && Math.abs(e.clientY - lastXY[1]) < 8;
+    if (isDouble && (tool === 'line' || tool === 'area')) { lastClick = 0; finishDraft(); return; }
+    lastClick = now; lastXY = [e.clientX, e.clientY];
+    draft.push(p);
+    if (tool === 'calibrate' && draft.length === 2) {
+      var px = dist(draft[0], draft[1]);
+      if (px < 5) { draft = []; hint('Those points are too close together. Try again.', true); return; }
+      $('calPx').textContent = 'Line drawn: ' + px.toFixed(1) + ' px on page ' + pageNum + '.';
+      $('calLen').value = ''; $('calModal').classList.add('show'); setTimeout(function () { $('calLen').focus(); }, 30);
+    }
+    draw();
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (panning) { view.x = panning.vx + e.clientX - panning.x; view.y = panning.vy + e.clientY - panning.y; draw(); return; }
+    if (tool && draft.length && tool !== 'count') { hover = toImg(e); draw(); }
+  });
+  cv.addEventListener('pointerup', function () { panning = null; });
+  cv.addEventListener('wheel', function (e) {
+    if (!img) return;
+    e.preventDefault();
+    zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY);
+  }, { passive: false });
+  function zoomAt(f, cx, cy) {
+    var r = cv.getBoundingClientRect();
+    if (cx == null) { cx = r.left + r.width / 2; cy = r.top + r.height / 2; }
+    var ns = Math.max(0.05, Math.min(20, view.s * f));
+    var ix = (cx - r.left - view.x) / view.s, iy = (cy - r.top - view.y) / view.s;
+    view.s = ns; view.x = cx - r.left - ix * ns; view.y = cy - r.top - iy * ns; draw();
+  }
+  $('zoomIn').onclick = function () { zoomAt(1.25); };
+  $('zoomOut').onclick = function () { zoomAt(0.8); };
+  $('fit').onclick = fit;
+  document.addEventListener('keydown', function (e) {
+    if ($('calModal').classList.contains('show')) { if (e.key === 'Escape') closeCal(); if (e.key === 'Enter') applyCal(); return; }
+    if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.key === 'Enter') { if (tool && draft.length) { e.preventDefault(); finishDraft(); } }
+    else if (e.key === 'Escape') { cancelDraft(); hint(''); }
+    else if ((e.key === 'Backspace' || e.key === 'Delete') && draft.length) { draft.pop(); draw(); }
+  });
+  function pick(p) {
+    var best = null, bd = 12 / view.s;
+    state.items.forEach(function (it) {
+      if (it.page !== pageNum) return;
+      it.pts.forEach(function (q) { var d = dist(p, q); if (d < bd) { bd = d; best = it.id; } });
+    });
+    selected = best; renderList(); draw();
+  }
+
+  /* ---------- calibration ---------- */
+  function closeCal() { $('calModal').classList.remove('show'); draft = []; draw(); }
+  function applyCal() {
+    var len = parseFloat($('calLen').value), unit = $('calUnit').value;
+    if (!(len > 0)) { $('calLen').focus(); return; }
+    var px = dist(draft[0], draft[1]);
+    state.pages[pageNum] = { mPerPx: len * UNIT_TO_M[unit] / px, ref: len + ' ' + unit };
+    $('calModal').classList.remove('show'); draft = [];
+    updateScaleLbl(); renderList(); setTool(null);
+    hint('Page ' + pageNum + ' calibrated. Check it by measuring a second known dimension.');
+  }
+  $('calOk').onclick = applyCal;
+  $('calCancel').onclick = closeCal;
+  function updateScaleLbl() {
+    var s = state.pages[pageNum], el = $('scaleLbl');
+    if (s) { el.textContent = 'Scale: 1 px = ' + (s.mPerPx * 1000).toFixed(2) + ' mm (from ' + s.ref + ')'; el.className = 'pt-scale ok'; }
+    else { el.textContent = 'Page ' + pageNum + ' not calibrated'; el.className = 'pt-scale none'; }
+  }
+
+  /* ---------- list ---------- */
+  function money(v) { return '₹' + Math.round(v).toLocaleString('en-IN'); }
+  function renderList() {
+    var box = $('list');
+    $('mCount').textContent = state.items.length ? '(' + state.items.length + ')' : '';
+    if (!state.items.length) { box.innerHTML = '<div class="pt-small">No measurements yet.</div>'; $('grand').textContent = money(0); return; }
+    var total = 0;
+    box.innerHTML = state.items.map(function (it) {
+      var q = qtyOf(it), rate = parseFloat(it.rate), amt = q.v != null && rate > 0 ? q.v * rate : null;
+      if (amt != null) total += amt;
+      return '<div class="pt-m' + (it.id === selected ? ' sel' : '') + '" data-id="' + it.id + '">' +
+        '<div class="pt-m-top"><span style="width:10px;height:10px;border-radius:50%;background:' + COLORS[it.type] + ';flex:none"></span>' +
+        '<input data-f="name" value="' + esc(it.name) + '" aria-label="Name">' +
+        '<span class="pt-qty">' + fmtQ(q) + '</span>' +
+        '<button class="pt-x" data-act="del" title="Delete" aria-label="Delete measurement">✕</button></div>' +
+        '<div class="row"><input data-f="rate" type="number" min="0" step="any" placeholder="Rate ₹/' + q.u + '" value="' + esc(it.rate) + '" aria-label="Rate per ' + q.u + '">' +
+        '<input data-f="code" placeholder="Item code" value="' + esc(it.code) + '" aria-label="Item code"></div>' +
+        '<div class="row" style="grid-template-columns:1fr"><input data-f="rateSrc" placeholder="Rate source, e.g. CPWD DSR 2023 or supplier quote, date" value="' + esc(it.rateSrc) + '" aria-label="Rate source"></div>' +
+        '<div class="pt-small" style="margin-top:6px;display:flex;justify-content:space-between"><span>Page ' + it.page + (it.page !== pageNum ? ' · <a href="#" data-act="goto">show</a>' : '') + '</span><span>' + (amt != null ? money(amt) : '—') + '</span></div></div>';
+    }).join('');
+    $('grand').textContent = money(total);
+  }
+  $('list').addEventListener('input', function (e) {
+    var card = e.target.closest('.pt-m'); if (!card) return;
+    var it = state.items.find(function (i) { return i.id === card.dataset.id; }); if (!it) return;
+    it[e.target.dataset.f] = e.target.value;
+    if (e.target.dataset.f === 'rate') {
+      var q = qtyOf(it), r = parseFloat(it.rate), tot = 0;
+      card.querySelector('.pt-small span:last-child').textContent = q.v != null && r > 0 ? money(q.v * r) : '—';
+      state.items.forEach(function (i) { var qq = qtyOf(i), rr = parseFloat(i.rate); if (qq.v != null && rr > 0) tot += qq.v * rr; });
+      $('grand').textContent = money(tot);
+    }
+  });
+  $('list').addEventListener('click', function (e) {
+    var card = e.target.closest('.pt-m'); if (!card) return;
+    var it = state.items.find(function (i) { return i.id === card.dataset.id; });
+    var act = e.target.dataset.act;
+    if (act === 'del') { state.items = state.items.filter(function (i) { return i !== it; }); renderList(); draw(); return; }
+    if (act === 'goto') { e.preventDefault(); if (pdf) renderPdfPage(it.page); }
+    if (e.target.tagName !== 'INPUT') { selected = it.id; renderList(); draw(); }
+  });
+
+  /* ---------- save / export ---------- */
+  $('projName').oninput = function () { state.name = this.value; };
+  function snapshot() { return { app: 'breakdown-plan-takeoff', version: 1, name: state.name, file: state.file, savedAt: new Date().toISOString(), pages: state.pages, items: state.items }; }
+  $('saveProj').onclick = function () {
+    try { localStorage.setItem(STORE, JSON.stringify(snapshot())); hint('Measurements saved in this browser. Re-open the same drawing to see them on it.'); }
+    catch (e) { hint('Could not save: browser storage is full or blocked. Use Export JSON instead.', true); }
+  };
+  function dl(name, text, type) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function base() { return (state.name || 'takeoff').replace(/[^\w-]+/g, '-').slice(0, 60); }
+  $('json').onclick = function () { dl(base() + '.json', JSON.stringify(snapshot(), null, 2), 'application/json'); };
+  $('csv').onclick = function () {
+    var cell = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var rows = [['Item', 'Type', 'Page', 'Quantity', 'Unit', 'Rate (INR)', 'Amount (INR)', 'Item code', 'Rate source', 'Page scale reference', 'Drawing']];
+    state.items.forEach(function (it) {
+      var q = qtyOf(it), r = parseFloat(it.rate);
+      rows.push([it.name, it.type, it.page, q.v == null ? '' : (q.u === 'nos' ? q.v : q.v.toFixed(3)), q.u, r > 0 ? r : '', q.v != null && r > 0 ? (q.v * r).toFixed(2) : '', it.code, it.rateSrc, it.type === 'count' ? 'n/a' : (state.pages[it.page] ? state.pages[it.page].ref : 'NOT CALIBRATED'), state.file]);
+    });
+    dl(base() + '.csv', '﻿' + rows.map(function (r) { return r.map(cell).join(','); }).join('\r\n'), 'text/csv');
+  };
+  function load(d) {
+    if (!d || d.app !== 'breakdown-plan-takeoff' || !Array.isArray(d.items)) throw new Error('Not a Plan Takeoff file.');
+    state = { name: d.name || '', file: d.file || '', pages: d.pages || {}, items: d.items.filter(function (i) { return i && Array.isArray(i.pts) && COLORS[i.type]; }) };
+    $('projName').value = state.name; updateScaleLbl(); renderList(); draw();
+  }
+  $('imp').onchange = function () {
+    var f = this.files[0]; if (!f) return;
+    f.text().then(function (t) { load(JSON.parse(t)); hint('Imported. Open "' + (state.file || 'the drawing') + '" to see the measurements on it.'); })
+      .catch(function (e) { hint(e.message || 'Could not read that file.', true); });
+    this.value = '';
+  };
+  try { var saved = localStorage.getItem(STORE); if (saved) { load(JSON.parse(saved)); if (state.items.length) hint('Loaded your saved takeoff for "' + (state.file || 'a drawing') + '". Open that drawing to continue.'); } } catch (e) {}
+
+  window.addEventListener('resize', resize);
+  resize();
+})();
+</script>
+</body>
+</html>

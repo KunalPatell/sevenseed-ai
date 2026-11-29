@@ -4,8 +4,8 @@
   <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Free Verifiable Certifications - AVPU by Sevenseed</title>
-  <meta name="description" content="Earn verifiable AI, Full-Stack, UX, and Growth Engineering certifications for free. Project-gated, instant canvas verification, LinkedIn credential integration. Inspired by freeCodeCamp.">
+  <title>Free Practice Assessments - AVPU by Sevenseed</title>
+  <meta name="description" content="Practice AVPU assessments and save a local completion record.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -517,21 +517,18 @@
 <div class="page-wrap">
   <!-- Hero -->
   <section class="cert-hero">
-    <div class="hero-badge"><i class="fas fa-certificate"></i> FreeCodeCamp Inspired &bull; Verifiable Credential Engine</div>
-    <h1>Industry-Standard Free Certifications</h1>
-    <p>Demonstrate real technical proof-of-work. Pass interactive assessments in AI, Full-Stack Architecture, UX Psychology, and Growth Engineering to earn digitally verifiable credentials.</p>
+    <div class="hero-badge"><i class="fas fa-certificate"></i> AVPU practice assessments</div>
+    <h1>Free Practice Assessments</h1>
+    <p>Practice AI, full-stack architecture, UX and growth engineering. Save a personal completion record after an assessment.</p>
     
     <div class="hero-metrics">
       <div class="metric-pill"><i class="fas fa-shield-halved"></i> <span><strong>100% Free</strong> Forever</span></div>
-      <div class="metric-pill"><i class="fas fa-qrcode"></i> <span><strong>Instant QR</strong> Verification</span></div>
-      <div class="metric-pill"><i class="fab fa-linkedin"></i> <span><strong>1-Click LinkedIn</strong> Add</span></div>
-      <div class="metric-pill"><i class="fas fa-user-graduate"></i> <span><strong>14,280+</strong> Certified</span></div>
     </div>
   </section>
 
   <!-- Certification Tracks Grid -->
   <div class="tracks-title">
-    <span>Available Certification Tracks</span>
+    <span>Available assessment tracks</span>
     <span style="font-size:13px; color:#9aa0b8; font-weight:500;">Pass score threshold: 80%</span>
   </div>
 
@@ -604,14 +601,14 @@
   <!-- Certificate Canvas Studio -->
   <section class="studio-section" id="certStudio">
     <div class="studio-head">
-      <h2><i class="fas fa-award" style="color:var(--gold);"></i> Certificate Verification Studio</h2>
+      <h2><i class="fas fa-award" style="color:var(--gold);"></i> Local Completion Record</h2>
       <div style="font-size:13px; color:#9aa0b8;">Rendered with high-resolution HTML5 Canvas &bull; 1200 &times; 800 HD</div>
     </div>
 
     <div class="studio-controls">
       <div class="control-group">
         <label>Recipient Full Name</label>
-        <input type="text" id="certName" class="control-input" value="Kunal Patel" oninput="renderCertificate()">
+        <input type="text" id="certName" class="control-input" placeholder="Your name" oninput="renderCertificate()">
       </div>
       <div class="control-group">
         <label>Certification Track</label>
@@ -624,10 +621,10 @@
       </div>
       <div class="control-group">
         <label>Issue Date</label>
-        <input type="text" id="certDate" class="control-input" value="September 23, 2026" oninput="renderCertificate()">
+        <input type="text" id="certDate" class="control-input" placeholder="Assessment date" oninput="renderCertificate()">
       </div>
       <div class="control-group">
-        <label>Credential Verification ID</label>
+        <label>Local record ID</label>
         <input type="text" id="certId" class="control-input" value="AVPU-AIE-9402" readonly style="color:#6ee7b7; font-family:'JetBrains Mono',monospace;">
       </div>
     </div>
@@ -637,9 +634,7 @@
       
       <div class="canvas-actions">
         <button class="btn-act btn-act-primary" onclick="downloadCertificate()"><i class="fas fa-download"></i> Download High-Res PNG</button>
-        <button class="btn-act btn-act-linkedin" onclick="shareToLinkedIn()"><i class="fab fa-linkedin"></i> Add to LinkedIn Profile</button>
         <button class="btn-act btn-act-ghost" onclick="printCertificate()"><i class="fas fa-print"></i> Print to PDF</button>
-        <button class="btn-act btn-act-ghost" onclick="copyVerificationLink()"><i class="fas fa-link"></i> Copy Verification Link</button>
       </div>
     </div>
   </section>
@@ -991,7 +986,7 @@ function gradeExam() {
 
   if (scorePct >= 80) {
     closeExam();
-    showToast(`Passed! Score: ${scorePct}%. Unlocking your verified certificate!`);
+    showToast(`Passed! Score: ${scorePct}%. You can export a local completion record.`);
 
     // Map track name
     const trackNames = {
@@ -1019,9 +1014,18 @@ function gradeExam() {
     
     // Smooth scroll to studio
     document.getElementById('certStudio').scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('certStudio').scrollIntoView({ behavior: 'smooth' });
   } else {
-    alert(`Assessment Result: ${scorePct}%\nThreshold is 80% to earn official credential.\n\nReview the course materials and try again!`);
     closeExam();
+    const cs = document.getElementById('certStudio') || document.body;
+    let banner = document.getElementById('certFailNotice');
+    if (!banner && cs.parentElement) {
+      banner = document.createElement('div');
+      banner.id = 'certFailNotice';
+      banner.style.cssText = 'margin:16px auto;max-width:720px;padding:12px 16px;border-radius:10px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.4);color:#fde68a;font-size:13.5px;';
+      cs.parentElement.insertBefore(banner, cs);
+    }
+    if (banner) banner.textContent = `Assessment Score: ${scorePct}%. An 80% score is required — review the study modules and retake.`;
   }
 }
 
@@ -1054,7 +1058,7 @@ function renderCertificate() {
   const W = canvas.width;
   const H = canvas.height;
 
-  const name = document.getElementById('certName').value.trim() || 'Kunal Patel';
+  const name = document.getElementById('certName').value.trim() || 'AVPU Learner';
   const track = document.getElementById('certTrackSelect').value;
   const date = document.getElementById('certDate').value.trim() || 'September 23, 2026';
   const certId = document.getElementById('certId').value.trim() || 'AVPU-AIE-9402';
@@ -1133,12 +1137,12 @@ function renderCertificate() {
 
   ctx.font = '900 36px "Cinzel", Georgia, serif';
   ctx.fillStyle = '#ffffff';
-  ctx.fillText('CERTIFICATE OF MASTERY', W / 2, 218);
+  ctx.fillText('LOCAL COMPLETION RECORD', W / 2, 218);
 
   // Subtitle
   ctx.font = '500 15px Inter';
   ctx.fillStyle = '#9aa0b8';
-  ctx.fillText('This is to certify and officially verify that', W / 2, 265);
+  ctx.fillText('Assessment practice record for', W / 2, 265);
 
   // Student Name
   ctx.font = 'bold 44px "Cinzel", Georgia, serif';
@@ -1170,7 +1174,7 @@ function renderCertificate() {
   // Description / Accreditation
   ctx.font = '13px Inter';
   ctx.fillStyle = '#9aa0b8';
-  ctx.fillText('Accredited by AVPU autonomous learning standards in accordance with production industry requirements.', W / 2, 480);
+  ctx.fillText('Self-reported record · Public credential verification unavailable', W / 2, 480);
   ctx.restore();
 
   // 6. Signatures & Seal Section
@@ -1179,7 +1183,7 @@ function renderCertificate() {
   ctx.textAlign = 'left';
   ctx.font = 'italic bold 22px "Brush Script MT", cursive, sans-serif';
   ctx.fillStyle = '#e2e8f0';
-  ctx.fillText('Kunal Patel', 120, 620);
+  ctx.fillText('AVPU Learner', 120, 620);
   ctx.strokeStyle = 'rgba(255,255,255,0.2)';
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -1189,7 +1193,7 @@ function renderCertificate() {
 
   ctx.font = 'bold 12px Inter';
   ctx.fillStyle = '#ffffff';
-  ctx.fillText('FOUNDER & ARCHITECT', 120, 650);
+  ctx.fillText('LEARNER COPY', 120, 650);
   ctx.font = '11px Inter';
   ctx.fillStyle = '#9aa0b8';
   ctx.fillText('Sevenseed Ecosystem & AVPU', 120, 668);
@@ -1207,10 +1211,10 @@ function renderCertificate() {
 
   ctx.font = 'bold 12px Inter';
   ctx.fillStyle = '#ffffff';
-  ctx.fillText(`ISSUED: ${date}`, W - 120, 650);
+  ctx.fillText(`DATE: ${date}`, W - 120, 650);
   ctx.font = '11px Inter';
   ctx.fillStyle = '#9aa0b8';
-  ctx.fillText('Verify at: avpu.sevenseed.ai/verify', W - 120, 668);
+  ctx.fillText('Local record only', W - 120, 668);
 
   // Center: Gold Seal Stamp
   const sealX = W / 2;
@@ -1235,7 +1239,7 @@ function renderCertificate() {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffffff';
   ctx.font = '900 11px Inter';
-  ctx.fillText('VERIFIED', sealX, sealY - 10);
+  ctx.fillText('LOCAL', sealX, sealY - 10);
   ctx.font = 'bold 14px Inter';
   ctx.fillText('★ 2026 ★', sealX, sealY + 6);
   ctx.font = '800 9px Inter';
@@ -1288,6 +1292,7 @@ function downloadCertificate() {
 function printCertificate() {
   const canvas = document.getElementById('certCanvas');
   const win = window.open('', '_blank');
+  if (!win) { showToast('Allow pop-ups to print this record.'); return; }
   win.document.write(`
     <html>
       <head><title>Print Certificate</title></head>
@@ -1297,29 +1302,6 @@ function printCertificate() {
     </html>
   `);
   win.document.close();
-}
-
-function shareToLinkedIn() {
-  const track = encodeURIComponent(document.getElementById('certTrackSelect').value);
-  const certId = encodeURIComponent(document.getElementById('certId').value);
-  const certUrl = encodeURIComponent(`https://avpu.sevenseed.ai/verify.html?id=${certId}`);
-  
-  // LinkedIn Add-To-Profile URL standard
-  const url = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${track}&organizationName=AVPU%20by%20Sevenseed&issueYear=2026&issueMonth=9&certUrl=${certUrl}&certId=${certId}`;
-  window.open(url, '_blank');
-}
-
-function copyVerificationLink() {
-  const certId = document.getElementById('certId').value.trim();
-  const name = encodeURIComponent(document.getElementById('certName').value.trim());
-  const track = encodeURIComponent(document.getElementById('certTrackSelect').value);
-  const link = `${window.location.origin}/verify.html?id=${certId}&name=${name}&track=${track}`;
-  
-  navigator.clipboard.writeText(link).then(() => {
-    showToast('Verification link copied to clipboard!');
-  }).catch(() => {
-    showToast('URL: ' + link);
-  });
 }
 
 function showToast(msg) {

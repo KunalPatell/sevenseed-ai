@@ -382,7 +382,17 @@ Return ONLY the single bullet point text with the skill wrapped in <strong>...</
 function copyRewrite() {
   const text = document.getElementById('rewriteText').innerText;
   navigator.clipboard.writeText(text);
-  alert('✅ Tailored bullet point copied to clipboard!');
+  const el = document.getElementById('rewriteText');
+  if (el && el.parentElement) {
+    let n = document.getElementById('rewriteCopyNotice');
+    if (!n) {
+      n = document.createElement('div');
+      n.id = 'rewriteCopyNotice';
+      n.style.cssText = 'margin-top:8px;font-size:12.5px;color:#34d399;';
+      el.parentElement.appendChild(n);
+    }
+    n.textContent = '✓ Tailored bullet point copied to clipboard.';
+  }
 }
 
 function exportAtsReport() {

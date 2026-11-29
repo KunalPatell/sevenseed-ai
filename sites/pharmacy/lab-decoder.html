@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Pathology Lab Biomarker Decoder & CKD-EPI eGFR — Decode Pharmacy</title>
+  <meta name="description" content="100% Free adult pathology lab reference-range decoder covering 13 biomarkers (HbA1c, Lipids, TSH, CBC Hemoglobin, Vit D/B12, Liver ALT, Uric Acid) plus race-free CKD-EPI 2021 eGFR.">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .ld-wrap { max-width: 1180px; margin: 0 auto; padding: 92px 24px 72px; }
+    .ld-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.35); color: #34d399; font-size: 12.5px; font-weight: 700; margin-bottom: 12px; }
+    .ld-card { background: var(--bg-1, #0c1222); border: 1px solid var(--border, rgba(255,255,255,0.09)); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+    .ld-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .ld-field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2, #94a3b8); margin-bottom: 5px; }
+    .ld-field input, .ld-field select { width: 100%; padding: 10px 12px; background: var(--bg-2, #141c30); border: 1px solid var(--border-hi, rgba(255,255,255,0.14)); border-radius: 8px; color: var(--text, #fff); font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+    .ld-field input:focus, .ld-field select:focus { outline: none; border-color: #10b981; }
+    .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 18px; }
+    .preset-btn { padding: 7px 14px; border-radius: 999px; background: var(--bg-2, #141c30); border: 1px solid var(--border, rgba(255,255,255,0.12)); color: #cbd5e1; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .preset-btn:hover { border-color: #10b981; color: #fff; }
+    .status-pill { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; display: inline-block; }
+    .st-NORMAL { background: rgba(16,185,129,0.16); color: #34d399; }
+    .st-BORDERLINE_LOW, .st-BORDERLINE_HIGH { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .st-LOW, .st-HIGH { background: rgba(249,115,22,0.2); color: #fb923c; }
+    .st-CRITICAL_LOW, .st-CRITICAL_HIGH { background: rgba(239,68,68,0.24); color: #f87171; border: 1px solid rgba(239,68,68,0.45); }
+    .res-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .res-table th, .res-table td { padding: 12px 14px; border-bottom: 1px solid var(--border, rgba(255,255,255,0.07)); text-align: left; vertical-align: top; }
+    .res-table th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-2, #94a3b8); background: var(--bg-2, #141c30); }
+    .egfr-box { background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(16,185,129,0.08)); border: 1px solid rgba(56,189,248,0.35); border-radius: 14px; padding: 18px 22px; margin-bottom: 18px; }
+    .urgent-box { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.45); color: #fecaca; border-radius: 12px; padding: 14px 18px; margin-bottom: 18px; font-size: 13.5px; }
+    .notice-box { display: none; border-radius: 10px; padding: 11px 15px; margin-bottom: 16px; font-size: 13px; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); color: #fde68a; }
+    @media print { .nav, .no-print { display: none !important; } body { background: #fff !important; color: #000 !important; } }
+  </style>
+</head>
+<body>
+<nav class="nav" id="mainNav">
+  <div class="nav-inner" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+    <a class="nav-brand" href="index.html" style="display:flex; align-items:center; gap:10px;">
+      <span style="width:34px; height:34px; border-radius:8px; background:linear-gradient(135deg,#10b981,#059669); display:flex; align-items:center; justify-content:center; color:#fff;"><i class="fas fa-vials"></i></span>
+      <span style="font-weight:700; font-size:18px;">Decode Pharmacy</span>
+    </a>
+    <div class="nav-links" style="display:flex; gap:16px; font-size:14px;">
+      <a href="index.html">Home</a>
+      <a href="generic-finder.html"><i class="fas fa-pills" style="color:#10b981;"></i> Generic Finder</a>
+      <a href="lab-decoder.html" style="color:#34d399; font-weight:600;"><i class="fas fa-vials" style="color:#38bdf8;"></i> Lab Decoder</a>
+      <a href="interaction-checker.html"><i class="fas fa-triangle-exclamation" style="color:#f59e0b;"></i> Interactions</a>
+      <a href="prescription-ocr.html"><i class="fas fa-file-prescription" style="color:#60a5fa;"></i> Rx OCR</a>
+      <a href="medicine-reminders.html"><i class="fas fa-bell" style="color:#34d399;"></i> Reminders</a>
+    </div>
+    <div class="nav-actions" style="display:flex; align-items:center; gap:10px;">
+      <a class="btn btn-ghost sm" href="/byok.html" style="font-size:12px;"><i class="fas fa-key" style="color:#f59e0b;"></i> BYOK Keys</a>
+      <a class="btn btn-ghost sm" href="/" style="font-size:12px;"><i class="fas fa-seedling" style="color:#10b981;"></i> Hub</a>
+    </div>
+  </div>
+</nav>
+
+<main class="ld-wrap">
+  <div style="text-align:center; margin-bottom:28px;">
+    <div class="ld-badge"><i class="fas fa-microscope"></i> Inspired by Tata 1mg Lab Guides &amp; CKD-EPI 2021 Clinical Standard</div>
+    <h1 style="font-size:clamp(26px, 4vw, 40px); font-weight:900; margin-bottom:10px; color:var(--text, #fff);">Pathology Lab Report Biomarker Decoder</h1>
+    <p style="color:var(--text-2, #94a3b8); max-width:740px; margin:0 auto; line-height:1.6;">
+      Enter values from your blood report to check adult reference intervals, flag critical markers, compute race-free <strong>CKD-EPI 2021 eGFR</strong>, and prepare structured follow-up questions for your physician.
+    </p>
+  </div>
+
+  <div class="ld-card no-print">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+      <h2 style="font-size:17px; font-weight:800; color:#fff; margin:0;"><i class="fas fa-sliders" style="color:#10b981;"></i> Patient Context &amp; Biomarker Inputs</h2>
+      <div style="display:flex; gap:12px; align-items:center;">
+        <div class="ld-field" style="width:95px;">
+          <label for="ageInput">Age (18-110)</label>
+          <input type="number" id="ageInput" value="42" min="18" max="110">
+        </div>
+        <div class="ld-field" style="width:120px;">
+          <label for="sexInput">Sex</label>
+          <select id="sexInput">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="chip-row">
+      <button type="button" class="preset-btn" onclick="applyLabPreset('metabolic')"><i class="fas fa-heart-pulse" style="color:#38bdf8;"></i> Metabolic + Lipid Screening</button>
+      <button type="button" class="preset-btn" onclick="applyLabPreset('thyroid')"><i class="fas fa-bolt" style="color:#fbbf24;"></i> Thyroid &amp; Anemia Panel</button>
+      <button type="button" class="preset-btn" onclick="applyLabPreset('renal')"><i class="fas fa-droplet" style="color:#f472b6;"></i> Renal + Liver Check</button>
+      <button type="button" class="preset-btn" onclick="clearLabInputs()"><i class="fas fa-eraser"></i> Clear All</button>
+    </div>
+
+    <div id="labNotice" class="notice-box" role="status"></div>
+
+    <div class="ld-grid">
+      <div class="ld-field"><label for="bm_hba1c">HbA1c (%)</label><input type="number" step="0.1" id="bm_hba1c" placeholder="e.g. 5.6"></div>
+      <div class="ld-field"><label for="bm_fasting_glucose">Fasting Glucose (mg/dL)</label><input type="number" step="1" id="bm_fasting_glucose" placeholder="e.g. 94"></div>
+      <div class="ld-field"><label for="bm_total_cholesterol">Total Cholesterol (mg/dL)</label><input type="number" step="1" id="bm_total_cholesterol" placeholder="e.g. 185"></div>
+      <div class="ld-field"><label for="bm_ldl">LDL Cholesterol (mg/dL)</label><input type="number" step="1" id="bm_ldl" placeholder="e.g. 95"></div>
+      <div class="ld-field"><label for="bm_hdl">HDL Cholesterol (mg/dL)</label><input type="number" step="1" id="bm_hdl" placeholder="e.g. 46"></div>
+      <div class="ld-field"><label for="bm_triglycerides">Triglycerides (mg/dL)</label><input type="number" step="1" id="bm_triglycerides" placeholder="e.g. 135"></div>
+      <div class="ld-field"><label for="bm_tsh">TSH (mIU/L)</label><input type="number" step="0.01" id="bm_tsh" placeholder="e.g. 2.4"></div>
+      <div class="ld-field"><label for="bm_hemoglobin">Hemoglobin (g/dL)</label><input type="number" step="0.1" id="bm_hemoglobin" placeholder="e.g. 13.8"></div>
+      <div class="ld-field"><label for="bm_creatinine">Serum Creatinine (mg/dL)</label><input type="number" step="0.01" id="bm_creatinine" placeholder="e.g. 0.9"></div>
+      <div class="ld-field"><label for="bm_vit_d">Vitamin D 25-OH (ng/mL)</label><input type="number" step="0.1" id="bm_vit_d" placeholder="e.g. 32"></div>
+      <div class="ld-field"><label for="bm_vit_b12">Vitamin B12 (pg/mL)</label><input type="number" step="1" id="bm_vit_b12" placeholder="e.g. 340"></div>
+      <div class="ld-field"><label for="bm_alt">ALT / SGPT (U/L)</label><input type="number" step="1" id="bm_alt" placeholder="e.g. 28"></div>
+      <div class="ld-field"><label for="bm_uric_acid">Uric Acid (mg/dL)</label><input type="number" step="0.1" id="bm_uric_acid" placeholder="e.g. 5.4"></div>
+    </div>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:20px;">
+      <button type="button" id="decodeBtn" class="btn btn-primary" onclick="decodeLabReport()" style="background:#10b981; color:#04241a; font-weight:800; border:none; padding:11px 22px; border-radius:10px; cursor:pointer;">
+        <i class="fas fa-vials"></i> Decode Lab Report &amp; Compute eGFR
+      </button>
+      <button type="button" class="btn btn-ghost" onclick="window.print()" style="padding:11px 18px; border-radius:10px;">
+        <i class="fas fa-print"></i> Print Doctor Summary
+      </button>
+    </div>
+  </div>
+
+  <div id="resultsSection" style="display:none;">
+    <div id="urgentBox" class="urgent-box" style="display:none;"></div>
+    <div id="egfrCard" class="egfr-box" style="display:none;"></div>
+
+    <div class="ld-card" style="overflow-x:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h3 style="font-size:17px; font-weight:800; color:#fff; margin:0;"><i class="fas fa-table" style="color:#38bdf8;"></i> Reference Range Analysis</h3>
+        <span id="summaryStats" style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#94a3b8;"></span>
+      </div>
+      <table class="res-table">
+        <thead>
+          <tr>
+            <th>Biomarker</th>
+            <th>Your Value</th>
+            <th>Adult Reference</th>
+            <th>Status</th>
+            <th>Clinical Meaning</th>
+          </tr>
+        </thead>
+        <tbody id="biomarkerRows"></tbody>
+      </table>
+    </div>
+
+    <div class="ld-card" id="questionsCard" style="display:none;">
+      <h3 style="font-size:16px; font-weight:800; color:#fff; margin-bottom:10px;"><i class="fas fa-user-doctor" style="color:#34d399;"></i> Suggested Questions for Your Doctor</h3>
+      <ul id="questionsList" style="margin:0; padding-left:20px; color:#cbd5e1; line-height:1.75; font-size:13.5px;"></ul>
+    </div>
+
+    <div id="disclaimerBanner" style="background:rgba(56,189,248,0.08); border-left:4px solid #38bdf8; border-radius:8px; padding:14px 18px; font-size:13px; color:#cbd5e1;"></div>
+  </div>
+</main>
+
+<script src="/vertex_client.js"></script>
+<script>
+const BIOMARKER_KEYS = [
+  'hba1c', 'fasting_glucose', 'total_cholesterol', 'ldl', 'hdl',
+  'triglycerides', 'tsh', 'hemoglobin', 'creatinine', 'vit_d',
+  'vit_b12', 'alt', 'uric_acid'
+];
+
+const LAB_PRESETS = {
+  metabolic: { age: 44, sex: 'male', vals: { hba1c: 6.8, fasting_glucose: 134, total_cholesterol: 228, ldl: 142, hdl: 36, triglycerides: 215, creatinine: 0.95 } },
+  thyroid: { age: 32, sex: 'female', vals: { tsh: 7.4, hemoglobin: 10.8, vit_d: 14.5, vit_b12: 175, creatinine: 0.78 } },
+  renal: { age: 58, sex: 'male', vals: { creatinine: 1.8, alt: 84, uric_acid: 7.6, fasting_glucose: 94, hba1c: 5.5 } }
+};
+
+function showLabNotice(msg) {
+  const el = document.getElementById('labNotice');
+  el.textContent = msg;
+  el.style.display = msg ? 'block' : 'none';
+}
+
+function clearLabInputs() {
+  BIOMARKER_KEYS.forEach(k => {
+    const inp = document.getElementById('bm_' + k);
+    if (inp) inp.value = '';
+  });
+  document.getElementById('resultsSection').style.display = 'none';
+  showLabNotice('');
+}
+
+function applyLabPreset(key) {
+  const p = LAB_PRESETS[key];
+  if (!p) return;
+  clearLabInputs();
+  document.getElementById('ageInput').value = p.age;
+  document.getElementById('sexInput').value = p.sex;
+  Object.entries(p.vals).forEach(([k, v]) => {
+    const inp = document.getElementById('bm_' + k);
+    if (inp) inp.value = v;
+  });
+  decodeLabReport();
+}
+
+function esc(str) {
+  return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+async function decodeLabReport() {
+  showLabNotice('');
+  const biomarkers = {};
+  BIOMARKER_KEYS.forEach(k => {
+    const raw = (document.getElementById('bm_' + k)?.value || '').trim();
+    if (raw !== '') {
+      const n = parseFloat(raw);
+      if (!Number.isNaN(n) && n >= 0) biomarkers[k] = n;
+    }
+  });
+  if (Object.keys(biomarkers).length === 0) {
+    showLabNotice('Please enter at least one biomarker value or select a clinical sample preset above.');
+    return;
+  }
+
+  const age = Math.max(18, Math.min(110, parseInt(document.getElementById('ageInput').value, 10) || 35));
+  const sex = document.getElementById('sexInput').value || 'male';
+  const btn = document.getElementById('decodeBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing Biomarkers...';
+
+  try {
+    const headers = (typeof Vertex !== 'undefined' && Vertex.byokHeaders)
+      ? Vertex.byokHeaders()
+      : { 'Content-Type': 'application/json' };
+    const res = await fetch('/api/health/lab-decode', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ biomarkers, age, sex })
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.detail || ('HTTP ' + res.status));
+    renderLabResults(d);
+  } catch (err) {
+    showLabNotice('Lab decode request failed: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-vials"></i> Decode Lab Report &amp; Compute eGFR';
+  }
+}
+
+function renderLabResults(d) {
+  document.getElementById('resultsSection').style.display = 'block';
+
+  const urgentBox = document.getElementById('urgentBox');
+  if (d.urgent_flags && d.urgent_flags.length) {
+    urgentBox.style.display = 'block';
+    urgentBox.innerHTML = '<strong><i class="fas fa-triangle-exclamation"></i> Prompt Physician Review Suggested:</strong><ul style="margin:6px 0 0 18px;">' +
+      d.urgent_flags.map(u => '<li>' + esc(u) + '</li>').join('') + '</ul>';
+  } else {
+    urgentBox.style.display = 'none';
+  }
+
+  const egfrCard = document.getElementById('egfrCard');
+  if (d.ckd_epi_egfr) {
+    const e = d.ckd_epi_egfr;
+    egfrCard.style.display = 'block';
+    egfrCard.innerHTML =
+      '<div style="font-size:11.5px; text-transform:uppercase; font-weight:800; color:#38bdf8; margin-bottom:4px;">' + esc(e.equation) + '</div>' +
+      '<div style="font-size:28px; font-weight:900; color:#fff; font-family:\'JetBrains Mono\',monospace;">' + esc(e.egfr_ml_min_173m2) + ' <span style="font-size:14px; font-weight:600; color:#94a3b8;">mL/min/1.73m&sup2;</span></div>' +
+      '<div style="font-size:13.5px; color:#e2e8f0; margin-top:4px;"><strong>Interpretation:</strong> ' + esc(e.interpretation) + ' (Age ' + esc(e.age) + ', ' + esc(e.sex) + ')</div>';
+  } else {
+    egfrCard.style.display = 'none';
+  }
+
+  document.getElementById('summaryStats').textContent =
+    `${d.analyzed_count || 0} markers checked · ${d.flagged_count || 0} outside range · Mode: ${d.mode || 'reference_ranges'}`;
+
+  document.getElementById('biomarkerRows').innerHTML = (d.biomarkers || []).map(b => `
+    <tr>
+      <td><strong>${esc(b.label)}</strong></td>
+      <td style="font-family:'JetBrains Mono',monospace; font-weight:700; color:#fff;">${esc(b.value)} ${esc(b.unit)}</td>
+      <td style="font-family:'JetBrains Mono',monospace; color:#94a3b8;">${esc(b.reference_range)}</td>
+      <td><span class="status-pill st-${esc(b.status)}">${esc(b.status)}</span></td>
+      <td style="color:#cbd5e1;">${esc(b.clinical_note)}</td>
+    </tr>
+  `).join('');
+
+  const qCard = document.getElementById('questionsCard');
+  const qList = document.getElementById('questionsList');
+  if (d.doctor_questions && d.doctor_questions.length) {
+    qCard.style.display = 'block';
+    qList.innerHTML = d.doctor_questions.map(q => '<li>' + esc(q) + '</li>').join('');
+  } else {
+    qCard.style.display = 'none';
+  }
+
+  document.getElementById('disclaimerBanner').textContent = d.disclaimer ||
+    'Educational reference-range decoder only — never a diagnosis. Always review lab results with a licensed physician.';
+}
+
+applyLabPreset('metabolic');
+</script>
+</body>
+</html>
+

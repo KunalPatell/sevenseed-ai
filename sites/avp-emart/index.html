@@ -21,8 +21,11 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/tool-finder.css">
 </head>
 <body data-variant="warm-commerce" style="--font-display:'Poppins', system-ui, -apple-system, sans-serif">
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <span id="top"></span>
 
 <div class="preloader" id="preloader">
@@ -43,7 +46,7 @@
 <div class="scroll-progress" id="scrollProgress"></div>
 <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
-<nav class="nav">
+<nav class="nav" aria-label="Primary">
   <a class="logo" href="#top">
     <span class="logo-icon"><i class="fas fa-cart-shopping"></i></span>
     <span class="logo-text">AVP <span class="logo-accent">Emart</span></span>
@@ -60,14 +63,15 @@
     <a href="#faq">FAQ</a>
   </div>
   <div class="nav-right">
-    <button class="icon-btn" id="searchBtn" type="button" aria-label="Search (Ctrl+K)" title="Search (Ctrl+K)"><i class="fas fa-magnifying-glass"></i></button>
+    <a class="icon-btn" id="searchBtn" href="/workstations.html" aria-label="Find a tool" title="Find a tool (Ctrl or Command+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
     <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle light / dark theme" title="Toggle theme"><i class="fas fa-moon"></i></button>
     <a class="btn btn-ghost" href="/avp-emart/app/"><i class="fas fa-wand-magic-sparkles"></i> Launch App</a>
     <a class="btn btn-primary" href="smart-compare.html" target="_blank" rel="noopener"><i class="fas fa-rocket"></i> Launch</a>
-    <button class="hamburger" id="hamburger" aria-label="Menu"><i class="fas fa-bars"></i></button>
+    <button class="hamburger" id="hamburger" type="button" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
   </div>
 </nav>
 
+<main id="main-content" tabindex="-1">
 <header class="hero">
   <div class="hero-lamp"></div>
   <div class="hero-lamp-line"></div>
@@ -645,6 +649,8 @@
   </div>
 </section>
 
+</main>
+
 <footer class="foot">
   <div class="foot-grid">
     <div class="foot-brand">
@@ -654,9 +660,6 @@
       </a>
       <p>An AI-powered marketplace that compares live prices across Amazon, Flipkart, Reliance Digital, and Snapdeal, scores the best value with ML, and delivers it to your door.</p>
       <div class="foot-social">
-        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
         <a href="mailto:shop@avpemart.com" aria-label="Email"><i class="fas fa-envelope"></i></a>
       </div>
     </div>
@@ -727,13 +730,7 @@
   </form>
 </div>
 
-<div class="cmdk-overlay" id="cmdkOverlay" aria-hidden="true">
-  <div class="cmdk-panel">
-    <div class="cmdk-input-row"><i class="fas fa-magnifying-glass"></i><input type="text" id="cmdkInput" placeholder="Search sections, AI tools, FAQs, ventures…" autocomplete="off"></div>
-    <div class="cmdk-list" id="cmdkList"></div>
-    <div class="cmdk-hint"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate</span><span><kbd>&crarr;</kbd> select</span><span><kbd>esc</kbd> close</span></div>
-  </div>
-</div>
+<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
 
 <div class="cmdk-overlay" id="shortcutsModal" aria-hidden="true">
   <div class="cmdk-panel shortcuts-panel">
@@ -749,5 +746,6 @@
 
 <script id="ssData" type="application/json">{"site": "AVP Emart", "sector": "AI-Powered E-Commerce & Smart Shopping", "summary": "An AI-powered marketplace that compares live prices across Amazon, Flipkart, Reliance Digital, and Snapdeal, scores the best value with ML, and delivers it to your door.", "about": "AVP Emart is a smart-shopping platform powered by AI. Our engine checks Amazon, Flipkart, Reliance Digital, and Snapdeal in real time, then a weighted ML algorithm scores each product by price, ratings, and reviews. Ask our LLM shopping assistant in plain language, get personalised recommendations, and let AI summarise thousands of reviews into a quick verdict — then we deliver your best-value pick to your door.", "highlights": ["Live AI price compare, 4 platforms", "Best-value ML scoring", "LLM shopping assistant", "AI review summaries & trends"], "services": [{"name": "AI Price Comparison", "desc": "Real-time AI compares prices, ratings, and reviews across four platforms at once."}, {"name": "Best-Value Scoring", "desc": "A weighted ML algorithm ranks products by price, ratings, and reviews."}, {"name": "LLM Shopping Assistant", "desc": "Ask in plain language — an AI assistant finds exactly the right product."}, {"name": "Smart Recommendations", "desc": "Personalised product recommendations tuned to your preferences."}, {"name": "Price-Trend Forecasting", "desc": "AI predicts price movements so you buy at exactly the right time."}, {"name": "Review Intelligence", "desc": "NLP summarises thousands of reviews into a fast, trustworthy verdict."}], "faqs": [{"q": "How does the AI comparison work?", "a": "Our engine aggregates live listings from Amazon, Flipkart, Reliance Digital, and Snapdeal, then a weighted ML algorithm scores each by price, ratings, and reviews."}, {"q": "What is the AI shopping assistant?", "a": "A Groq LLaMA-powered assistant that understands plain-language requests and finds the right product and best price for you."}, {"q": "Is there a live demo?", "a": "Yes — try our live AI price comparator to search any product and compare instantly across all four platforms."}, {"q": "Do you deliver?", "a": "Yes — we integrate with delivery partners like Shiprocket and Delhivery for fast, reliable fulfilment."}], "contact": {"email": "shop@avpemart.com", "phone": "+91 84908 61586", "location": "Ahmedabad, Gujarat, India"}, "sections": [{"label": "About", "hash": "#about"}, {"label": "AI Tools", "hash": "#services"}, {"label": "Live Demo", "hash": "#sandbox"}, {"label": "Process", "hash": "#process"}, {"label": "Impact", "hash": "#impact"}, {"label": "Reviews", "hash": "#testimonials"}, {"label": "FAQ", "hash": "#faq"}, {"label": "Enterprise", "hash": "#enterprise"}, {"label": "Contact", "hash": "#contact"}], "ventures": [{"label": "Comonk Technology", "href": "/comonk-ai/"}, {"label": "Sevenseed", "href": "/"}, {"label": "Sevenforce", "href": "/sevenforce/"}, {"label": "Alpaben Vipulbhai Patel University", "href": "/avpu/"}, {"label": "Decode Forest Pharmacy", "href": "/pharmacy/"}, {"label": "Breakdown Factor Construction", "href": "/breakdown/"}, {"label": "AVP Charitable Trust", "href": "/trust/"}, {"label": "Rakshak AI Safety", "href": "/rakshak-ai/"}]}</script>
 <script src="app.js"></script>
+<script src="/tool-finder.js" defer></script>
 </body>
 </html>

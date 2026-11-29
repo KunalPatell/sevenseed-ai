@@ -305,10 +305,12 @@
       <button class="analyze-btn" onclick="deepAnalyze()">
         <i class="fa-solid fa-robot"></i> Deep AI Analysis
       </button>
+      <div id="deepAiOutput" style="margin-top:14px; display:none; padding:12px; border-radius:10px; background:var(--bg-2); border:1px solid var(--border); font-size:12.5px; line-height:1.55; color:var(--text-2); white-space:pre-wrap; max-height:290px; overflow-y:auto;"></div>
     </div>
   </div>
 </main>
 
+<script src="/vertex_client.js"></script>
 <script src="app.js"></script>
 <script>
 /* COMPANY DATABASE */
@@ -541,46 +543,92 @@ function quickAnalyze(name) {
   analyzeCompany();
 }
 
+async function runLiveCompanyIntel(query) {
+  const out = document.getElementById('deepAiOutput');
+  out.style.display = 'block';
+  out.textContent = 'Fetching live public website metadata & BYOK intelligence for "' + query + '"...';
+  const hdrs = Object.assign({ 'Content-Type': 'application/json' }, (window.Vertex && Vertex.byokHeaders) ? Vertex.byokHeaders() : {});
+  try {
+    const res = await fetch('/sevenforce/api/brain/company-intel', {
+      method: 'POST',
+      headers: hdrs,
+      body: JSON.stringify({ company_or_url: query })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || ('HTTP ' + res.status));
+    const sig = data.signals || {};
+    const hints = Array.isArray(sig.detected_stack_hints) ? sig.detected_stack_hints : [];
+    const header = [
+      'Mode: ' + (data.mode || 'live_metadata'),
+      'URL: ' + (sig.url || query) + (sig.http_status ? ' (HTTP ' + sig.http_status + ')' : ''),
+      sig.title ? ('Title: ' + sig.title) : '',
+      sig.error ? ('Signal Notice: ' + sig.error) : '',
+      hints.length ? ('Detected Web Signals: ' + hints.join(', ')) : ''
+    ].filter(Boolean).join('\n');
+    out.textContent = header + '\n\n' + (data.analysis || '');
+    return data;
+  } catch (err) {
+    out.textContent = 'Live intelligence request failed: ' + err.message;
+    return null;
+  }
+}
+
 async function analyzeCompany() {
-  const val = document.getElementById('ciSearchInput').value.trim().toLowerCase().replace(/['']/g,'');
+  const raw = document.getElementById('ciSearchInput').value.trim();
+  const val = raw.toLowerCase().replace(/['']/g,'');
   if (!val) return;
   const btn = document.getElementById('ciSearchBtn');
   const btxt = document.getElementById('ciBtnText');
   btn.disabled = true;
   btxt.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing...';
-  await new Promise(r => setTimeout(r, 700));
 
-  // Find matching company
+  // Find matching company in benchmark DB if present
   let matched = null;
   for (const [k, v] of Object.entries(companyDB)) {
     if (val.includes(k) || k.includes(val.split(' ')[0])) { matched = k; break; }
   }
-  if (matched) selectCompany(matched);
+  if (matched) {
+    selectCompany(matched);
+  } else {
+    document.getElementById('profileLogo').textContent = raw.slice(0, 2).toUpperCase();
+    document.getElementById('profileName').textContent = raw;
+    document.getElementById('profileSector').textContent = 'Live Domain / Custom Query';
+    document.getElementById('pmFounded').textContent = 'N/A';
+    document.getElementById('pmHQ').textContent = 'Live Check';
+    document.getElementById('pmInv').textContent = 'Check Live Brief';
+    document.getElementById('pmStatus').textContent = 'Live Scan';
+  }
+
+  const liveData = await runLiveCompanyIntel(raw);
+  if (!matched && liveData && liveData.signals) {
+    const hints = liveData.signals.detected_stack_hints || [];
+    document.getElementById('stackChips').innerHTML = hints.length
+      ? hints.map(s => '<span class="stack-chip">' + String(s).replace(/</g, '&lt;') + '</span>').join('')
+      : '<span class="stack-chip">No public stack fingerprint</span>';
+    if (liveData.signals.meta_description) {
+      document.getElementById('profileSector').textContent = liveData.signals.meta_description.slice(0, 90);
+    }
+  }
   btn.disabled = false;
   btxt.textContent = 'Analyze';
 }
 
 async function deepAnalyze() {
   const co = companyDB[selectedCompany];
-  if (!co) return;
-  // Simulate AI analysis toast
+  const rawInput = document.getElementById('ciSearchInput').value.trim();
+  const target = rawInput || (co ? co.name : 'razorpay');
   const btn = document.querySelector('.analyze-btn');
-  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing with AI...';
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing live signals + BYOK...';
   btn.disabled = true;
-  await new Promise(r => setTimeout(r, 1800));
-  btn.innerHTML = '<i class="fa-solid fa-check"></i> Analysis Complete — Check Growth Teardown';
-  btn.style.background = 'linear-gradient(135deg,#10b981,#059669)';
-  setTimeout(() => {
-    btn.innerHTML = '<i class="fa-solid fa-robot"></i> Deep AI Analysis';
-    btn.style.background = '';
-    btn.disabled = false;
-    window.location.href = 'growth-teardown.html';
-  }, 1500);
+  await runLiveCompanyIntel(target);
+  btn.innerHTML = '<i class="fa-solid fa-robot"></i> Deep AI Analysis';
+  btn.disabled = false;
 }
 
 function addCompanyPrompt() {
-  const name = prompt('Enter company name to add to watchlist:');
-  if (name) quickAnalyze(name);
+  const input = document.getElementById('ciSearchInput');
+  input.focus();
+  input.placeholder = 'Type company or domain (e.g. zomato.com, stripe.com) & click Analyze';
 }
 
 /* INIT */

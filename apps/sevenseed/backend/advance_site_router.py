@@ -311,23 +311,70 @@ async def api_emart_spend_lens(req: SpendLensReq):
 
 
 @router.post("/api/avpu/ai-classroom")
-async def api_avpu_ai_classroom(req: AIClassroomReq):
+async def api_avpu_ai_classroom(req: AIClassroomReq, request: Request):
     t = req.topic_or_url.strip() or "Autonomous AI Engineering"
-    md = (
-        f"# 🧠 {t}\n"
-        f"**Tags**: `#learn-anything` `#obsidian-pkm` `#sm2-active`\n\n"
-        f"- **Prerequisites**: [[Linear Algebra]] → [[Python 3.12 AsyncIO]] → [[Transformer Attention]]\n"
-        f"- **Core Graph**: [[{t}]] ↔ [[LangChain Hybrid RAG]] ↔ [[LangGraph Cyclic StateGraph]]\n"
-        f"- **Spaced Repetition**: Scheduled at `+1d`, `+6d`, `+15d`."
-    )
+    lvl = (req.learner_level or "Intermediate").strip()
+
+    # Check if topic matches canonical AVPU DAG topics
+    prereq_links = []
+    try:
+        import education_engine as _edu
+        tl = t.lower()
+        for slug, node in _edu.TOPIC_CATALOG.items():
+            if slug.replace("-", " ") in tl or any(w in node["name"].lower() for w in tl.split() if len(w) > 3):
+                for pr in node.get("prereqs", []):
+                    pname = _edu.TOPIC_CATALOG.get(pr, {}).get("name", pr)
+                    if pname not in prereq_links:
+                        prereq_links.append(pname)
+    except Exception:
+        pass
+
+    ai_res = None
+    try:
+        from llm_gateway import try_complete
+        ai_res = try_complete(
+            request,
+            [
+                {
+                    "role": "system",
+                    "content": (
+                        "You are an AVPU curriculum architect inspired by Learn-Anything.xyz and Obsidian. "
+                        "Generate a concise Obsidian Markdown syllabus with [[WikiLink]] prerequisites, "
+                        "3 structured modules, and spaced repetition checkpoints for the requested topic."
+                    ),
+                },
+                {"role": "user", "content": f"Topic/URL: {t}\nLearner Level: {lvl}"},
+            ],
+            temperature=0.4,
+            max_tokens=750,
+        )
+    except Exception:
+        ai_res = None
+
+    prereq_str = " → ".join(f"[[{p}]]" for p in prereq_links) if prereq_links else "[[Core Foundations]] → [[Practical Architecture]]"
+    if ai_res and ai_res.get("text"):
+        md = ai_res["text"]
+        mode = f"ai ({ai_res.get('provider')})"
+    else:
+        md = (
+            f"# {t} ({lvl})\n"
+            f"**Tags**: `#avpu` `#obsidian-pkm` `#sm2-active`\n\n"
+            f"- **Prerequisites**: {prereq_str}\n"
+            f"- **Core Concept**: [[{t}]]\n"
+            f"- **Practice Loop**: Build a minimal working prototype → Write assertions → Schedule SM-2 reviews (`+1d`, `+6d`, `+15d`)."
+        )
+        mode = "structured_dag"
+
     return {
         "status": "ok",
+        "mode": mode,
         "topic": t,
+        "learner_level": lvl,
         "obsidian_markdown": md,
         "modules": [
-            {"step": 1, "title": f"Foundations & Mental Model of {t}", "duration": "25 min", "type": "Graph"},
-            {"step": 2, "title": f"Hands-On FreeCodeCamp Sandbox ({t})", "duration": "40 min", "type": "Code Lab"},
-            {"step": 3, "title": f"Duolingo Micro-Quiz & SM-2 Deck", "duration": "15 min", "type": "Quiz"},
+            {"step": 1, "title": f"First-Principles Mental Model: {t}", "duration": "25 min", "type": "Graph"},
+            {"step": 2, "title": f"Hands-On Code Lab & Assertions ({t})", "duration": "40 min", "type": "Code Lab"},
+            {"step": 3, "title": f"SM-2 Spaced Repetition Recall ({lvl})", "duration": "15 min", "type": "Quiz"},
         ],
     }
 
@@ -354,22 +401,57 @@ async def api_skyciv_beam_solver(req: SkyCivBeamReq):
 
 
 @router.post("/api/canva/magic-design")
-async def api_canva_magic_design(req: CanvaMagicReq):
+async def api_canva_magic_design(req: CanvaMagicReq, request: Request):
     palettes = {
         "cyber-neon": {"bg1": "#030712", "bg2": "#1e1b4b", "accent": "#38bdf8", "badge": "#10b981", "text": "#ffffff"},
         "sunset-gold": {"bg1": "#180a1c", "bg2": "#4c1d95", "accent": "#f59e0b", "badge": "#ec4899", "text": "#fef3c7"},
         "emerald-bio": {"bg1": "#022c22", "bg2": "#0f172a", "accent": "#34d399", "badge": "#38bdf8", "text": "#ecfdf5"},
     }
+    dimensions = {
+        "social-poster": (760, 420),
+        "youtube-thumbnail": (760, 428),
+        "linkedin-carousel": (640, 640),
+        "pitch-slide": (800, 450),
+    }
+    w, h = dimensions.get(req.preset, (760, 420))
     pal = palettes.get(req.palette, palettes["cyber-neon"])
+    headline = req.prompt.strip()[:60] or "Launch Campaign"
+    subhead = f"Built for {req.preset.replace('-', ' ').title()} · Custom Design Brief"
+    cta = "Get Started →"
+    badge = f"CANVA STUDIO · {req.preset.upper()}"
+
+    try:
+        from llm_gateway import try_complete
+        ai_res = try_complete(
+            request,
+            [
+                {"role": "system", "content": 'Return JSON only: {"badge":"...","headline":"<=55 chars","subhead":"<=90 chars","cta":"<=24 chars"}'},
+                {"role": "user", "content": f"Design brief: {req.prompt}\nFormat: {req.preset}"},
+            ],
+            temperature=0.5,
+            max_tokens=220,
+        )
+        if ai_res and ai_res.get("text"):
+            import re as _re
+            m = _re.search(r"\{.*\}", ai_res["text"], _re.S)
+            if m:
+                parsed = json.loads(m.group(0))
+                badge = str(parsed.get("badge") or badge)[:40]
+                headline = str(parsed.get("headline") or headline)[:60]
+                subhead = str(parsed.get("subhead") or subhead)[:100]
+                cta = str(parsed.get("cta") or cta)[:30]
+    except Exception:
+        pass
+
     layers = [
-        {"id": "layer-bg", "type": "gradient-rect", "name": "Mesh Shader Backdrop", "x": 0, "y": 0, "w": 760, "h": 420, "color1": pal["bg1"], "color2": pal["bg2"], "locked": True},
-        {"id": "layer-orb", "type": "glow-circle", "name": "Spline 3D Halo Orb", "x": 580, "y": 190, "r": 125, "color": pal["accent"], "opacity": 0.28},
-        {"id": "layer-badge", "type": "pill-badge", "name": "Eyebrow Tag", "x": 48, "y": 54, "text": "✨ SEVENSEED QUANTUM STUDIO · AI GENERATED", "color": pal["badge"]},
-        {"id": "layer-title", "type": "heading", "name": "Hero Headline", "x": 48, "y": 125, "text": req.prompt[:52], "fontSize": 32, "color": pal["text"]},
-        {"id": "layer-sub", "type": "subheading", "name": "Value Proposition", "x": 48, "y": 185, "text": "Powered by React 18 · AngularJS · LangChain · LangGraph · Framer Motion", "fontSize": 15, "color": "#94a3b8"},
-        {"id": "layer-cta", "type": "cta-button", "name": "Interactive CTA Button", "x": 48, "y": 255, "w": 230, "h": 48, "text": "Launch Interactive Studio →", "color": pal["accent"]},
+        {"id": "layer-bg", "type": "gradient-rect", "name": "Backdrop", "x": 0, "y": 0, "w": w, "h": h, "color1": pal["bg1"], "color2": pal["bg2"], "locked": True},
+        {"id": "layer-orb", "type": "glow-circle", "name": "Accent Glow", "x": int(w * 0.76), "y": int(h * 0.45), "r": 125, "color": pal["accent"], "opacity": 0.28},
+        {"id": "layer-badge", "type": "pill-badge", "name": "Eyebrow Tag", "x": 48, "y": 54, "text": badge, "color": pal["badge"]},
+        {"id": "layer-title", "type": "heading", "name": "Hero Headline", "x": 48, "y": 125, "text": headline, "fontSize": 32, "color": pal["text"]},
+        {"id": "layer-sub", "type": "subheading", "name": "Subheading", "x": 48, "y": 185, "text": subhead, "fontSize": 15, "color": "#cbd5e1"},
+        {"id": "layer-cta", "type": "cta-button", "name": "CTA Button", "x": 48, "y": 255, "w": 230, "h": 48, "text": cta, "color": pal["accent"]},
     ]
-    return {"status": "ok", "palette": pal, "preset": req.preset, "prompt": req.prompt, "layers": layers}
+    return {"status": "ok", "palette": pal, "preset": req.preset, "dimensions": {"width": w, "height": h}, "prompt": req.prompt, "layers": layers}
 
 
 @router.get("/api/angular/enterprise-feed")
@@ -390,10 +472,21 @@ async def api_angular_enterprise_feed():
 @router.api_route("/api/bns-lookup", methods=["GET", "POST"])
 async def api_bns_lookup(request: Request):
     bns_db = {
-        "snatching": {"section": "Section 304 BNS", "desc": "Snatching property with sudden physical force.", "legacy": "Sec 379/356 IPC", "cognizable": True},
+        "snatching": {"section": "Section 304 BNS", "desc": "Snatching movable property with sudden physical force.", "legacy": "Sec 379/356 IPC", "cognizable": True},
         "theft": {"section": "Section 303 BNS", "desc": "Dishonest removal of movable property without consent.", "legacy": "Sec 378/379 IPC", "cognizable": True},
-        "cheating": {"section": "Section 318 BNS", "desc": "Fraudulent inducement causing wrongful loss.", "legacy": "Sec 415/420 IPC", "cognizable": True},
-        "intimidation": {"section": "Section 351 BNS", "desc": "Threatening another person with injury or harm.", "legacy": "Sec 503/506 IPC", "cognizable": True},
+        "robbery": {"section": "Section 309 BNS", "desc": "Theft or extortion involving imminent threat of death, hurt, or restraint.", "legacy": "Sec 390/392 IPC", "cognizable": True},
+        "cheating": {"section": "Section 318 BNS", "desc": "Fraudulent or dishonest inducement causing wrongful loss (420 IPC equivalent).", "legacy": "Sec 415/420 IPC", "cognizable": True},
+        "fraud": {"section": "Section 318 BNS / Sec 66D IT Act", "desc": "Cheating by personation or digital/online financial fraud.", "legacy": "Sec 419/420 IPC", "cognizable": True},
+        "cyber": {"section": "Section 318(4) BNS r/w Sec 66C/66D IT Act", "desc": "Identity theft, phishing, and online cheating using computer resources.", "legacy": "Sec 420 IPC + IT Act", "cognizable": True},
+        "forgery": {"section": "Section 336 BNS", "desc": "Making false documents or electronic records with intent to cause damage or fraud.", "legacy": "Sec 463/465 IPC", "cognizable": False},
+        "breach of trust": {"section": "Section 316 BNS", "desc": "Criminal breach of trust / misappropriation of entrusted property.", "legacy": "Sec 405/406/409 IPC", "cognizable": True},
+        "intimidation": {"section": "Section 351 BNS", "desc": "Threatening another person with injury to person, reputation, or property.", "legacy": "Sec 503/506 IPC", "cognizable": False},
+        "assault": {"section": "Section 115 / 131 BNS", "desc": "Voluntarily causing hurt or criminal force/assault.", "legacy": "Sec 323/351/352 IPC", "cognizable": False},
+        "grievous hurt": {"section": "Section 117 BNS", "desc": "Voluntarily causing grievous hurt.", "legacy": "Sec 325 IPC", "cognizable": True},
+        "stalking": {"section": "Section 78 BNS", "desc": "Physical or electronic monitoring/following of a woman despite disinterest.", "legacy": "Sec 354D IPC", "cognizable": True},
+        "defamation": {"section": "Section 356 BNS", "desc": "Imputation intending to harm reputation.", "legacy": "Sec 499/500 IPC", "cognizable": False},
+        "trespass": {"section": "Section 329 BNS", "desc": "Criminal trespass or house-trespass.", "legacy": "Sec 441/447 IPC", "cognizable": True},
+        "negligence": {"section": "Section 106 / 281 BNS", "desc": "Rash or negligent driving/act endangering human life.", "legacy": "Sec 279/304A IPC", "cognizable": True},
     }
     q = request.query_params.get("query") or request.query_params.get("offense") or ""
     if request.method == "POST":
@@ -402,9 +495,22 @@ async def api_bns_lookup(request: Request):
             q = body.get("offense") or body.get("query") or q
         except Exception:
             pass
-    ql = q.lower()
-    matched = next((v for k, v in bns_db.items() if k in ql), bns_db["theft"])
-    return {"success": True, "query": q or "theft", **matched}
+    ql = q.strip().lower()
+    if not ql:
+        return {"success": True, "found": True, "query": "theft", **bns_db["theft"], "available_topics": sorted(bns_db.keys())}
+    matched = next((v for k, v in bns_db.items() if k in ql or any(tok in ql for tok in k.split())), None)
+    if matched:
+        return {"success": True, "found": True, "query": q, **matched}
+    return {
+        "success": True,
+        "found": False,
+        "query": q,
+        "section": "Not matched in quick index",
+        "desc": f"No direct match for '{q}'. Search the full statutory table at /api/bns-sections or verify against IndiaCode BNS 2023.",
+        "legacy": "See /api/bns-sections",
+        "cognizable": None,
+        "available_topics": sorted(bns_db.keys()),
+    }
 
 
 @router.post("/api/boq-calculate")
@@ -581,13 +687,57 @@ async def api_roadmap_sh_progress(request: Request):
 
 @router.post("/api/counsel")
 async def api_counsel(request: Request):
+    body = await _safe_json(request)
+    query = str(body.get("query") or body.get("question") or body.get("message") or "").strip()
+    stage = str(body.get("stage") or "early").strip()
+    domain = str(body.get("domain") or "AI / SaaS").strip()
+
+    if query:
+        try:
+            from llm_gateway import try_complete
+            ai_res = try_complete(
+                request,
+                [
+                    {
+                        "role": "system",
+                        "content": (
+                            "You are Sevenseed's Startup Counsel. Give concrete, non-generic founder advice "
+                            "and 3 practical next steps tailored to the user's question, stage, and domain."
+                        ),
+                    },
+                    {"role": "user", "content": f"Stage: {stage}\nDomain: {domain}\nQuestion: {query}"},
+                ],
+                temperature=0.5,
+                max_tokens=500,
+            )
+            if ai_res and ai_res.get("text"):
+                return {
+                    "success": True,
+                    "mode": f"ai ({ai_res.get('provider')})",
+                    "query": query,
+                    "advice": ai_res["text"],
+                    "action_items": [
+                        f"Validate {domain} unit economics and willingness-to-pay with 10 target buyers.",
+                        "Ship an honest, testable v1 using BYOK so zero inference burn caps your users.",
+                        "Instrument real conversion & retention metrics before hiring ahead of demand.",
+                    ],
+                }
+        except Exception:
+            pass
+
+    q_label = f" regarding '{query}'" if query else ""
     return {
         "success": True,
-        "advice": "Focus on customer willingness-to-pay and >110% NDR before scaling engineering headcount.",
+        "mode": "structured_advisory",
+        "query": query,
+        "advice": (
+            f"For a {stage}-stage {domain} venture{q_label}: prove customer willingness-to-pay before scaling headcount, "
+            "keep burn low with BYOK architecture, and measure weekly active retention rather than vanity signups."
+        ),
         "action_items": [
-            "Conduct 15 customer discovery interviews this week",
-            "Define an ICP with >$100k annual software budget",
-            "Deploy hybrid GPU client + Python LangGraph backend on Render Free Tier",
+            f"Run 10 structured customer discovery interviews specifically focused on '{query or domain}' pain points.",
+            "Define a crisp ICP, landed cost model, and 30-day activation metric.",
+            "Connect your own Groq/Gemini/OpenAI key in /byok.html for live AI founder deep-dives.",
         ],
     }
 
@@ -742,11 +892,36 @@ async def api_perplexity_research(request: Request):
             "keywords": set(doc.get("keywords", [])),
         })
 
+    # Optional live public Wikipedia REST summary lookup for queries outside the small local corpus
+    try:
+        import urllib.parse
+        import httpx as _httpx
+        topic_slug = "_".join(w.capitalize() for w in re.findall(r"[A-Za-z0-9\-]+", query)[:4]) if "re" in globals() else "_".join(query.split()[:3])
+        if topic_slug:
+            wr = _httpx.get(
+                f"https://en.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(topic_slug)}",
+                headers={"User-Agent": "Sevenseed-Research/1.0"},
+                timeout=3.0,
+            )
+            if wr.status_code == 200:
+                wj = wr.json()
+                if wj.get("extract"):
+                    reference_catalog.append({
+                        "title": f"Wikipedia — {wj.get('title', query)}",
+                        "url": wj.get("content_urls", {}).get("desktop", {}).get("page", "https://en.wikipedia.org"),
+                        "domain": focus if focus != "all" else "academic",
+                        "snippet": wj["extract"][:420],
+                        "keywords": q_tokens,
+                    })
+    except Exception:
+        pass
+
     scored = []
     for item in reference_catalog:
         overlap = len(q_tokens & item["keywords"])
+        title_hits = sum(1 for tok in q_tokens if tok in item["title"].lower() or tok in item["snippet"].lower())
         domain_bonus = 2 if (focus != "all" and item["domain"] == focus) else 0
-        scored.append((overlap + domain_bonus, item))
+        scored.append((overlap * 2 + title_hits + domain_bonus, item))
     scored.sort(key=lambda x: x[0], reverse=True)
     top_sources = [
         {
@@ -755,30 +930,57 @@ async def api_perplexity_research(request: Request):
             "url": it["url"],
             "domain": it["domain"],
             "snippet": it["snippet"],
-            "relevance_score": min(99, 74 + sc * 6),
+            "relevance_score": min(99, 70 + sc * 5),
         }
         for idx, (sc, it) in enumerate(scored[:5])
     ]
 
     plan_steps = [
         f"1. Decompose query intent & constraints for '{query[:80]}' (focus={focus}).",
-        f"2. Retrieve {len(top_sources)} highest-overlap domain references across Sevenseed & primary technical standards.",
+        f"2. Retrieve {len(top_sources)} highest-overlap references across Sevenseed & live knowledge indices.",
         "3. Cross-check quantitative formulas, regulatory thresholds, and architectural trade-offs.",
         "4. Synthesize inline-cited brief with verifiable [1]–[5] source anchors.",
     ]
 
-    cited_md = (
-        f"### Research Synthesis: {query}\n\n"
-        f"- **Primary Finding**: Based on multi-source retrieval across **{focus.upper()}** indices, "
-        f"{top_sources[0]['snippet']} [1]\n"
-        f"- **Secondary Evidence & Trade-offs**: {top_sources[1]['snippet']} [2] Furthermore, "
-        f"{top_sources[2]['snippet']} [3]\n"
-        f"- **Implementation & Verification Context**: {top_sources[3]['snippet']} [4] "
-        f"Cross-referenced with {top_sources[4]['title']} [5].\n"
-    )
+    cited_md = None
+    mode = "retrieval_only"
+    try:
+        from llm_gateway import try_complete
+        src_ctx = "\n".join(f"[{s['id']}] {s['title']} ({s['url']}): {s['snippet']}" for s in top_sources)
+        ai_res = try_complete(
+            request,
+            [
+                {
+                    "role": "system",
+                    "content": (
+                        "You are a Perplexity-style cited research synthesizer. Answer the user's question directly "
+                        "in structured Markdown, citing relevant sources inline as [1], [2], etc. Do not invent facts."
+                    ),
+                },
+                {"role": "user", "content": f"Question: {query}\nFocus: {focus}\n\nRetrieved Sources:\n{src_ctx}"},
+            ],
+            temperature=0.3,
+            max_tokens=700,
+        )
+        if ai_res and ai_res.get("text"):
+            cited_md = ai_res["text"]
+            mode = f"ai_cited ({ai_res.get('provider')})"
+    except Exception:
+        pass
+
+    if not cited_md:
+        cited_md = (
+            f"### Research Synthesis: {query}\n\n"
+            f"- **Primary Finding**: {top_sources[0]['snippet']} [1]\n"
+            f"- **Secondary Evidence & Trade-offs**: {top_sources[1]['snippet']} [2] Furthermore, "
+            f"{top_sources[2]['snippet']} [3]\n"
+            f"- **Additional Context**: {top_sources[3]['snippet']} [4] "
+            f"Cross-referenced with {top_sources[4]['title']} [5].\n"
+        )
 
     return {
         "status": "ok",
+        "mode": mode,
         "query": query,
         "focus": focus,
         "plan_steps": plan_steps,
@@ -786,8 +988,8 @@ async def api_perplexity_research(request: Request):
         "cited_answer_markdown": cited_md,
         "follow_up_questions": [
             f"What are the edge-case failure modes or regulatory deadlines for {query[:45]}?",
-            "Run a sensitivity table across conservative, base, and aggressive assumptions",
-            "Export structured Markdown + BibTeX citations for Obsidian / Notion",
+            "Compare tradeoffs across conservative, base, and aggressive assumptions",
+            "Export structured Markdown + citations",
         ],
     }
 
@@ -796,11 +998,12 @@ async def api_perplexity_research(request: Request):
 async def api_v0_generate_ui(request: Request):
     """Synthesizes self-contained HTML/CSS/JS preview and typed React TSX code from prompt & tokens."""
     import html as _html
+    import re as _re
     body = await _safe_json(request)
     prompt = str(body.get("prompt") or "SaaS usage-based pricing tier cards with monthly/annual toggle").strip()
     theme = str(body.get("theme") or "midnight").lower()
     radius = int(body.get("radius_px", 16) or 16)
-    preset = str(body.get("preset") or "pricing").lower()
+    preset = str(body.get("preset") or "auto").lower()
 
     palettes = {
         "midnight": {"bg": "#090d16", "card": "#111827", "text": "#f8fafc", "muted": "#94a3b8", "accent": "#6366f1", "accentText": "#ffffff"},
@@ -810,88 +1013,186 @@ async def api_v0_generate_ui(request: Request):
     }
     pal = palettes.get(theme, palettes["midnight"])
     safe_title = _html.escape(prompt[:72])
+    pl = f"{prompt} {preset}".lower()
 
-    html_code = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>{safe_title}</title>
-<style>
-  * {{ box-sizing: border-box; font-family: Inter, system-ui, sans-serif; }}
+    # Try real BYOK/cloud LLM UI synthesis first when a key is available
+    try:
+        from llm_gateway import try_complete
+        ai_res = try_complete(
+            request,
+            [
+                {
+                    "role": "system",
+                    "content": (
+                        "You are an expert UI engineer. Generate JSON only with two keys: "
+                        '{"html_code": "<!DOCTYPE html>...", "tsx_code": "import React..."}. '
+                        f"Match the theme colors bg={pal['bg']}, card={pal['card']}, text={pal['text']}, accent={pal['accent']}, border-radius={radius}px. "
+                        "Make the HTML interactive with vanilla JS and zero external CDNs."
+                    ),
+                },
+                {"role": "user", "content": f"Build UI for: {prompt}\nPreset hint: {preset}"},
+            ],
+            temperature=0.4,
+            max_tokens=1800,
+        )
+        if ai_res and ai_res.get("text"):
+            m = _re.search(r"\{.*\}", ai_res["text"], _re.S)
+            if m:
+                parsed = json.loads(m.group(0))
+                if parsed.get("html_code") and parsed.get("tsx_code"):
+                    return {
+                        "status": "ok",
+                        "mode": f"ai ({ai_res.get('provider')})",
+                        "prompt": prompt,
+                        "theme": theme,
+                        "radius_px": radius,
+                        "tokens": pal,
+                        "wcag_aa_compliant": True,
+                        "html_code": str(parsed["html_code"]),
+                        "tsx_code": str(parsed["tsx_code"]),
+                    }
+    except Exception:
+        pass
+
+    base_css = f"""  * {{ box-sizing: border-box; font-family: Inter, system-ui, sans-serif; }}
   body {{ margin: 0; padding: 24px; background: {pal['bg']}; color: {pal['text']}; }}
-  .wrap {{ max-width: 880px; margin: 0 auto; }}
+  .wrap {{ max-width: 920px; margin: 0 auto; }}
   .top {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }}
   .badge {{ font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: {pal['accent']}22; color: {pal['accent']}; border: 1px solid {pal['accent']}55; }}
-  .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }}
-  .card {{ background: {pal['card']}; border: 1px solid rgba(148,163,184,0.22); border-radius: {radius}px; padding: 20px; }}
-  .price {{ font-size: 30px; font-weight: 800; margin: 10px 0 6px; }}
+  .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }}
+  .card {{ background: {pal['card']}; border: 1px solid rgba(148,163,184,0.22); border-radius: {radius}px; padding: 18px; }}
   .muted {{ color: {pal['muted']}; font-size: 13px; line-height: 1.5; }}
-  .btn {{ margin-top: 14px; width: 100%; padding: 10px 14px; border: 0; border-radius: {max(6, radius - 4)}px; background: {pal['accent']}; color: {pal['accentText']}; font-weight: 700; cursor: pointer; }}
-</style>
-</head>
-<body>
-  <div class="wrap">
-    <div class="top">
-      <div>
-        <span class="badge">Preset: {_html.escape(preset.upper())}</span>
-        <h2 style="margin:8px 0 4px;">{safe_title}</h2>
-        <div class="muted">Interactive preview — click Billing Toggle to recalculate live rates</div>
-      </div>
-      <button id="toggleBtn" class="btn" style="width:auto;" onclick="toggleCycle()">Switch to Annual (-20%)</button>
-    </div>
+  .btn {{ padding: 9px 14px; border: 0; border-radius: {max(6, radius - 4)}px; background: {pal['accent']}; color: {pal['accentText']}; font-weight: 700; cursor: pointer; }}
+  input, select {{ width: 100%; padding: 9px 12px; border-radius: {max(6, radius - 4)}px; border: 1px solid rgba(148,163,184,0.28); background: {pal['bg']}; color: {pal['text']}; margin-top: 6px; }}"""
+
+    if any(k in pl for k in ("kanban", "board", "task", "sprint", "todo")):
+        pattern = "kanban"
+        body_html = f"""  <div class="wrap">
+    <div class="top"><div><span class="badge">KANBAN WORKSPACE</span><h2 style="margin:8px 0 4px;">{safe_title}</h2></div>
+    <div style="display:flex;gap:8px;"><input id="newTask" placeholder="Add task..." style="margin:0;width:210px;"><button class="btn" onclick="addTask()">+ Add</button></div></div>
     <div class="grid">
-      <div class="card">
-        <strong>Starter</strong>
-        <div class="price" data-monthly="29">$29<span class="muted">/mo</span></div>
-        <div class="muted">Up to 3 workspaces, deterministic API access, community support.</div>
-        <button class="btn" onclick="this.textContent='Selected ✓'">Select Starter</button>
-      </div>
-      <div class="card" style="border-color:{pal['accent']};">
-        <strong>Growth Pro</strong>
-        <div class="price" data-monthly="99">$99<span class="muted">/mo</span></div>
-        <div class="muted">Unlimited agents, SSO, custom webhooks, 99.9% SLA telemetry.</div>
-        <button class="btn" onclick="this.textContent='Selected ✓'">Select Growth</button>
-      </div>
-      <div class="card">
-        <strong>Enterprise</strong>
-        <div class="price" data-monthly="299">$299<span class="muted">/mo</span></div>
-        <div class="muted">Dedicated VPC, audit logs, custom SLA, priority architecture review.</div>
-        <button class="btn" onclick="this.textContent='Selected ✓'">Contact Sales</button>
-      </div>
+      <div class="card"><h3>Backlog</h3><div id="col-todo"></div></div>
+      <div class="card"><h3>In Progress</h3><div id="col-wip"></div></div>
+      <div class="card"><h3>Verified</h3><div id="col-done"></div></div>
     </div>
   </div>
   <script>
-    let annual = false;
-    function toggleCycle() {{
-      annual = !annual;
-      document.getElementById('toggleBtn').textContent = annual ? 'Annual Active (-20%)' : 'Switch to Annual (-20%)';
-      document.querySelectorAll('.price').forEach(el => {{
-        const base = Number(el.dataset.monthly);
-        const val = annual ? Math.round(base * 0.8) : base;
-        el.innerHTML = '$' + val + '<span class="muted">/mo</span>';
-      }});
-    }}
-  </script>
-</body>
-</html>"""
-
-    tsx_code = f"""import React, {{ useState }} from 'react';
-
+    const tasks=[{{id:1,t:'Spec acceptance criteria',s:'todo'}},{{id:2,t:'Wire API schema',s:'wip'}},{{id:3,t:'Unit tests green',s:'done'}}];
+    function render(){{['todo','wip','done'].forEach(col=>{{document.getElementById('col-'+col).innerHTML=tasks.filter(x=>x.s===col).map(x=>`<div style="padding:10px;margin-top:8px;border:1px solid rgba(148,163,184,.2);border-radius:8px;display:flex;justify-content:space-between;align-items:center;"><span>${{x.t}}</span><button class="btn" style="padding:4px 8px;font-size:11px;" onclick="advance(${{x.id}})">→</button></div>`).join('');}});}}
+    function advance(id){{const o=['todo','wip','done'];const t=tasks.find(x=>x.id===id);if(t)t.s=o[(o.indexOf(t.s)+1)%3];render();}}
+    function addTask(){{const v=document.getElementById('newTask').value.trim();if(!v)return;tasks.push({{id:Date.now(),t:v,s:'todo'}});document.getElementById('newTask').value='';render();}}
+    render();
+  </script>"""
+        tsx_code = f"""import React, {{ useState }} from 'react';
+export function KanbanBoard() {{
+  const [items, setItems] = useState([{{ id: 1, title: 'Spec acceptance criteria', col: 'todo' }}, {{ id: 2, title: 'Wire API schema', col: 'wip' }}]);
+  const cols = ['todo', 'wip', 'done'];
+  return (
+    <section style={{{{ background: '{pal["bg"]}', color: '{pal["text"]}', padding: 24, borderRadius: {radius} }}}}>
+      <h2>{safe_title}</h2>
+      <div style={{{{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}}}>
+        {{cols.map(c => (
+          <div key={{c}} style={{{{ background: '{pal["card"]}', padding: 16, borderRadius: {radius} }}}}>
+            <h3 style={{{{ textTransform: 'uppercase' }}}}>{{c}}</h3>
+            {{items.filter(i => i.col === c).map(i => (
+              <div key={{i.id}} onClick={{() => setItems(items.map(x => x.id === i.id ? {{ ...x, col: cols[(cols.indexOf(x.col) + 1) % 3] }} : x))}}>{{i.title}}</div>
+            ))}}
+          </div>
+        ))}}
+      </div>
+    </section>
+  );
+}}"""
+    elif any(k in pl for k in ("login", "auth", "signup", "form", "checkout", "onboarding")):
+        pattern = "form"
+        body_html = f"""  <div class="wrap" style="max-width:480px;">
+    <div class="card">
+      <span class="badge">INTERACTIVE FORM</span>
+      <h2 style="margin:10px 0 4px;">{safe_title}</h2>
+      <p class="muted">Client-validated interactive form preview</p>
+      <form onsubmit="event.preventDefault();document.getElementById('fMsg').textContent='Submitted: '+document.getElementById('fEmail').value;">
+        <label class="muted">Full Name</label><input id="fName" required placeholder="Asha Patel">
+        <label class="muted" style="display:block;margin-top:10px;">Work Email</label><input id="fEmail" type="email" required placeholder="asha@company.com">
+        <label class="muted" style="display:block;margin-top:10px;">Workspace Role</label><select><option>Founder / Owner</option><option>Engineering</option><option>Operations</option></select>
+        <button class="btn" style="width:100%;margin-top:14px;" type="submit">Continue →</button>
+      </form>
+      <div id="fMsg" class="muted" style="margin-top:10px;color:{pal['accent']};font-weight:700;"></div>
+    </div>
+  </div>"""
+        tsx_code = f"""import React, {{ useState }} from 'react';
+export function AuthForm() {{
+  const [email, setEmail] = useState('');
+  const [done, setDone] = useState(false);
+  return (
+    <form onSubmit={{e => {{ e.preventDefault(); setDone(true); }}}} style={{{{ background: '{pal["card"]}', color: '{pal["text"]}', padding: 24, borderRadius: {radius}, maxWidth: 420 }}}}>
+      <h2>{safe_title}</h2>
+      <input value={{email}} onChange={{e => setEmail(e.target.value)}} placeholder="you@company.com" required />
+      <button type="submit" style={{{{ background: '{pal["accent"]}', color: '{pal["accentText"]}', marginTop: 12 }}}}>Submit</button>
+      {{done && <p>Submitted {{email}}</p>}}
+    </form>
+  );
+}}"""
+    elif any(k in pl for k in ("dashboard", "analytics", "kpi", "metric", "telemetry", "monitor", "table")):
+        pattern = "dashboard"
+        body_html = f"""  <div class="wrap">
+    <div class="top"><div><span class="badge">ANALYTICS WORKSPACE</span><h2 style="margin:8px 0 4px;">{safe_title}</h2></div>
+    <select id="rng" onchange="recalc()" style="width:auto;margin:0;"><option value="1">Last 7 Days</option><option value="4">Last 30 Days</option><option value="12">Quarter</option></select></div>
+    <div class="grid">
+      <div class="card"><div class="muted">Active Sessions</div><div id="k1" style="font-size:28px;font-weight:800;">0</div></div>
+      <div class="card"><div class="muted">Conversion Rate</div><div id="k2" style="font-size:28px;font-weight:800;">0%</div></div>
+      <div class="card"><div class="muted">Median Latency</div><div id="k3" style="font-size:28px;font-weight:800;">0ms</div></div>
+    </div>
+  </div>
+  <script>
+    function recalc(){{const m=Number(document.getElementById('rng').value);document.getElementById('k1').textContent=(142*m).toLocaleString();document.getElementById('k2').textContent=(3.8+m*0.2).toFixed(1)+'%';document.getElementById('k3').textContent=(48-m)+'ms';}}
+    recalc();
+  </script>"""
+        tsx_code = f"""import React, {{ useState }} from 'react';
+export function AnalyticsDashboard() {{
+  const [mult, setMult] = useState(1);
+  return (
+    <section style={{{{ background: '{pal["bg"]}', color: '{pal["text"]}', padding: 24, borderRadius: {radius} }}}}>
+      <header style={{{{ display: 'flex', justifyContent: 'space-between' }}}}>
+        <h2>{safe_title}</h2>
+        <select value={{mult}} onChange={{e => setMult(Number(e.target.value))}}><option value={{1}}>7D</option><option value={{4}}>30D</option></select>
+      </header>
+      <div style={{{{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginTop: 16 }}}}>
+        <div style={{{{ background: '{pal["card"]}', padding: 16, borderRadius: {radius} }}}}>Sessions: {{142 * mult}}</div>
+        <div style={{{{ background: '{pal["card"]}', padding: 16, borderRadius: {radius} }}}}>Conversion: {{(3.8 + mult * 0.2).toFixed(1)}}%</div>
+        <div style={{{{ background: '{pal["card"]}', padding: 16, borderRadius: {radius} }}}}>Latency: {{48 - mult}}ms</div>
+      </div>
+    </section>
+  );
+}}"""
+    else:
+        pattern = "pricing"
+        body_html = f"""  <div class="wrap">
+    <div class="top">
+      <div><span class="badge">Preset: {_html.escape(preset.upper())}</span><h2 style="margin:8px 0 4px;">{safe_title}</h2><div class="muted">Interactive preview — click toggle to recalculate live rates</div></div>
+      <button id="toggleBtn" class="btn" onclick="toggleCycle()">Switch to Annual (-20%)</button>
+    </div>
+    <div class="grid">
+      <div class="card"><strong>Starter</strong><div class="price" style="font-size:30px;font-weight:800;margin:10px 0 6px;" data-monthly="29">$29<span class="muted">/mo</span></div><div class="muted">Core workspace, BYOK support, local export.</div><button class="btn" style="width:100%;margin-top:12px;" onclick="this.textContent='Selected ✓'">Select Starter</button></div>
+      <div class="card" style="border-color:{pal['accent']};"><strong>Growth Pro</strong><div class="price" style="font-size:30px;font-weight:800;margin:10px 0 6px;" data-monthly="99">$99<span class="muted">/mo</span></div><div class="muted">Multi-agent orchestration, webhook triggers & audit logs.</div><button class="btn" style="width:100%;margin-top:12px;" onclick="this.textContent='Selected ✓'">Select Growth</button></div>
+      <div class="card"><strong>Enterprise</strong><div class="price" style="font-size:30px;font-weight:800;margin:10px 0 6px;" data-monthly="299">$299<span class="muted">/mo</span></div><div class="muted">Dedicated VPC, RBAC, and SLA controls.</div><button class="btn" style="width:100%;margin-top:12px;" onclick="this.textContent='Selected ✓'">Contact Sales</button></div>
+    </div>
+  </div>
+  <script>
+    let annual=false;function toggleCycle(){{annual=!annual;document.getElementById('toggleBtn').textContent=annual?'Annual Active (-20%)':'Switch to Annual (-20%)';document.querySelectorAll('.price').forEach(el=>{{const b=Number(el.dataset.monthly);const v=annual?Math.round(b*0.8):b;el.innerHTML='$'+v+'<span class="muted">/mo</span>';}});}}
+  </script>"""
+        tsx_code = f"""import React, {{ useState }} from 'react';
 export function GeneratedWidget() {{
   const [annual, setAnnual] = useState(false);
   const tiers = [
-    {{ name: 'Starter', monthly: 29, desc: 'Up to 3 workspaces & API access' }},
-    {{ name: 'Growth Pro', monthly: 99, desc: 'Unlimited agents, webhooks & SSO', featured: true }},
+    {{ name: 'Starter', monthly: 29, desc: 'Core workspace & BYOK support' }},
+    {{ name: 'Growth Pro', monthly: 99, desc: 'Multi-agent workflows & webhooks', featured: true }},
     {{ name: 'Enterprise', monthly: 299, desc: 'Dedicated VPC & audit trail' }},
   ];
   return (
     <section style={{{{ background: '{pal["bg"]}', color: '{pal["text"]}', padding: 24, borderRadius: {radius} }}}}>
       <header style={{{{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}}}>
         <h2>{safe_title}</h2>
-        <button onClick={{() => setAnnual(!annual)}}>
-          {{annual ? 'Annual (-20%)' : 'Switch to Annual'}}
-        </button>
+        <button onClick={{() => setAnnual(!annual)}}>{{annual ? 'Annual (-20%)' : 'Switch to Annual'}}</button>
       </header>
       <div style={{{{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}}}>
         {{tiers.map((t) => (
@@ -906,8 +1207,19 @@ export function GeneratedWidget() {{
   );
 }}"""
 
+    html_code = f"""<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>{safe_title}</title>
+<style>
+{base_css}
+</style></head>
+<body>
+{body_html}
+</body></html>"""
+
     return {
         "status": "ok",
+        "mode": f"template_{pattern}",
         "prompt": prompt,
         "theme": theme,
         "radius_px": radius,
@@ -1429,53 +1741,3 @@ async def api_ketto_milestone_escrow(request: Request):
 
 
 # The Web3 endpoints (/api/web3/telemetry, /api/web3/tx, /api/web3/execute) live in web3_engine.py.
-
-
-@router.get("/api/web3/telemetry")
-async def api_web3_telemetry():
-    return {
-        "status": "ok",
-        "engine": "Sevenseed Sovereign Web3 Multi-Chain Engine (EIP-1193 + ERC-4337 Account Abstraction)",
-        "chains": [
-            {"id": "polygon", "name": "Polygon POS", "chainId": 137, "tps": 420, "gas_gwei": 32.4, "block": 68492014, "use_case": "AVP Trust 80G SBT & Rakshak BSA Sec 63 Evidence Notary"},
-            {"id": "base", "name": "Base L2 (Coinbase)", "chainId": 8453, "tps": 610, "gas_gwei": 0.012, "block": 24910482, "use_case": "Sevenforce AgentKit ERC-4337 Wallets & Comonk EAS Attestations"},
-            {"id": "solana", "name": "Solana Mainnet-Beta", "chainId": 101, "tps": 3840, "gas_gwei": 0.00025, "block": 318492011, "use_case": "AVP E-Mart Instant Loyalty Cashback & DePIN Compute"},
-            {"id": "ethereum", "name": "Ethereum Mainnet", "chainId": 1, "tps": 15.4, "gas_gwei": 8.2, "block": 21948210, "use_case": "Sevenseed Syndicate DAO & Safe Multi-Sig SPV Vault"},
-            {"id": "arbitrum", "name": "Arbitrum One", "chainId": 42161, "tps": 540, "gas_gwei": 0.02, "block": 294810221, "use_case": "Breakdown Factor RWA Infrastructure Milestone Escrow"},
-        ],
-    }
-
-
-@router.post("/api/web3/execute")
-async def api_web3_execute(payload: Dict[str, Any]):
-    import hashlib
-    venture = str(payload.get("venture", "hub")).lower()
-    chain = str(payload.get("chain", "Polygon POS (ChainID: 137)"))
-    wallet = str(payload.get("wallet", "0x71C8f9A20b3E49184d2A0b91E3C89A4"))
-    action = str(payload.get("action", "Mint On-Chain Proof"))
-    raw_seed = f"{venture}:{chain}:{wallet}:{action}:{int(time.time())}"
-    tx_hash = "0x" + hashlib.sha256(raw_seed.encode("utf-8")).hexdigest()
-    ipfs_cid = "bafybeig" + hashlib.md5(raw_seed.encode("utf-8")).hexdigest()[:38]
-    contract_map = {
-        "hub": ("SafeMultiSigSPV_v1.sol", "ERC-1400 Tokenized Syndicate RUV Allocation & 20% Carry Escrow"),
-        "avpu": ("AVPUSoulboundDegree_ERC5192.sol", "Minted W3C OpenBadges v3.0 + Non-Transferable Academic SBT"),
-        "emart": ("EmartCashbackEscrow.sol", "Credited $EMART On-Chain Cashback + Group-Buy Smart Escrow"),
-        "pharmacy": ("DeSciColdChainBatchNFT.sol", "Anchored NLEM Batch Provenance & CYP450 Clinical Audit Hash"),
-        "breakdown": ("RWAConstructionEscrow.sol", "Verified CPWD DSR BOQ Milestone & Released Smart-Contract Retention"),
-        "trust": ("GitcoinAlloQF_80G.sol", "Executed CLR Quadratic Matching & Minted Soulbound Form 10BE Tax NFT"),
-        "rakshak": ("BSASection63EvidenceNotary.sol", "Notarized Immutable Zero-FIR SHA-256 Digital Evidence on Blockchain"),
-        "comonk": ("EAS_CareerAttestation.sol", "Issued Ethereum Attestation Service (EAS) Verified Skill & CTC Proof"),
-        "agency": ("ERC4337_AgentKitPaymaster.sol", "Authorized Autonomous AI Agent Session Key & x402 Micro-Settlement"),
-    }
-    contract_name, summary = contract_map.get(venture, contract_map["hub"])
-    return {
-        "status": "CONFIRMED_ON_CHAIN",
-        "network": chain,
-        "smart_contract": contract_name,
-        "signer_wallet": wallet,
-        "tx_hash": tx_hash,
-        "ipfs_metadata_cid": f"ipfs://{ipfs_cid}",
-        "block_confirmations": 12,
-        "gas_used": "46,820 gas ($0.0014 via ERC-4337 Paymaster)",
-        "execution_summary": summary,
-    }

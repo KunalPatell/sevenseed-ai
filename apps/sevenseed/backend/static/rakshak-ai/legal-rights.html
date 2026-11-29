@@ -645,7 +645,13 @@ function filterCat(btn, cat) {
 // ── BYOK ──
 function saveKey() {
   const key = document.getElementById('groqKeyInput').value.trim();
-  if (key) { localStorage.setItem('groq_api_key', key); document.getElementById('byokModal').style.display='none'; alert('API key saved!'); }
+  if (key) {
+    localStorage.setItem('user_groq_key', key);
+    localStorage.setItem('ss_key_groq', key);
+    document.getElementById('byokModal').style.display = 'none';
+    const aiPanel = document.getElementById('aiResponse');
+    if (aiPanel) aiPanel.innerHTML = '<div style="color:#34d399;font-size:13px;">Groq BYOK key saved in browser storage for live legal guidance.</div>';
+  }
 }
 
 // ── Quick Scenarios ──
@@ -678,42 +684,61 @@ const RIGHTS_KB = {
   }
 };
 
-function analyzeScenario() {
-  const input = document.getElementById('scenarioInput').value.trim().toLowerCase();
+async function analyzeScenario() {
+  const rawInput = document.getElementById('scenarioInput').value.trim();
+  const input = rawInput.toLowerCase();
   if (!input) return;
 
   const aiPanel = document.getElementById('aiResponse');
   const citChips = document.getElementById('citationChips');
   citChips.style.display = 'none';
-  aiPanel.innerHTML = '<div style="color:var(--text-3);font-size:14px;"><i class="fas fa-circle-notch fa-spin"></i> Analyzing your rights…</div>';
+  aiPanel.innerHTML = '<div style="color:var(--text-3);font-size:14px;"><i class="fas fa-circle-notch fa-spin"></i> Checking verified statute index…</div>';
 
-  setTimeout(() => {
-    let match = null;
-    if (input.includes('arrest') || input.includes('police') || input.includes('custody') || input.includes('detained')) match = 'arrest';
-    else if (input.includes('salary') || input.includes('wage') || input.includes('pay') || input.includes('employer')) match = 'salary';
-    else if (input.includes('refund') || input.includes('product') || input.includes('consumer') || input.includes('shopping')) match = 'refund';
-    else if (input.includes('haras') || input.includes('workplace') || input.includes('manager') || input.includes('boss')) match = 'harassment';
-    else if (input.includes('rti') || input.includes('information') || input.includes('government') || input.includes('denied')) match = 'rti';
+  let match = null;
+  if (input.includes('arrest') || input.includes('police') || input.includes('custody') || input.includes('detained')) match = 'arrest';
+  else if (input.includes('salary') || input.includes('wage') || input.includes('pay') || input.includes('employer')) match = 'salary';
+  else if (input.includes('refund') || input.includes('product') || input.includes('consumer') || input.includes('shopping')) match = 'refund';
+  else if (input.includes('haras') || input.includes('workplace') || input.includes('manager') || input.includes('boss')) match = 'harassment';
+  else if (input.includes('rti') || input.includes('information') || input.includes('government') || input.includes('denied')) match = 'rti';
 
-    if (match && RIGHTS_KB[match]) {
-      const kb = RIGHTS_KB[match];
-      aiPanel.innerHTML = `<div style="white-space:pre-line;font-size:13.5px;line-height:1.75;">${kb.response.replace(/\*\*(.*?)\*\*/g, '<strong style="color:#fff">$1</strong>')}</div>`;
-      citChips.innerHTML = kb.citations.map(c => `<span class="citation">${c}</span>`).join('');
-      citChips.style.display = 'flex';
-    } else {
-      const groqKey = localStorage.getItem('groq_api_key');
-      if (!groqKey) {
-        aiPanel.innerHTML = `<div style="font-size:13.5px;line-height:1.75;color:var(--text-2);">
-          Based on your query, this may involve multiple areas of Indian law. For a precise analysis:<br><br>
-          1. Add your <strong style="color:#f87171">Groq API key</strong> (click 🔑 above) for real-time AI legal analysis<br>
-          2. Or browse the rights cards on the left for relevant sections<br>
-          3. For urgent matters — call <strong style="color:#f87171">15100</strong> (Free Legal Aid Helpline)
-        </div>`;
-      } else {
-        aiPanel.innerHTML = `<div style="font-size:13.5px;line-height:1.75;color:var(--text-2);">Your situation involves Indian law. Based on context: consult a lawyer immediately for complex scenarios. Free legal aid available via your local District Legal Services Authority (DLSA). Call 15100.</div>`;
-      }
+  if (match && RIGHTS_KB[match]) {
+    const kb = RIGHTS_KB[match];
+    aiPanel.innerHTML = `<div style="white-space:pre-line;font-size:13.5px;line-height:1.75;">${kb.response.replace(/\*\*(.*?)\*\*/g, '<strong style="color:#fff">$1</strong>')}</div>`;
+    citChips.innerHTML = kb.citations.map(c => `<span class="citation">${c}</span>`).join('');
+    citChips.style.display = 'flex';
+    return;
+  }
+
+  const groqKey = localStorage.getItem('user_groq_key') || localStorage.getItem('ss_key_groq') || localStorage.getItem('groq_api_key') || '';
+  const headers = { 'Content-Type': 'application/json' };
+  if (groqKey) headers['X-Groq-API-Key'] = groqKey;
+  try {
+    const res = await fetch('/api/llm/chat', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        messages: [
+          { role: 'system', content: 'You summarize relevant Indian statutory protections (BNS/BNSS/Consumer Protection Act/RTI/Labour laws) for educational orientation only, citing section numbers carefully and advising free legal aid 15100.' },
+          { role: 'user', content: rawInput }
+        ],
+        temperature: 0.2,
+        max_tokens: 450
+      })
+    });
+    const d = await res.json();
+    if (res.ok && d.reply) {
+      const esc = String(d.reply).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+      aiPanel.innerHTML = `<div style="font-size:13.5px;line-height:1.75;color:var(--text-2);">${esc}</div><div style="margin-top:8px;font-size:11.5px;color:#94a3b8;">Educational overview via ${d.provider || 'BYOK LLM'} — verify statutes with a lawyer or NALSA helpline 15100.</div>`;
+      return;
     }
-  }, 1200);
+  } catch (_) {}
+
+  aiPanel.innerHTML = `<div style="font-size:13.5px;line-height:1.75;color:var(--text-2);">
+    No exact offline card matched this query. To get an interactive statutory overview:<br><br>
+    1. Add your free BYOK key via 🔑 above or <a href="/byok.html" style="color:#f87171;">/byok.html</a><br>
+    2. Browse the verified statute cards on the left (BNSS 2023, Consumer Act 2019, RTI Act 2005, POSH)<br>
+    3. For free human legal aid — call <strong style="color:#f87171">15100</strong> (NALSA / DLSA Helpline)
+  </div>`;
 }
 
 document.getElementById('scenarioInput').addEventListener('keydown', e => {

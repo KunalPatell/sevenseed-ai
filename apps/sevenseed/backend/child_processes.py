@@ -95,6 +95,9 @@ def _spawn(prefix: str) -> None:
     env["PORT"] = str(info["port"])
     # Limit memory allocation flags if supported
     env["PYTHONOPTIMIZE"] = "1"
+    # Shared code (durable store, signed identity) lives in apps/shared.
+    shared = str(APPS_DIR / "shared")
+    env["PYTHONPATH"] = shared + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     print(f"[hub] starting child '{prefix}' from {backend_dir} on port {info['port']}")
     _procs[prefix] = subprocess.Popen([sys.executable, main_file], cwd=str(backend_dir), env=env)
 
@@ -161,6 +164,44 @@ def stop_children() -> None:
         _stop(prefix)
 
 
+def _attach_identity(request: Request, headers: Dict[str, str]) -> None:
+    """Add the signed X-Sevenseed-User header when the visitor is signed in.
+
+    The login comes from the Authorization: Bearer header or the access_token
+    cookie, so pages that never handle tokens still get the user's account.
+    """
+    auth_hdr = headers.get("authorization") or headers.get("Authorization") or ""
+    token = auth_hdr[7:].strip() if auth_hdr.startswith("Bearer ") else ""
+    token = token or request.cookies.get("access_token", "")
+    if not token:
+        return
+    try:
+        from auth.security import decode_access_token
+        from db.db import SessionLocal
+        from db.models import User, Workspace
+        from sevenseed_common import identity
+
+        payload = decode_access_token(token)
+        if not payload or "sub" not in payload:
+            return
+        db_session = SessionLocal()
+        try:
+            user = db_session.query(User).filter(User.id == payload["sub"], User.is_active == True).first()  # noqa: E712
+            if not user:
+                return
+            ws = None
+            if payload.get("workspace_id"):
+                ws = db_session.query(Workspace).filter(Workspace.id == payload["workspace_id"]).first()
+            headers[identity.HEADER] = identity.sign({
+                "uid": user.id, "email": user.email, "name": user.full_name or "",
+                "ws": ws.id if ws else "", "plan": ws.plan_tier if ws else "FREE_BYOK",
+            })
+        finally:
+            db_session.close()
+    except Exception as e:
+        print(f"[child_processes] identity not attached: {type(e).__name__}: {e}")
+
+
 async def proxy_to_child(request: Request, prefix: str, tail: str) -> Response:
     """Forward one incoming request to a child's own /api/<tail> and relay its response.
 
@@ -170,48 +211,31 @@ async def proxy_to_child(request: Request, prefix: str, tail: str) -> Response:
     so this only costs time for the actual first request after an idle period.
     A genuine 4xx/5xx response from the child is returned as-is, never retried.
     """
+    if tail.lstrip("/").startswith("_jobs"):
+        # Only the hub's job runner calls this, directly on the venture's port.
+        return Response(content='{"detail":"Not Found"}', status_code=404, media_type="application/json")
     await ensure_child_running(prefix)
     port = int(CHILDREN[prefix]["port"])
     url = f"http://127.0.0.1:{port}/api/{tail}"
     body = await request.body()
-    headers = {k: v for k, v in request.headers.items() if k.lower() != "host"}
+    # Never pass on an identity header the browser made up; only the hub signs one.
+    headers = {
+        k: v for k, v in request.headers.items()
+        if k.lower() not in ("host", "x-sevenseed-user")
+    }
+    _attach_identity(request, headers)
 
-    # Smart SaaS Credential & BYOK Key Injection
-    auth_hdr = headers.get("authorization") or headers.get("Authorization")
-    if auth_hdr and auth_hdr.startswith("Bearer "):
-        token = auth_hdr.split(" ")[1]
-        try:
-            from db.db import SessionLocal
-            from db.models import Workspace
-            from auth.security import decode_access_token
-            from middleware.quota import resolve_ai_credentials
-
-            payload = decode_access_token(token)
-            if payload and "workspace_id" in payload:
-                db_session = SessionLocal()
-                try:
-                    ws = db_session.query(Workspace).filter(Workspace.id == payload["workspace_id"]).first()
-                    if ws:
-                        # Auto-inject Groq key if not present in request
-                        if "x-groq-api-key" not in [k.lower() for k in headers]:
-                            try:
-                                key, _ = resolve_ai_credentials(db_session, ws, "groq")
-                                if key:
-                                    headers["X-Groq-API-Key"] = key
-                            except Exception:
-                                pass
-                        # Auto-inject Gemini key if not present in request
-                        if "x-gemini-api-key" not in [k.lower() for k in headers]:
-                            try:
-                                key, _ = resolve_ai_credentials(db_session, ws, "gemini")
-                                if key:
-                                    headers["X-Gemini-API-Key"] = key
-                            except Exception:
-                                pass
-                finally:
-                    db_session.close()
-        except Exception as e:
-            print(f"[child_processes] Note: Credential injection skipped: {e}")
+    # The signed-in user's saved AI keys (from /account/) fill in any key the
+    # page didn't send itself, whether the login came as a header or a cookie.
+    try:
+        from auth.vault import HEADER_FOR, keys_for_request
+        sent = {k.lower() for k in headers}
+        for provider, key in keys_for_request(request).items():
+            hdr = HEADER_FOR.get(provider)
+            if hdr and hdr.lower() not in sent:
+                headers[hdr] = key
+    except Exception as e:
+        print(f"[child_processes] Note: saved-key injection skipped: {type(e).__name__}")
 
     last_error: Exception | None = None
     async with httpx.AsyncClient(timeout=60) as client:

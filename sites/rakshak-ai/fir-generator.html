@@ -118,6 +118,9 @@
         <button class="btn btn-primary" type="button" style="flex:1; justify-content:center; background:#ef4444; border:none;" onclick="generateFIR()">
           <i class="fas fa-file-contract"></i> Draft BNS 2023 Police Complaint
         </button>
+        <button class="btn btn-ghost" type="button" id="btnRegisterFirBackend" onclick="registerFirBackend()" title="Match BNS 2023 sections & generate SHA-256 case reference via API">
+          <i class="fas fa-database"></i> Verify &amp; Register Case
+        </button>
         <button class="btn btn-ghost" type="button" onclick="copyFirText()" title="Copy Complaint">
           <i class="fas fa-copy"></i> <span id="firCopyLabel">Copy</span>
         </button>
@@ -125,6 +128,7 @@
           <i class="fas fa-print"></i>
         </button>
       </div>
+      <div id="firBackendStatus" style="display:none; margin-top:10px; padding:10px 12px; border-radius:8px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.25); font-size:12px; color:#bae6fd;"></div>
     </div>
 
     <!-- Generated FIR Document -->
@@ -289,6 +293,71 @@ function generateFIR() {
   }
 }
 
+async function registerFirBackend() {
+  const btn = document.getElementById('btnRegisterFirBackend');
+  const statusEl = document.getElementById('firBackendStatus');
+  const rawName = (document.getElementById('cName').value || '').trim();
+  const loc = (document.getElementById('cLoc').value || '').trim();
+  const narrative = (document.getElementById('cNarrative').value || '').trim();
+  if (!narrative) return;
+  if (btn) btn.disabled = true;
+  if (statusEl) {
+    statusEl.style.display = 'block';
+    statusEl.textContent = 'Analyzing narrative against BNS 2023 statutory table & registering draft case...';
+  }
+  try {
+    const [bnsRes, lookupRes, firRes] = await Promise.all([
+      fetch('/api/bns-lookup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: narrative })
+      }),
+      fetch('/api/bns-sections/lookup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ crime_keyword: narrative.slice(0, 200) })
+      }),
+      fetch('/api/fir/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          complainant_name: rawName.split(',')[0] || 'Complainant',
+          complainant_contact: rawName,
+          incident_date: loc.split(' at ')[0] || 'Today',
+          incident_location: loc,
+          crime_description: narrative
+        })
+      })
+    ]);
+    const bnsData = await bnsRes.json().catch(() => ({}));
+    const lookupData = await lookupRes.json().catch(() => ({}));
+    const firData = await firRes.json().catch(() => ({}));
+
+    const matchedSections = (firData.bns_sections && firData.bns_sections.length)
+      ? firData.bns_sections.join(', ')
+      : (bnsData.section || 'See BNS 2023 table');
+    document.getElementById('statBns').innerText = matchedSections;
+    if (firData.ipc_sections && firData.ipc_sections.length) {
+      document.getElementById('statIpc').innerText = firData.ipc_sections.join(', ');
+    } else if (bnsData.legacy) {
+      document.getElementById('statIpc').innerText = bnsData.legacy;
+    }
+    const subEl = document.getElementById('docSubBns');
+    if (subEl) subEl.textContent = matchedSections;
+
+    const dbMatches = (lookupData.matching_sections || []).slice(0, 3).map(m => `${m.bns_section} (${m.section_title})`).join(' · ');
+    if (statusEl) {
+      statusEl.innerHTML = `<strong>Registered Draft Case:</strong> <code>${firData.case_number || 'LOCAL'}</code>` +
+        (bnsData.found ? `<br>Quick Index Match: <strong>${bnsData.section}</strong> — ${bnsData.desc}` : '') +
+        (dbMatches ? `<br>Statutory Matches: ${dbMatches}` : '');
+    }
+  } catch (err) {
+    if (statusEl) statusEl.textContent = 'Backend verification failed: ' + err.message;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
 function applyCrosswalkSection(idx) {
   const row = CROSSWALK_DATA[idx];
   if (!row) return;
@@ -305,18 +374,41 @@ function filterIpcBnsCrosswalk() {
   const q = (document.getElementById('ipcBnsSearchInput').value || '').toLowerCase();
   const tbody = document.getElementById('ipcBnsCrosswalkGrid');
   if (!tbody) return;
-  tbody.innerHTML = CROSSWALK_DATA.map((r, idx) => {
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const rowsHtml = CROSSWALK_DATA.map((r, idx) => {
     const match = !q || `${r.ipc} ${r.bns} ${r.title} ${r.status}`.toLowerCase().includes(q);
     if (!match) return '';
     return `<tr class="cw-row" onclick="applyCrosswalkSection(${idx})">
-      <td style="font-family:'JetBrains Mono',monospace;color:#94a3b8;">${r.ipc}</td>
-      <td style="font-family:'JetBrains Mono',monospace;color:#f87171;font-weight:700;">${r.bns}</td>
-      <td><strong style="color:#fff;">${r.title}</strong></td>
-      <td style="color:#38bdf8;">${r.status}</td>
-      <td style="color:#fbbf24;">${r.penalty}</td>
+      <td style="font-family:'JetBrains Mono',monospace;color:#94a3b8;">${esc(r.ipc)}</td>
+      <td style="font-family:'JetBrains Mono',monospace;color:#f87171;font-weight:700;">${esc(r.bns)}</td>
+      <td><strong style="color:#fff;">${esc(r.title)}</strong></td>
+      <td style="color:#38bdf8;">${esc(r.status)}</td>
+      <td style="color:#fbbf24;">${esc(r.penalty)}</td>
       <td><button type="button" style="padding:4px 10px;border-radius:6px;background:rgba(239,68,68,0.18);border:1px solid rgba(239,68,68,0.4);color:#f87171;font-size:11px;font-weight:700;cursor:pointer;">Apply to FIR</button></td>
     </tr>`;
   }).join('');
+  tbody.innerHTML = rowsHtml || '<tr><td colspan="6" style="color:#94a3b8;">No local table row matched "' + q.replace(/</g, '&lt;') + '". Checking /api/bns-sections/lookup...</td></tr>';
+  if (!rowsHtml && q.length >= 2) {
+    fetch('/api/bns-sections/lookup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ crime_keyword: q })
+    }).then(r => r.json()).then(d => {
+      const m = d.matching_sections || [];
+      if (!m.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:#94a3b8;">No statutory section matched "' + q.replace(/</g, '&lt;') + '" in quick index or database.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = m.map(item => `<tr>
+        <td style="font-family:'JetBrains Mono',monospace;color:#94a3b8;">IPC Legacy Mapping</td>
+        <td style="font-family:'JetBrains Mono',monospace;color:#f87171;font-weight:700;">${String(item.bns_section).replace(/</g, '&lt;')}</td>
+        <td><strong style="color:#fff;">${String(item.section_title).replace(/</g, '&lt;')}</strong></td>
+        <td style="color:#38bdf8;">Relevance ${esc(item.relevance_pct)}%</td>
+        <td style="color:#fbbf24;">Verify BNS 2023 Text</td>
+        <td><button type="button" data-bns="${esc(item.bns_section)}" data-title="${esc(item.section_title)}" onclick="document.getElementById('statBns').innerText=this.dataset.bns;var d=document.getElementById('docSubBns');if(d)d.textContent=this.dataset.bns+' ('+this.dataset.title+')';" style="padding:4px 10px;border-radius:6px;background:rgba(239,68,68,0.18);border:1px solid rgba(239,68,68,0.4);color:#f87171;font-size:11px;font-weight:700;cursor:pointer;">Apply to FIR</button></td>
+      </tr>`).join('');
+    }).catch(() => {});
+  }
 }
 
 function copyFirText() {

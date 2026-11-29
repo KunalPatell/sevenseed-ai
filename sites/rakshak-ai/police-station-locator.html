@@ -376,15 +376,21 @@ function setFilter(btn, filter) {
 }
 
 function useGPS() {
-  if (!navigator.geolocation) { alert('Geolocation not supported by your browser.'); return; }
+  const rc = document.getElementById('resultCount');
+  if (!navigator.geolocation) {
+    if (rc) rc.textContent = 'Geolocation not supported — search by state or city above.';
+    return;
+  }
   navigator.geolocation.getCurrentPosition(pos => {
     const { latitude: lat, longitude: lng } = pos.coords;
     const iframe = document.getElementById('mapIframe');
     const d = 0.05;
     iframe.src = `https://www.openstreetmap.org/export/embed.html?bbox=${lng-d},${lat-d},${lng+d},${lat+d}&layer=mapnik&marker=${lat},${lng}`;
-    document.getElementById('resultCount').textContent = 'Stations near your current location';
-    renderStations(STATIONS); // In real app: sort by distance from pos
-  }, () => { alert('Unable to access location. Please allow location permissions.'); });
+    document.getElementById('resultCount').textContent = `Map centered near ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+    renderStations(STATIONS);
+  }, () => {
+    if (rc) rc.textContent = 'Location permission denied — use the state/city dropdown above instead.';
+  });
 }
 
 // ── Jurisdiction Lookup ──

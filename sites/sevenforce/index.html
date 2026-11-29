@@ -21,8 +21,11 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/tool-finder.css">
 </head>
 <body data-variant="dashboard" style="--font-display:'Manrope', system-ui, -apple-system, sans-serif">
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <span id="top"></span>
 
 <div class="preloader" id="preloader">
@@ -43,32 +46,35 @@
 <div class="scroll-progress" id="scrollProgress"></div>
 <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
-<nav class="nav">
+<nav class="nav" aria-label="Primary">
   <a class="logo" href="#top">
     <span class="logo-icon"><i class="fas fa-users-gear"></i></span>
     <span class="logo-text">Seven <span class="logo-accent">force</span></span>
   </a>
   <div class="nav-links" id="navLinks">
         <a href="/" style="color:#818cf8;font-weight:700;"><i class="fas fa-seedling"></i> Sevenseed Hub</a>
-    <a href="workflows.html"><i class="fas fa-diagram-project" style="color:var(--accent,#06b6d4)"></i> LangGraph Studio</a>
-    <a href="devin-terminal.html"><i class="fas fa-terminal" style="color:var(--accent,#06b6d4)"></i> Devin AI Terminal</a>
-    <a href="/outreach-sequence-studio.html"><i class="fas fa-paper-plane" style="color:var(--accent,#06b6d4)"></i> Outreach Studio</a>
+    <a href="brain-ai.html"><i class="fas fa-brain" style="color:var(--accent,#06b6d4)"></i> Brain AI</a>
+    <a href="employees.html"><i class="fas fa-users-gear" style="color:var(--accent,#06b6d4)"></i> 10 AI Employees</a>
+    <a href="workflows.html"><i class="fas fa-diagram-project" style="color:var(--accent,#06b6d4)"></i> Owl &amp; LangGraph</a>
+    <a href="devin-terminal.html"><i class="fas fa-terminal" style="color:var(--accent,#06b6d4)"></i> AutoMusk Sandbox</a>
     <a href="waba-automation-hub.html"><i class="fab fa-whatsapp" style="color:#25d366"></i> WhatsApp Workspace</a>
-    <a href="employees.html"><i class="fas fa-users-gear" style="color:var(--accent,#06b6d4)"></i> 7 AI Employees</a>
-    <a href="pricing.html"><i class="fas fa-calculator" style="color:var(--accent,#06b6d4)"></i> ROI & Pricing</a>
+    <a href="omnichannel-hub.html"><i class="fas fa-plug" style="color:var(--accent,#06b6d4)"></i> Omnichannel</a>
+    <a href="/outreach-sequence-studio.html"><i class="fas fa-paper-plane" style="color:var(--accent,#06b6d4)"></i> Outreach</a>
+    <a href="pricing.html"><i class="fas fa-calculator" style="color:var(--accent,#06b6d4)"></i> ROI &amp; Pricing</a>
     <a href="/byok.html" style="color:#f59e0b;font-weight:700;"><i class="fas fa-key"></i> BYOK Vault</a>
     <a href="#feature-suites">Labs</a>
     <a href="#faq">FAQ</a>
   </div>
   <div class="nav-right">
-    <button class="icon-btn" id="searchBtn" type="button" aria-label="Search (Ctrl+K)" title="Search (Ctrl+K)"><i class="fas fa-magnifying-glass"></i></button>
+    <a class="icon-btn" id="searchBtn" href="/workstations.html" aria-label="Find a tool" title="Find a tool (Ctrl or Command+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
     <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle light / dark theme" title="Toggle theme"><i class="fas fa-moon"></i></button>
     <a class="btn btn-ghost" href="/sevenforce/app/"><i class="fas fa-wand-magic-sparkles"></i> Launch App</a>
     <a class="btn btn-primary" href="#contact"><i class="fas fa-envelope"></i> Contact</a>
-    <button class="hamburger" id="hamburger" aria-label="Menu"><i class="fas fa-bars"></i></button>
+    <button class="hamburger" id="hamburger" type="button" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
   </div>
 </nav>
 
+<main id="main-content" tabindex="-1">
 <header class="hero">
   <div class="hero-lamp"></div>
   <div class="hero-lamp-line"></div>
@@ -467,6 +473,8 @@
   </div>
 </section>
 
+</main>
+
 <footer class="foot">
   <div class="foot-grid">
     <div class="foot-brand">
@@ -476,9 +484,6 @@
       </a>
       <p>Sevenforce gives every business a team of specialised AI employees — for marketing, sales, hiring, meetings, documents, and data — all running on Sevenseed's shared AI stack.</p>
       <div class="foot-social">
-        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
         <a href="mailto:hello@sevenforce.ai" aria-label="Email"><i class="fas fa-envelope"></i></a>
       </div>
     </div>
@@ -549,13 +554,7 @@
   </form>
 </div>
 
-<div class="cmdk-overlay" id="cmdkOverlay" aria-hidden="true">
-  <div class="cmdk-panel">
-    <div class="cmdk-input-row"><i class="fas fa-magnifying-glass"></i><input type="text" id="cmdkInput" placeholder="Search sections, AI tools, FAQs, ventures…" autocomplete="off"></div>
-    <div class="cmdk-list" id="cmdkList"></div>
-    <div class="cmdk-hint"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate</span><span><kbd>&crarr;</kbd> select</span><span><kbd>esc</kbd> close</span></div>
-  </div>
-</div>
+<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
 
 <div class="cmdk-overlay" id="shortcutsModal" aria-hidden="true">
   <div class="cmdk-panel shortcuts-panel">
@@ -571,5 +570,6 @@
 
 <script id="ssData" type="application/json">{"site": "Seven force", "sector": "AI Workforce & Business Automation", "summary": "Sevenforce gives every business a team of specialised AI employees — for marketing, sales, hiring, meetings, documents, and data — all running on Sevenseed's shared AI stack.", "about": "Sevenforce turns AI into your team. Instead of juggling a dozen disconnected tools, you hire specialised AI employees — each an expert at one job — that work together from a single dashboard, around the clock. Two suites cover the whole business: Growth AI runs your content, social media, and campaigns, while Agency AI handles proposals, documents, meetings, hiring, and data — every agent powered by Sevenseed's shared AI backbone.", "highlights": ["7 specialised AI employees", "Growth AI: content, social & campaigns", "Agency AI: proposals, meetings & hiring", "One dashboard, always on"], "services": [{"name": "Maya — Content & SEO", "desc": "Builds a brand profile from any URL, then generates SEO topics and full long-form articles."}, {"name": "Vibe — Social Media", "desc": "Writes platform-perfect captions and posts, schedules them, and tracks engagement."}, {"name": "Wave — Sales & Comms", "desc": "Runs WhatsApp broadcasts, an auto-reply chatbot, and personalised bulk-email campaigns."}, {"name": "Nova — Business Analyst", "desc": "Turns a brief into proposals, BRD/PRD docs (Word export), user stories and test cases."}, {"name": "Echo — Meeting Assistant", "desc": "Turns any transcript into a clean summary, decisions, and owner-tagged action items."}, {"name": "Scout — AI Recruiter", "desc": "Screens resumes, generates interview questions, and scores answers on seven dimensions."}, {"name": "Sage — Data Analyst", "desc": "Answers questions about your data in plain English with a safe, instant NL-to-SQL engine."}], "faqs": [{"q": "What is Sevenforce?", "a": "An AI workforce platform — hire specialised AI employees for marketing, sales, hiring, meetings, documents and data, all from one dashboard."}, {"q": "What are the Growth AI and Agency AI suites?", "a": "Growth AI covers content, social and campaigns (Maya, Vibe, Wave). Agency AI covers proposals & docs, meetings, hiring and data (Nova, Echo, Scout, Sage)."}, {"q": "Do I have to hire all seven?", "a": "No — start with the AI employees you need most and add more anytime. Each works on its own or together with the rest."}, {"q": "What powers Sevenforce?", "a": "Sevenseed's shared AI backbone — LangGraph multi-agent orchestration, Groq LLaMA 3.3 70B, RAG, and a safe NL-to-SQL engine."}], "contact": {"email": "hello@sevenforce.ai", "phone": "+91 84908 61586", "location": "Ahmedabad, Gujarat, India"}, "sections": [{"label": "About", "hash": "#about"}, {"label": "AI Tools", "hash": "#services"}, {"label": "Live Demo", "hash": "#sandbox"}, {"label": "Process", "hash": "#process"}, {"label": "Impact", "hash": "#impact"}, {"label": "Reviews", "hash": "#testimonials"}, {"label": "FAQ", "hash": "#faq"}, {"label": "Enterprise", "hash": "#enterprise"}, {"label": "Contact", "hash": "#contact"}], "ventures": [{"label": "Comonk Technology", "href": "/comonk-ai/"}, {"label": "Sevenseed", "href": "/"}, {"label": "Alpaben Vipulbhai Patel University", "href": "/avpu/"}, {"label": "Decode Forest Pharmacy", "href": "/pharmacy/"}, {"label": "Breakdown Factor Construction", "href": "/breakdown/"}, {"label": "AVP Charitable Trust", "href": "/trust/"}, {"label": "AVP Emart", "href": "/avp-emart/"}, {"label": "Rakshak AI Safety", "href": "/rakshak-ai/"}]}</script>
 <script src="app.js"></script>
+<script src="/tool-finder.js" defer></script>
 </body>
 </html>

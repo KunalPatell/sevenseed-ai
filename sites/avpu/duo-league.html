@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="ui-fx.css">
   <style>
     .duo-container { max-width: 1200px; margin: 0 auto; padding: 100px 24px 60px; }
     .duo-header { text-align: center; margin-bottom: 32px; }
@@ -84,6 +85,7 @@
     </a>
     <div class="nav-links" style="display:flex; gap:18px; font-size:14px;">
       <a href="index.html">Home</a>
+      <a href="progress-dashboard.html">Progress</a>
       <a href="topic-search.html">Search</a>
       <a href="review-queue.html">Review Queue</a>
       <a href="modules.html">Varsity</a>
@@ -117,11 +119,11 @@
     <div class="status-group">
       <div class="stat-pill">
         <i class="fas fa-fire streak-icon"></i>
-        <span><span id="streakVal">7</span> Day Streak</span>
+        <span><span id="streakVal">0</span> Day Streak</span>
       </div>
       <div class="stat-pill">
-        <i class="fas fa-gem gem-icon"></i>
-        <span><span id="gemsVal">420</span> Gems</span>
+        <i class="fas fa-bolt gem-icon"></i>
+        <span><span id="xpVal">0</span> XP</span>
       </div>
       <div class="stat-pill">
         <span>Lives:</span>
@@ -132,12 +134,13 @@
           <i class="fas fa-heart"></i>
           <i class="fas fa-heart"></i>
         </div>
+        <button type="button" id="refillLivesBtn" onclick="refillLives()" style="display:none;margin-left:8px;padding:3px 9px;border-radius:6px;background:rgba(16,185,129,0.16);border:1px solid #10b981;color:#34d399;font-size:11px;font-weight:700;cursor:pointer;">Refill Practice</button>
       </div>
     </div>
     <div class="status-group">
-      <div class="league-badge">
-        <i class="fas fa-crown"></i> Gold League · Rank #3
-      </div>
+      <a href="progress-dashboard.html" class="league-badge" id="leaguePill" style="text-decoration:none;">
+        <i class="fas fa-crown"></i> Bronze League · Progress →
+      </a>
     </div>
   </div>
 
@@ -169,25 +172,27 @@
       </div>
     </div>
 
-    <!-- Leaderboard -->
+    <!-- Honest League Tier Ladder & Milestones -->
     <div class="leaderboard-card">
       <div class="lb-header">
-        <div class="lb-title"><i class="fas fa-medal" style="color:#f59e0b;"></i> Gold League</div>
-        <div class="time-left"><i class="far fa-clock"></i> 2d 14h left</div>
+        <div class="lb-title" id="tierLadderTitle"><i class="fas fa-medal" style="color:#f59e0b;"></i> Mastery Tier Ladder</div>
+        <div class="time-left" id="accuracyTag"><i class="fas fa-bullseye"></i> — Accuracy</div>
       </div>
 
       <div class="lb-list" id="lbList">
-        <!-- Rendered by JS -->
+        <!-- Rendered by JS from unified AvpuLearner XP -->
       </div>
 
       <div class="tier-cutoffs">
-        <span class="promo-zone"><i class="fas fa-arrow-up"></i> Top 3: Promote to Sapphire</span>
-        <span class="demo-zone"><i class="fas fa-arrow-down"></i> Bottom 2: Demotion</span>
+        <span class="promo-zone" id="nextTierNote"><i class="fas fa-arrow-up"></i> Earn XP across DAG, SM-2, Code Lab &amp; Quizzes</span>
+        <a href="progress-dashboard.html" style="color:#38bdf8;font-size:12px;font-weight:700;text-decoration:none;">Full Stats →</a>
       </div>
     </div>
   </div>
 </div>
 
+<script src="learner-store.js"></script>
+<script src="ui-fx.js"></script>
 <script>
 // --- WEB AUDIO API SOUND SYNTHESIZER ---
 const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -279,27 +284,150 @@ const QUESTIONS = [
     ],
     answer: 1,
     explanation: 'A conditional edge inspecting an iteration counter or termination condition prevents infinite cyclic agent loops.'
+  },
+  {
+    cat: 'Spaced Repetition (SuperMemo SM-2)',
+    title: 'In SuperMemo SM-2, what happens to the Ease Factor (EF) and repetition count when recall quality q < 3?',
+    code: "EF' = max(1.3, EF + (0.1 - (5-q)*(0.08 + (5-q)*0.02)))",
+    options: [
+      'Repetitions reset to 0 for relearning, and EF drops (floored at 1.3)',
+      'Interval doubles automatically to compensate',
+      'Ease factor resets to 2.5 immediately',
+      'Card is deleted from the active deck'
+    ],
+    answer: 0,
+    explanation: 'A lapse (q < 3) resets repetitions to 0 so the card is relearned immediately while lowering its ease factor (floored at 1.3).'
+  },
+  {
+    cat: 'LLM Fine-Tuning (LoRA / PEFT)',
+    title: 'How does LoRA reduce trainable parameters when adapting a dense weight matrix W of shape (d × k)?',
+    code: 'W_adapted = W_frozen + (alpha / r) * (B @ A)   # r << min(d, k)',
+    options: [
+      'By deleting attention heads from early layers',
+      'By freezing W and learning low-rank adapter matrices B (d×r) and A (r×k)',
+      'By converting all weights to UTF-8 strings',
+      'By skipping backpropagation through LayerNorm'
+    ],
+    answer: 1,
+    explanation: 'LoRA freezes W and optimizes only two low-rank matrices B and A, training r*(d+k) parameters instead of d*k.'
+  },
+  {
+    cat: 'Algorithms & Knowledge Graphs',
+    title: 'How does Kahn’s Topological Sort detect a cycle in a directed prerequisite graph?',
+    code: 'while zero_indegree_queue: ...',
+    options: [
+      'When DFS depth exceeds 10',
+      'When total emitted nodes is strictly less than total vertices V',
+      'When any node has out-degree > 2',
+      'When two vertices share an edge weight'
+    ],
+    answer: 1,
+    explanation: 'Nodes trapped in a directed cycle never reach in-degree 0, so fewer than V nodes are popped by Kahn’s algorithm.'
+  },
+  {
+    cat: 'Information Security (k-Anonymity)',
+    title: 'In HaveIBeenPwned k-anonymity password checks, what data leaves the user’s browser?',
+    code: 'sha1_hex = SHA1(password); send(sha1_hex[:5])',
+    options: [
+      'The plaintext password encrypted with Base64',
+      'The complete 40-character SHA-1 digest',
+      'Only the first 5 hex characters of the SHA-1 hash',
+      'The user’s email address and password length'
+    ],
+    answer: 2,
+    explanation: 'Sending only the 5-char SHA-1 prefix lets the server return matching suffixes while keeping the full hash and password local.'
+  },
+  {
+    cat: 'LLM Serving & Inference Systems',
+    title: 'Why does continuous batching (iteration-level scheduling) outperform static batching in vLLM?',
+    code: 'Step t: evict finished requests -> admit waiting prompts into free KV slots',
+    options: [
+      'It removes the need for KV cache memory',
+      'Completed requests exit immediately instead of blocking the batch until the longest output finishes',
+      'It runs only on CPU threads',
+      'It disables token sampling'
+    ],
+    answer: 1,
+    explanation: 'Continuous batching evicts finished sequences per decoding step and fills slots with queued prompts, avoiding GPU idle tail.'
+  },
+  {
+    cat: 'Laws of UX & Interface Design',
+    title: 'According to Hick’s Law, how does decision time change as the number of choices (n) increases?',
+    code: 'RT = a + b * log2(n + 1)',
+    options: [
+      'It increases logarithmically with the number and complexity of choices',
+      'It decreases linearly with more menu options',
+      'It stays constant regardless of UI clutter',
+      'It depends only on screen pixel density'
+    ],
+    answer: 0,
+    explanation: 'Hick’s Law models choice reaction time as logarithmic in n — simplifying top-level options measurably reduces decision friction.'
+  },
+  {
+    cat: 'RAG Evaluation (Ragas)',
+    title: 'A RAG chatbot retrieves accurate context chunks, yet invents numbers not in the chunks. Which metric drops?',
+    code: 'Faithfulness = (supported_claims) / (total_claims_in_answer)',
+    options: [
+      'Context Recall only',
+      'Faithfulness (groundedness in retrieved context)',
+      'Embedding L2 norm',
+      'Tokenizer vocabulary size'
+    ],
+    answer: 1,
+    explanation: 'Faithfulness specifically measures whether every claim in the generated answer is supported by the retrieved context.'
+  },
+  {
+    cat: 'Web Performance & UX',
+    title: 'What response-time threshold does the Doherty Threshold target to keep users in uninterrupted flow?',
+    code: 'Target interaction feedback latency <= 400 ms',
+    options: [
+      'Under 400 milliseconds',
+      'Under 8 seconds',
+      'Under 30 seconds',
+      'Exactly 5 seconds'
+    ],
+    answer: 0,
+    explanation: 'Keeping system feedback under ~400ms keeps users engaged without context-switching wait friction.'
+  },
+  {
+    cat: 'Python & Vectorization',
+    title: 'Why is a vectorized NumPy dot product vastly faster than a pure Python for-loop over 1M floats?',
+    code: 'np.dot(a, b)   # contiguous C/SIMD kernel vs boxed Python objects',
+    options: [
+      'Python loops cannot multiply floating-point numbers',
+      'Vectorized kernels execute compiled C/SIMD loops over contiguous memory without per-element interpreter overhead',
+      'NumPy skips half of the array elements',
+      'NumPy runs asynchronously over HTTP'
+    ],
+    answer: 1,
+    explanation: 'Contiguous typed buffers let compiled BLAS/SIMD kernels operate directly on floats without Python object boxing per step.'
   }
 ];
 
 let currentQIdx = 0;
 let selectedOption = null;
 let isAnswered = false;
-let userXP = 640;
-let userStreak = 7;
 let userLives = 5;
 
-// Mock Leaderboard
-const LEADERBOARD = [
-  { name: 'Arjun Verma', xp: 820, avatar: '👨‍💻' },
-  { name: 'Priya Sharma', xp: 750, avatar: '👩‍🔬' },
-  { name: 'You (Student)', xp: 640, avatar: '⚡', isUser: true },
-  { name: 'Rohan Patel', xp: 610, avatar: '🤖' },
-  { name: 'Ananya Roy', xp: 580, avatar: '🎯' },
-  { name: 'Vikram Singh', xp: 490, avatar: '🚀' },
-  { name: 'Neha Gupta', xp: 420, avatar: '💻' },
-  { name: 'Kavita Das', xp: 310, avatar: '📚' }
-];
+function syncHud() {
+  const st = (typeof AvpuLearner !== 'undefined') ? AvpuLearner.getStats() : { xp: 0, streak: 0, quiz: { accuracyPct: null, correct: 0, attempted: 0 }, league: { current: { name: 'Bronze', icon: '🥉' }, next: null, tiers: [] } };
+  const sEl = document.getElementById('streakVal');
+  const xEl = document.getElementById('xpVal');
+  const lp = document.getElementById('leaguePill');
+  const acc = document.getElementById('accuracyTag');
+  if (sEl) sEl.textContent = st.streak;
+  if (xEl) xEl.textContent = st.xp.toLocaleString();
+  if (lp) lp.innerHTML = `<i class="fas fa-crown"></i> ${st.league.current.icon} ${st.league.current.name} League · Progress →`;
+  if (acc) acc.innerHTML = `<i class="fas fa-bullseye"></i> ${st.quiz.accuracyPct !== null ? (st.quiz.accuracyPct + '% Accuracy (' + st.quiz.correct + '/' + st.quiz.attempted + ')') : 'New Session'}`;
+  renderTierLadder(st);
+}
+
+function refillLives() {
+  userLives = 5;
+  updateLives();
+  const btn = document.getElementById('refillLivesBtn');
+  if (btn) btn.style.display = 'none';
+}
 
 function renderQuestion() {
   const q = QUESTIONS[currentQIdx];
@@ -341,7 +469,15 @@ function selectOption(idx) {
 function handleAction() {
   if (!isAnswered) {
     if (selectedOption === null) {
-      alert('Please select an option first!');
+      let note = document.getElementById('duoSelectNotice');
+      const parent = document.getElementById('optionsContainer') || document.body;
+      if (!note && parent.parentElement) {
+        note = document.createElement('div');
+        note.id = 'duoSelectNotice';
+        note.style.cssText = 'margin-top:8px;font-size:12.5px;color:#fbbf24;';
+        parent.parentElement.appendChild(note);
+      }
+      if (note) note.textContent = 'Select an option above before submitting.';
       return;
     }
     checkAnswer();
@@ -361,17 +497,22 @@ function checkAnswer() {
   if (isCorrect) {
     playCorrectSound();
     cards[selectedOption].className = 'option-card correct';
-    document.getElementById('feedbackMsg').innerHTML = '<span style="color:#34d399;"><i class="fas fa-check-circle"></i> Outstanding! +20 XP</span>';
-    userXP += 20;
-    LEADERBOARD.find(p => p.isUser).xp = userXP;
-    renderLeaderboard();
+    document.getElementById('feedbackMsg').innerHTML = '<span style="color:#34d399;"><i class="fas fa-check-circle"></i> Correct! +20 XP saved to your unified AVPU profile.</span>';
+    if (typeof AvpuLearner !== 'undefined') {
+      AvpuLearner.recordEvent('quiz_correct', 20, 'Mastery Arena: ' + q.cat, { qIdx: currentQIdx });
+    }
+    syncHud();
   } else {
     playWrongSound();
     cards[selectedOption].className = 'option-card incorrect';
     cards[q.answer].className = 'option-card correct';
     document.getElementById('feedbackMsg').innerHTML = `<span style="color:#f87171;"><i class="fas fa-times-circle"></i> ${q.explanation}</span>`;
+    if (typeof AvpuLearner !== 'undefined') {
+      AvpuLearner.recordEvent('quiz_wrong', 0, 'Reviewed explanation: ' + q.cat, { qIdx: currentQIdx });
+    }
     userLives = Math.max(0, userLives - 1);
     updateLives();
+    syncHud();
   }
 
   document.getElementById('actionBtn').innerText = 'Next Challenge →';
@@ -382,21 +523,32 @@ function updateLives() {
   box.innerHTML = Array.from({ length: 5 }, (_, i) => `
     <i class="${i < userLives ? 'fas fa-heart' : 'far fa-heart'}" style="${i < userLives ? 'color:#ef4444;' : 'color:var(--text-3);'}"></i>
   `).join('');
+  const btn = document.getElementById('refillLivesBtn');
+  if (btn) btn.style.display = userLives === 0 ? 'inline-block' : 'none';
 }
 
-function renderLeaderboard() {
-  LEADERBOARD.sort((a, b) => b.xp - a.xp);
+function renderTierLadder(st) {
   const list = document.getElementById('lbList');
-  list.innerHTML = LEADERBOARD.map((item, idx) => {
-    let rankCls = idx === 0 ? 'rank-1' : (idx === 1 ? 'rank-2' : (idx === 2 ? 'rank-3' : ''));
+  if (!list) return;
+  const tiers = (st.league && st.league.tiers) || [];
+  const curName = st.league.current.name;
+  const nextNote = document.getElementById('nextTierNote');
+  if (nextNote) {
+    nextNote.innerHTML = st.league.next
+      ? `<i class="fas fa-arrow-up"></i> ${Math.max(0, st.league.next.minXp - st.xp)} XP to unlock ${st.league.next.name}`
+      : `<i class="fas fa-crown"></i> Top Obsidian Mastery Tier Achieved!`;
+  }
+  list.innerHTML = tiers.slice().reverse().map((t, idx) => {
+    const isCurrent = t.name === curName;
+    const unlocked = st.xp >= t.minXp;
     return `
-      <div class="lb-item ${item.isUser ? 'current-user' : ''}">
-        <div class="lb-rank ${rankCls}">${idx + 1}</div>
+      <div class="lb-item ${isCurrent ? 'current-user' : ''}" style="opacity:${unlocked ? '1' : '0.62'};">
+        <div class="lb-rank">${tiers.length - idx}</div>
         <div class="lb-info">
-          <span>${item.avatar}</span>
-          <span>${item.name}</span>
+          <span>${t.icon}</span>
+          <span>${t.name}${isCurrent ? ' (Your Current Tier)' : ''}</span>
         </div>
-        <div class="lb-xp">${item.xp} XP</div>
+        <div class="lb-xp" style="color:${t.color};">${isCurrent ? (st.xp + ' XP') : (t.minXp + '+ XP')}</div>
       </div>
     `;
   }).join('');
@@ -404,7 +556,7 @@ function renderLeaderboard() {
 
 // Init
 renderQuestion();
-renderLeaderboard();
+syncHud();
 </script>
 
 

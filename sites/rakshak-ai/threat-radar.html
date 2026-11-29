@@ -298,11 +298,25 @@ Include:
     function toggleLockdown() {
       isLockdown = !isLockdown;
       const stage = document.getElementById('radarStage');
+      let banner = document.getElementById('socLockdownBanner');
+      if (!banner && stage && stage.parentElement) {
+        banner = document.createElement('div');
+        banner.id = 'socLockdownBanner';
+        banner.style.cssText = 'margin-top:12px;padding:10px 14px;border-radius:10px;font-size:12.5px;display:none;';
+        stage.parentElement.appendChild(banner);
+      }
       if (isLockdown) {
         stage.style.boxShadow = '0 0 80px rgba(239,68,68,0.4) inset';
-        alert('🚨 EMERGENCY DEFCON 1 LOCKDOWN INITIATED: All external API ingress blocked.');
+        if (banner) {
+          banner.style.display = 'block';
+          banner.style.background = 'rgba(239,68,68,0.16)';
+          banner.style.border = '1px solid rgba(239,68,68,0.45)';
+          banner.style.color = '#fecaca';
+          banner.textContent = 'Simulation Mode: High-alert visual containment toggled on local radar canvas.';
+        }
       } else {
         stage.style.boxShadow = '0 0 50px rgba(239,68,68,0.1) inset';
+        if (banner) banner.style.display = 'none';
       }
     }
   </script>

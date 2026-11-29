@@ -134,7 +134,8 @@ def _active_provider_demo():
 _SER = URLSafeTimedSerializer(os.environ.get("AUTH_SECRET", "sevenforce-dev-secret"), salt="sevenforce-auth")
 _MAXAGE = 60 * 60 * 24 * 30
 def _c():
-    c = sqlite3.connect(DB_PATH); c.row_factory = sqlite3.Row; return c
+    from app.storage import connect  # Postgres when DATABASE_URL is set, else SQLite
+    return connect(DB_PATH)
 def _init():
     try:
         with _c() as c:
@@ -1257,14 +1258,30 @@ _PARAM_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _ASK_ROW_LIMIT = 50
 
 
+# Tables that ask-data must never read. The endpoint is public and an LLM
+# writes the SQL, so anything holding credentials or other people's accounts is
+# excluded outright: WhatsApp/Telegram workspaces store access tokens, app
+# secrets and AI keys; users stores password hashes.
+_ASK_DENY_PREFIXES = ("wa_", "tg_", "bw_", "brain_", "omni_")
+_ASK_DENY_TABLES = {"users", "api_keys", "user_api_keys", "sessions", "workspaces"}
+_SENSITIVE_COL = re.compile(r"(pass|pw_|hash|salt|secret|token|api_?key|ai_key|cred)", re.I)
+# Rows that belong to one private workspace are not anyone else's "data" either.
+_WORKSPACE_COL = {"ws", "ws_id", "workspace_id"}
+
+
 def _db_schema():
     with _c() as c:
         tabs = [r[0] for r in c.execute(
             "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall()]
         lines, allowed = [], set()
         for t in tabs:
-            allowed.add(t.lower())
+            tl = t.lower()
+            if tl in _ASK_DENY_TABLES or tl.startswith(_ASK_DENY_PREFIXES):
+                continue
             cols = [row[1] for row in c.execute(f"PRAGMA table_info({t})").fetchall()]
+            if any(_SENSITIVE_COL.search(col) for col in cols) or _WORKSPACE_COL & {x.lower() for x in cols}:
+                continue
+            allowed.add(tl)
             lines.append(f"- {t}({', '.join(cols)})")
     return "\n".join(lines), allowed
 

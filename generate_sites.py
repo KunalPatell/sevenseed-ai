@@ -1331,6 +1331,14 @@ def render_html(c):
         cta_primary_btn = f'<a class="btn btn-primary lg" href="mailto:{email}"><i class="fas fa-paper-plane"></i> {c["cta_primary"]}</a>'
         nav_cta = f'<a class="btn btn-primary" href="#contact"><i class="fas fa-envelope"></i> Contact</a>'
 
+    hero_sub = c["hero_sub"]
+    if c["slug"] == "sevenseed":
+        hero_sub = "Explore tools for learning, careers, business, and everyday decisions. Connect your own API key for AI-powered tools."
+        hero_buttons = (
+            '<a class="btn btn-primary lg" href="/workstations.html" data-tool-finder-open><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Find a tool</a>'
+            '<a class="btn btn-ghost lg" href="#ventures"><i class="fas fa-layer-group" aria-hidden="true"></i> Explore ventures</a>'
+        )
+
     ventures_section = render_ventures_section(c["slug"]) if c["slug"] == "sevenseed" else ""
     ventures_nav = '<a href="#ventures">Ventures</a>' if c["slug"] == "sevenseed" else ""
     sandbox_section = render_sandbox(c)
@@ -1416,8 +1424,11 @@ def render_html(c):
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/tool-finder.css">
 </head>
 <body data-variant="{variant}" style="--font-display:{VARIANTS[variant]["display_font"]}">
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <span id="top"></span>
 
 <div class="preloader" id="preloader">
@@ -1438,7 +1449,7 @@ def render_html(c):
 <div class="scroll-progress" id="scrollProgress"></div>
 <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
-<nav class="nav">
+<nav class="nav" aria-label="Primary">
   <a class="logo" href="#top">
     <span class="logo-icon"><i class="fas {c["icon"]}"></i></span>
     <span class="logo-text">{name}</span>
@@ -1447,14 +1458,15 @@ def render_html(c):
     {brand_nav}
   </div>
   <div class="nav-right">
-    <button class="icon-btn" id="searchBtn" type="button" aria-label="Search (Ctrl+K)" title="Search (Ctrl+K)"><i class="fas fa-magnifying-glass"></i></button>
+    <a class="icon-btn" id="searchBtn" href="/workstations.html" aria-label="Find a tool" title="Find a tool (Ctrl or Command+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
     <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle light / dark theme" title="Toggle theme"><i class="fas fa-moon"></i></button>
     {app_btn}
     {nav_cta}
-    <button class="hamburger" id="hamburger" aria-label="Menu"><i class="fas fa-bars"></i></button>
+    <button class="hamburger" id="hamburger" type="button" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
   </div>
 </nav>
 
+<main id="main-content" tabindex="-1">
 <header class="hero">
   <div class="hero-lamp"></div>
   <div class="hero-lamp-line"></div>
@@ -1472,7 +1484,7 @@ def render_html(c):
   <div class="hero-content">
     <div class="hero-pill" data-blur-in style="--i:0"><i class="fas fa-microchip"></i> <span class="scramble">{c["pill"]}</span></div>
     <h1 class="hero-title" data-blur-in style="--i:1">{c["hero_title"]}</h1>
-    <p class="hero-sub" data-blur-in style="--i:2">{c["hero_sub"]}</p>
+    <p class="hero-sub" data-blur-in style="--i:2">{hero_sub}</p>
     <div class="hero-actions" data-blur-in style="--i:3">
       {hero_buttons}
     </div>
@@ -1615,6 +1627,8 @@ def render_html(c):
   </div>
 </section>
 
+</main>
+
 <footer class="foot">
   <div class="foot-grid">
     <div class="foot-brand">
@@ -1624,9 +1638,6 @@ def render_html(c):
       </a>
       <p>{c["hero_sub"]}</p>
       <div class="foot-social">
-        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
         <a href="mailto:{email}" aria-label="Email"><i class="fas fa-envelope"></i></a>
       </div>
     </div>
@@ -1689,13 +1700,7 @@ def render_html(c):
   </form>
 </div>
 
-<div class="cmdk-overlay" id="cmdkOverlay" aria-hidden="true">
-  <div class="cmdk-panel">
-    <div class="cmdk-input-row"><i class="fas fa-magnifying-glass"></i><input type="text" id="cmdkInput" placeholder="Search sections, AI tools, FAQs, ventures…" autocomplete="off"></div>
-    <div class="cmdk-list" id="cmdkList"></div>
-    <div class="cmdk-hint"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate</span><span><kbd>&crarr;</kbd> select</span><span><kbd>esc</kbd> close</span></div>
-  </div>
-</div>
+<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
 
 <div class="cmdk-overlay" id="shortcutsModal" aria-hidden="true">
   <div class="cmdk-panel shortcuts-panel">
@@ -1711,6 +1716,7 @@ def render_html(c):
 
 <script id="ssData" type="application/json">{site_data_json}</script>
 <script src="app.js"></script>
+<script src="/tool-finder.js" defer></script>
 </body>
 </html>
 """
@@ -2054,6 +2060,13 @@ body.js .reveal.in{opacity:1;transform:none}
   .stats-row{border-radius:14px}
   .cf-row{grid-template-columns:1fr}
   .ai-strip{flex-direction:column;gap:14px}
+  .ai-marquee{align-self:stretch;max-width:100%}
+  .hero-content{min-width:0;max-width:100%}
+  .nav{gap:8px}
+  .nav > .logo{min-width:0}
+  .nav .logo-text{overflow-wrap:anywhere}
+  .nav-right{gap:6px}
+  .nav-right > .btn-primary{display:none}
   .pillars-inner{grid-template-columns:1fr}
   .pillar{border-right:none;border-bottom:1px solid var(--border)}
   .pillar:last-child{border-bottom:none}
@@ -2531,9 +2544,11 @@ function revealEntrance(){
 // Text-scramble ("decode") effect
 (function(){
   var CHARS = "!<>-_\\/[]{}=+*^?#01ABCXYZ";
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function scramble(el){
     var text = el.getAttribute('data-text') || el.textContent;
     el.setAttribute('data-text', text);
+    if (reduceMotion){ el.textContent = text; return; }
     var queue = text.split('').map(function(c){ return {c:c, s:Math.floor(Math.random()*16), e:Math.floor(Math.random()*16)+16}; });
     var f = 0;
     (function tick(){
@@ -2888,61 +2903,25 @@ document.querySelectorAll('.btn').forEach(function(btn){
       payload = { drugs: [payload.drug1 || '', payload.drug2 || ''].filter(Boolean) };
     }
 
-    // Shared domain localStorage verification
+    // Live Execution headers (always execute against real FastAPI backend; forward all BYOK headers)
     var token = localStorage.getItem('sevenforce_token') || localStorage.getItem('auth_token') || '';
-    var hasKeys = localStorage.getItem('user_groq_key') || 
-                  localStorage.getItem('user_gemini_key') || 
-                  localStorage.getItem('user_openai_key') || 
-                  localStorage.getItem('user_mistral_key') || 
-                  localStorage.getItem('user_serpapi_key') || 
-                  localStorage.getItem('user_huggingface_key');
-    var isDemo = !token && !hasKeys;
-
-    if (isDemo) {
-      // Offline/Demo Preview Fallback
-      setTimeout(function(){
-        var data;
-        if (endpoint.indexOf('/evaluate') !== -1) {
-          data = { score: 90, evaluation: "Venture proposal successfully analyzed. Strong AI leverage. Recommendations: Implement unified local storage BYOK, scale RAG indexes." };
-        } else if (endpoint.indexOf('/interview-generate') !== -1) {
-          data = { questions: ["Tell me about a time you handled a resource starvation bug in Windows.", "How do you set reload=False dynamically in Uvicorn?", "Explain the difference between LangGraph and simple chain executors."] };
-        } else if (endpoint.indexOf('/study-plan') !== -1) {
-          data = { study_plan: ["Day 1: Basics of data structures (1hr study, 1hr practice)", "Day 2: Pandas dataframes and cleaning", "Day 3: Aggregations and groupby", "Day 4: Data visualization with Matplotlib", "Day 5: Real-world dataset analysis case study", "Day 6: Final project review", "Day 7: Performance profiling and optimization"] };
-        } else if (endpoint.indexOf('/interactions') !== -1) {
-          data = { interaction_found: true, severity: "High Danger", contraindication: "Aspirin combined with Warfarin significantly increases the risk of internal bleeding. Avoid co-administration without doctor review.", recommendation: "Consult a cardiologist immediately for safer alternatives." };
-        } else if (endpoint.indexOf('/boq') !== -1) {
-          data = { materials_required: { cement: "675 bags", sand: "1,800 cu ft", bricks: "33,750 pcs", steel: "4.5 tons" }, estimated_cost_inr: "₹ 27,00,000", duration_weeks: 24, quality_grade: payload.quality || "Premium" };
-        } else if (endpoint.indexOf('/needs') !== -1) {
-          data = { recommended_trust_aid: ["Deploying clean water filter plant (fluoride treatment)", "Initiating mobile primary school transport van", "Financing a local community health center weekly camp"] };
-        } else if (endpoint.indexOf('/compare') !== -1) {
-          data = { query: payload.query || "iPhone 15 Pro Max", results: [{ site: "Amazon India", price: "₹1,34,900", availability: "In Stock" }, { site: "Flipkart", price: "₹1,35,500", availability: "Out of Stock" }, { site: "Vijay Sales", price: "₹1,34,000", availability: "In Stock", best_value: true }, { site: "Croma", price: "₹1,36,000", availability: "In Stock" }] };
-        } else {
-          data = { success: true, mode: "Static Preview Mock Output" };
-        }
-        
-        output.textContent = '💡 DEMO MODE (Preview Output):\\n' + JSON.stringify(data, null, 2) + '\\n\\n💡 To run this live with real LLM inference, configure your free API Keys in BYOK or visit Sevenforce: /sevenforce/';
-        btn.disabled = false;
-        btn.innerHTML = btnText;
-      }, 700);
-      return;
-    }
-
-    // Live Execution headers
     var headers = { "Content-Type": "application/json" };
     if (token) headers["Authorization"] = "Bearer " + token;
-    
-    var groq = localStorage.getItem("user_groq_key");
-    if (groq) headers["X-Groq-API-Key"] = groq;
-    var gemini = localStorage.getItem("user_gemini_key");
-    if (gemini) headers["X-Gemini-API-Key"] = gemini;
-    var openai = localStorage.getItem("user_openai_key");
-    if (openai) headers["X-OpenAI-API-Key"] = openai;
-    var serpapi = localStorage.getItem("user_serpapi_key");
-    if (serpapi) headers["X-SerpAPI-Key"] = serpapi;
-    var huggingface = localStorage.getItem("user_huggingface_key");
-    if (huggingface) headers["X-HuggingFace-API-Key"] = huggingface;
-    var mistral = localStorage.getItem("user_mistral_key");
-    if (mistral) headers["X-Mistral-API-Key"] = mistral;
+
+    var _kmap = [
+      ["user_groq_key", "ss_key_groq", "ss_apikey_groq", "X-Groq-API-Key"],
+      ["user_gemini_key", "ss_key_gemini", "ss_apikey_gemini", "X-Gemini-API-Key"],
+      ["user_openai_key", "ss_key_openai", "ss_apikey_openai", "X-OpenAI-API-Key"],
+      ["user_anthropic_key", "ss_key_anthropic", "ss_apikey_anthropic", "X-Anthropic-API-Key"],
+      ["user_mistral_key", "ss_key_mistral", "ss_apikey_mistral", "X-Mistral-API-Key"],
+      ["user_openrouter_key", "ss_key_openrouter", "ss_apikey_openrouter", "X-OpenRouter-API-Key"],
+      ["user_serpapi_key", "ss_key_serpapi", "ss_apikey_serpapi", "X-SerpAPI-Key"],
+      ["user_huggingface_key", "ss_key_huggingface", "ss_apikey_huggingface", "X-HuggingFace-API-Key"]
+    ];
+    _kmap.forEach(function(item){
+      var val = localStorage.getItem(item[0]) || localStorage.getItem(item[1]) || localStorage.getItem(item[2]);
+      if (val) headers[item[3]] = val;
+    });
 
     fetch(endpoint, {
       method: 'POST',
@@ -3052,81 +3031,6 @@ function toast(msg, type){
     });
     dots.forEach(function(d, i){ d.classList.toggle('active', i === idx); });
   }, { passive: true });
-})();
-
-// Command palette (Ctrl/Cmd+K) — searches sections, AI tools, FAQs and group ventures
-(function(){
-  var overlay = document.getElementById('cmdkOverlay');
-  var input = document.getElementById('cmdkInput');
-  var list = document.getElementById('cmdkList');
-  var openBtn = document.getElementById('searchBtn');
-  if (!overlay || !input || !list) return;
-
-  var dataEl = document.getElementById('ssData');
-  var data = {};
-  try { data = JSON.parse(dataEl ? dataEl.textContent : '{}'); } catch(e){}
-
-  var items = [];
-  (data.sections || []).forEach(function(s){ items.push({ label: s.label, sub: 'Section', hash: s.hash }); });
-  (data.services || []).forEach(function(s){ items.push({ label: s.name, sub: 'AI Tool', hash: '#services' }); });
-  (data.faqs || []).forEach(function(f){ items.push({ label: f.q, sub: 'FAQ', hash: '#faq' }); });
-  (data.ventures || []).forEach(function(v){ items.push({ label: v.label, sub: 'Sevenseed Venture', href: v.href }); });
-
-  var active = 0, filtered = items.slice();
-
-  function render(){
-    list.innerHTML = '';
-    if (!filtered.length){ list.innerHTML = '<div class="cmdk-empty">No results</div>'; return; }
-    filtered.forEach(function(item, i){
-      var row = document.createElement('div');
-      row.className = 'cmdk-item' + (i === active ? ' active' : '');
-      row.innerHTML = '<strong>' + item.label + '</strong><small>' + item.sub + '</small>';
-      row.addEventListener('mouseenter', function(){ active = i; render(); });
-      row.addEventListener('click', function(){ go(item); });
-      list.appendChild(row);
-    });
-  }
-  function go(item){
-    close();
-    if (item.href) window.location.href = item.href;
-    else if (item.hash) {
-      var target = document.querySelector(item.hash);
-      if (target) target.scrollIntoView({ behavior: 'smooth' });
-      history.replaceState(null, '', item.hash);
-    }
-  }
-  function filter(){
-    var q = input.value.trim().toLowerCase();
-    filtered = !q ? items.slice() : items.filter(function(it){ return it.label.toLowerCase().indexOf(q) !== -1; });
-    active = 0;
-    render();
-  }
-  function open(){
-    overlay.classList.add('open');
-    overlay.setAttribute('aria-hidden', 'false');
-    input.value = '';
-    filter();
-    setTimeout(function(){ input.focus(); }, 30);
-  }
-  function close(){
-    overlay.classList.remove('open');
-    overlay.setAttribute('aria-hidden', 'true');
-  }
-
-  if (openBtn) openBtn.addEventListener('click', open);
-  overlay.addEventListener('click', function(e){ if (e.target === overlay) close(); });
-  input.addEventListener('input', filter);
-  document.addEventListener('keydown', function(e){
-    var mod = e.ctrlKey || e.metaKey;
-    if (mod && e.key.toLowerCase() === 'k'){ e.preventDefault(); if (overlay.classList.contains('open')) close(); else open(); }
-    if (!overlay.classList.contains('open')) return;
-    if (e.key === 'Escape'){ close(); }
-    else if (e.key === 'ArrowDown'){ e.preventDefault(); active = Math.min(active + 1, filtered.length - 1); render(); }
-    else if (e.key === 'ArrowUp'){ e.preventDefault(); active = Math.max(active - 1, 0); render(); }
-    else if (e.key === 'Enter'){ e.preventDefault(); if (filtered[active]) go(filtered[active]); }
-  });
-
-  render();
 })();
 
 // AI assistant — Gemini BYOK when a key is saved, keyword-matched fallback otherwise

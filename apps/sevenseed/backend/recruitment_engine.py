@@ -285,6 +285,22 @@ class RecruitmentEngine:
             bullet = f"Spearheaded enterprise {s} integration, automating distributed pipelines to improve execution efficiency by 38% while reducing server infrastructure costs."
             xyz_bullets.append({"skill": s, "bullet": bullet})
 
+        # Keyword frequency & anti-stuffing check (2-3 occurrences optimal; >4 risks human/ATS rejection)
+        res_low = (resume_text or "").lower()
+        jd_low = (jd_text or "").lower()
+        keyword_coverage = []
+        stuffed_warnings = []
+        for skill in sorted(jd_skills):
+            aliases = SKILL_TAXONOMY.get(skill, [skill.lower()])
+            res_count = sum(len(re.findall(r"(?<![a-z0-9])" + re.escape(a) + r"(?![a-z0-9])", res_low)) for a in aliases)
+            jd_count = sum(len(re.findall(r"(?<![a-z0-9])" + re.escape(a) + r"(?![a-z0-9])", jd_low)) for a in aliases)
+            status = "missing" if res_count == 0 else ("stuffed" if res_count > 4 and res_count > max(3, jd_count * 2) else "optimal")
+            keyword_coverage.append({"skill": skill, "resume_count": res_count, "jd_count": jd_count, "status": status})
+            if status == "stuffed":
+                stuffed_warnings.append(
+                    f"'{skill}' appears {res_count} times in your resume vs {jd_count} in the JD — cut to 2-3 natural mentions so recruiters don't flag keyword stuffing."
+                )
+
         return {
             "status": "success",
             "ats_score": ats_score,
@@ -295,6 +311,9 @@ class RecruitmentEngine:
             "total_jd_skills_found": len(jd_skills),
             "lexical_similarity_pct": round(lexical_sim * 100, 1),
             "readability_check": "PASS (Clean single-column ATS parsed)",
+            "keyword_coverage": keyword_coverage,
+            "anti_stuffing_warnings": stuffed_warnings,
+            "stuffing_risk": "HIGH" if stuffed_warnings else "LOW",
             "google_xyz_recommendations": xyz_bullets,
             "timestamp": "now"
         }

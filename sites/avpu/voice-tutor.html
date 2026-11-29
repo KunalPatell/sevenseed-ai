@@ -108,6 +108,7 @@
     <p>AVPU · 100% Free AI-Native University · Client-Side Speech &amp; Voice Synthesis</p>
   </footer>
 
+  <script src="/vertex_client.js"></script>
   <script>
     var state = {
       isListening: false,
@@ -213,7 +214,9 @@
 
     function initSpeech() {
       if (!SpeechRecognition) {
-        alert('Web Speech API is not supported in this browser. Please use Chrome, Edge, or Safari.');
+        appendBubble('ai', 'Web Speech API is not supported in this browser for microphone capture — please use Chrome/Edge or type in the manual input below.');
+        var st = document.getElementById('statusText');
+        if (st) st.innerText = 'SpeechRecognition unavailable — type your answer in the input below.';
         return null;
       }
       var r = new SpeechRecognition();
@@ -263,25 +266,55 @@
       }
     }
 
-    function evaluateAnswer(userAns) {
+    async function evaluateAnswer(userAns) {
       var ansLower = userAns.toLowerCase();
       var list = PROMPTS[state.topic] || PROMPTS['Distributed System Design & Consensus'];
       var nextIdx = Math.min(state.history.length + 1, list.length - 1);
+      var st = document.getElementById('statusText');
+      if (st) st.innerText = 'Evaluating your viva response...';
 
       var aiReply = "";
-      if (ansLower.length < 15) {
-        aiReply = "Your response was very brief. Could you elaborate on the underlying mechanism from first principles?";
-      } else {
-        aiReply = "Well reasoned. You captured the core concept. Let's move to the next drill: " + list[nextIdx];
+      try {
+        var hasKeys = window.Vertex && Vertex.getAllKeys && Object.values(Vertex.getAllKeys()).some(Boolean);
+        if (hasKeys && Vertex.chat) {
+          var res = await Vertex.chat(
+            [
+              { role: 'system', content: 'You are an AVPU technical viva examiner on "' + state.topic + '". Grade the student answer concisely (strength + gap) in 2 sentences and ask 1 crisp follow-up question.' },
+              { role: 'user', content: userAns }
+            ],
+            { temperature: 0.35, max_tokens: 300 }
+          );
+          if (res && res.text) aiReply = res.text;
+        }
+      } catch (e) {}
+
+      if (!aiReply) {
+        try {
+          var hdrs = Object.assign({ 'Content-Type': 'application/json' }, (window.Vertex && Vertex.byokHeaders) ? Vertex.byokHeaders() : {});
+          var r = await fetch('/api/avpu/ai-classroom', {
+            method: 'POST',
+            headers: hdrs,
+            body: JSON.stringify({ topic_or_url: state.topic + ' — student answered: ' + userAns.slice(0, 300), learner_level: 'Viva Oral Exam' })
+          });
+          if (r.ok) {
+            var d = await r.json();
+            aiReply = d.lesson || d.explanation || d.summary || '';
+          }
+        } catch (e) {}
+      }
+
+      if (!aiReply) {
+        if (ansLower.length < 15) {
+          aiReply = "Your response was brief. Elaborate on the underlying mechanism and trade-offs: " + list[nextIdx];
+        } else {
+          aiReply = "Captured your explanation (" + userAns.split(/\s+/).filter(Boolean).length + " words). Follow-up viva drill: " + list[nextIdx];
+        }
       }
 
       state.history.push({ user: userAns, reply: aiReply });
-
-      setTimeout(function(){
-        appendBubble('ai', aiReply);
-        speak(aiReply);
-        document.getElementById('statusText').innerText = 'Click microphone to answer the follow-up question.';
-      }, 600);
+      appendBubble('ai', aiReply);
+      speak(aiReply);
+      if (st) st.innerText = 'Click microphone or type below to answer the follow-up question.';
     }
 
     resetDialogue();

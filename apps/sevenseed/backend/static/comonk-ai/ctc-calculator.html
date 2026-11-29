@@ -317,6 +317,18 @@
           <h2><i class="fa-solid fa-diagram-project"></i> Where your CTC goes</h2>
           <div class="nt-bd" id="bd"></div>
         </div>
+        <div class="nt-card">
+          <h2><i class="fa-solid fa-layer-group"></i> 4-Year Equity (ESOP/RSU) &amp; Offer Comparison</h2>
+          <div class="nt-row2">
+            <div class="nt-f"><label for="esopGrant">4-Yr Equity Grant Value (₹)</label><input id="esopGrant" type="number" min="0" value="1600000" oninput="calcEquityCompare()"></div>
+            <div class="nt-f"><label for="offerBTotal">Comp Offer B Annual Cash CTC (₹)</label><input id="offerBTotal" type="number" min="0" value="2000000" oninput="calcEquityCompare()"></div>
+          </div>
+          <div id="equityOut" style="font-size:13px;line-height:1.7;color:var(--text-2);"></div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;">
+            <button type="button" class="nt-btn pri" onclick="syncBackendCtc()"><i class="fas fa-server"></i> Cross-Check Python Tax Engine</button>
+            <span id="backendCtcOut" style="font-size:12.5px;color:#34d399;"></span>
+          </div>
+        </div>
       </section>
     </div>
   </main>
@@ -437,6 +449,42 @@
       a.style.boxShadow='0 0 14px rgba(var(--primary-rgb,249,115,22),.25)';
     });
   })();
+  </script>
+  <script>
+  function calcEquityCompare() {
+    const baseCtc = parseFloat(document.getElementById('ctc')?.value) || 0;
+    const grant = Math.max(0, parseFloat(document.getElementById('esopGrant')?.value) || 0);
+    const offerB = Math.max(0, parseFloat(document.getElementById('offerBTotal')?.value) || 0);
+    const yrAnnualVest = grant * 0.25;
+    const totalA = baseCtc + yrAnnualVest;
+    const diff = totalA - offerB;
+    const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
+    const out = document.getElementById('equityOut');
+    if (!out) return;
+    out.innerHTML =
+      `<div>25% Cliff/Year Vesting: <strong>${fmt(yrAnnualVest)}/yr</strong> &middot; Total Offer A Comp (Cash + ESOP/RSU): <strong style="color:#34d399;">${fmt(totalA)}/yr</strong></div>` +
+      `<div>Vs Offer B (${fmt(offerB)}/yr): <strong style="color:${diff >= 0 ? '#34d399' : '#fbbf24'};">${diff >= 0 ? '+' : '-'}${fmt(Math.abs(diff))}/yr</strong> (after Year-1 cliff; remember ESOP tax triggers at exercise + sale).</div>`;
+  }
+
+  async function syncBackendCtc() {
+    const out = document.getElementById('backendCtcOut');
+    const ctc_annual = parseFloat(document.getElementById('ctc')?.value) || 1200000;
+    if (out) out.textContent = 'Querying /api/recruitment/ctc-calculate...';
+    try {
+      const res = await fetch('/api/recruitment/ctc-calculate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ctc_annual, regime: 'new' })
+      });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.detail || ('HTTP ' + res.status));
+      out.textContent = `Server FY25-26 New Regime Net: ₹${Math.round(d.monthly_in_hand || 0).toLocaleString('en-IN')}/mo (Tax: ₹${Math.round(d.annual_tax || 0).toLocaleString('en-IN')}/yr).`;
+    } catch (err) {
+      if (out) out.textContent = 'Server check unavailable: ' + err.message;
+    }
+  }
+
+  calcEquityCompare();
   </script>
 
 </body>

@@ -240,15 +240,15 @@ Rx:
       <button onclick="closeTokenModal()" style="background:none; border:none; color:#94a3b8; font-size:18px; cursor:pointer;"><i class="fas fa-xmark"></i></button>
     </div>
     <p style="font-size:13px; color:var(--text-2, #94a3b8); margin-bottom:18px; line-height:1.5;">
-      Sevenseed Studio is <strong>100% Free</strong>. We provide a pre-seeded working Gemini token, or you can plug in your own private API key:
+      Sevenseed Studio is <strong>100% Free</strong>. AI features use your own Gemini API key (free from Google AI Studio). It is stored only in this browser:
     </p>
     <div style="margin-bottom:16px;">
       <label style="display:block; font-size:12px; font-weight:700; color:#e2e8f0; margin-bottom:6px;">Google Gemini API Key</label>
       <input type="password" id="customGeminiKey" class="form-input" style="width:100%; box-sizing:border-box; padding:10px 14px; background:var(--bg-2); border:1px solid var(--border); color:#fff; border-radius:8px;" placeholder="AIzaSy...">
-      <span style="font-size:11px; color:#64748b; margin-top:4px; display:block;">Active Key: Pre-seeded studio Gemini token verified & operational.</span>
+      <span style="font-size:11px; color:#64748b; margin-top:4px; display:block;">No shared key is provided. Without a key, the non-AI tools on this page still work.</span>
     </div>
     <div style="display:flex; gap:10px; justify-content:flex-end;">
-      <button class="btn btn-ghost sm" onclick="resetStudioKey()">Reset to Default</button>
+      <button class="btn btn-ghost sm" onclick="resetStudioKey()">Remove my key</button>
       <button class="btn btn-primary sm" onclick="saveCustomKey()">Save Token</button>
     </div>
   </div>
@@ -463,7 +463,17 @@ async function executeOcrScan() {
       laser.classList.remove('scanning');
       btn.disabled = false;
       btn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i> Run AI OCR Recognition';
-      alert("Please type or paste prescription text into the document box.");
+      var box = document.getElementById('customRxInput');
+      if (box && box.parentElement) {
+        var warn = document.getElementById('rxOcrNotice');
+        if (!warn) {
+          warn = document.createElement('div');
+          warn.id = 'rxOcrNotice';
+          warn.style.cssText = 'margin-top:8px;padding:9px 13px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.4);color:#fde68a;font-size:13px;';
+          box.parentElement.appendChild(warn);
+        }
+        warn.textContent = 'Please type or paste prescription text into the document box.';
+      }
       return;
     }
   } else {
@@ -541,7 +551,17 @@ Extract and respond in strictly valid JSON format with this exact schema (no mar
     if (currentMode === 'preset') {
       renderResults(RX_DATA[currentPresetKey]);
     } else {
-      alert("AI OCR extraction completed. Please review connection or ensure clear prescription text.");
+      var target = document.getElementById('ocrResultContainer') || document.getElementById('btnRunOcr').parentElement;
+      if (target) {
+        var note = document.getElementById('rxOcrNotice');
+        if (!note) {
+          note = document.createElement('div');
+          note.id = 'rxOcrNotice';
+          note.style.cssText = 'margin-top:10px;padding:10px 14px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.4);color:#fde68a;font-size:13px;';
+          target.appendChild(note);
+        }
+        note.textContent = 'Could not extract structured medicines automatically. Configure a BYOK key on /byok.html or check the prescription text.';
+      }
     }
   }
 }

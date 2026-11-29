@@ -238,7 +238,7 @@
       <button onclick="closeByokModal()" style="background:none; border:none; color:#94a3b8; font-size:18px; cursor:pointer;"><i class="fas fa-xmark"></i></button>
     </div>
     <p style="font-size:13px; color:#94a3b8; margin-bottom:18px; line-height:1.6;">
-      All Decode Pharmacy AI features run <strong>100% free</strong>. You can use Sevenseed Studio's pre-configured Gemini 3.6 Flash key, or paste your own Google Gemini / OpenAI / Mistral token below (saved locally in your browser).
+      All local dose timers, audio chimes, and .ics calendar exports run <strong>100% free &amp; offline</strong>. Add your optional Google Gemini / OpenAI key below for AI drug safety Q&amp;A.
     </p>
     <div style="margin-bottom:16px;">
       <label style="display:block; font-size:12px; font-weight:700; color:#cbd5e1; margin-bottom:6px;">Google Gemini API Token</label>
@@ -266,11 +266,13 @@
     <div class="nav-links" style="display:flex; gap:18px; font-size:14px;">
       <a href="index.html">Home</a>
       <a href="generic-finder.html"><i class="fas fa-pills" style="color:#10b981;"></i> Generic Salt Finder</a>
+      <a href="lab-decoder.html"><i class="fas fa-vials" style="color:#38bdf8;"></i> Lab Decoder</a>
       <a href="interaction-checker.html"><i class="fas fa-triangle-exclamation" style="color:#f59e0b;"></i> Drug Interactions</a>
       <a href="prescription-ocr.html"><i class="fas fa-file-prescription" style="color:#60a5fa;"></i> Prescription OCR</a>
       <a href="hospital-finder.html"><i class="fas fa-hospital" style="color:#f43f5e;"></i> Hospital Radar</a>
       <a href="medicine-reminders.html" class="active"><i class="fas fa-bell" style="color:#34d399;"></i> Dose Reminders</a>
       <a href="health-wiki.html"><i class="fas fa-book-medical" style="color:#a78bfa;"></i> Clinical Wiki</a>
+    </div>
     <div style="display:flex; align-items:center; gap:10px;">
       <a class="btn btn-ghost sm" href="/" style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px; font-size:12px; border-radius:999px; border:1px solid rgba(16,185,129,0.3); color:#10b981; text-decoration:none;"><i class="fas fa-seedling"></i> Sevenseed Hub</a>
       <button class="byok-btn" onclick="openByokModal()"><i class="fas fa-key" style="color:#34d399;"></i> Self Token</button>
@@ -288,7 +290,7 @@
       <span><strong>Free Community Health Platform:</strong> 100% Free AI consultations &amp; Jan Aushadhi generic mapping.</span>
     </div>
     <div style="display:flex; align-items:center; gap:10px;">
-      <span class="byok-status-pill" id="activeProviderPill"><i class="fas fa-bolt"></i> Gemini 3.6 Flash Active</span>
+      <span class="byok-status-pill" id="activeProviderPill"><i class="fas fa-bolt"></i> Offline Timers + BYOK Ready</span>
       <button class="byok-btn" onclick="openByokModal()"><i class="fas fa-sliders"></i> BYOK Settings</button>
     </div>
   </div>
@@ -337,6 +339,9 @@
       <button class="btn-ai-audit" onclick="runAiPrescriptionAudit()">
         <i class="fas fa-wand-magic-sparkles"></i> Run Live AI Drug Safety &amp; Interaction Audit
       </button>
+      <button class="btn-secondary" onclick="downloadRemindersIcs()">
+        <i class="fas fa-calendar-plus" style="color:#38bdf8;"></i> Export Calendar (.ics)
+      </button>
       <button class="btn-secondary" onclick="exportToWhatsApp()">
         <i class="fab fa-whatsapp" style="color:#25d366;"></i> Share Schedule with Caregiver
       </button>
@@ -350,6 +355,7 @@
       </button>
     </div>
   </div>
+  <div id="remNoticeBanner" role="status" style="display:none; margin-bottom:14px; padding:11px 16px; border-radius:10px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); color:#a7f3d0; font-size:13px;"></div>
 
   <!-- AI Clinical Audit Box (Interactive Live Gemini) -->
   <div class="ai-audit-box" id="aiAuditBox">
@@ -495,10 +501,54 @@ function testAlarmChime() {
   setTimeout(() => playChime(880, 0.35), 180);
 }
 
+function showRemStatus(msg, isWarn) {
+  const el = document.getElementById('remNoticeBanner');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = 'block';
+  el.style.background = isWarn ? 'rgba(245,158,11,0.14)' : 'rgba(16,185,129,0.12)';
+  el.style.borderColor = isWarn ? 'rgba(245,158,11,0.4)' : 'rgba(16,185,129,0.35)';
+  el.style.color = isWarn ? '#fde68a' : '#a7f3d0';
+}
+
+function downloadRemindersIcs() {
+  if (!reminders || !reminders.length) {
+    showRemStatus('Add at least one medicine dose before exporting an .ics calendar.', true);
+    return;
+  }
+  const pad = n => String(n).padStart(2, '0');
+  const now = new Date();
+  const ymd = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}`;
+  const events = reminders.map((r, idx) => {
+    const tLower = String(r.timing || '').toLowerCase();
+    const hour = tLower.includes('night') ? '21' : (tLower.includes('afternoon') ? '13' : '08');
+    const rule = Number(r.frequency) === 7 ? 'FREQ=WEEKLY' : 'FREQ=DAILY';
+    const sum = `${r.name} (${r.dosage}) - ${r.timing}`.replace(/[\r\n,;]+/g, ' ');
+    return [
+      'BEGIN:VEVENT',
+      `UID:decode-pharmacy-${r.id || idx}-${ymd}@sevenseed.local`,
+      `DTSTAMP:${ymd}T000000Z`,
+      `DTSTART:${ymd}T${hour}0000`,
+      `DURATION:PT15M`,
+      `RRULE:${rule}`,
+      `SUMMARY:Medicine Dose: ${sum}`,
+      'DESCRIPTION:Generated offline by Decode Forest Pharmacy Dose Reminders',
+      'END:VEVENT'
+    ].join('\r\n');
+  }).join('\r\n');
+  const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Sevenseed//Decode Forest Pharmacy//EN\r\n${events}\r\nEND:VCALENDAR\r\n`;
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'decode-pharmacy-dose-schedule.ics';
+  a.click();
+  showRemStatus(`Downloaded .ics calendar with ${reminders.length} recurring medicine reminder(s). Import into Google or Apple Calendar.`);
+}
+
 // Notification API
 function requestWebNotifications() {
   if (!("Notification" in window)) {
-    alert("This browser does not support desktop notifications.");
+    showRemStatus("This browser does not support desktop notifications — use Export Calendar (.ics) or Web Audio Chime instead.", true);
     return;
   }
   Notification.requestPermission().then(permission => {
@@ -508,11 +558,14 @@ function requestWebNotifications() {
         icon: "img/favicon.png"
       });
       playChime(880, 0.3);
+      showRemStatus("Browser desktop notifications enabled for dose reminders.");
+    } else {
+      showRemStatus("Notification permission not granted; you can still export .ics calendar alarms.", true);
     }
   });
 }
 
-// Pre-seeded Studio Gemini Key
+// No shared key: visitors bring their own (BYOK)
 const STUDIO_GEMINI_KEY = "";
 
 function getActiveGeminiKey() {
@@ -543,9 +596,9 @@ function resetToStudioKey() {
   localStorage.removeItem('ss_key_gemini');
   localStorage.removeItem('ss_apikey_gemini');
   document.getElementById('modalKeyGemini').value = '';
-  document.getElementById('activeProviderPill').innerHTML = '<i class="fas fa-bolt"></i> Gemini 3.6 Flash Active';
+  document.getElementById('activeProviderPill').innerHTML = '<i class="fas fa-bolt"></i> Offline Timers + BYOK Ready';
   closeByokModal();
-  alert('Reset to default Sevenseed Studio Gemini key.');
+  showRemStatus('Cleared custom BYOK tokens from browser storage.');
 }
 
 function saveCustomTokens() {
@@ -560,7 +613,7 @@ function saveCustomTokens() {
   }
   document.getElementById('activeProviderPill').innerHTML = '<i class="fas fa-check-double"></i> Custom BYOK Active';
   closeByokModal();
-  alert('API Tokens saved locally in your browser!');
+  showRemStatus('API tokens saved locally in browser storage.');
 }
 
 const STORAGE_KEY = "pharmacy_medicine_reminders_v1";

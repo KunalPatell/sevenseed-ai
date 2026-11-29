@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Your account — Sevenseed</title>
+  <meta name="description" content="One Sevenseed account for every venture: sign in once, keep your AI keys in one place, and find your workspaces on any device.">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root { --bg:#030712; --panel:#0b1222; --panel2:#020617; --line:#1e293b; --tx:#f8fafc; --mut:#94a3b8; --acc:#10b981; --bad:#f87171; --warn:#fbbf24; }
+    [data-theme="light"] { --bg:#f8fafc; --panel:#ffffff; --panel2:#f1f5f9; --line:#cbd5e1; --tx:#0f172a; --mut:#475569; --acc:#059669; --bad:#dc2626; --warn:#b45309; }
+    * { box-sizing:border-box; }
+    body { background:var(--bg); color:var(--tx); font-family:'Inter',sans-serif; margin:0; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; border-bottom:1px solid var(--line); }
+    header a { color:var(--tx); text-decoration:none; font-weight:600; font-size:14px; }
+    .logo { font-family:'Space Grotesk',sans-serif; font-size:18px; display:flex; gap:8px; align-items:center; }
+    .logo i { color:var(--acc); }
+    .wrap { max-width:960px; margin:0 auto; padding:32px 20px 64px; }
+    h1 { font-family:'Space Grotesk',sans-serif; font-size:clamp(24px,3vw,32px); margin:0 0 6px; }
+    .sub { color:var(--mut); font-size:14px; line-height:1.6; margin:0 0 24px; max-width:680px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; margin-bottom:16px; }
+    .card h2 { font-size:16px; margin:0 0 4px; display:flex; gap:8px; align-items:center; }
+    .card h2 i { color:var(--acc); font-size:14px; }
+    .card p.h { color:var(--mut); font-size:13px; margin:0 0 14px; line-height:1.55; }
+    .narrow { max-width:420px; margin:0 auto; }
+    .tabs { display:flex; gap:6px; margin-bottom:14px; }
+    .tabs button { flex:1; padding:9px; border-radius:10px; border:1px solid var(--line); background:var(--panel2); color:var(--tx); font:600 13px Inter,sans-serif; cursor:pointer; }
+    .tabs button.on { background:var(--acc); border-color:var(--acc); color:#fff; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--mut); margin:10px 0 4px; }
+    input,select { width:100%; background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:10px 12px; color:var(--tx); font:14px Inter,sans-serif; }
+    input:focus,select:focus { outline:2px solid var(--acc); border-color:transparent; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:10px 16px; border-radius:9px; border:1px solid var(--line); background:var(--panel2); color:var(--tx); font:600 13px Inter,sans-serif; cursor:pointer; text-decoration:none; }
+    .btn.p { background:var(--acc); border-color:var(--acc); color:#fff; } .btn.d { color:var(--bad); } .btn.sm { padding:5px 10px; font-size:12px; }
+    .btn.full { width:100%; margin-top:16px; } .btn:disabled { opacity:.5; cursor:wait; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end; }
+    .row > div { flex:1; min-width:160px; }
+    .msg { margin-top:12px; font-size:13px; padding:9px 12px; border-radius:9px; display:none; }
+    .msg.ok { display:block; background:color-mix(in srgb,var(--acc) 14%,transparent); color:var(--acc); }
+    .msg.err { display:block; background:color-mix(in srgb,var(--bad) 14%,transparent); color:var(--bad); }
+    .g2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; } @media (max-width:760px){ .g2 { grid-template-columns:1fr; } }
+    .kv { display:grid; grid-template-columns:110px 1fr; gap:6px 12px; font-size:14px; } .kv span { color:var(--mut); font-size:13px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; } th,td { text-align:left; padding:9px 6px; border-bottom:1px solid var(--line); }
+    th { color:var(--mut); font-weight:600; font-size:12px; }
+    .mono { font-family:'JetBrains Mono',monospace; font-size:12px; }
+    .pill { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; border:1px solid var(--line); background:var(--panel2); }
+    .pill.g { color:var(--acc); } .pill.y { color:var(--warn); }
+    .empty { color:var(--mut); font-size:13px; padding:12px 0; }
+    .ventures { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
+    .ventures a { display:block; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--panel2); color:var(--tx); text-decoration:none; font-size:13px; font-weight:600; }
+    .ventures a:hover { border-color:var(--acc); }
+    .note { font-size:12.5px; color:var(--mut); line-height:1.55; }
+    .pill.r { color:var(--bad); }
+    .badge { display:inline-block; min-width:20px; padding:1px 7px; border-radius:99px; background:var(--acc); color:#fff; font-size:11px; font-weight:700; text-align:center; }
+    .notif { display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
+    .notif:last-child { border-bottom:0; }
+    .notif .dot { width:8px; height:8px; border-radius:50%; margin-top:6px; flex:0 0 8px; background:transparent; }
+    .notif.unread .dot { background:var(--acc); }
+    .notif.lv-action .dot { background:var(--warn); } .notif.lv-error .dot { background:var(--bad); }
+    .notif:not(.unread) .dot { background:transparent; border:1px solid var(--line); }
+    .notif b { font-size:14px; } .notif p { margin:4px 0 0; font-size:13px; color:var(--mut); white-space:pre-wrap; line-height:1.5; }
+    .notif small { color:var(--mut); font-size:11.5px; }
+    .switch { display:flex; gap:8px; align-items:center; font-size:13px; } .switch input { width:auto; }
+  </style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/"><i class="fas fa-seedling"></i> Sevenseed</a>
+  <a href="/">← Back to the hub</a>
+</header>
+
+<main class="wrap">
+  <!-- SIGNED OUT -->
+  <section id="out" style="display:none">
+    <div class="narrow">
+      <h1>Your Sevenseed account</h1>
+      <p class="sub">One account for every Sevenseed venture. Sign in once and your workspaces and AI keys follow you to any device.</p>
+      <div class="card">
+        <div class="tabs"><button id="t-in" class="on">Sign in</button><button id="t-up">Create account</button></div>
+        <form id="f-auth" autocomplete="on">
+          <div id="name-row" style="display:none"><label for="a-name">Your name</label><input id="a-name" autocomplete="name"></div>
+          <label for="a-email">Email</label><input id="a-email" type="email" autocomplete="email" required>
+          <label for="a-pass">Password</label><input id="a-pass" type="password" autocomplete="current-password" minlength="8" required>
+          <div class="note" id="pass-hint" style="display:none;margin-top:6px">At least 8 characters.</div>
+          <button class="btn p full" id="a-go" type="submit">Sign in</button>
+          <div class="msg" id="a-msg"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGNED IN -->
+  <section id="in" style="display:none">
+    <h1 id="hello">Your account</h1>
+    <p class="sub">Everything tied to your Sevenseed account, in one place.</p>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2><i class="fas fa-bell"></i> Notifications <span class="badge" id="n-count" style="display:none"></span></h2>
+        <button class="btn sm" id="n-readall">Mark all as read</button>
+      </div>
+      <p class="h" style="margin-top:6px">Sevenseed tells you here when something needs you, like a customer waiting on WhatsApp, or when a scheduled task finishes.</p>
+      <label class="switch"><input type="checkbox" id="n-email"> <span id="n-email-l">Also email me</span></label>
+      <div id="n-list" class="empty" style="margin-top:8px">Loading…</div>
+    </div>
+
+    <div class="g2">
+      <div class="card">
+        <h2><i class="fas fa-user"></i> Profile</h2>
+        <div class="kv" style="margin-top:12px">
+          <span>Name</span><div id="p-name"></div>
+          <span>Email</span><div id="p-email"></div>
+          <span>Plan</span><div id="p-plan"></div>
+          <span>Member since</span><div id="p-since"></div>
+        </div>
+        <div style="margin-top:16px"><button class="btn sm" id="logout"><i class="fas fa-right-from-bracket"></i> Sign out</button></div>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-cloud"></i> Where your data lives</h2>
+        <p class="h" id="storage-note">Checking…</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><i class="fas fa-key"></i> Your AI keys</h2>
+      <p class="h">Sevenseed tools are free when you bring your own AI key. Save a key here once and every venture uses it while you're signed in, so you don't paste it into each page. Keys are stored encrypted and only ever shown masked. A key you type into a specific page still takes priority there.</p>
+      <form class="row" id="f-key">
+        <div style="max-width:200px"><label for="k-prov">Provider</label>
+          <select id="k-prov">
+            <option value="groq">Groq</option><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option>
+            <option value="anthropic">Anthropic</option><option value="mistral">Mistral</option><option value="openrouter">OpenRouter</option>
+          </select></div>
+        <div><label for="k-key">API key</label><input id="k-key" type="password" autocomplete="off" placeholder="Paste your key" required></div>
+        <div style="flex:0"><button class="btn p" id="k-save" type="submit">Save key</button></div>
+      </form>
+      <div class="msg" id="k-msg"></div>
+      <table style="margin-top:14px"><thead><tr><th>Provider</th><th>Key</th><th>Saved</th><th></th></tr></thead><tbody id="k-list"></tbody></table>
+    </div>
+
+    <div class="card">
+      <h2><i class="fab fa-whatsapp"></i> Your WhatsApp workspaces</h2>
+      <p class="h">Sevenforce workspaces saved to this account. They open on any device where you're signed in.</p>
+      <div id="wa-list" class="empty">Loading… The Sevenforce service can take up to a minute to wake up.</div>
+    </div>
+
+    <div class="card">
+      <h2><i class="fas fa-list-check"></i> Background tasks</h2>
+      <p class="h">Work Sevenseed is doing for you on the server, such as scheduled broadcasts and emails.</p>
+      <div id="j-list" class="empty">Loading…</div>
+    </div>
+
+    <div class="card">
+      <h2><i class="fas fa-seedling"></i> Ventures</h2>
+      <p class="h">Your account works across all of them.</p>
+      <div class="ventures">
+        <a href="/sevenforce/"><i class="fas fa-users-gear"></i> Sevenforce</a>
+        <a href="/comonk-ai/"><i class="fas fa-compass"></i> Comonk</a>
+        <a href="/pharmacy/"><i class="fas fa-heart-pulse"></i> Decode Forest Pharmacy</a>
+        <a href="/avpu/"><i class="fas fa-graduation-cap"></i> AVP University</a>
+        <a href="/avp-emart/"><i class="fas fa-cart-shopping"></i> AVP Emart</a>
+        <a href="/breakdown/"><i class="fas fa-helmet-safety"></i> Breakdown Factor</a>
+        <a href="/trust/"><i class="fas fa-hand-holding-heart"></i> AVP Charitable Trust</a>
+        <a href="/rakshak-ai/"><i class="fas fa-shield-halved"></i> Rakshak AI</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var mode = 'in';
+  var next = new URLSearchParams(location.search).get('next');
+  // Only same-site paths: "//x" and "/\x" would leave the site.
+  if (next && (!/^\/(?![\/\\])/.test(next) || next.indexOf('\\') >= 0)) next = null;
+
+  function say(id, text, ok) { var m = $(id); m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = text; }
+  async function api(method, path, body) {
+    var r = await fetch(path, { method: method, credentials: 'same-origin',
+      headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+    var d = await r.json().catch(function () { return {}; });
+    if (!r.ok) {
+      var det = d.detail;
+      if (Array.isArray(det)) det = det.map(function (x) { return x.msg; }).join('; ');
+      var err = new Error(det || d.error || ('HTTP ' + r.status)); err.status = r.status; throw err;
+    }
+    return d;
+  }
+  function when(ts) { if (!ts) return ''; var d = new Date(ts.endsWith('Z') ? ts : ts + 'Z'); return isNaN(d) ? ts : d.toLocaleDateString(); }
+
+  // ── sign in / create account
+  function setMode(m) {
+    mode = m;
+    $('t-in').classList.toggle('on', m === 'in'); $('t-up').classList.toggle('on', m === 'up');
+    $('name-row').style.display = m === 'up' ? '' : 'none';
+    $('pass-hint').style.display = m === 'up' ? '' : 'none';
+    $('a-pass').autocomplete = m === 'up' ? 'new-password' : 'current-password';
+    $('a-go').textContent = m === 'up' ? 'Create account' : 'Sign in';
+    $('a-msg').className = 'msg';
+  }
+  $('t-in').onclick = function () { setMode('in'); };
+  $('t-up').onclick = function () { setMode('up'); };
+  $('f-auth').onsubmit = async function (ev) {
+    ev.preventDefault();
+    var btn = $('a-go'); btn.disabled = true;
+    try {
+      var body = { email: $('a-email').value.trim(), password: $('a-pass').value };
+      if (mode === 'up') body.full_name = $('a-name').value.trim();
+      await api('POST', mode === 'up' ? '/api/auth/register' : '/api/auth/login', body);
+      $('a-pass').value = '';
+      if (next) { location.href = next; return; }
+      await load();
+    } catch (e) { say('a-msg', e.message); }
+    btn.disabled = false;
+  };
+
+  // ── signed in
+  $('logout').onclick = async function () { try { await api('POST', '/api/auth/logout'); } catch (e) {} show(null); };
+
+  async function loadKeys() {
+    try {
+      var d = await api('GET', '/api/auth/keys');
+      $('k-list').innerHTML = d.keys.length ? d.keys.map(function (k) {
+        return '<tr><td>' + esc(k.provider) + '</td><td class="mono">' + esc(k.masked_key) + '</td><td>' + esc(when(k.created_at)) +
+          '</td><td style="text-align:right"><button class="btn sm d" data-del="' + esc(k.provider) + '">Remove</button></td></tr>';
+      }).join('') : '<tr><td colspan="4" class="empty">No keys saved yet.</td></tr>';
+      document.querySelectorAll('[data-del]').forEach(function (b) {
+        b.onclick = async function () {
+          if (!confirm('Remove your saved ' + b.dataset.del + ' key?')) return;
+          try { await api('DELETE', '/api/auth/keys/' + encodeURIComponent(b.dataset.del)); loadKeys(); } catch (e) { say('k-msg', e.message); }
+        };
+      });
+    } catch (e) { say('k-msg', e.message); }
+  }
+  $('f-key').onsubmit = async function (ev) {
+    ev.preventDefault();
+    var btn = $('k-save'); btn.disabled = true;
+    try {
+      await api('POST', '/api/auth/keys', { provider: $('k-prov').value, api_key: $('k-key').value.trim() });
+      $('k-key').value = ''; say('k-msg', 'Saved. Every venture will use it while you are signed in.', true); loadKeys();
+    } catch (e) { say('k-msg', e.message); }
+    btn.disabled = false;
+  };
+
+  async function loadWorkspaces() {
+    try {
+      var d = await api('GET', '/sevenforce/api/whatsapp/workspaces/mine');
+      $('wa-list').className = d.workspaces.length ? '' : 'empty';
+      $('wa-list').innerHTML = d.workspaces.length
+        ? '<table><thead><tr><th>Workspace</th><th>Number</th><th>Created</th><th></th></tr></thead><tbody>' + d.workspaces.map(function (w) {
+            return '<tr><td>' + esc(w.name) + '</td><td>' + (w.connected ? '<span class="pill g">Connected</span> ' + esc(w.display_phone || '') : '<span class="pill y">Not connected</span>') +
+              '</td><td>' + esc(when(w.created)) + '</td><td style="text-align:right"><a class="btn sm" href="/sevenforce/waba-automation-hub.html">Open</a></td></tr>';
+          }).join('') + '</tbody></table>'
+        : 'None yet. <a href="/sevenforce/waba-automation-hub.html" style="color:var(--acc)">Create a WhatsApp workspace</a> while signed in and it appears here.';
+    } catch (e) { $('wa-list').textContent = 'Could not load workspaces right now (' + e.message + ').'; }
+  }
+
+  var nTimer = null;
+  async function loadNotifications() {
+    try {
+      var d = await api('GET', '/api/platform/notifications');
+      $('n-count').style.display = d.unread ? '' : 'none'; $('n-count').textContent = d.unread;
+      document.title = (d.unread ? '(' + d.unread + ') ' : '') + 'Your account — Sevenseed';
+      var em = d.email || {};
+      $('n-email').checked = !!em.on; $('n-email').disabled = !em.email_enabled;
+      $('n-email-l').textContent = em.email_enabled ? 'Also email me' : 'Also email me (email isn\'t set up on this server yet, so notifications are shown here only)';
+      $('n-list').className = d.notifications.length ? '' : 'empty';
+      $('n-list').innerHTML = d.notifications.length ? d.notifications.map(function (n) {
+        var open = n.link ? ' <a href="' + esc(n.link) + '" style="color:var(--acc);font-size:12.5px">Open</a>' : '';
+        return '<div class="notif lv-' + esc(n.level) + (n.read_at ? '' : ' unread') + '"><span class="dot"></span><div><b>' + esc(n.title) + '</b>' +
+          (n.body ? '<p>' + esc(n.body) + '</p>' : '') + '<small>' + esc(whenFull(n.created)) + '</small>' + open + '</div></div>';
+      }).join('') : 'Nothing yet. You\'ll see alerts here when something needs you.';
+    } catch (e) { $('n-list').textContent = 'Could not load notifications (' + e.message + ').'; }
+  }
+  function whenFull(ts) { if (!ts) return ''; var d = new Date(ts); return isNaN(d) ? ts : d.toLocaleString(); }
+  $('n-readall').onclick = async function () { try { await api('POST', '/api/platform/notifications/read', { ids: [] }); loadNotifications(); } catch (e) {} };
+  $('n-email').onchange = async function () {
+    try { await api('PUT', '/api/platform/notifications/prefs', { email: this.checked }); } catch (e) { this.checked = !this.checked; }
+  };
+  async function loadJobs() {
+    try {
+      var d = await api('GET', '/api/platform/jobs');
+      var map = { queued: ['y', 'Waiting'], running: ['y', 'Running'], done: ['g', 'Done'], failed: ['r', 'Failed'], cancelled: ['', 'Cancelled'] };
+      $('j-list').className = d.jobs.length ? '' : 'empty';
+      $('j-list').innerHTML = d.jobs.length ? '<table><thead><tr><th>Task</th><th>When</th><th>Status</th></tr></thead><tbody>' + d.jobs.map(function (j) {
+        var m = map[j.status] || ['', j.status];
+        return '<tr><td>' + esc(j.label || j.kind) + (j.last_error && j.status !== 'done' ? '<div class="note" style="color:var(--bad)">' + esc(j.last_error) + '</div>' : '') +
+          '</td><td>' + esc(whenFull(j.run_at)) + '</td><td><span class="pill ' + m[0] + '">' + m[1] + '</span></td></tr>';
+      }).join('') + '</tbody></table>' : 'No background tasks yet.';
+    } catch (e) { $('j-list').textContent = 'Could not load tasks (' + e.message + ').'; }
+  }
+
+  async function loadStorage() {
+    try {
+      var s = (await api('GET', '/api/health')).storage || {};
+      var durable = s.accounts && s.accounts.durable;
+      $('storage-note').innerHTML = durable
+        ? '<span class="pill g">Permanent database</span><br><br>Your account, keys and workspaces are kept in a permanent database and survive updates to the site.'
+        : '<span class="pill y">Temporary storage</span><br><br>This server is not connected to its permanent database yet, so accounts and workspaces may be lost when the site is updated.';
+    } catch (e) { $('storage-note').textContent = 'Storage status unavailable.'; }
+  }
+
+  function show(me) {
+    $('out').style.display = me ? 'none' : '';
+    $('in').style.display = me ? '' : 'none';
+    if (!me) { clearInterval(nTimer); return; }
+    var u = me.user, w = me.workspace;
+    $('hello').textContent = 'Welcome' + (u.full_name ? ', ' + u.full_name : '');
+    $('p-name').textContent = u.full_name || '—';
+    $('p-email').textContent = u.email;
+    $('p-plan').innerHTML = w.plan_tier === 'FREE_BYOK' ? '<span class="pill g">Free · bring your own key</span>' : esc(w.plan_tier);
+    $('p-since').textContent = when(u.created_at);
+    loadKeys(); loadWorkspaces(); loadStorage(); loadNotifications(); loadJobs();
+    clearInterval(nTimer); nTimer = setInterval(function () { loadNotifications(); loadJobs(); }, 60000);
+  }
+  async function load() {
+    try { show(await api('GET', '/api/auth/me')); }
+    catch (e) { show(null); }
+  }
+  load();
+})();
+</script>
+</body>
+</html>

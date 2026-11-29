@@ -764,9 +764,18 @@
     function runInteractionCheck() {
       var a = document.getElementById('drugA').value.trim();
       var b = document.getElementById('drugB').value.trim();
-      if (!a || !b) return alert('Please enter both substances.');
-
       var btn = document.getElementById('btnCheckInteraction');
+      function showHcNotice(anchor, msg) {
+        var n = document.getElementById('hcInlineNotice');
+        if (!n) {
+          n = document.createElement('div');
+          n.id = 'hcInlineNotice';
+          n.style.cssText = 'margin-top:10px;padding:10px 14px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.4);color:#fde68a;font-size:13px;';
+          if (anchor && anchor.parentElement) anchor.parentElement.appendChild(n);
+        }
+        n.textContent = msg;
+      }
+      if (!a || !b) { showHcNotice(btn, 'Please enter both substances.'); return; }
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing Clinical Pathways...';
       btn.disabled = true;
 
@@ -799,7 +808,7 @@
       .catch(function(e) {
         btn.innerHTML = '<i class="fas fa-shield-virus"></i> Check Interaction Safety';
         btn.disabled = false;
-        alert('Check failed. Please verify network.');
+        showHcNotice(btn, 'Interaction check failed. Please verify backend connection.');
       });
     }
 
@@ -849,7 +858,11 @@
       .catch(function(err) {
         btn.innerHTML = '<i class="fas fa-check-circle"></i> Confirm Free Registration';
         btn.disabled = false;
-        alert('Registration submission failed.');
+        var rn = document.getElementById('hcRegNotice') || document.createElement('div');
+        rn.id = 'hcRegNotice';
+        rn.style.cssText = 'margin-top:10px;padding:10px 14px;border-radius:8px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.4);color:#fecaca;font-size:13px;';
+        rn.textContent = 'Registration submission failed. Please retry or use camp helpline.';
+        if (btn && btn.parentElement && !rn.parentElement) btn.parentElement.appendChild(rn);
       });
     }
 

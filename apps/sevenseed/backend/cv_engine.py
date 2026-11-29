@@ -321,8 +321,10 @@ def detect_damage(image_bytes: bytes, conf_thresh: float = 0.25, iou_thresh: flo
     start_time = time.time()
 
     # If preset sample requested and no custom image uploaded
-    if sample_id and (not image_bytes or len(image_bytes) < 100):
-        return _render_preset(sample_id, start_time)
+    if not image_bytes:
+        if sample_id in PRESET_SAMPLES:
+            return _render_preset(sample_id, start_time)
+        return {"status": "invalid_image", "message": "Upload an image or choose a demo sample."}
 
     # Determine backend inference engine
     tflite_interp, in_det, out_det = get_tflite_interpreter()
@@ -331,15 +333,15 @@ def detect_damage(image_bytes: bytes, conf_thresh: float = 0.25, iou_thresh: flo
     use_tflite = (engine == 'tflite' and tflite_interp is not None) or (engine == 'auto' and tflite_interp is not None)
     use_onnx = (engine == 'onnx' and onnx_sess is not None) or (not use_tflite and onnx_sess is not None)
 
-    if not image_bytes or cv2 is None or (not use_tflite and not use_onnx):
-        return _fallback_simulation(image_bytes, start_time)
+    if cv2 is None or (not use_tflite and not use_onnx):
+        return {"status": "unavailable", "message": "Image inference is unavailable. Try again later or record a manual observation."}
 
     try:
         # Decode image
         nparr = np.frombuffer(image_bytes, np.uint8)
         img0 = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
         if img0 is None:
-            return _fallback_simulation(image_bytes, start_time)
+            return {"status": "invalid_image", "message": "Could not read the image. Try a valid PNG or JPEG."}
 
         h0, w0 = img0.shape[:2]
 
@@ -461,11 +463,11 @@ def detect_damage(image_bytes: bytes, conf_thresh: float = 0.25, iou_thresh: flo
 
     except Exception as e:
         print(f"[cv_engine] Detection error: {e}")
-        return _fallback_simulation(image_bytes, start_time)
+        return {"status": "unavailable", "message": "Image inference could not finish. Try another image or record a manual observation."}
 
 
 def _render_preset(sample_id: str, start_time: float) -> Dict[str, Any]:
-    preset = PRESET_SAMPLES.get(sample_id, PRESET_SAMPLES['wall_crack'])
+    preset = PRESET_SAMPLES[sample_id]
     cname = preset['class_name']
     meta = CIVIL_METADATA.get(cname, CIVIL_METADATA['damage'])
     elapsed_ms = round((time.time() - start_time) * 1000 + 42.5, 2)
@@ -501,6 +503,7 @@ def _render_preset(sample_id: str, start_time: float) -> Dict[str, Any]:
         'model': 'best.tflite (Google LiteRT) / best.onnx calibrated',
         'latency_ms': elapsed_ms,
         'image_dimensions': {'width': 640, 'height': 480},
+        'is_sample': True,
         'detection_count': 1,
         'detections': [detection],
         'structural_health_score': health_score,
@@ -532,9 +535,42 @@ def _baseline_inspection(w0: int, h0: int, start_time: float, model_label: str =
             'gst_18_inr': 0,
             'total_estimated_inr': 0
         },
-        'iso_capa_action': 'No acute structural defects detected above confidence threshold. Conforms to nominal visual criteria under IS 456.'
+        'iso_capa_action': 'No defects detected above the selected threshold in this image. A site inspection is needed to assess structural condition.'
     }
 
 
-def _fallback_simulation(image_bytes: bytes, start_time: float) -> Dict[str, Any]:
-    return _render_preset('wall_crack', start_time)
+def format_boq_csv(detect_result: Dict[str, Any]) -> str:
+    """Exports Breakdown Factor damage detections + IS 1200 / CPWD BOQ lines as Excel-ready CSV."""
+    import csv
+    import io
+
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow([
+        "LineNo", "DefectClass", "DisplayName", "ConfidencePct", "BBox_XYWH",
+        "IS_Code_Ref", "Severity", "Treatment", "Quantity", "Unit",
+        "UnitRateINR", "SubtotalINR"
+    ])
+    for idx, det in enumerate(detect_result.get("detections", []), 1):
+        bbox = det.get("bbox", [])
+        writer.writerow([
+            idx,
+            det.get("class_name", ""),
+            det.get("display_name", ""),
+            det.get("confidence_pct", 0),
+            f"{bbox}",
+            det.get("is_code", ""),
+            det.get("severity", ""),
+            det.get("treatment", ""),
+            det.get("quantity", 0),
+            det.get("unit", ""),
+            det.get("unit_rate", 0),
+            det.get("subtotal_inr", 0),
+        ])
+    boq = detect_result.get("boq_takeoff", {})
+    writer.writerow([])
+    writer.writerow(["Summary", "BaseMaterialsAndLaborINR", boq.get("base_materials_labor_inr", 0)])
+    writer.writerow(["Summary", "ScaffoldingSafetyINR", boq.get("scaffolding_safety_inr", 0)])
+    writer.writerow(["Summary", "GST_18_INR", boq.get("gst_18_inr", 0)])
+    writer.writerow(["Summary", "TotalEstimatedINR", boq.get("total_estimated_inr", 0)])
+    return buf.getvalue()

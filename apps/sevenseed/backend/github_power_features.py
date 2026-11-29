@@ -1143,21 +1143,40 @@ class BlogTopicReq(BaseModel):
 
 @router.post("/blog-creator/discover-topics")
 def discover_blog_topics(req: BlogTopicReq):
-    sys_p = "You are an SEO Strategist. Suggest 4 high-converting, viral blog titles with target keywords and search volume estimates."
-    ai_resp = _call_llm(sys_p, f"Company: {req.company_name}, Niche: {req.niche}")
-
-    topics = [
-        {"id": "t1", "title": f"Why {req.niche} Startups are Ditching Generic SaaS for Autonomous AI in 2026", "keyword": f"{req.niche} AI automation", "difficulty": "Low", "est_volume": "14.2K"},
-        {"id": "t2", "title": f"The Zero-Margin BYOK Playbook: How to Cut Cloud AI Costs by 85%", "keyword": "BYOK AI architecture", "difficulty": "Medium", "est_volume": "8.9K"},
-        {"id": "t3", "title": f"The Complete Guide to Building Production Systems with LangGraph and Multi-Agent Swarms", "keyword": "multi-agent LangGraph guide", "difficulty": "Medium", "est_volume": "22.5K"},
-        {"id": "t4", "title": f"How {req.company_name} Delivers Enterprise Workflows with Zero Latency", "keyword": f"{req.company_name} enterprise review", "difficulty": "Low", "est_volume": "5.1K"}
-    ]
-    return {
-        "company": req.company_name,
-        "niche": req.niche,
-        "topics": topics,
-        "ai_suggestions_raw": ai_resp
-    }
+    # The AI suggests the topics. We have no keyword-volume data source, so no search
+    # volumes or difficulty scores are invented.
+    sys_p = (
+        "You are an SEO content strategist. Suggest 4 blog post ideas a real customer of this company would search for. "
+        'Reply with JSON only: [{"title": "...", "keyword": "...", "intent": "Informational|Commercial|How-to"}]'
+    )
+    ai_resp = _call_llm(sys_p, f"Company: {req.company_name}\nNiche: {req.niche}")
+    topics = []
+    if ai_resp:
+        m = re.search(r"\[.*\]", ai_resp, re.S)
+        try:
+            for i, t in enumerate(json.loads(m.group(0)) if m else []):
+                if isinstance(t, dict) and str(t.get("title", "")).strip():
+                    topics.append({
+                        "id": f"t{i + 1}",
+                        "title": str(t["title"]).strip()[:160],
+                        "topic": str(t["title"]).strip()[:160],
+                        "keyword": str(t.get("keyword", "")).strip()[:80],
+                        "intent": str(t.get("intent", "Informational")).strip()[:20],
+                    })
+        except (ValueError, TypeError):
+            topics = []
+    source = "ai"
+    if not topics:
+        source = "template"
+        niche, comp = req.niche.strip() or "your industry", req.company_name.strip() or "your company"
+        ideas = [
+            (f"A beginner's guide to {niche}", f"{niche} guide", "Informational"),
+            (f"5 common mistakes people make with {niche}", f"{niche} mistakes", "Informational"),
+            (f"How to choose the right {niche} option", f"best {niche}", "Commercial"),
+            (f"How {comp} helps with {niche}: a step-by-step walkthrough", f"{comp} {niche}", "How-to"),
+        ]
+        topics = [{"id": f"t{i + 1}", "title": t, "topic": t, "keyword": k, "intent": it} for i, (t, k, it) in enumerate(ideas)]
+    return {"company": req.company_name, "niche": req.niche, "topics": topics[:4], "source": source}
 
 class BlogGenerateReq(BaseModel):
     title: str

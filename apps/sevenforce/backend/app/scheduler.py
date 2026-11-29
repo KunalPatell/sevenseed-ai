@@ -11,9 +11,8 @@ import sqlite3
 import datetime
 
 def _c(db_path):
-    c = sqlite3.connect(db_path)
-    c.row_factory = sqlite3.Row
-    return c
+    from .storage import connect  # Postgres when DATABASE_URL is set, else SQLite
+    return connect(db_path)
 
 def run_scheduler(db_path, stop_event: threading.Event):
     print("[Scheduler] Background task runner thread started.")

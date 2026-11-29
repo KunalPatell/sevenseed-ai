@@ -40,12 +40,13 @@ import re
 import secrets
 import socket
 import sqlite3
+from contextvars import ContextVar
 from collections import Counter
 from typing import Any, Optional
 from urllib.parse import urlparse
 
 import requests
-from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
 
@@ -62,11 +63,46 @@ MAX_FLOW_STEPS_PER_MESSAGE = 20
 STOP_WORDS = {"STOP", "UNSUBSCRIBE", "STOP ALL", "CANCEL", "OPT OUT", "OPTOUT"}
 START_WORDS = {"START", "SUBSCRIBE", "OPT IN", "OPTIN"}
 
-router = APIRouter(prefix="/api/whatsapp", tags=["whatsapp"])
+# The signed-in Sevenseed user for the current request (None for visitors).
+# Set by an async router dependency, so sync handlers running in the thread
+# pool see it through the copied context.
+_VIEWER: ContextVar[Optional[dict]] = ContextVar("sf_wa_viewer", default=None)
+
+
+# What the current request may do in the workspace _ws() resolved:
+# "owner" (account owner or anyone holding the workspace key) or "agent" (team member).
+_ROLE: ContextVar[str] = ContextVar("sf_wa_role", default="owner")
+
+
+def _owner_only() -> None:
+    if _ROLE.get() != "owner":
+        raise HTTPException(403, "Only the workspace owner can do this. Team members can use the inbox, contacts and notes.")
+
+
+def _viewer_label() -> str:
+    v = _VIEWER.get()
+    return (v.get("name") or v.get("email") or "") if v else ""
+
+
+async def _capture_viewer(request: Request) -> None:
+    try:
+        from sevenseed_common import identity
+        _VIEWER.set(identity.current_user(request))
+    except Exception:  # standalone run without apps/shared
+        _VIEWER.set(None)
+
+
+router = APIRouter(prefix="/api/whatsapp", tags=["whatsapp"], dependencies=[Depends(_capture_viewer)])
 
 
 # ── storage ────────────────────────────────────────────────────────────────
 def _c() -> sqlite3.Connection:
+    # Postgres when DATABASE_URL is set (survives redeploys), else SQLite.
+    try:
+        from app.storage import connect
+        return connect(DB_PATH)
+    except ImportError:  # pragma: no cover - imported outside the backend dir
+        pass
     con = sqlite3.connect(DB_PATH, timeout=15)
     con.row_factory = sqlite3.Row
     return con
@@ -105,6 +141,29 @@ def _init() -> None:
             id INTEGER PRIMARY KEY AUTOINCREMENT, ws TEXT, name TEXT, keywords TEXT,
             active INTEGER DEFAULT 1, steps TEXT, created TEXT);
         """)
+    with _c() as con:
+        con.executescript("""
+        CREATE TABLE IF NOT EXISTS wa_members(
+            ws TEXT, email TEXT, uid TEXT DEFAULT '', name TEXT DEFAULT '', role TEXT DEFAULT 'agent',
+            invited_by TEXT DEFAULT '', created TEXT, joined TEXT DEFAULT '', PRIMARY KEY(ws, email));
+        CREATE TABLE IF NOT EXISTS wa_notes(
+            id INTEGER PRIMARY KEY AUTOINCREMENT, ws TEXT, phone TEXT, author_uid TEXT DEFAULT '',
+            author_name TEXT DEFAULT '', body TEXT, ts TEXT);
+        CREATE INDEX IF NOT EXISTS ix_wa_notes ON wa_notes(ws, phone, id);
+        """)
+    # Later additions to older tables. Workspaces can belong to a Sevenseed
+    # account and its team; chats can be assigned; replies record who sent them.
+    for table, col, decl in (("wa_workspaces", "owner_uid", "TEXT DEFAULT ''"),
+                             ("wa_workspaces", "owner_email", "TEXT DEFAULT ''"),
+                             ("wa_workspaces", "webhook_verified", "TEXT DEFAULT ''"),
+                             ("wa_contacts", "assigned_uid", "TEXT DEFAULT ''"),
+                             ("wa_contacts", "assigned_name", "TEXT DEFAULT ''"),
+                             ("wa_messages", "sent_by", "TEXT DEFAULT ''")):
+        with _c() as con:
+            try:
+                con.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
+            except sqlite3.OperationalError:
+                pass  # column already there
 
 
 _init()
@@ -133,24 +192,67 @@ def _phone(raw: str) -> str:
 
 # ── workspace auth ─────────────────────────────────────────────────────────
 def _ws(cred: Optional[str]) -> sqlite3.Row:
-    if not cred or "." not in cred:
-        raise HTTPException(401, "Missing workspace credential (X-SF-Workspace header).")
-    wid, sec = cred.split(".", 1)
+    """The workspace this request may act on.
+
+    Either the workspace key "<id>.<secret>" (works for anyone holding it), or,
+    for a signed-in Sevenseed user, a workspace their account owns: by bare id
+    in X-SF-Workspace, or their most recent one when the header is empty.
+    """
+    viewer = _VIEWER.get()
+    cred = (cred or "").strip()
+    if "." in cred:
+        wid, sec = cred.split(".", 1)
+        with _c() as con:
+            row = con.execute("SELECT * FROM wa_workspaces WHERE id=?", (wid,)).fetchone()
+        if not row or not hmac.compare_digest(row["secret_hash"], _hash(sec)):
+            raise HTTPException(401, "Workspace not found or credential is wrong.")
+        if viewer and not (row["owner_uid"] or ""):
+            # Holding the key while signed in links the workspace to the account,
+            # so it opens on every device without copying the key around.
+            with _c() as con:
+                con.execute("UPDATE wa_workspaces SET owner_uid=?, owner_email=? WHERE id=? "
+                            "AND (owner_uid IS NULL OR owner_uid='')", (viewer["uid"], viewer.get("email", ""), wid))
+                row = con.execute("SELECT * FROM wa_workspaces WHERE id=?", (wid,)).fetchone()
+        _ROLE.set("owner")  # the key is full control
+        return row
+    if viewer:
+        _claim_invites(viewer)
+        mine = ("(w.owner_uid=? OR EXISTS (SELECT 1 FROM wa_members m WHERE m.ws=w.id AND m.uid=?))")
+        with _c() as con:
+            if cred:
+                row = con.execute(f"SELECT w.* FROM wa_workspaces w WHERE w.id=? AND {mine}",
+                                  (cred, viewer["uid"], viewer["uid"])).fetchone()
+            else:
+                row = con.execute(f"SELECT w.* FROM wa_workspaces w WHERE {mine} ORDER BY w.created DESC",
+                                  (viewer["uid"], viewer["uid"])).fetchone()
+        if row:
+            _ROLE.set("owner" if row["owner_uid"] == viewer["uid"] else "agent")
+            return row
+        raise HTTPException(401, "No WhatsApp workspace on your Sevenseed account yet.")
+    raise HTTPException(401, "Missing workspace credential (X-SF-Workspace header).")
+
+
+def _claim_invites(viewer: dict) -> None:
+    """An invitation is by email; it becomes membership when that account signs in."""
+    email = (viewer.get("email") or "").strip().lower()
+    if not email:
+        return
     with _c() as con:
-        row = con.execute("SELECT * FROM wa_workspaces WHERE id=?", (wid,)).fetchone()
-    if not row or not hmac.compare_digest(row["secret_hash"], _hash(sec)):
-        raise HTTPException(401, "Workspace not found or credential is wrong.")
-    return row
+        con.execute("UPDATE wa_members SET uid=?, name=?, joined=? WHERE email=? AND (uid IS NULL OR uid='')",
+                    (viewer["uid"], viewer.get("name") or "", _now(), email))
 
 
 def _ws_public(w: sqlite3.Row) -> dict:
+    keys = w.keys()
     return {
         "id": w["id"], "name": w["name"], "created": w["created"],
+        "role": _ROLE.get(), "owner_email": w["owner_email"] if "owner_email" in keys else "",
         "connected": bool(w["token"] and w["phone_id"]),
         "phone_number_id": w["phone_id"], "waba_id": w["waba_id"],
         "display_phone": w["display_phone"], "verified_name": w["verified_name"],
         "token": _mask(w["token"]), "app_secret_set": bool(w["app_secret"]),
         "verify_token": w["verify_token"],
+        "on_account": bool(w["owner_uid"] if "owner_uid" in w.keys() else ""),
         "webhook_path": f"/sevenforce/api/whatsapp/webhook/{w['id']}",
         "bot": {"enabled": bool(w["bot_enabled"]), "instructions": w["bot_instructions"],
                 "handoff_text": w["handoff_text"], "ai_provider": w["ai_provider"],
@@ -176,11 +278,11 @@ def _graph(w, method: str, path: str, **kw) -> tuple[bool, dict]:
 
 
 def _log(ws: str, phone: str, direction: str, kind: str, body: str, wa_id: str = "",
-         status: str = "", error: str = "", source: str = "") -> None:
+         status: str = "", error: str = "", source: str = "", sent_by: str = "") -> None:
     with _c() as con:
-        con.execute("INSERT INTO wa_messages(ws,phone,direction,kind,body,wa_msg_id,status,error,source,ts)"
-                    " VALUES(?,?,?,?,?,?,?,?,?,?)",
-                    (ws, phone, direction, kind, body, wa_id, status, error, source, _now()))
+        con.execute("INSERT INTO wa_messages(ws,phone,direction,kind,body,wa_msg_id,status,error,source,ts,sent_by)"
+                    " VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                    (ws, phone, direction, kind, body, wa_id, status, error, source, _now(), sent_by))
 
 
 def _send(w, to: str, payload: dict, kind: str, body_text: str, source: str) -> dict:
@@ -188,7 +290,8 @@ def _send(w, to: str, payload: dict, kind: str, body_text: str, source: str) -> 
                       json={"messaging_product": "whatsapp", "recipient_type": "individual", "to": to, **payload})
     wa_id = ((data.get("messages") or [{}])[0].get("id", "")) if ok else ""
     err = "" if ok else (data.get("error", "") + (f" ({data['details']})" if data.get("details") else ""))
-    _log(w["id"], to, "out", kind, body_text, wa_id, "sent" if ok else "failed", err, source)
+    _log(w["id"], to, "out", kind, body_text, wa_id, "sent" if ok else "failed", err, source,
+         _viewer_label() if source == "manual" else "")
     return {"ok": ok, "to": to, "message_id": wa_id, "error": err}
 
 
@@ -355,8 +458,46 @@ def _fill(text: str, contact: Optional[sqlite3.Row], vars_: dict) -> str:
     return re.sub(r"\{\{\s*(\w+)\s*\}\}", lambda m: str(vals.get(m.group(1), m.group(0))), text or "")
 
 
-def _handoff(w, phone: str, text: str = "") -> None:
-    _upsert_contact(w["id"], phone, needs_human=1, bot_paused=1, flow_state="")
+def _platform():
+    """Shared jobs/notifications, or None when running standalone."""
+    try:
+        from sevenseed_common import jobs, notifications
+        return jobs, notifications
+    except Exception:
+        return None
+
+
+def _needs_human(w, phone: str, reason: str, last_text: str = "", **fields) -> None:
+    """Mark a chat as waiting for a person and, the first time, tell the owner."""
+    before = _contact(w["id"], phone)
+    _upsert_contact(w["id"], phone, needs_human=1, **fields)
+    if before is not None and before["needs_human"]:
+        return  # already waiting: one alert per conversation, not per message
+    p = _platform()
+    if not p:
+        return
+    assigned = before["assigned_uid"] if before is not None and "assigned_uid" in before.keys() else ""
+    if assigned:
+        people = [assigned]
+    else:
+        owner = w["owner_uid"] if "owner_uid" in w.keys() else ""
+        with _c() as con:
+            team = [r["uid"] for r in con.execute("SELECT uid FROM wa_members WHERE ws=? AND uid<>''", (w["id"],))]
+        people = list(dict.fromkeys([u for u in [owner, *team] if u]))
+    who = (before["name"] if before is not None and before["name"] else "") or f"+{phone}"
+    for uid in people:
+        try:
+            p[1].notify(uid, f"{who} is waiting for a reply on WhatsApp",
+                        (f"\u201c{last_text[:300]}\u201d\n\n" if last_text else "") + reason
+                        + ("" if assigned else "\n\nNot assigned to anyone yet."),
+                        app="sevenforce", link="/sevenforce/waba-automation-hub.html", level="action")
+        except Exception as e:
+            print(f"[whatsapp] alert skipped: {e}")
+
+
+def _handoff(w, phone: str, text: str = "", reason: str = "The bot handed this chat to a person.",
+             last_text: str = "") -> None:
+    _needs_human(w, phone, reason, last_text, bot_paused=1, flow_state="")
     msg = text or w["handoff_text"]
     if msg:
         _send_text(w, phone, msg, "handoff")
@@ -483,7 +624,7 @@ def _handle_inbound(ws_id: str, msg: dict, profile_name: str) -> None:
 
     c = _contact(ws_id, phone)
     if c["bot_paused"]:
-        _upsert_contact(ws_id, phone, needs_human=1)
+        _needs_human(w, phone, "The bot is paused for this chat, so a person needs to answer.", text)
         return
     if c["flow_state"]:
         try:
@@ -499,11 +640,11 @@ def _handle_inbound(ws_id: str, msg: dict, profile_name: str) -> None:
     if w["bot_enabled"] and typ in ("text", "interactive", "button"):
         res = _answer(w, text)
         if res["handoff"]:
-            _handoff(w, phone)
+            _handoff(w, phone, reason=f"The bot could not answer: {res['reason']}", last_text=text)
         else:
             _send_text(w, phone, res["answer"], "bot")
         return
-    _upsert_contact(ws_id, phone, needs_human=1)
+    _needs_human(w, phone, "No flow matched and the bot is off, so this message needs a person.", text)
 
 
 def _handle_status(ws_id: str, st: dict) -> None:
@@ -607,6 +748,23 @@ def create_workspace(r: WorkspaceReq):
     return {"credential": f"{wid}.{sec}", "workspace": _ws_public(_ws(f"{wid}.{sec}"))}
 
 
+@router.get("/workspaces/mine")
+def my_workspaces():
+    """Workspaces owned by the signed-in Sevenseed account (none for visitors)."""
+    viewer = _VIEWER.get()
+    if not viewer:
+        return {"signed_in": False, "workspaces": []}
+    _claim_invites(viewer)
+    with _c() as con:
+        rows = con.execute("SELECT id, name, created, display_phone, verified_name, token, phone_id, owner_uid "
+                           "FROM wa_workspaces w WHERE w.owner_uid=? OR EXISTS (SELECT 1 FROM wa_members m "
+                           "WHERE m.ws=w.id AND m.uid=?) ORDER BY created DESC", (viewer["uid"], viewer["uid"])).fetchall()
+    return {"signed_in": True, "email": viewer.get("email", ""), "workspaces": [
+        {"id": r["id"], "name": r["name"], "created": r["created"], "connected": bool(r["token"] and r["phone_id"]),
+         "display_phone": r["display_phone"], "verified_name": r["verified_name"],
+         "role": "owner" if r["owner_uid"] == viewer["uid"] else "agent"} for r in rows]}
+
+
 @router.get("/workspace")
 def get_workspace(x_sf_workspace: str = Header(None)):
     return _ws_public(_ws(x_sf_workspace))
@@ -615,8 +773,9 @@ def get_workspace(x_sf_workspace: str = Header(None)):
 @router.delete("/workspace")
 def delete_workspace(x_sf_workspace: str = Header(None)):
     w = _ws(x_sf_workspace)
+    _owner_only()
     with _c() as con:
-        for t in ("wa_contacts", "wa_messages", "wa_chunks", "wa_docs", "wa_flows"):
+        for t in ("wa_contacts", "wa_messages", "wa_chunks", "wa_docs", "wa_flows", "wa_members", "wa_notes"):
             con.execute(f"DELETE FROM {t} WHERE ws=?", (w["id"],))
         con.execute("DELETE FROM wa_workspaces WHERE id=?", (w["id"],))
     return {"deleted": True}
@@ -625,6 +784,7 @@ def delete_workspace(x_sf_workspace: str = Header(None)):
 @router.put("/workspace/connection")
 def save_connection(r: ConnectionReq, x_sf_workspace: str = Header(None)):
     w = _ws(x_sf_workspace)
+    _owner_only()
     upd = {k: v.strip() for k, v in (("token", r.access_token), ("phone_id", r.phone_number_id),
                                      ("waba_id", r.waba_id), ("app_secret", r.app_secret)) if v.strip()}
     if upd:
@@ -643,6 +803,7 @@ def save_connection(r: ConnectionReq, x_sf_workspace: str = Header(None)):
 @router.put("/workspace/bot")
 def save_bot(r: BotReq, x_sf_workspace: str = Header(None)):
     w = _ws(x_sf_workspace)
+    _owner_only()
     key = "" if r.clear_ai_key else (r.ai_key.strip() or w["ai_key"])
     prov = r.ai_provider if r.ai_provider in _LLM_MODELS else "groq"
     with _c() as con:
@@ -663,12 +824,13 @@ def stats(x_sf_workspace: str = Header(None)):
             (w["id"], since))}
         inbound = con.execute("SELECT COUNT(*) FROM wa_messages WHERE ws=? AND direction='in' AND ts>=?",
                               (w["id"], since)).fetchone()[0]
-        c = con.execute("SELECT COUNT(*) total, SUM(opted_in AND NOT opted_out) optin, SUM(opted_out) optout,"
-                        " SUM(needs_human) waiting FROM wa_contacts WHERE ws=?", (w["id"],)).fetchone()
+        c = con.execute("SELECT COUNT(*) total, SUM(CASE WHEN opted_in=1 AND opted_out=0 THEN 1 ELSE 0 END) optin,"
+                        " SUM(opted_out) optout, SUM(needs_human) waiting FROM wa_contacts WHERE ws=?", (w["id"],)).fetchone()
         docs = con.execute("SELECT COUNT(*) FROM wa_docs WHERE ws=?", (w["id"],)).fetchone()[0]
         flows = con.execute("SELECT COUNT(*) FROM wa_flows WHERE ws=? AND active=1", (w["id"],)).fetchone()[0]
-    return {"outbound_by_status_30d": out, "inbound_30d": inbound, "contacts": c["total"] or 0,
-            "opted_in": c["optin"] or 0, "opted_out": c["optout"] or 0, "waiting_for_human": c["waiting"] or 0,
+    return {"outbound_by_status_30d": {k: int(v) for k, v in out.items()}, "inbound_30d": int(inbound),
+            "contacts": int(c["total"] or 0), "opted_in": int(c["optin"] or 0),
+            "opted_out": int(c["optout"] or 0), "waiting_for_human": int(c["waiting"] or 0),
             "documents": docs, "active_flows": flows}
 
 
@@ -746,10 +908,12 @@ def patch_contact(phone: str, r: ContactPatch, x_sf_workspace: str = Header(None
 @router.delete("/contacts/{phone}")
 def delete_contact(phone: str, x_sf_workspace: str = Header(None)):
     w = _ws(x_sf_workspace)
+    _owner_only()
     p = _phone(phone)
     with _c() as con:
         con.execute("DELETE FROM wa_contacts WHERE ws=? AND phone=?", (w["id"], p))
         con.execute("DELETE FROM wa_messages WHERE ws=? AND phone=?", (w["id"], p))
+        con.execute("DELETE FROM wa_notes WHERE ws=? AND phone=?", (w["id"], p))
     return {"deleted": True}
 
 
@@ -793,14 +957,21 @@ def send(r: SendReq, x_sf_workspace: str = Header(None)):
     return res
 
 
+def _eligible(ws_id: str, tag: str = "") -> list:
+    """Opted-in, not opted-out contacts (optionally with a tag), in a stable order."""
+    with _c() as con:
+        rows = con.execute("SELECT * FROM wa_contacts WHERE ws=? AND opted_in=1 AND opted_out=0 ORDER BY phone",
+                           (ws_id,)).fetchall()
+    if tag:
+        rows = [x for x in rows if tag.lower() in [t.strip().lower() for t in (x["tags"] or "").split(",")]]
+    return rows
+
+
 @router.post("/broadcast")
 def broadcast(r: BroadcastReq, x_sf_workspace: str = Header(None)):
     w = _ws(x_sf_workspace)
-    with _c() as con:
-        rows = con.execute("SELECT * FROM wa_contacts WHERE ws=? AND opted_in=1 AND opted_out=0 ORDER BY phone",
-                           (w["id"],)).fetchall()
-    if r.tag:
-        rows = [x for x in rows if r.tag.lower() in [t.strip().lower() for t in (x["tags"] or "").split(",")]]
+    _owner_only()
+    rows = _eligible(w["id"], r.tag)
     total = len(rows)
     if r.dry_run:
         return {"eligible": total, "sample": [dict(phone=x["phone"], name=x["name"]) for x in rows[:5]]}
@@ -815,6 +986,115 @@ def broadcast(r: BroadcastReq, x_sf_workspace: str = Header(None)):
             "sent": sum(1 for x in results if x["ok"]), "failed": [x for x in results if not x["ok"]]}
 
 
+class ScheduleReq(BaseModel):
+    template: str
+    language: str = "en"
+    params: list[str] = []
+    tag: str = ""
+    run_at: str = ""                 # ISO time; empty = as soon as possible
+
+
+@router.post("/broadcast/schedule")
+def schedule_broadcast(r: ScheduleReq, x_sf_workspace: str = Header(None)):
+    """Queue a template broadcast that the server sends by itself, even with this page closed."""
+    w = _ws(x_sf_workspace)
+    _owner_only()
+    p = _platform()
+    if not p:
+        raise HTTPException(503, "Scheduling needs the Sevenseed hub (background jobs are not available here).")
+    if not r.template.strip():
+        raise HTTPException(400, "Choose an approved template.")
+    if not (w["token"] and w["phone_id"]):
+        raise HTTPException(400, "Connect your WhatsApp number first (Setup).")
+    try:
+        when = p[0].parse_when(r.run_at)
+    except ValueError:
+        raise HTTPException(400, "run_at must be an ISO date and time.")
+    if when > p[0].iso(_dt.datetime.utcnow() + _dt.timedelta(days=366)):
+        raise HTTPException(400, "Schedule within the next 12 months.")
+    eligible = len(_eligible(w["id"], r.tag))
+    if not eligible:
+        raise HTTPException(400, "No opted-in contacts match, so there is nobody to send to.")
+    owner = w["owner_uid"] if "owner_uid" in w.keys() else ""
+    jid = p[0].enqueue("sevenforce", "wa.broadcast",
+                       {"ws": w["id"], "template": r.template.strip(), "language": r.language or "en",
+                        "params": r.params[:10], "tag": r.tag.strip(), "offset": 0, "sent": 0, "failed": 0,
+                        "errors": []},
+                       run_at=when, owner_uid=owner, scope=w["id"],
+                       label=f"Broadcast \u2018{r.template.strip()}\u2019", max_attempts=4)
+    return {"id": jid, "run_at": when, "eligible_now": eligible, "notify": bool(owner),
+            "note": "Recipients are counted again when it runs, so opt-outs are respected."}
+
+
+@router.get("/broadcast/scheduled")
+def scheduled_broadcasts(x_sf_workspace: str = Header(None)):
+    w = _ws(x_sf_workspace)
+    p = _platform()
+    if not p:
+        return {"available": False, "jobs": []}
+    out = []
+    for j in p[0].list_jobs(app="sevenforce", scope=w["id"], kind="wa.broadcast", limit=30):
+        pl = j["payload"] or {}
+        res = j["result"] if isinstance(j["result"], dict) else {}
+        out.append({"id": j["id"], "status": j["status"], "run_at": j["run_at"], "template": pl.get("template"),
+                    "tag": pl.get("tag", ""), "sent": res.get("sent", pl.get("sent", 0)),
+                    "failed": res.get("failed", pl.get("failed", 0)),
+                    "result": j["result"], "last_error": j["last_error"], "created": j["created"]})
+    return {"available": True, "jobs": out}
+
+
+@router.delete("/broadcast/scheduled/{job_id}")
+def cancel_scheduled(job_id: int, x_sf_workspace: str = Header(None)):
+    w = _ws(x_sf_workspace)
+    _owner_only()
+    p = _platform()
+    if not p or not p[0].cancel(job_id, app="sevenforce", scope=w["id"]):
+        raise HTTPException(409, "Only a broadcast that hasn't started can be cancelled.")
+    return {"cancelled": True}
+
+
+def run_broadcast_job(job: dict) -> dict:
+    """One batch of a scheduled broadcast. Called by the hub's job runner."""
+    pl = dict(job["payload"])
+    with _c() as con:
+        w = con.execute("SELECT * FROM wa_workspaces WHERE id=?", (pl["ws"],)).fetchone()
+    if not w:
+        return {"ok": True, "result": {"skipped": "workspace was deleted"}}
+    rows = _eligible(w["id"], pl.get("tag", ""))
+    off = int(pl.get("offset", 0))
+    batch = rows[off:off + BROADCAST_BATCH]
+    source = f"scheduled:{job['id']}"
+    with _c() as con:  # a retried batch must not message anyone twice
+        done = {r["phone"] for r in con.execute("SELECT phone FROM wa_messages WHERE ws=? AND source=?",
+                                                (w["id"], source)).fetchall()}
+    for c in batch:
+        if c["phone"] in done:
+            continue
+        params = [_fill(x, c, {}) for x in pl.get("params", [])]
+        res = _send(w, c["phone"], _template_payload(pl["template"], pl.get("language", "en"), params), "template",
+                    f"[template {pl['template']}] " + " | ".join(params), source)
+        if res["ok"]:
+            pl["sent"] = pl.get("sent", 0) + 1
+        else:
+            pl["failed"] = pl.get("failed", 0) + 1
+            if len(pl.setdefault("errors", [])) < 5:
+                pl["errors"].append(f"+{c['phone']}: {res['error'][:160]}")
+    pl["offset"] = off + len(batch)
+    progress = {"sent": pl["sent"], "failed": pl["failed"], "total": len(rows)}
+    if pl["offset"] < len(rows):
+        return {"ok": True, "requeue": {"payload": pl, "delay": 1}, "result": progress}
+    summary = f"Sent {pl['sent']} of {len(rows)} messages with template \u2018{pl['template']}\u2019."
+    if pl["failed"]:
+        summary += f" {pl['failed']} failed" + (": " + "; ".join(pl.get("errors", [])) if pl.get("errors") else ".")
+    return {"ok": True, "result": {**progress, "errors": pl.get("errors", [])},
+            "notify": {"title": "Your scheduled WhatsApp broadcast has finished", "body": summary,
+                       "link": "/sevenforce/waba-automation-hub.html",
+                       "level": "error" if pl["failed"] and not pl["sent"] else "info"}}
+
+
+JOB_HANDLERS = {"wa.broadcast": run_broadcast_job}
+
+
 # ── inbox ──────────────────────────────────────────────────────────────────
 @router.get("/conversations")
 def conversations(x_sf_workspace: str = Header(None)):
@@ -822,7 +1102,7 @@ def conversations(x_sf_workspace: str = Header(None)):
     with _c() as con:
         rows = con.execute("""
             SELECT m.phone, m.body, m.direction, m.ts, c.name, c.needs_human, c.bot_paused, c.last_inbound,
-                   c.opted_out, c.opted_in
+                   c.opted_out, c.opted_in, c.assigned_uid, c.assigned_name
             FROM wa_messages m
             JOIN (SELECT phone, MAX(id) mid FROM wa_messages WHERE ws=? GROUP BY phone) l ON l.mid=m.id
             LEFT JOIN wa_contacts c ON c.ws=m.ws AND c.phone=m.phone
@@ -840,14 +1120,245 @@ def conversation(phone: str, x_sf_workspace: str = Header(None)):
     p = _phone(phone)
     with _c() as con:
         msgs = [dict(x) for x in con.execute(
-            "SELECT direction,kind,body,status,error,source,ts FROM wa_messages WHERE ws=? AND phone=? ORDER BY id DESC LIMIT 200",
-            (w["id"], p)).fetchall()][::-1]
+            "SELECT direction,kind,body,status,error,source,ts,sent_by FROM wa_messages WHERE ws=? AND phone=? "
+            "ORDER BY id DESC LIMIT 200", (w["id"], p)).fetchall()][::-1]
+        notes = [dict(x) for x in con.execute(
+            "SELECT id,author_name,body,ts FROM wa_notes WHERE ws=? AND phone=? ORDER BY id", (w["id"], p)).fetchall()]
     c = _contact(w["id"], p)
     contact = dict(c) if c else {"phone": p}
     contact.pop("ws", None)
     contact["in_window"] = _in_window(c)
-    return {"contact": contact, "messages": msgs}
+    return {"contact": contact, "messages": msgs, "notes": notes}
 
+
+
+# ── team ───────────────────────────────────────────────────────────────────
+class InviteReq(BaseModel):
+    email: str
+
+
+class AssignReq(BaseModel):
+    uid: str = ""                    # empty = unassign
+
+
+class NoteReq(BaseModel):
+    body: str
+
+
+def _team(w) -> list[dict]:
+    with _c() as con:
+        rows = con.execute("SELECT email,uid,name,role,created,joined FROM wa_members WHERE ws=? ORDER BY created",
+                           (w["id"],)).fetchall()
+    return [dict(r) for r in rows]
+
+
+@router.get("/team")
+def team(x_sf_workspace: str = Header(None)):
+    w = _ws(x_sf_workspace)
+    v = _VIEWER.get()
+    owner = {"uid": w["owner_uid"] or "", "email": w["owner_email"] or "", "role": "owner"}
+    return {"owner": owner, "members": _team(w), "you": {"uid": v["uid"] if v else "", "role": _ROLE.get()},
+            "signed_in": bool(v)}
+
+
+@router.post("/team")
+def invite(r: InviteReq, x_sf_workspace: str = Header(None)):
+    w = _ws(x_sf_workspace)
+    _owner_only()
+    email = r.email.strip().lower()
+    if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        raise HTTPException(400, "Enter a valid email address.")
+    if email == (w["owner_email"] or "").lower():
+        raise HTTPException(400, "That's the owner's own account.")
+    with _c() as con:
+        if con.execute("SELECT COUNT(*) FROM wa_members WHERE ws=?", (w["id"],)).fetchone()[0] >= 25:
+            raise HTTPException(400, "A workspace can have up to 25 team members.")
+        con.execute("INSERT OR IGNORE INTO wa_members(ws,email,role,invited_by,created) VALUES(?,?,?,?,?)",
+                    (w["id"], email, "agent", _viewer_label(), _now()))
+    return {"invited": email, "members": _team(w),
+            "note": "They get access as soon as they sign in to Sevenseed with this email (or create an account with it)."}
+
+
+@router.delete("/team/{email}")
+def remove_member(email: str, x_sf_workspace: str = Header(None)):
+    w = _ws(x_sf_workspace)
+    _owner_only()
+    e = email.strip().lower()
+    with _c() as con:
+        m = con.execute("SELECT uid FROM wa_members WHERE ws=? AND email=?", (w["id"], e)).fetchone()
+        if not m:
+            raise HTTPException(404, "No such team member.")
+        con.execute("DELETE FROM wa_members WHERE ws=? AND email=?", (w["id"], e))
+        if m["uid"]:
+            con.execute("UPDATE wa_contacts SET assigned_uid='', assigned_name='' WHERE ws=? AND assigned_uid=?",
+                        (w["id"], m["uid"]))
+    return {"removed": e, "members": _team(w)}
+
+
+@router.post("/conversations/{phone}/assign")
+def assign(phone: str, r: AssignReq, x_sf_workspace: str = Header(None)):
+    w = _ws(x_sf_workspace)
+    p = _phone(phone)
+    uid, name = r.uid.strip(), ""
+    if uid:
+        if uid == (w["owner_uid"] or ""):
+            name = w["owner_email"] or "Owner"
+        else:
+            with _c() as con:
+                m = con.execute("SELECT name,email FROM wa_members WHERE ws=? AND uid=?", (w["id"], uid)).fetchone()
+            if not m:
+                raise HTTPException(400, "You can only assign a chat to the owner or a team member who has joined.")
+            name = m["name"] or m["email"]
+    if not _contact(w["id"], p):
+        raise HTTPException(404, "No such conversation.")
+    _upsert_contact(w["id"], p, assigned_uid=uid, assigned_name=name)
+    v = _VIEWER.get()
+    if uid and (not v or v["uid"] != uid):
+        pf = _platform()
+        if pf:
+            c = _contact(w["id"], p)
+            try:
+                pf[1].notify(uid, f"A WhatsApp chat was assigned to you: {c['name'] or '+' + p}",
+                             f"Assigned by {_viewer_label() or 'the workspace owner'}.", app="sevenforce",
+                             link="/sevenforce/waba-automation-hub.html", level="action")
+            except Exception as e:
+                print(f"[whatsapp] assign alert skipped: {e}")
+    return {"assigned_uid": uid, "assigned_name": name}
+
+
+@router.post("/conversations/{phone}/notes")
+def add_note(phone: str, r: NoteReq, x_sf_workspace: str = Header(None)):
+    """An internal note on a chat. Only your team sees it; the customer never does."""
+    w = _ws(x_sf_workspace)
+    p = _phone(phone)
+    body = r.body.strip()
+    if not body:
+        raise HTTPException(400, "The note is empty.")
+    v = _VIEWER.get()
+    with _c() as con:
+        cur = con.execute("INSERT INTO wa_notes(ws,phone,author_uid,author_name,body,ts) VALUES(?,?,?,?,?,?)",
+                          (w["id"], p, v["uid"] if v else "", _viewer_label() or "Workspace key holder", body[:2000], _now()))
+    return {"id": cur.lastrowid}
+
+
+# ── reports ────────────────────────────────────────────────────────────────
+_AUTO_SOURCES = {"bot", "flow"}
+
+
+def _median(xs: list[float]) -> Optional[float]:
+    if not xs:
+        return None
+    xs = sorted(xs)
+    m = len(xs) // 2
+    return xs[m] if len(xs) % 2 else (xs[m - 1] + xs[m]) / 2
+
+
+def _ts(v: str) -> Optional[_dt.datetime]:
+    try:
+        return _dt.datetime.fromisoformat(v.replace("Z", ""))
+    except (ValueError, AttributeError):
+        return None
+
+
+@router.get("/reports")
+def reports(days: int = 30, x_sf_workspace: str = Header(None)):
+    """Numbers counted from this workspace's own message log. Nothing is estimated."""
+    w = _ws(x_sf_workspace)
+    days = max(1, min(int(days), 90))
+    since_dt = _dt.datetime.utcnow() - _dt.timedelta(days=days)
+    since = since_dt.replace(microsecond=0).isoformat()
+    with _c() as con:
+        rows = con.execute("SELECT phone,direction,source,status,ts,sent_by FROM wa_messages WHERE ws=? AND ts>=? "
+                           "ORDER BY phone, id", (w["id"], since)).fetchall()
+        waiting = con.execute("SELECT COUNT(*) FROM wa_contacts WHERE ws=? AND needs_human=1", (w["id"],)).fetchone()[0]
+        unassigned = con.execute("SELECT COUNT(*) FROM wa_contacts WHERE ws=? AND needs_human=1 AND "
+                                 "(assigned_uid IS NULL OR assigned_uid='')", (w["id"],)).fetchone()[0]
+    daily = {(since_dt + _dt.timedelta(days=i + 1)).date().isoformat(): {"in": 0, "out": 0} for i in range(days)}
+    by_source = Counter()
+    by_person = Counter()
+    bc_status = Counter()
+    person_waits, auto_answered, person_answered = [], 0, 0
+    chats = set()
+    pending, last_phone = None, None
+    for r in rows:
+        if r["phone"] != last_phone:
+            pending, last_phone = None, r["phone"]
+        t = _ts(r["ts"])
+        day = (r["ts"] or "")[:10]
+        if r["direction"] == "in":
+            chats.add(r["phone"])
+            if day in daily:
+                daily[day]["in"] += 1
+            if pending is None:
+                pending = t
+            continue
+        if day in daily:
+            daily[day]["out"] += 1
+        src = r["source"] or "other"
+        group = ("broadcast" if src.startswith(("broadcast", "scheduled")) else
+                 "automated" if src in _AUTO_SOURCES else "people" if src == "manual" else "system")
+        by_source[group] += 1
+        if group == "broadcast":
+            bc_status[r["status"] or "unknown"] += 1
+        if src == "manual" and r["sent_by"]:
+            by_person[r["sent_by"]] += 1
+        if pending is not None and r["status"] != "failed" and group in ("automated", "people"):
+            if group == "automated":
+                auto_answered += 1
+            else:
+                person_answered += 1
+                if t and pending:
+                    person_waits.append((t - pending).total_seconds())
+            pending = None
+    answered = auto_answered + person_answered
+    med = _median(person_waits)
+    return {
+        "days": days, "conversations": len(chats),
+        "messages_in": sum(d["in"] for d in daily.values()), "messages_out": sum(d["out"] for d in daily.values()),
+        "daily": [{"date": k, **v} for k, v in daily.items()],
+        "outbound_by_group": dict(by_source),
+        "answered_automatically": auto_answered, "answered_by_people": person_answered,
+        "automation_rate": round(auto_answered / answered, 3) if answered else None,
+        "median_first_reply_by_person_seconds": round(med) if med is not None else None,
+        "replies_by_person": dict(by_person.most_common(20)),
+        "broadcast_status": dict(bc_status),
+        "waiting_now": int(waiting), "waiting_unassigned": int(unassigned),
+    }
+
+
+# ── guided setup ───────────────────────────────────────────────────────────
+@router.get("/setup")
+def setup_status(x_sf_workspace: str = Header(None)):
+    """Which setup steps are really done, checked against this workspace's data."""
+    w = _ws(x_sf_workspace)
+    with _c() as con:
+        inbound = con.execute("SELECT COUNT(*) FROM wa_messages WHERE ws=? AND direction='in'", (w["id"],)).fetchone()[0]
+        sent_ok = con.execute("SELECT COUNT(*) FROM wa_messages WHERE ws=? AND direction='out' AND status<>'failed'",
+                              (w["id"],)).fetchone()[0]
+        optin = con.execute("SELECT COUNT(*) FROM wa_contacts WHERE ws=? AND opted_in=1 AND opted_out=0",
+                            (w["id"],)).fetchone()[0]
+        flows = con.execute("SELECT COUNT(*) FROM wa_flows WHERE ws=? AND active=1", (w["id"],)).fetchone()[0]
+        docs = con.execute("SELECT COUNT(*) FROM wa_docs WHERE ws=?", (w["id"],)).fetchone()[0]
+        members = con.execute("SELECT COUNT(*) FROM wa_members WHERE ws=?", (w["id"],)).fetchone()[0]
+    steps = [
+        {"key": "number", "title": "Connect your WhatsApp number", "done": bool(w["token"] and w["phone_id"] and w["verified_name"]),
+         "hint": "Paste your access token and phone number ID from Meta, then Save. Meta must confirm the number."},
+        {"key": "webhook", "title": "Connect the webhook so messages reach your inbox",
+         "done": bool(("webhook_verified" in w.keys() and w["webhook_verified"]) or inbound),
+         "hint": "In your Meta app, set the callback URL and verify token shown below, and subscribe to 'messages'."},
+        {"key": "first_message", "title": "Receive your first customer message", "done": bool(inbound),
+         "hint": "Send a WhatsApp message to your business number from your own phone."},
+        {"key": "contacts", "title": "Add contacts who agreed to hear from you", "done": bool(optin),
+         "hint": "Add or import contacts and record how each one agreed (opt-in)."},
+        {"key": "automation", "title": "Automate common questions", "done": bool(flows or (w["bot_enabled"] and docs)),
+         "hint": "Create a keyword flow, or add documents and switch the bot on."},
+        {"key": "reply", "title": "Send your first reply", "done": bool(sent_ok),
+         "hint": "Reply from the inbox within 24 hours of a customer's message."},
+        {"key": "team", "title": "Invite your team (optional)", "done": bool(members), "optional": True,
+         "hint": "Invite teammates by email from the Team tab so they can answer chats too."},
+    ]
+    required = [x for x in steps if not x.get("optional")]
+    return {"steps": steps, "done": sum(1 for x in required if x["done"]), "total": len(required)}
 
 # ── flows CRUD ─────────────────────────────────────────────────────────────
 _STEP_TYPES = {"text", "ask", "buttons", "ai", "handoff", "end"}
@@ -882,6 +1393,7 @@ def list_flows(x_sf_workspace: str = Header(None)):
 @router.post("/flows")
 def create_flow(r: FlowReq, x_sf_workspace: str = Header(None)):
     w = _ws(x_sf_workspace)
+    _owner_only()
     steps = _clean_steps(r.steps)
     with _c() as con:
         cur = con.execute("INSERT INTO wa_flows(ws,name,keywords,active,steps,created) VALUES(?,?,?,?,?,?)",
@@ -892,6 +1404,7 @@ def create_flow(r: FlowReq, x_sf_workspace: str = Header(None)):
 @router.put("/flows/{fid}")
 def update_flow(fid: int, r: FlowReq, x_sf_workspace: str = Header(None)):
     w = _ws(x_sf_workspace)
+    _owner_only()
     steps = _clean_steps(r.steps)
     with _c() as con:
         n = con.execute("UPDATE wa_flows SET name=?, keywords=?, active=?, steps=? WHERE id=? AND ws=?",
@@ -904,6 +1417,7 @@ def update_flow(fid: int, r: FlowReq, x_sf_workspace: str = Header(None)):
 @router.delete("/flows/{fid}")
 def delete_flow(fid: int, x_sf_workspace: str = Header(None)):
     w = _ws(x_sf_workspace)
+    _owner_only()
     with _c() as con:
         con.execute("DELETE FROM wa_flows WHERE id=? AND ws=?", (fid, w["id"]))
     return {"deleted": True}
@@ -958,12 +1472,14 @@ def list_docs(x_sf_workspace: str = Header(None)):
 @router.post("/knowledge")
 def add_doc(r: DocReq, x_sf_workspace: str = Header(None)):
     w = _ws(x_sf_workspace)
+    _owner_only()
     return _add_doc(w["id"], r.title or "Untitled", "pasted text", r.text)
 
 
 @router.post("/knowledge/url")
 def add_url(r: UrlReq, x_sf_workspace: str = Header(None)):
     w = _ws(x_sf_workspace)
+    _owner_only()
     url = _public_url(r.url.strip())
     try:
         resp = requests.get(url, timeout=20, headers={"User-Agent": "Mozilla/5.0 (Sevenforce knowledge fetch)"},
@@ -985,6 +1501,7 @@ def add_url(r: UrlReq, x_sf_workspace: str = Header(None)):
 @router.delete("/knowledge/{doc_id}")
 def delete_doc(doc_id: int, x_sf_workspace: str = Header(None)):
     w = _ws(x_sf_workspace)
+    _owner_only()
     with _c() as con:
         con.execute("DELETE FROM wa_chunks WHERE doc_id=? AND ws=?", (doc_id, w["id"]))
         con.execute("DELETE FROM wa_docs WHERE id=? AND ws=?", (doc_id, w["id"]))
@@ -1005,6 +1522,8 @@ def webhook_verify(ws_id: str, request: Request):
     with _c() as con:
         w = con.execute("SELECT verify_token FROM wa_workspaces WHERE id=?", (ws_id,)).fetchone()
     if w and q.get("hub.mode") == "subscribe" and hmac.compare_digest(q.get("hub.verify_token", ""), w["verify_token"]):
+        with _c() as con:  # lets the setup checklist show the webhook step as done
+            con.execute("UPDATE wa_workspaces SET webhook_verified=? WHERE id=?", (_now(), ws_id))
         return PlainTextResponse(q.get("hub.challenge", ""))
     raise HTTPException(403, "Verification failed.")
 
@@ -1034,3 +1553,126 @@ async def webhook_receive(ws_id: str, request: Request, bg: BackgroundTasks):
             for st in v.get("statuses", []) or []:
                 bg.add_task(_handle_status, ws_id, st)
     return {"received": True}
+
+
+# ── Interactive messages, Meta template creation & WhatsApp Flow JSON ─────
+class InteractiveSendReq(BaseModel):
+    to: str
+    body_text: str
+    options: list[str]
+
+
+class CreateTemplateReq(BaseModel):
+    name: str
+    category: str = "UTILITY"  # UTILITY | MARKETING | AUTHENTICATION
+    language: str = "en_US"
+    body_text: str
+    header_text: str = ""
+    footer_text: str = ""
+
+
+class FlowScreenField(BaseModel):
+    name: str
+    label: str
+    field_type: str = "TextInput"  # TextInput | TextArea | RadioButtonsGroup | Dropdown
+    required: bool = True
+    options: list[str] = []
+
+
+class FlowBuilderReq(BaseModel):
+    screen_id: str = "QUESTION_ONE"
+    title: str = "Lead Intake Form"
+    submit_label: str = "Submit"
+    fields: list[FlowScreenField] = []
+
+
+@router.post("/send-interactive")
+def send_interactive(req: InteractiveSendReq, x_sf_workspace: str = Header(None)):
+    """Send an interactive Reply Buttons (<=3) or List (>3) message inside the 24h window."""
+    w = _ws(x_sf_workspace)
+    to = _phone(req.to)
+    titles = [t.strip() for t in req.options if t.strip()]
+    if not titles:
+        raise HTTPException(400, "Provide at least 1 button/list option.")
+    c = _contact(w["id"], to)
+    if not _in_window(c):
+        raise HTTPException(400, "Customer hasn't messaged in the last 24 hours. Send an approved template instead.")
+    res = _send_buttons(w, to, req.body_text.strip(), titles[:10], source="interactive_manual")
+    if not res["ok"]:
+        raise HTTPException(400, res["error"] or "Meta send failed.")
+    return res
+
+
+@router.post("/templates")
+def create_meta_template(req: CreateTemplateReq, x_sf_workspace: str = Header(None)):
+    """Submit a WhatsApp message template to Meta for review via /{waba_id}/message_templates."""
+    w = _ws(x_sf_workspace)
+    if not (w["token"] and w["waba_id"]):
+        raise HTTPException(400, "Connect your access token and WABA ID in Setup first.")
+    tname = re.sub(r"[^a-z0-9_]", "_", req.name.strip().lower()).strip("_")
+    if not tname:
+        raise HTTPException(400, "Template name must contain lowercase letters, numbers or underscores.")
+    components: list[dict[str, Any]] = []
+    if req.header_text.strip():
+        components.append({"type": "HEADER", "format": "TEXT", "text": req.header_text.strip()[:60]})
+    components.append({"type": "BODY", "text": req.body_text.strip()[:1024]})
+    if req.footer_text.strip():
+        components.append({"type": "FOOTER", "text": req.footer_text.strip()[:60]})
+
+    ok, data = _graph(
+        w,
+        "POST",
+        f"{w['waba_id']}/message_templates",
+        json={
+            "name": tname,
+            "category": req.category.strip().upper() if req.category.strip().upper() in ("UTILITY", "MARKETING", "AUTHENTICATION") else "UTILITY",
+            "language": req.language.strip() or "en_US",
+            "components": components,
+        },
+    )
+    if not ok:
+        raise HTTPException(400, data.get("error", "Meta rejected template submission."))
+    return {"status": "submitted", "template_name": tname, "meta_response": data}
+
+
+@router.post("/flow-json/validate")
+def build_and_validate_flow_json(req: FlowBuilderReq):
+    """Builds and validates a Meta WhatsApp Flow v6.0 JSON schema ready to paste/register in Flows."""
+    screen_id = re.sub(r"[^A-Z0-9_]", "_", req.screen_id.strip().upper()) or "LEAD_SCREEN"
+    children: list[dict[str, Any]] = []
+    payload_map: dict[str, str] = {}
+    errors: list[str] = []
+
+    if not req.fields:
+        errors.append("Add at least one input field.")
+
+    for idx, f in enumerate(req.fields[:12], 1):
+        fname = re.sub(r"[^a-z0-9_]", "_", f.name.strip().lower()) or f"field_{idx}"
+        ftype = f.field_type if f.field_type in ("TextInput", "TextArea", "RadioButtonsGroup", "Dropdown") else "TextInput"
+        item: dict[str, Any] = {"type": ftype, "name": fname, "label": f.label.strip()[:60], "required": bool(f.required)}
+        if ftype in ("RadioButtonsGroup", "Dropdown"):
+            opts = [o.strip() for o in f.options if o.strip()]
+            if not opts:
+                errors.append(f"Field '{fname}' ({ftype}) requires at least one option.")
+            item["data-source"] = [{"id": f"opt_{i}", "title": o[:30]} for i, o in enumerate(opts[:10], 1)]
+        children.append(item)
+        payload_map[fname] = f"${{form.{fname}}}"
+
+    children.append({
+        "type": "Footer",
+        "label": (req.submit_label or "Submit")[:30],
+        "on-click-action": {"name": "complete", "payload": payload_map},
+    })
+
+    flow_json = {
+        "version": "6.0",
+        "screens": [
+            {
+                "id": screen_id,
+                "title": (req.title or "Form")[:60],
+                "terminal": True,
+                "layout": {"type": "SingleColumnLayout", "children": children},
+            }
+        ],
+    }
+    return {"valid": len(errors) == 0, "errors": errors, "flow_json": flow_json}

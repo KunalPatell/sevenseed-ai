@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Charity Health Check — AVP Charitable Trust</title>
+  <meta name="description" content="Work out a charity's spending, fundraising and reserve ratios from figures in its own audited accounts, with the period and source shown beside every ratio.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .ch-top { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg-1); border-bottom: 1px solid var(--border); }
+    .ch-top a { color: var(--text); text-decoration: none; font-weight: 700; }
+    .ch-wrap { max-width: 1100px; margin: 0 auto; padding: 88px 16px 60px; }
+    .ch-wrap h1 { font-size: clamp(24px, 4vw, 38px); font-weight: 800; margin: 0 0 6px; }
+    .ch-lead { color: var(--text-2); max-width: 800px; margin: 0 0 18px; }
+    .ch-grid { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 960px) { .ch-grid { grid-template-columns: minmax(0, 1fr); } }
+    .ch-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .ch-card h2 { font-size: 16px; margin: 0 0 10px; }
+    .ch-f { margin-bottom: 10px; }
+    .ch-f label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-2); margin-bottom: 4px; }
+    .ch-f small { display: block; font-size: 11.5px; color: var(--text-3); margin-top: 3px; }
+    .ch-card input, .ch-card select { width: 100%; box-sizing: border-box; background: var(--bg-2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font: inherit; font-size: 13.5px; }
+    .ch-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ch-r { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: var(--bg-2); }
+    .ch-r-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .ch-r-top strong { font-size: 14.5px; }
+    .ch-val { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; }
+    .ch-formula { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-3); margin-top: 4px; }
+    .ch-guide { font-size: 13px; color: var(--text-2); margin-top: 6px; }
+    .ch-meter { height: 6px; border-radius: 4px; background: var(--bg-1); margin-top: 8px; overflow: hidden; }
+    .ch-meter span { display: block; height: 100%; background: var(--primary); }
+    .ch-missing { color: var(--text-3); font-size: 13px; }
+    .ch-btn { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-2); color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer; }
+    .ch-src { font-size: 12.5px; color: var(--text-3); border-top: 1px solid var(--border); padding-top: 10px; margin-top: 6px; }
+  </style>
+</head>
+<body>
+<header class="ch-top">
+  <a href="index.html"><i class="fas fa-hand-holding-heart"></i> AVP Charitable Trust</a>
+  <a href="tax-exemption.html" style="font-weight:500;color:var(--text-2);font-size:14px">80G / 12A help</a>
+</header>
+
+<main class="ch-wrap">
+  <h1>Charity Health Check</h1>
+  <p class="ch-lead">Before you give, or before your own trust publishes its numbers, take the figures from the audited income and expenditure account and balance sheet and see the ratios donors usually ask about. Each ratio shows its formula, period and source. These ratios describe money, not impact: a charity can spend well and still do little good, or the reverse.</p>
+
+  <div class="ch-grid">
+    <div>
+      <section class="ch-card">
+        <h2>Source</h2>
+        <div class="ch-f"><label for="org">Organisation</label><input id="org" type="text" maxlength="120" placeholder="Name as registered"></div>
+        <div class="ch-two">
+          <div class="ch-f"><label for="period">Financial year</label><input id="period" type="text" maxlength="20" placeholder="e.g. FY 2025-26"></div>
+          <div class="ch-f"><label for="cur">Currency</label><select id="cur"><option value="INR">₹ INR</option><option value="USD">$ USD</option></select></div>
+        </div>
+        <div class="ch-f"><label for="doc">Where the figures come from</label><input id="doc" type="text" maxlength="200" placeholder="e.g. Audited accounts FY25-26, page 4, published on the charity's site"><small>Use audited statements where possible. Unaudited figures should be labelled as such.</small></div>
+      </section>
+
+      <section class="ch-card">
+        <h2>Income and spending</h2>
+        <div class="ch-f"><label for="contrib">Donations and grants received</label><input id="contrib" type="number" min="0" step="any"></div>
+        <div class="ch-f"><label for="otherInc">Other income</label><input id="otherInc" type="number" min="0" step="any"><small>Interest, fees, sales and similar.</small></div>
+        <div class="ch-f"><label for="prog">Programme (charitable activity) expenses</label><input id="prog" type="number" min="0" step="any"><small>Money spent delivering the charity's objects, including staff who deliver them.</small></div>
+        <div class="ch-f"><label for="admin">Administration and management expenses</label><input id="admin" type="number" min="0" step="any"></div>
+        <div class="ch-f"><label for="fund">Fundraising expenses</label><input id="fund" type="number" min="0" step="any"></div>
+      </section>
+
+      <section class="ch-card">
+        <h2>Balance sheet (year end)</h2>
+        <div class="ch-f"><label for="reserves">Unrestricted reserves / general fund</label><input id="reserves" type="number" min="0" step="any"><small>Leave out corpus and restricted (earmarked) funds.</small></div>
+        <div class="ch-two">
+          <div class="ch-f"><label for="assets">Total assets</label><input id="assets" type="number" min="0" step="any"></div>
+          <div class="ch-f"><label for="liab">Total liabilities</label><input id="liab" type="number" min="0" step="any"></div>
+        </div>
+        <div class="ch-f"><label for="prevContrib">Donations and grants, previous year (optional)</label><input id="prevContrib" type="number" min="0" step="any"></div>
+      </section>
+    </div>
+
+    <div>
+      <section class="ch-card" aria-live="polite">
+        <h2 id="resH">Ratios</h2>
+        <div id="ratios"></div>
+        <div class="ch-src" id="srcLine"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="ch-btn" id="csv" type="button"><i class="fas fa-file-csv"></i> Export CSV</button>
+          <button class="ch-btn" id="clear" type="button">Clear</button>
+        </div>
+        <p class="ch-guide" style="margin-top:14px">The "common guide" lines are rules of thumb that donors and evaluators often use. They are not legal limits and they are not a rating. A young charity, one that builds infrastructure, or one in a difficult year can look weak on these ratios for good reasons. Ask the charity before drawing conclusions.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'trust_charity_health_v1';
+  var FIELDS = ['org', 'period', 'cur', 'doc', 'contrib', 'otherInc', 'prog', 'admin', 'fund', 'reserves', 'assets', 'liab', 'prevContrib'];
+  var $ = function (id) { return document.getElementById(id); };
+  var d = {};
+  try { d = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { d = {}; }
+  FIELDS.forEach(function (f) { if (d[f] != null) $(f).value = d[f]; $(f).addEventListener('input', function () { d[f] = this.value; save(); calc(); }); });
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function n(id) { var v = $(id).value; if (v === '') return null; var x = parseFloat(v); return isFinite(x) && x >= 0 ? x : null; }
+  function money(v) { var s = $('cur').value === 'USD' ? '$' : '₹'; return s + Math.round(v).toLocaleString($('cur').value === 'USD' ? 'en-US' : 'en-IN'); }
+
+  var last = [];
+  function calc() {
+    var c = n('contrib'), oi = n('otherInc'), p = n('prog'), a = n('admin'), f = n('fund'), r = n('reserves'), ta = n('assets'), tl = n('liab'), pc = n('prevContrib');
+    var spend = (p != null && a != null && f != null) ? p + a + f : null;
+    var list = [
+      { name: 'Programme spending share', val: spend ? p / spend : null, fmt: 'pct', bar: true,
+        formula: 'programme ÷ (programme + admin + fundraising)', need: 'programme, admin and fundraising expenses',
+        guide: 'Common guide: many evaluators look for roughly 70% or more going to programmes.' },
+      { name: 'Administration share', val: spend ? a / spend : null, fmt: 'pct', bar: true,
+        formula: 'admin ÷ total expenses', need: 'all three expense lines',
+        guide: 'Too low can mean under-investment in finance, audit and safeguarding, not just thrift.' },
+      { name: 'Cost to raise ' + ($('cur').value === 'USD' ? '$1' : '₹1'), val: (f != null && c) ? f / c : null, fmt: 'money2',
+        formula: 'fundraising expenses ÷ donations and grants', need: 'fundraising expenses and donations',
+        guide: 'Common guide: under about 0.20 per unit raised is often treated as efficient.' },
+      { name: 'Reserve cover', val: (r != null && spend) ? r / (spend / 12) : null, fmt: 'months',
+        formula: 'unrestricted reserves ÷ (total expenses ÷ 12)', need: 'reserves and all three expense lines',
+        guide: 'Months the charity could keep running with no new income. Between 3 and 12 months is a common target; very high reserves deserve a question about plans for them.' },
+      { name: 'Liabilities to assets', val: (tl != null && ta) ? tl / ta : null, fmt: 'pct', bar: true,
+        formula: 'total liabilities ÷ total assets', need: 'total assets and total liabilities',
+        guide: 'Above about 50% means much of what the charity holds is owed to others.' },
+      { name: 'Surplus or deficit', val: (spend != null && c != null) ? (c + (oi || 0)) - spend : null, fmt: 'money', signed: true,
+        formula: '(donations + other income) − total expenses', need: 'donations and all three expense lines',
+        guide: 'One deficit year is normal; repeated deficits drain reserves.' },
+      { name: 'Donation growth', val: (c != null && pc) ? (c - pc) / pc : null, fmt: 'pct', signed: true,
+        formula: '(this year − last year) ÷ last year donations', need: 'both years of donations',
+        guide: 'Shows direction only. One large grant can swing it either way.' }
+    ];
+    last = list;
+    $('ratios').innerHTML = list.map(function (x) {
+      var v = x.val, shown;
+      if (v == null || !isFinite(v)) shown = null;
+      else if (x.fmt === 'pct') shown = (x.signed && v > 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
+      else if (x.fmt === 'months') shown = v.toFixed(1) + ' months';
+      else if (x.fmt === 'money2') shown = ($('cur').value === 'USD' ? '$' : '₹') + v.toFixed(2);
+      else shown = (x.signed && v > 0 ? '+' : '') + money(v);
+      x.shown = shown;
+      return '<div class="ch-r"><div class="ch-r-top"><strong>' + esc(x.name) + '</strong>' +
+        (shown ? '<span class="ch-val">' + esc(shown) + '</span>' : '<span class="ch-missing">Needs ' + esc(x.need) + '</span>') + '</div>' +
+        (shown && x.bar ? '<div class="ch-meter"><span style="width:' + Math.max(0, Math.min(100, v * 100)) + '%"></span></div>' : '') +
+        '<div class="ch-formula">' + esc(x.formula) + '</div><div class="ch-guide">' + esc(x.guide) + '</div></div>';
+    }).join('');
+    var org = $('org').value.trim(), per = $('period').value.trim(), doc = $('doc').value.trim();
+    $('srcLine').innerHTML = (org || per || doc)
+      ? 'Figures for <strong>' + esc(org || 'unnamed organisation') + '</strong>' + (per ? ', ' + esc(per) : ', period not given') + '. Source: ' + (doc ? esc(doc) : '<em>not given — add it before sharing these ratios</em>') + '.'
+      : 'Add the organisation, period and source so anyone reading these ratios can check them.';
+  }
+
+  $('csv').onclick = function () {
+    var cell = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var rows = [['Organisation', $('org').value], ['Period', $('period').value], ['Source', $('doc').value], [], ['Ratio', 'Value', 'Formula']];
+    last.forEach(function (x) { rows.push([x.name, x.shown || 'insufficient data', x.formula]); });
+    rows.push([]); rows.push(['Inputs']);
+    FIELDS.slice(4).forEach(function (f) { rows.push([document.querySelector('label[for=' + f + ']').textContent, $(f).value]); });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(function (r) { return r.map(cell).join(','); }).join('\r\n')], { type: 'text/csv' }));
+    a.download = 'charity-health-check.csv'; document.body.appendChild(a); a.click(); a.remove();
+  };
+  $('clear').onclick = function () { if (!confirm('Clear all figures?')) return; d = {}; save(); FIELDS.forEach(function (f) { $(f).value = f === 'cur' ? 'INR' : ''; }); calc(); };
+  calc();
+})();
+</script>
+</body>
+</html>

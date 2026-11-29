@@ -1,0 +1,198 @@
+.tool-finder-dialog,
+#toolDirectory {
+  --finder-bg: #101827;
+  --finder-text: #f1f5f9;
+  --finder-muted: #b5c3d5;
+  --finder-border: #3b495e;
+  --finder-active: #1d354b;
+  --finder-accent: #8cdbff;
+  color-scheme: dark;
+  color: var(--finder-text);
+}
+
+[data-theme="light"] .tool-finder-dialog {
+  --finder-bg: #fff;
+  --finder-text: #172137;
+  --finder-muted: #4d5b70;
+  --finder-border: #bbc5d2;
+  --finder-active: #e4f2fa;
+  --finder-accent: #075b8a;
+  color-scheme: light;
+}
+
+.tool-finder-dialog {
+  box-sizing: border-box;
+  width: min(41rem, calc(100% - 1.5rem));
+  max-height: calc(100% - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  border: 1px solid var(--finder-border);
+  border-radius: 1rem;
+  background: var(--finder-bg);
+  box-shadow: 0 1.5rem 4rem #0006;
+  text-align: start;
+}
+
+.tool-finder-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.tool-finder-dialog::backdrop { background: #020617bb; }
+
+.tool-finder-heading,
+.tool-finder-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  padding: .65rem 1rem;
+  margin: 0;
+}
+
+.tool-finder-heading h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: normal;
+  color: inherit;
+}
+
+.tool-finder-close {
+  flex: 0 0 2.75rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--finder-border);
+  border-radius: .5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.tool-finder-search { padding: 0 1rem; }
+
+.tool-finder-search label,
+.tool-directory-filters label {
+  display: block;
+  margin-bottom: .35rem;
+  color: var(--finder-muted);
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.tool-finder-search input,
+.tool-directory-filters input,
+.tool-directory-filters select {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .6rem .75rem;
+  border: 1px solid var(--finder-border);
+  border-radius: .55rem;
+  background: var(--finder-bg);
+  color: var(--finder-text);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.tool-finder-search input::placeholder,
+.tool-directory-filters input::placeholder { color: var(--finder-muted); }
+
+.tool-finder-status,
+.tool-directory-status {
+  color: var(--finder-muted);
+  font-size: .875rem;
+  line-height: 1.45;
+}
+
+.tool-finder-status { margin: .65rem 1rem .4rem; }
+
+.tool-finder-results {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 .65rem .55rem;
+}
+
+.tool-finder-option,
+.tool-directory-card {
+  display: grid;
+  gap: .2rem .7rem;
+  padding: .65rem .75rem;
+  border: 1px solid transparent;
+  border-radius: .55rem;
+  color: var(--finder-text);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.tool-finder-option { grid-template-columns: 1fr auto; align-items: baseline; }
+
+.tool-finder-option[aria-selected="true"],
+.tool-finder-option:hover,
+.tool-directory-card:hover {
+  border-color: var(--finder-border);
+  background: var(--finder-active);
+  color: var(--finder-text);
+}
+
+.tool-finder-group {
+  color: var(--finder-accent);
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+.tool-finder-description {
+  grid-column: 1 / -1;
+  color: var(--finder-muted);
+  font-size: .875rem;
+}
+
+.tool-finder-footer {
+  flex-wrap: wrap;
+  border-top: 1px solid var(--finder-border);
+  color: var(--finder-muted);
+  font-size: .875rem;
+}
+
+.tool-finder-footer a { color: var(--finder-accent); text-decoration: underline; }
+.tool-finder-footer kbd { font-size: .8125rem; }
+
+.tool-finder-dialog :focus-visible,
+#toolDirectory :focus-visible {
+  outline: 2px solid var(--finder-accent);
+  outline-offset: 2px;
+}
+
+.tool-directory-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: .85rem;
+  max-width: 46rem;
+}
+
+.tool-directory-filters[hidden] { display: none; }
+
+.tool-directory-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .75rem;
+}
+
+.tool-directory-card {
+  align-content: start;
+  min-width: 0;
+  padding: 1rem;
+  border-color: var(--finder-border);
+  background: var(--finder-bg);
+}
+
+@media (max-width: 36rem) {
+  .tool-finder-option,
+  .tool-directory-filters { grid-template-columns: minmax(0, 1fr); }
+  .tool-finder-footer span { display: none; }
+}

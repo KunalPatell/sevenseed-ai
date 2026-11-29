@@ -316,7 +316,16 @@ function calculateStores() {
 }
 
 function orderRedirect(store) {
-  alert(`🛒 Redirecting to ${store} checkout with ${quantities.reduce((a,b)=>a+b,0)} items added to cart...`);
+  const count = quantities.reduce((a,b)=>a+b,0);
+  let banner = document.getElementById('qcOrderNotice');
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'qcOrderNotice';
+    banner.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:9999;max-width:360px;padding:12px 16px;border-radius:10px;background:#0f172a;border:1px solid #10b981;color:#a7f3d0;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,0.45);';
+    document.body.appendChild(banner);
+  }
+  banner.textContent = `Basket summary (${count} item${count===1?'':'s'}) prepared for ${store} — search "${store}" in your app to place the live order.`;
+  setTimeout(() => { if (banner) banner.remove(); }, 6000);
 }
 
 renderItemList();

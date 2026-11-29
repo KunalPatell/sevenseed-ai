@@ -329,7 +329,7 @@ WHERE t.id IS NULL OR t.status = 'PENDING';</div>
         <div style="background:#020617; border:1px solid #1e293b; border-radius:12px; padding:16px; display:flex; justify-content:space-between; align-items:center;">
           <div>
             <strong style="color:#fff; font-size:14px;">Emergency Hospital Radius & Clinical Interaction Engine</strong>
-            <p style="color:#94a3b8; font-size:12px; margin-top:4px;">Decode Pharmacy · 24/7 ICU beds, Jan Aushadhi generic alternatives</p>
+            <p style="color:#94a3b8; font-size:12px; margin-top:4px;">Decode Pharmacy · PMBJP Generic Alternatives & Lab Biomarker Reference</p>
           </div>
           <span style="background:rgba(16,185,129,0.15); color:#10b981; font-weight:700; font-size:12px; padding:4px 10px; border-radius:8px;">COMPLETED · 5 PTS</span>
         </div>
@@ -410,7 +410,9 @@ async function executeNlQuery() {
     }
 
   } catch (err) {
-    alert('Query error: ' + err.message);
+    const logs = document.getElementById('reminderLogs');
+    const c = document.getElementById('reminderLogContainer');
+    if (c && logs) { c.style.display = 'block'; logs.textContent = 'Query error: ' + err.message; }
   } finally {
     btn.disabled = false;
     btn.innerHTML = '<i class="fas fa-bolt"></i> Translate to SQL & Execute';
@@ -446,9 +448,11 @@ async function dispatchReminders() {
       </div>`;
     });
 
-    alert(`Successfully dispatched ${data.reminders_sent || 2} automated reminder emails!`);
+    logs.innerHTML += `<div style="padding:6px 0; color:#34d399; font-size:12.5px;">Queued ${data.reminders_sent || 2} reminder entries.</div>`;
   } catch (err) {
-    alert('Reminder error: ' + err.message);
+    const c = document.getElementById('reminderLogContainer');
+    const logs = document.getElementById('reminderLogs');
+    if (c && logs) { c.style.display = 'block'; logs.textContent = 'Reminder error: ' + err.message; }
   } finally {
     btn.disabled = false;
     btn.innerHTML = '<i class="fas fa-bell"></i> Send Email Reminders to Flagged Staff';
@@ -497,9 +501,19 @@ async function submitLogTime(e) {
     if (!res.ok) throw new Error('Failed to log time');
     document.getElementById('ltDesc').value = '';
     loadTimesheets();
-    alert(`Logged ${hours} hours successfully for ${engineer}!`);
+    const tb = document.getElementById('timesheetsTbody');
+    if (tb && tb.parentElement) {
+      let n = document.getElementById('opsLogNotice');
+      if (!n) { n = document.createElement('div'); n.id = 'opsLogNotice'; n.style.cssText = 'margin:8px 0;font-size:12.5px;color:#34d399;'; tb.parentElement.parentElement.insertBefore(n, tb.parentElement); }
+      n.textContent = `Logged ${hours} hours for ${engineer}.`;
+    }
   } catch (err) {
-    alert(err.message);
+    const tb = document.getElementById('timesheetsTbody');
+    if (tb && tb.parentElement) {
+      let n = document.getElementById('opsLogNotice');
+      if (!n) { n = document.createElement('div'); n.id = 'opsLogNotice'; n.style.cssText = 'margin:8px 0;font-size:12.5px;color:#f87171;'; tb.parentElement.parentElement.insertBefore(n, tb.parentElement); }
+      n.textContent = 'Error logging time: ' + err.message;
+    }
   }
 }
 

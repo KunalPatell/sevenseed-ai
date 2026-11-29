@@ -11,8 +11,15 @@ import operator
 _SERVER_START_TIME = time.time()
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-if _HERE not in sys.path: 
+if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
+# Shared venture code (durable store, signed identity): apps/shared
+_SHARED = os.path.join(os.path.dirname(os.path.dirname(_HERE)), "shared")
+if os.path.isdir(_SHARED) and _SHARED not in sys.path:
+    sys.path.insert(1, _SHARED)
+
+from sevenseed_common import identity as _identity
+_identity.ensure_secret()  # before child ventures are started, so they inherit it
 
 from contextlib import asynccontextmanager
 
@@ -23,6 +30,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app import config, db, logsetup, notify
+from app.catalog import STUDIO_KNOWLEDGE, VENTURE_IDEAS, VENTURES
 
 # Before anything logs: without this the app's INFO records are dropped entirely
 # (root logger defaults to WARNING and uvicorn configures only its own loggers).
@@ -37,71 +45,6 @@ try:
     from dotenv import load_dotenv; load_dotenv()
 except ImportError:
     pass
-
-# ── Knowledge base ──────────────────────────────────────────────────────────
-VENTURES = [
-    {"name": "Comonk Technology", "sector": "AI Career Intelligence", "stage": "Live", "color": "indigo",
-     "ai_stack": "LangGraph multi-agent, Groq LLaMA 3.3 70B, ChromaDB RAG, FastAPI",
-     "url": "/comonk-ai/",
-     "description": "Enterprise AI career platform — multi-agent counselors, ATS optimizer, mock interviews."},
-    {"name": "Sevenforce", "sector": "AI Workforce Automation", "stage": "Live", "color": "cyan",
-     "ai_stack": "LangGraph multi-agent, 7 autonomous agents, Groq LLaMA 3.3 70B, ChromaDB",
-     "url": "/sevenforce/",
-     "description": "Hire a team of 7 autonomous AI employees for marketing, sales, hiring, meetings, and data."},
-    {"name": "Alpaben Vipulbhai Patel University", "sector": "AI Education", "stage": "Building", "color": "blue",
-     "ai_stack": "Groq LLaMA, Adaptive ML, RAG Embeddings, NLP Assessment, AI Agent",
-     "url": "/avpu/",
-     "description": "AI-powered university — personal AI tutor, adaptive learning, AI placement matching."},
-    {"name": "Decode Forest Pharmacy", "sector": "AI Healthcare", "stage": "Building", "color": "emerald",
-     "ai_stack": "OCR+Vision (prescription), LLM drug interactions, Recommender, Groq LLaMA, ML Forecasting",
-     "url": "/pharmacy/",
-     "description": "AI pharmacy — reads prescriptions, checks drug interactions, predicts refills."},
-    {"name": "Breakdown Factor Construction", "sector": "AI Construction", "stage": "Building", "color": "amber",
-     "ai_stack": "Computer Vision (YOLO safety), ML Forecasting, LangGraph Copilot, LLM+Vision defect detection",
-     "url": "/breakdown/",
-     "description": "AI-driven construction — site safety monitoring, cost forecasting, defect detection."},
-    {"name": "AVP Charitable Trust", "sector": "AI Social Impact", "stage": "Building", "color": "rose",
-     "ai_stack": "ML Analytics (needs), RAG Embeddings (beneficiary matching), LLM Reports, Anomaly Detection",
-     "url": "/trust/",
-     "description": "AI for good — finds where help matters, matches beneficiaries, transparent impact reporting."},
-    {"name": "AVP Emart", "sector": "AI E-Commerce", "stage": "Live", "color": "orange",
-     "ai_stack": "Live price aggregation, ML scoring, Groq LLaMA shopping assistant, NLP reviews",
-     "url": "/avp-emart/",
-     "description": "AI smart-shopping — compares live prices, ML best-value scoring, LLM assistant."},
-    {"name": "Rakshak AI", "sector": "AI Vision Security", "stage": "Live", "color": "crimson",
-     "ai_stack": "Computer Vision (Mask PPE, Face Matching, YOLO Occupancy), OpenCV, PyTorch, Groq LLaMA",
-     "url": "/rakshak-ai/",
-     "description": "AI-powered vision security suite — live mask PPE detection, facial attendance recognition, and YOLO chair occupancy monitoring."},
-]
-
-STUDIO_KNOWLEDGE = [
-    ("Sevenseed — About", "Sevenseed is an AI-native startup studio that ideates, incubates, and launches AI ventures. All 7 ventures share a common AI backbone: LLM gateway, vector store, and multi-agent framework. Founded 2026 in Ahmedabad, Gujarat."),
-    ("Shared AI Stack", "Every venture uses: Groq LLaMA 3.3 70B (primary LLM) with Gemini/GPT-4o-mini fallback, LangGraph multi-agent workflows, ChromaDB/FAISS vector RAG, MiniLM embeddings, FastAPI backend, React/Next.js or HTML frontend. Deployed on Render/HF Spaces via Docker."),
-    ("Venture Ideation Process", "Step 1 — Market research: LLM scans industry pain points and whitespace opportunities. Step 2 — Feasibility: AI-assisted technical + business model assessment. Step 3 — Prototype: 2-week sprint to ship MVP. Step 4 — Incubate: join the Sevenseed shared AI platform. Step 5 — Launch & grow."),
-    ("How to Pitch to Sevenseed", "We evaluate: (1) AI-first — AI must be the core product, not a feature. (2) Real problem — validated pain point with identifiable market. (3) Founder capability — technical or domain expertise. (4) Fit with portfolio — complementary, not competitive with existing ventures. Email: hello@sevenseed.in"),
-    ("Cross-Portfolio Synergies", "AI stack shared → each new venture ships AI in weeks not months. Comonk → all ventures (IT services). Decode Forest → AVPU (pharmacy on campus). Breakdown Factor → AVPU (campus construction). AVP Trust → AVPU (scholarships). Emart → Decode Forest (medicine e-commerce)."),
-    ("Business Model", "Revenue streams: (1) SaaS subscriptions from each venture product. (2) AI consulting/development for external companies via Comonk. (3) CSR partnerships via AVP Trust. (4) E-commerce GMV via AVP Emart. Studio-level: advisory fees + equity in incubated startups."),
-    ("AI Ethics Policy", "Sevenseed commits to: transparent AI (no hallucination claims), offline-capable products (work without API keys), privacy-first data handling, human-in-the-loop for high-stakes decisions (medical, safety, financial), and bias audit before any ML model deployment."),
-    ("Technology Investment Thesis", "We invest in AI applications, not AI infrastructure. Focus: industries underserved by AI in India — education, pharmacy, construction, social sector. Every product is live-deployable: Docker + Render/HF Spaces = global reach from day one."),
-]
-
-VENTURE_IDEAS = [
-    {"name": "AgriAI — Smart Farming", "sector": "Agriculture", "market": "₹1.5T India agri sector",
-     "ai_angle": "Crop disease detection (Computer Vision), weather-based planting AI, market price predictor, yield forecaster",
-     "fit": "High — Gujarat agriculture base, aligns with AVP Trust rural programs"},
-    {"name": "LegalAI — Document Automation", "sector": "Legal Tech", "market": "₹30,000 Cr India legal market",
-     "ai_angle": "AI contract drafting, clause extractor, legal research RAG, court date tracker",
-     "fit": "High — Comonk AI stack reusable, B2B SaaS model"},
-    {"name": "FinBot — SME Finance AI", "sector": "FinTech", "market": "₹25L Cr India MSME credit gap",
-     "ai_angle": "AI credit scoring (alternative data), cash flow predictor, tax assistant, GST analyzer",
-     "fit": "Medium-High — complements Emart B2B sellers"},
-    {"name": "TravelAI — Itinerary Planner", "sector": "Travel Tech", "market": "$1.5T global travel",
-     "ai_angle": "LLM itinerary generation, RAG local knowledge base, price aggregation, visa AI assistant",
-     "fit": "Medium — proven consumer AI pattern"},
-    {"name": "HRBot — AI Recruitment", "sector": "HR Tech", "market": "₹8,000 Cr India HR tech",
-     "ai_angle": "JD matching (Comonk tech reuse), interview AI, culture fit scorer, onboarding assistant",
-     "fit": "Very High — can spin out of Comonk as standalone product"},
-]
 
 # ── RAG ────────────────────────────────────────────────────────────────────────
 _WORD=re.compile(r"[a-z0-9+#.]+")
@@ -271,7 +214,11 @@ async def lifespan(_app: FastAPI):
     # this the only signal that forwarding is off is enquiries quietly not arriving.
     log.info("%s", notify.describe_config())
     start_children()
+    import jobs_runner
+    _jobs_task = jobs_runner.start()
     yield
+    if _jobs_task:
+        _jobs_task.cancel()
     stop_children()
 
 app=FastAPI(title="Sevenseed AI Venture Studio",version="1.0.0",lifespan=lifespan)
@@ -358,7 +305,20 @@ def health():
         "provider":active_provider(),
         "rag_backend":backend_name(),
         "counts":counts(),
-        "llm_enabled":active_provider()!="offline"
+        "llm_enabled":active_provider()!="offline",
+        "storage":_storage_status(),
+    }
+
+
+def _storage_status():
+    """Where accounts and venture data are kept, and whether they survive a redeploy."""
+    from db.db import STORAGE
+    from auth.security import SECRET_IS_EPHEMERAL
+    from sevenseed_common import store
+    return {
+        "accounts": dict(STORAGE, durable=STORAGE["backend"] == "postgres"),
+        "ventures": store.backend(),
+        "login_secret_persistent": not SECRET_IS_EPHEMERAL,
     }
 
 @app.get("/api/status")
@@ -377,7 +337,7 @@ def system_status():
         "llm_enabled": active_provider() != "offline",
         "ventures_count": len(VENTURES),
         "ideas_count": len(VENTURE_IDEAS),
-        "db_mode": "sqlite",
+        "db_mode": _storage_status()["accounts"]["backend"],
         "workstations_count": 14
     }
 
@@ -517,10 +477,19 @@ from crm_router import router as crm_router
 app.include_router(crm_router)
 from advance_site_router import router as _advance_router
 app.include_router(_advance_router)
+# Live, read-only blockchain status and proof-transaction checks for the Web3 tools
+from web3_engine import router as _web3_router
+app.include_router(_web3_router)
+from automusk_router import router as _automusk_router
+app.include_router(_automusk_router)
 
 # Same-origin, BYOK-aware LLM gateway used by static feature pages (vertex_client.js)
 from llm_gateway import router as _llm_router
 app.include_router(_llm_router)
+
+# Background jobs + notifications (see jobs_runner.py)
+from jobs_runner import router as _platform_router
+app.include_router(_platform_router)
 
 # ── Child apps: each is its own isolated process (see child_processes.py for
 # why), reached here through a thin reverse proxy.

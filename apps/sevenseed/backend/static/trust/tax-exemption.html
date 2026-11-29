@@ -81,7 +81,7 @@
   <div class="tax-header">
     <div class="tax-badge"><i class="fas fa-receipt"></i> Income Tax Act Section 80G &amp; CBDT Form 10BE</div>
     <h1 class="tax-title">Instant 80G Tax Exemption &amp; Savings Calculator</h1>
-    <p style="color:var(--text-2); max-width:740px; margin:0 auto;">Under Indian Income Tax Act Section 80G(5)(vi), 50% of your donation is deductible from taxable income. Calculate your exact Income Tax saved and download your CBDT Form 10BE receipt.</p>
+    <p style="color:var(--text-2); max-width:740px; margin:0 auto;">Under Indian Income Tax Act Section 80G(5)(vi), qualifying donations earn a 50% deduction under the Old Tax Regime. Estimate your tax saving and prepare Form 10BD Schedule VII CSV data (official Form 10BE certificates are issued by the donee trust after filing Form 10BD by May 31 following the FY).</p>
   </div>
 
   <div class="tax-grid">
@@ -139,6 +139,12 @@
         <button class="btn btn-ghost" type="button" style="width:100%; justify-content:center; border:1px solid rgba(52,211,153,0.4); color:#34d399;" onclick="downloadForm10BEJson()">
           <i class="fas fa-file-code"></i> Export CBDT 10BD JSON
         </button>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn btn-ghost" type="button" id="btnForm10BdCsv" style="width:100%; justify-content:center; border:1px solid rgba(56,189,248,0.4); color:#38bdf8;" onclick="prepForm10BDCsv()">
+          <i class="fas fa-file-csv"></i> Validate &amp; Prep Form 10BD CSV (Schedule VII + PAN Check)
+        </button>
+        <div id="form10BdStatus" style="display:none; margin-top:10px; padding:10px 12px; border-radius:8px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.25); font-size:12px; color:#bae6fd; line-height:1.5;"></div>
       </div>
     </div>
 
@@ -284,8 +290,9 @@ function downloadForm10BEJson() {
       financialYear: "2026-27"
     },
     verification: {
-      arn: "10BE-2026-AVP-" + Math.floor(1000 + Math.random() * 9000),
-      issuedAt: new Date().toISOString()
+      arn: "DRAFT-WORKSHEET-NOT-FILED",
+      note: "Official CBDT Form 10BE ARN is generated only on the Income Tax e-Filing Portal after Form 10BD submission (due May 31).",
+      preparedAt: new Date().toISOString()
     }
   };
 
@@ -294,6 +301,42 @@ function downloadForm10BEJson() {
   a.href = URL.createObjectURL(blob);
   a.download = `Form10BE_${pan}_FY2026.json`;
   a.click();
+}
+
+async function prepForm10BDCsv() {
+  const statusEl = document.getElementById('form10BdStatus');
+  const name = (document.getElementById('donorName').value || '').trim();
+  const pan = (document.getElementById('donorPan').value || '').trim().toUpperCase();
+  const amount = Math.max(0, parseFloat(document.getElementById('donorAmount').value) || 0);
+  const cause = (document.getElementById('donorCause').value || '').toLowerCase();
+  const schedKey = cause.includes('health') ? 'healthcare' : cause.includes('meal') ? 'hunger' : 'education';
+  statusEl.style.display = 'block';
+  statusEl.textContent = 'Validating PAN format, Schedule VII mapping & generating Form 10BD CSV via /api/trust/form-10bd-prep...';
+  try {
+    const res = await fetch('/api/trust/form-10bd-prep', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        financial_year: '2025-26',
+        donations: [{ donor_name: name, pan: pan, amount: amount, payment_mode: 'Electronic', section_code: 'Section 80G', schedule_vii: schedKey }]
+      })
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.detail || ('HTTP ' + res.status));
+    const errs = (d.validation_errors || []).map(e => (e.issues || []).join(', ')).filter(Boolean);
+    if (d.csv_export) {
+      const csvBlob = new Blob([d.csv_export], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(csvBlob);
+      a.download = `Form10BD_${pan || 'DONOR'}_FY2025-26.csv`;
+      a.click();
+    }
+    statusEl.innerHTML = `<strong>Valid Records:</strong> ${d.valid_records}/${d.total_records} | <strong>Schedule VII:</strong> ${(d.rows && d.rows[0] && d.rows[0].schedule_vii_mapping) || 'Mapped'}<br>` +
+      (errs.length ? `<span style="color:#fbbf24;"><strong>Validation Warnings:</strong> ${errs.join('; ')}</span>` : '<span style="color:#34d399;">Ready for Form 10BD upload on Income Tax e-Filing Portal. Downloaded CSV.</span>') +
+      `<div style="color:#94a3b8;margin-top:4px;">${d.filing_deadline || ''}</div>`;
+  } catch (err) {
+    statusEl.textContent = 'Form 10BD prep failed: ' + err.message;
+  }
 }
 
 updateReceipt();

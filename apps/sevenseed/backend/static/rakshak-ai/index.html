@@ -21,8 +21,11 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/tool-finder.css">
 </head>
 <body data-variant="tactical-alert" style="--font-display:'Rajdhani', system-ui, -apple-system, sans-serif">
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <span id="top"></span>
 
 <div class="preloader" id="preloader">
@@ -43,7 +46,7 @@
 <div class="scroll-progress" id="scrollProgress"></div>
 <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
-<nav class="nav">
+<nav class="nav" aria-label="Primary">
   <a class="logo" href="#top">
     <span class="logo-icon"><i class="fas fa-shield-halved"></i></span>
     <span class="logo-text">Rakshak <span class="logo-accent">AI</span></span>
@@ -58,14 +61,15 @@
     <a href="#faq">FAQ</a>
   </div>
   <div class="nav-right">
-    <button class="icon-btn" id="searchBtn" type="button" aria-label="Search (Ctrl+K)" title="Search (Ctrl+K)"><i class="fas fa-magnifying-glass"></i></button>
+    <a class="icon-btn" id="searchBtn" href="/workstations.html" aria-label="Find a tool" title="Find a tool (Ctrl or Command+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
     <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle light / dark theme" title="Toggle theme"><i class="fas fa-moon"></i></button>
     <a class="btn btn-ghost" href="/rakshak-ai/app/"><i class="fas fa-wand-magic-sparkles"></i> Launch App</a>
     <a class="btn btn-primary" href="/rakshak-ai/app/"><i class="fas fa-rocket"></i> Launch</a>
-    <button class="hamburger" id="hamburger" aria-label="Menu"><i class="fas fa-bars"></i></button>
+    <button class="hamburger" id="hamburger" type="button" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
   </div>
 </nav>
 
+<main id="main-content" tabindex="-1">
 <header class="hero">
   <div class="hero-lamp"></div>
   <div class="hero-lamp-line"></div>
@@ -389,6 +393,8 @@
   </div>
 </section>
 
+</main>
+
 <footer class="foot">
   <div class="foot-grid">
     <div class="foot-brand">
@@ -398,9 +404,6 @@
       </a>
       <p>Rakshak AI is a 5-in-1 public safety and computer vision platform combining automatic FIR generation (BNS/IPC), multilingual AI chatbot, cybercrime scam analyzer, safety mask PPE scanner, and YOLO occupancy detection.</p>
       <div class="foot-social">
-        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
         <a href="mailto:help@rakshak-ai.in" aria-label="Email"><i class="fas fa-envelope"></i></a>
       </div>
     </div>
@@ -471,13 +474,7 @@
   </form>
 </div>
 
-<div class="cmdk-overlay" id="cmdkOverlay" aria-hidden="true">
-  <div class="cmdk-panel">
-    <div class="cmdk-input-row"><i class="fas fa-magnifying-glass"></i><input type="text" id="cmdkInput" placeholder="Search sections, AI tools, FAQs, ventures…" autocomplete="off"></div>
-    <div class="cmdk-list" id="cmdkList"></div>
-    <div class="cmdk-hint"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate</span><span><kbd>&crarr;</kbd> select</span><span><kbd>esc</kbd> close</span></div>
-  </div>
-</div>
+<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
 
 <div class="cmdk-overlay" id="shortcutsModal" aria-hidden="true">
   <div class="cmdk-panel shortcuts-panel">
@@ -493,5 +490,6 @@
 
 <script id="ssData" type="application/json">{"site": "Rakshak AI", "sector": "AI Public Safety & Vision Security Platform", "summary": "Rakshak AI is a 5-in-1 public safety and computer vision platform combining automatic FIR generation (BNS/IPC), multilingual AI chatbot, cybercrime scam analyzer, safety mask PPE scanner, and YOLO occupancy detection.", "about": "Rakshak AI transforms citizen safety and smart policing with a 5-in-1 AI platform. From automated FIR drafts citing current Bharatiya Nyaya Sanhita (BNS) codes to 24/7 cybercrime scam guidance, AI empowers citizens and police officers alike. Integrated computer vision workstations provide safety mask PPE compliance scanning, facial attendance verification, and real-time YOLO occupancy monitoring — backed by a tamper-proof SHA-256 cryptographic audit ledger.", "highlights": ["Automatic FIR Generator with BNS/IPC mapping", "Multilingual Citizen AI Copilot (EN/HI/GJ)", "Cybercrime Scam Analyzer & Evidence Checklist", "Computer Vision Safety Mask & Facial Attendance Workstations"], "services": [{"name": "Automatic FIR Generator", "desc": "Generates structured FIR drafts automatically under Bharatiya Nyaya Sanhita (BNS) & IPC laws."}, {"name": "Multilingual Citizen AI", "desc": "24/7 AI safety copilot answering legal queries, emergency assistance, and station finding."}, {"name": "Cybercrime Scam Analyzer", "desc": "Analyzes fraud patterns (OTP, UPI, loan scams), provides action steps, and evidence lists."}, {"name": "Safety Mask PPE Scanner", "desc": "Real-time OpenCV & PyTorch computer vision workstation for safety compliance monitoring."}, {"name": "Facial Attendance System", "desc": "Sub-second facial identity verification and attendance tracking."}, {"name": "SHA-256 Hash Audit Trail", "desc": "Tamper-proof cryptographic ledger verifying all complaints, reports, and AI actions."}], "faqs": [{"q": "Is this platform completely free to use?", "a": "Yes, 100% free with no paywalls or hidden fees."}, {"q": "How does the AI engine work?", "a": "It runs on a production-grade AI stack with Groq LLaMA 3.3 70B, RAG search, and computer vision."}, {"q": "Can I access all workstations from one dashboard?", "a": "Yes, all workstations and tools are accessible from the unified dashboard."}], "contact": {"email": "help@rakshak-ai.in", "phone": "+91 84908 61586", "location": "Ahmedabad, Gujarat, India"}, "sections": [{"label": "About", "hash": "#about"}, {"label": "AI Tools", "hash": "#services"}, {"label": "Live Demo", "hash": "#sandbox"}, {"label": "Process", "hash": "#process"}, {"label": "Impact", "hash": "#impact"}, {"label": "Reviews", "hash": "#testimonials"}, {"label": "FAQ", "hash": "#faq"}, {"label": "Enterprise", "hash": "#enterprise"}, {"label": "Contact", "hash": "#contact"}], "ventures": [{"label": "Comonk Technology", "href": "/comonk-ai/"}, {"label": "Sevenseed", "href": "/"}, {"label": "Sevenforce", "href": "/sevenforce/"}, {"label": "Alpaben Vipulbhai Patel University", "href": "/avpu/"}, {"label": "Decode Forest Pharmacy", "href": "/pharmacy/"}, {"label": "Breakdown Factor Construction", "href": "/breakdown/"}, {"label": "AVP Charitable Trust", "href": "/trust/"}, {"label": "AVP Emart", "href": "/avp-emart/"}]}</script>
 <script src="app.js"></script>
+<script src="/tool-finder.js" defer></script>
 </body>
 </html>

@@ -181,14 +181,14 @@
   </div>
 
   <!-- Load Master Datasets & React 18 Application (Supports both /static/ and relative paths) -->
-  <script src="app-data.js" onerror="var s=document.createElement('script');s.src='/static/app-data.js';document.head.appendChild(s);"></script>
+  <script src="/static/app-data.js" onerror="var s=document.createElement('script');s.src='/static/app-data.js';document.head.appendChild(s);"></script>
   <script>
     window.__INITIAL_ADVANCE_TAB__ = 'ventures';
     window.addEventListener('DOMContentLoaded', function () {
       function bootReact() {
         if (window.SEVENSEED_ADVANCE_DATA) {
           var s = document.createElement('script');
-          s.src = 'react-app.js';
+          s.src = '/static/react-app.js';
           s.onerror = function () {
             var s2 = document.createElement('script');
             s2.src = '/static/react-app.js';

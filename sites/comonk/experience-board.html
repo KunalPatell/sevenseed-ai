@@ -367,7 +367,17 @@
       closeShareModal();
       document.getElementById('expForm').reset();
       renderExperiences();
-      alert('Thank you! Your interview debrief has been shared and saved locally.');
+      const form = document.getElementById('expForm');
+      if (form) {
+        let note = document.getElementById('expSavedNotice');
+        if (!note) {
+          note = document.createElement('div');
+          note.id = 'expSavedNotice';
+          note.style.cssText = 'margin-top:10px;padding:10px 14px;border-radius:8px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#a7f3d0;font-size:13px;';
+          form.appendChild(note);
+        }
+        note.textContent = 'Interview debrief saved locally in your browser.';
+      }
     }
 
     renderExperiences();

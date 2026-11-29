@@ -295,3 +295,91 @@ def generate_transparent_ledger_entry(
         "block_hash": block_hash,
         "audit_status": "VERIFIED_ON_CHAIN"
     }
+
+
+SCHEDULE_VII_ACTIVITIES = {
+    "healthcare": "Schedule VII(i) — Eradicating hunger, poverty and malnutrition, promoting health care including preventive health care",
+    "education": "Schedule VII(ii) — Promoting education, including special education and employment enhancing vocation skills",
+    "environment": "Schedule VII(iv) — Ensuring environmental sustainability, ecological balance, conservation of natural resources",
+    "rural_development": "Schedule VII(x) — Rural development projects",
+    "disaster_relief": "Schedule VII(xii) — Disaster management, including relief, rehabilitation and reconstruction activities",
+}
+
+
+def generate_form_10bd_prep_export(donations: List[Dict[str, Any]], financial_year: str = "2025-26") -> Dict[str, Any]:
+    """
+    Validates donor records (PAN format, payment mode, Schedule VII tag) and generates a
+    Form 10BD preparation table + CSV export for filing on the Income Tax portal by 31 May.
+    Note: Only the NGO's authorized signatory filing on incometax.gov.in generates Form 10BE.
+    """
+    import re
+    import csv
+    import io
+
+    pan_re = re.compile(r"^[A-Z]{5}[0-9]{4}[A-Z]$")
+    rows = []
+    errors = []
+    total_eligible = 0.0
+
+    for idx, d in enumerate(donations, 1):
+        name = str(d.get("donor_name") or "").strip()
+        pan = str(d.get("pan") or "").strip().upper()
+        amount = max(0.0, float(d.get("amount", 0) or 0))
+        mode = str(d.get("payment_mode") or "Electronic").strip()
+        section = str(d.get("section_code") or "Section 80G").strip()
+        csr_tag = str(d.get("schedule_vii") or "healthcare").strip().lower()
+
+        row_issues = []
+        if not name:
+            row_issues.append("missing donor_name")
+        if not pan_re.match(pan):
+            row_issues.append("invalid or missing PAN (expected AAAAA9999A)")
+        if mode.lower() == "cash" and amount > 2000:
+            row_issues.append("cash > Rs 2,000 ineligible under Sec 80G(5D)")
+        if amount <= 0:
+            row_issues.append("amount must be > 0")
+
+        valid = not row_issues
+        if valid:
+            total_eligible += amount
+        else:
+            errors.append({"row": idx, "donor": name or f"Row {idx}", "issues": row_issues})
+
+        rows.append({
+            "sl_no": idx,
+            "financial_year": financial_year,
+            "id_code": "Permanent Account Number" if pan_re.match(pan) else "MISSING",
+            "unique_id_number": pan,
+            "section_code": section,
+            "donor_name": name,
+            "donation_type": d.get("donation_type", "Specific Grants" if d.get("csr_1_number") else "Others"),
+            "mode_of_receipt": mode,
+            "amount_inr": round(amount, 2),
+            "schedule_vii_mapping": SCHEDULE_VII_ACTIVITIES.get(csr_tag, SCHEDULE_VII_ACTIVITIES["healthcare"]),
+            "csr_1_number": str(d.get("csr_1_number") or ""),
+            "ready_for_10bd": valid,
+            "issues": row_issues,
+        })
+
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["SlNo", "FinancialYear", "IDCode", "PAN", "SectionCode", "DonorName", "ModeOfReceipt", "AmountINR", "ScheduleVII", "CSR1Number", "ValidFor10BD"])
+    for r in rows:
+        writer.writerow([
+            r["sl_no"], r["financial_year"], r["id_code"], r["unique_id_number"], r["section_code"],
+            r["donor_name"], r["mode_of_receipt"], r["amount_inr"], r["schedule_vii_mapping"],
+            r["csr_1_number"], "YES" if r["ready_for_10bd"] else "NO",
+        ])
+
+    return {
+        "status": "success",
+        "financial_year": financial_year,
+        "filing_deadline": "31 May following the financial year (Sec 234G late fee: Rs 200/day; Sec 271K: Rs 10,000-1,00,000)",
+        "total_records": len(rows),
+        "valid_records": sum(1 for r in rows if r["ready_for_10bd"]),
+        "total_eligible_inr": round(total_eligible, 2),
+        "validation_errors": errors,
+        "rows": rows,
+        "csv_export": buf.getvalue(),
+        "note": "Preparation export only — upload via Income Tax Portal to generate official Form 10BE certificates.",
+    }

@@ -1744,17 +1744,22 @@ def breakdown_detect_damage(req: BreakdownDetectReq):
             raw = req.image_base64
             if "," in raw:
                 raw = raw.split(",", 1)[1]
-            image_bytes = base64.b64decode(raw)
-        except Exception as e:
-            raise HTTPException(status_code=400, detail=f"Invalid base64 image: {e}")
+            image_bytes = base64.b64decode(raw, validate=True)
+            if not image_bytes:
+                raise ValueError("Empty image")
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid image data.")
 
     if _cv_engine:
-        return _cv_engine.detect_damage(
+        result = _cv_engine.detect_damage(
             image_bytes,
             conf_thresh=req.confidence_threshold,
             sample_id=req.sample_id,
             engine=req.engine
         )
+        if result["status"] in {"invalid_image", "unavailable"}:
+            raise HTTPException(status_code=422 if result["status"] == "invalid_image" else 503, detail=result["message"])
+        return result
     else:
         raise HTTPException(status_code=503, detail="Computer vision engine unavailable")
 
@@ -2148,9 +2153,7 @@ class IssueCertReq(BaseModel):
 
 @router.post("/api/education/issue-cert")
 def education_issue_certificate(req: IssueCertReq):
-    """
-    Issues a tamper-proof cryptographic SHA-256 certificate verifiable at /avpu/verify.html
-    """
+    """Generate a completion record from self-reported input."""
     if _education_engine:
         return _education_engine.issue_verifiable_certificate(
             req.student_name, req.course_slug, req.student_id
@@ -4143,6 +4146,9 @@ def srs_review(b: _Review):
                 elif rep == 1: iv = 6
                 else: iv = iv * ef
             rep += 1
+            # Intervals multiply on every review; uncapped, a well-known card
+            # overflows Python's date range ("date value out of range").
+            iv = min(iv, 36500.0)
             due = (datetime.datetime.utcnow() + datetime.timedelta(days=iv)).isoformat()
             c.execute("UPDATE srs_cards SET ease_factor=?,interval=?,repetitions=?,due_date=?,lapses=lapses+? WHERE id=?", (ef, iv, rep, due, 1 if q==0 else 0, b.card_id))
             c.execute("INSERT INTO srs_reviews(card_id,grade,reviewed_at,interval_after) VALUES(?,?,?,?)", (b.card_id, q, datetime.datetime.utcnow().isoformat(), iv))

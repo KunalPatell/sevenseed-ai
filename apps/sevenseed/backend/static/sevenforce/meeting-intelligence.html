@@ -231,8 +231,25 @@
   async function runMeetingAnalysis() {
     const title = document.getElementById('meetingTitle').value.trim() || 'Architecture Sync';
     const text = document.getElementById('transcriptInput').value.trim();
+    const sumEl = document.getElementById('summaryText');
+    function showMiNotice(msg, err) {
+      let n = document.getElementById('miInlineNotice');
+      const anchor = sumEl || document.getElementById('transcriptInput');
+      if (!n && anchor && anchor.parentElement) {
+        n = document.createElement('div');
+        n.id = 'miInlineNotice';
+        n.style.cssText = 'margin:8px 0;padding:8px 12px;border-radius:8px;font-size:12.5px;';
+        anchor.parentElement.appendChild(n);
+      }
+      if (n) {
+        n.style.background = err ? 'rgba(239,68,68,0.14)' : 'rgba(16,185,129,0.14)';
+        n.style.border = err ? '1px solid rgba(239,68,68,0.4)' : '1px solid rgba(16,185,129,0.4)';
+        n.style.color = err ? '#fecaca' : '#a7f3d0';
+        n.textContent = msg;
+      }
+    }
     if (!text) {
-      alert('Please paste a meeting transcript or select a preset.');
+      showMiNotice('Please paste a meeting transcript or select a sample preset.', true);
       return;
     }
 
@@ -252,7 +269,7 @@
       }
     } catch (err) {
       console.error('Failed to summarize:', err);
-      alert('Encountered an issue calling meeting intelligence API.');
+      showMiNotice('Meeting intelligence API unavailable: ' + err.message, true);
     } finally {
       btn.disabled = false;
       btn.innerHTML = '<i class="fas fa-bolt"></i> Synthesize Meeting Intel';
@@ -294,7 +311,7 @@
   function copySummary() {
     const text = document.getElementById('summaryText').innerText;
     navigator.clipboard.writeText(text);
-    alert('Summary copied to clipboard!');
+    showMiNotice('✓ Summary copied to clipboard.', false);
   }
 
   window.addEventListener('DOMContentLoaded', () => {

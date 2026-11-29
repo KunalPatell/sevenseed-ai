@@ -26,9 +26,14 @@ else:
         DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
 
 # Configure engine connect args (SQLite needs check_same_thread=False)
-connect_args = {}
+connect_args = {"connect_timeout": 15}
 if DATABASE_URL.startswith("sqlite"):
     connect_args = {"check_same_thread": False}
+
+# What the hub is really storing data in, for /api/health. A silent fallback to
+# SQLite on Render means every signup disappears at the next deploy, so it is
+# reported, never hidden.
+STORAGE = {"backend": "sqlite" if DATABASE_URL.startswith("sqlite") else "postgres", "fallback": False}
 
 try:
     engine = create_engine(DATABASE_URL, connect_args=connect_args, pool_pre_ping=True)
@@ -37,7 +42,10 @@ try:
         pass
 except Exception as e:
     # Fallback to local SQLite on any PostgreSQL driver/connection failure
-    print(f"[db] Warning: Failed to connect via {DATABASE_URL[:25]}...: {e}. Falling back to SQLite.")
+    # Never print the URL itself: it contains the database password.
+    print(f"[db] ERROR: could not reach the configured Postgres database ({type(e).__name__}). "
+          "Falling back to local SQLite - data will NOT survive a redeploy.")
+    STORAGE = {"backend": "sqlite", "fallback": True, "error": type(e).__name__}
     DATABASE_URL = f"sqlite:///{DEFAULT_SQLITE_PATH}"
     connect_args = {"check_same_thread": False}
     engine = create_engine(DATABASE_URL, connect_args=connect_args, pool_pre_ping=True)
@@ -58,32 +66,18 @@ def get_db():
 def init_db():
     """Initialize database schema tables with auto-migration for legacy SQLite tables."""
     try:
-        from db.models import User, Workspace, WorkspaceMember, Subscription, UserAPIKey, TokenUsageLog  # noqa: F401
-        from sqlalchemy import inspect, text
+        from db import models  # noqa: F401  (registers every table)
+        from sqlalchemy import inspect
         
+        # An older version dropped the users/subscriptions tables here when
+        # their columns looked outdated. On Postgres that would delete every
+        # account, so schema drift is now only reported.
         inspector = inspect(engine)
-        
-        # Check users table
-        if inspector.has_table("users"):
-            cols = [c["name"] for c in inspector.get_columns("users")]
-            if "password_hash" not in cols or "full_name" not in cols:
-                with engine.connect() as conn:
-                    try:
-                        conn.execute(text("DROP TABLE IF EXISTS users"))
-                        conn.commit()
-                    except Exception:
-                        pass
-
-        # Check subscriptions table
-        if inspector.has_table("subscriptions"):
-            cols = [c["name"] for c in inspector.get_columns("subscriptions")]
-            if "workspace_id" not in cols:
-                with engine.connect() as conn:
-                    try:
-                        conn.execute(text("DROP TABLE IF EXISTS subscriptions"))
-                        conn.commit()
-                    except Exception:
-                        pass
+        for table, needed in (("users", {"password_hash", "full_name"}), ("subscriptions", {"workspace_id"})):
+            if inspector.has_table(table):
+                cols = {c["name"] for c in inspector.get_columns(table)}
+                if not needed <= cols:
+                    print(f"[db] WARNING: table {table} is missing columns {sorted(needed - cols)}; migrate it by hand.")
 
         Base.metadata.create_all(bind=engine)
     except Exception as e:

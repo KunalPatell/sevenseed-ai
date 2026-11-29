@@ -245,9 +245,10 @@
             <div style="font-size:11px; text-transform:uppercase; color:#94a3b8; font-weight:700;">Final Effective Price:</div>
             <div style="font-family:'JetBrains Mono', monospace; font-size:24px; font-weight:900; color:#fbbf24;">₹20,490</div>
           </div>
-          <button class="btn btn-cart" onclick="alert('Redirecting to lowest priced retailer with coupon auto-injected!')">
-            <i class="fas fa-bag-shopping"></i> Lock Deal at ₹20,490
-          </button>
+          <a class="btn btn-cart" href="price-tracker.html" style="text-decoration:none;">
+            <i class="fas fa-scale-balanced"></i> Compare Real Price History
+          </a>
+          <div id="dealRadarNotice" style="margin-top:10px;font-size:12.5px;color:#cbd5e1;display:none;"></div>
         </div>
       </div>
     </div>
@@ -255,9 +256,20 @@
 </main>
 
 <script>
-  function scanStores() {
-    const p = document.getElementById('productInput').value;
-    alert(`Scanning live catalogs across Blinkit, Zepto, Amazon, Flipkart, and Swiggy Instamart for: "${p}"`);
+  async function scanStores() {
+    const p = (document.getElementById('productInput').value || '').trim();
+    const box = document.getElementById('dealRadarNotice') || document.getElementById('valWinner')?.parentElement;
+    if (box && box.id === 'dealRadarNotice') {
+      box.style.display = 'block';
+      box.textContent = p ? `Auditing coupon & landed cost scenario for "${p}" (offline reference table active — use Price Watch for real logged snapshots)...` : 'Enter a product query above.';
+    }
+    try {
+      const res = await fetch('/api/emart/compare?q=' + encodeURIComponent(p || 'earbuds'));
+      if (res.ok && box && box.id === 'dealRadarNotice') {
+        const d = await res.json();
+        box.textContent = `Reference scenario loaded for "${p || 'item'}". Visit Price Tracker to record actual observed prices over time (no live scraping claimed).`;
+      }
+    } catch (_) {}
   }
 
   function runCouponBruteForce() {

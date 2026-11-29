@@ -91,48 +91,84 @@
   </div>
 
   <!-- KPI Overview Grid -->
+  <div id="compErrorBanner" role="status" style="display:none; margin-bottom:16px; padding:11px 16px; border-radius:12px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.4); color:#fde68a; font-size:13px;"></div>
   <div class="kpi-grid">
     <div class="kpi-card">
       <h5>Lowest Price Available</h5>
-      <div class="val" id="kpiLowestPrice" style="color:#10b981;">₹26,990</div>
-      <small id="kpiLowestStore" style="color:#94a3b8; font-size:12px;">Flipkart Assured</small>
+      <div class="val" id="kpiLowestPrice" style="color:#10b981;">—</div>
+      <small id="kpiLowestStore" style="color:#94a3b8; font-size:12px;">Search or log observed price</small>
     </div>
     <div class="kpi-card">
       <h5>Maximum Arbitrage Savings</h5>
-      <div class="val" id="kpiSavings" style="color:#38bdf8;">₹4,510</div>
-      <small style="color:#94a3b8; font-size:12px;">vs Reliance Digital</small>
+      <div class="val" id="kpiSavings" style="color:#38bdf8;">—</div>
+      <small style="color:#94a3b8; font-size:12px;">Across matched retailers</small>
     </div>
     <div class="kpi-card">
       <h5>Deal Value Score</h5>
-      <div class="val" id="kpiDealScore" style="color:#f59e0b;">94 / 100</div>
-      <small id="kpiDealVerdict" style="color:#10b981; font-size:12px; font-weight:700;">🔥 EXCEPTIONAL DEAL</small>
+      <div class="val" id="kpiDealScore" style="color:#f59e0b;">—</div>
+      <small id="kpiDealVerdict" style="color:#94a3b8; font-size:12px; font-weight:700;">Awaiting live / logged prices</small>
     </div>
     <div class="kpi-card">
-      <h5>Quick Commerce Velocity</h5>
-      <div class="val" style="color:#a855f7;">9 - 12 Mins</div>
-      <small style="color:#94a3b8; font-size:12px;">Blinkit & Zepto 10m Delivery</small>
+      <h5>AVP E-Mart Tools</h5>
+      <div class="val" style="font-size:16px; padding-top:4px; display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="/avp-emart/price-tracker.html" style="color:#34d399; text-decoration:underline;">Price Tracker</a>
+        <a href="/avp-emart/spec-compare.html" style="color:#38bdf8; text-decoration:underline;">Spec Compare</a>
+      </div>
+      <small style="color:#94a3b8; font-size:12px;">100% Free · Zero affiliate markup</small>
     </div>
   </div>
 
   <!-- Live Multi-Store Cards -->
-  <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
-    <h3 style="font-size:18px; font-weight:800; color:#fff;"><i class="fas fa-store"></i> Live Store Comparison Grid</h3>
-    <span style="font-size:12px; color:#10b981; font-weight:600;"><i class="fas fa-circle-check"></i> Scraped & Verified Real-Time</span>
+  <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+    <h3 style="font-size:18px; font-weight:800; color:#fff;"><i class="fas fa-store"></i> Multi-Store Comparison Grid</h3>
+    <span style="font-size:12px; color:#38bdf8; font-weight:600;"><i class="fas fa-shield-check"></i> Honest Store Links + Optional BYOK SerpAPI</span>
   </div>
   <div class="stores-grid" id="storesContainer">
     <!-- Populated by JS -->
+  </div>
+
+  <!-- True Landed Price & SQLite Observed Price Watch Workbench -->
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:20px; margin-bottom:24px;">
+    <div class="analytics-panel" style="margin-bottom:0;">
+      <h3 style="font-size:17px; font-weight:800; color:#fff; margin-bottom:6px;"><i class="fas fa-calculator" style="color:#10b981;"></i> True Landed Price Calculator</h3>
+      <p style="font-size:12.5px; color:#94a3b8; margin-bottom:14px;">Compute what you actually pay after coupons, capped bank discounts, cashback &amp; EMI interest (`/api/emart/landed-price`).</p>
+      <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:12px;">
+        <div><label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:4px;">Base Price (₹)</label><input id="lpBase" type="number" value="26990" class="search-input" style="width:100%;padding:9px 12px;font-size:13px;"></div>
+        <div><label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:4px;">Coupon Off (₹)</label><input id="lpCoupon" type="number" value="1500" class="search-input" style="width:100%;padding:9px 12px;font-size:13px;"></div>
+        <div><label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:4px;">Bank Card % / Cap (₹)</label><div style="display:flex;gap:6px;"><input id="lpBankPct" type="number" value="10" class="search-input" style="width:45%;padding:9px 8px;font-size:13px;"><input id="lpBankCap" type="number" value="2000" class="search-input" style="width:55%;padding:9px 8px;font-size:13px;"></div></div>
+        <div><label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:4px;">EMI Months (0=Full)</label><input id="lpEmi" type="number" value="0" min="0" max="24" class="search-input" style="width:100%;padding:9px 12px;font-size:13px;"></div>
+      </div>
+      <button type="button" class="btn-emerald" style="padding:10px 18px;font-size:13px;" onclick="calcTrueLanded()"><i class="fas fa-receipt"></i> Calculate True Landed Price</button>
+      <div id="lpResult" style="margin-top:12px;font-size:13px;font-family:'JetBrains Mono',monospace;color:#cbd5e1;"></div>
+    </div>
+
+    <div class="analytics-panel" style="margin-bottom:0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+        <h3 style="font-size:17px; font-weight:800; color:#fff;"><i class="fas fa-bell" style="color:#38bdf8;"></i> Price Watch &amp; Fake-MRP Detector</h3>
+        <button type="button" class="chip" onclick="loadComparatorWatchlist()"><i class="fas fa-rotate"></i> Refresh</button>
+      </div>
+      <p style="font-size:12.5px; color:#94a3b8; margin-bottom:14px;">Log observed store prices into SQLite (`/api/emart/price-watch`) to compute real All-Time Low &amp; flag artificial MRP spikes.</p>
+      <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:12px;">
+        <div><label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:4px;">Store</label><input id="cwStore" value="Amazon India" class="search-input" style="width:100%;padding:9px 12px;font-size:13px;"></div>
+        <div><label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:4px;">Listed MRP (₹)</label><input id="cwMrp" type="number" value="34990" class="search-input" style="width:100%;padding:9px 12px;font-size:13px;"></div>
+        <div><label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:4px;">Observed Price (₹)</label><input id="cwPrice" type="number" value="24990" class="search-input" style="width:100%;padding:9px 12px;font-size:13px;"></div>
+        <div><label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:4px;">Buy Target (₹)</label><input id="cwTarget" type="number" value="23000" class="search-input" style="width:100%;padding:9px 12px;font-size:13px;"></div>
+      </div>
+      <button type="button" class="btn-emerald" style="padding:10px 18px;font-size:13px;background:linear-gradient(135deg,#0284c7,#2563eb);" onclick="logComparatorPrice()"><i class="fas fa-plus"></i> Log Snapshot for Current Product</button>
+      <div id="cwWatchOut" style="margin-top:12px;font-size:12.5px;color:#cbd5e1;max-height:130px;overflow:auto;"></div>
+    </div>
   </div>
 
   <!-- Historical 30-Day Trend & Bestseller Analytics -->
   <div class="analytics-panel">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
       <div>
-        <h3 style="font-size:18px; font-weight:800; color:#fff;"><i class="fas fa-chart-line" style="color:#38bdf8;"></i> 30-Day Price Trend & Bestseller Analytics</h3>
-        <p style="font-size:13px; color:#94a3b8; margin-top:4px;">Historical price tracking from E:\Project\bestseller-analytics across major online retailers.</p>
+        <h3 style="font-size:18px; font-weight:800; color:#fff;"><i class="fas fa-chart-line" style="color:#38bdf8;"></i> Price History &amp; Observed Trend Chart</h3>
+        <p style="font-size:13px; color:#94a3b8; margin-top:4px;">Plots live SerpAPI history (when configured) or your own logged SQLite price-watch snapshots.</p>
       </div>
       <div style="display:flex; gap:16px;">
-        <span style="font-size:12px; color:#94a3b8;">Lowest: <b id="trendLowest" style="color:#10b981;">₹25,900</b></span>
-        <span style="font-size:12px; color:#94a3b8;">Highest: <b id="trendHighest" style="color:#ef4444;">₹31,500</b></span>
+        <span style="font-size:12px; color:#94a3b8;">Lowest: <b id="trendLowest" style="color:#10b981;">—</b></span>
+        <span style="font-size:12px; color:#94a3b8;">Highest: <b id="trendHighest" style="color:#ef4444;">—</b></span>
       </div>
     </div>
     <div class="chart-box">
@@ -143,23 +179,18 @@
     <div style="margin-top:20px; display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px;" id="bestsellerStats">
       <div style="background:#020617; border:1px solid #1e293b; border-radius:12px; padding:16px;">
         <h6 style="color:#94a3b8; font-size:11px; text-transform:uppercase; margin-bottom:6px;">Bestseller Category Rank</h6>
-        <div style="font-size:18px; font-weight:800; color:#fff;" id="bsrRank">#1 in Over-Ear Headphones</div>
-        <p style="font-size:12px; color:#38bdf8; margin-top:4px;">Category Leader across India e-commerce</p>
+        <div style="font-size:18px; font-weight:800; color:#fff;" id="bsrRank">—</div>
+        <p style="font-size:12px; color:#38bdf8; margin-top:4px;">Populated when live telemetry is available</p>
       </div>
       <div style="background:#020617; border:1px solid #1e293b; border-radius:12px; padding:16px;">
         <h6 style="color:#94a3b8; font-size:11px; text-transform:uppercase; margin-bottom:6px;">Monthly Sales Velocity</h6>
-        <div style="font-size:18px; font-weight:800; color:#10b981;" id="monthlyVelocity">3,420 units / month</div>
-        <p style="font-size:12px; color:#94a3b8; margin-top:4px;">Est. GMV: ₹9.2 Cr / month</p>
-      </div>
-      <div style="background:#020617; border:1px solid #1e293b; border-radius:12px; padding:16px;">
-        <h6 style="color:#94a3b8; font-size:11px; text-transform:uppercase; margin-bottom:6px;">Review Sentiment Polarity</h6>
-        <div style="font-size:18px; font-weight:800; color:#38bdf8;" id="sentimentPolarity">86% Positive (14.2k Reviews)</div>
-        <p style="font-size:12px; color:#94a3b8; margin-top:4px;">Top praise: Active Noise Cancellation, comfort</p>
+        <div style="font-size:18px; font-weight:800; color:#10b981;" id="monthlyVelocity">—</div>
+        <p style="font-size:12px; color:#94a3b8; margin-top:4px;">From verified store feed only</p>
       </div>
       <div style="background:#020617; border:1px solid #1e293b; border-radius:12px; padding:16px;">
         <h6 style="color:#94a3b8; font-size:11px; text-transform:uppercase; margin-bottom:6px;">Timing Recommendation</h6>
-        <div style="font-size:18px; font-weight:800; color:#fbbf24;" id="buyRecommendation">BUY NOW — Within 3% of All-Time Low</div>
-        <p style="font-size:12px; color:#94a3b8; margin-top:4px;">Next price drop unlikely before Diwali</p>
+        <div style="font-size:16px; font-weight:800; color:#fbbf24;" id="buyRecommendation">Log 2+ snapshots or add SerpAPI key</div>
+        <p style="font-size:12px; color:#94a3b8; margin-top:4px;">No invented price claims</p>
       </div>
     </div>
   </div>
@@ -194,7 +225,7 @@ async function runPriceComparison() {
 
     if (!data.stores || !data.stores.length) {
       ['kpiLowestPrice', 'kpiLowestStore', 'kpiSavings', 'kpiDealScore', 'kpiDealVerdict'].forEach((id) => {
-        const el = document.getElementById(id); if (el) el.textContent = 'â€”';
+        const el = document.getElementById(id); if (el) el.textContent = '—';
       });
       __emartStoreLinks(document.getElementById('storesContainer'), data);
       return;
@@ -258,7 +289,11 @@ async function runPriceComparison() {
     fetchBestsellerStats(q);
 
   } catch (err) {
-    alert('Search error: ' + err.message);
+    const eb = document.getElementById('compErrorBanner');
+    if (eb) {
+      eb.style.display = 'block';
+      eb.textContent = 'Store search notice: ' + err.message + '. You can still use the True Landed Price Calculator and Price Watch Logger below.';
+    }
   } finally {
     btn.disabled = false;
     btn.innerHTML = '<i class="fas fa-magnifying-glass"></i> Compare Prices';
@@ -347,7 +382,89 @@ function renderChart(points) {
 // Initial Run
 window.addEventListener('load', () => {
   runPriceComparison();
+  calcTrueLanded();
+  loadComparatorWatchlist();
 });
+
+async function calcTrueLanded() {
+  const out = document.getElementById('lpResult');
+  if (!out) return;
+  try {
+    const res = await fetch('/api/emart/landed-price', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        base_price_inr: parseFloat(document.getElementById('lpBase').value) || 0,
+        coupon_discount_inr: parseFloat(document.getElementById('lpCoupon').value) || 0,
+        bank_discount_pct: parseFloat(document.getElementById('lpBankPct').value) || 0,
+        bank_discount_cap_inr: parseFloat(document.getElementById('lpBankCap').value) || 0,
+        bank_min_order_inr: 3000,
+        cashback_pct: 0,
+        shipping_inr: 0,
+        emi_months: parseInt(document.getElementById('lpEmi').value, 10) || 0,
+        emi_interest_pct: 15.0
+      })
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.detail || ('HTTP ' + res.status));
+    out.innerHTML =
+      `<div>Checkout Payable: <strong style="color:#fff;">₹${Number(d.checkout_payable_inr || 0).toLocaleString('en-IN')}</strong> · Bank Discount Applied: ₹${Number(d.bank_discount_applied_inr || 0).toLocaleString('en-IN')}</div>` +
+      `<div style="margin-top:4px;">True Landed Cost: <strong style="color:#34d399;font-size:15px;">₹${Number(d.true_landed_price_inr || 0).toLocaleString('en-IN')}</strong>${d.emi_interest_inr ? ` (incl. ₹${Number(d.emi_interest_inr).toLocaleString('en-IN')} EMI interest)` : ''}</div>`;
+  } catch (err) {
+    out.textContent = 'Landed price calculator error: ' + err.message;
+  }
+}
+
+async function logComparatorPrice() {
+  const product_name = (document.getElementById('productQuery')?.value || '').trim();
+  const store = (document.getElementById('cwStore')?.value || 'Other').trim();
+  const mrp_inr = parseFloat(document.getElementById('cwMrp')?.value || '0') || 0;
+  const observed_price_inr = parseFloat(document.getElementById('cwPrice')?.value || '0') || 0;
+  const target_price_inr = parseFloat(document.getElementById('cwTarget')?.value || '0') || 0;
+  const out = document.getElementById('cwWatchOut');
+  if (!product_name || observed_price_inr <= 0) {
+    if (out) out.textContent = 'Enter a product query above and observed price > 0.';
+    return;
+  }
+  try {
+    const res = await fetch('/api/emart/price-watch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product_name, store, mrp_inr, observed_price_inr, target_price_inr })
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.detail || ('HTTP ' + res.status));
+    await loadComparatorWatchlist();
+  } catch (err) {
+    if (out) out.textContent = 'Watchlist log error: ' + err.message;
+  }
+}
+
+async function loadComparatorWatchlist() {
+  const out = document.getElementById('cwWatchOut');
+  if (!out) return;
+  try {
+    const res = await fetch('/api/emart/price-watch');
+    const d = await res.json();
+    const list = d.products || [];
+    if (!list.length) {
+      out.textContent = 'No snapshots logged yet. Log observed prices to track All-Time Low & catch fake MRP spikes.';
+      return;
+    }
+    out.innerHTML = list.slice(0, 6).map(p => {
+      const warn = p.mrp_inflation_warning ? ' <span style="color:#f87171;font-weight:700;">[Inflated MRP!]</span>' : '';
+      const hit = p.target_met ? ' <span style="color:#34d399;font-weight:700;">[Target Hit]</span>' : '';
+      return `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.06);"><strong>${__emartEsc(p.product_name)}</strong>: ₹${p.latest_price_inr} (ATL ₹${p.min_price_inr}, ${p.observations_count} pts)${warn}${hit}</div>`;
+    }).join('');
+    // Plot the first tracked product with 2+ snapshots into #priceChart if available
+    const plottable = list.find(p => (p.history || []).length >= 2);
+    if (plottable) {
+      document.getElementById('trendLowest').textContent = '₹' + Number(plottable.min_price_inr).toLocaleString('en-IN');
+      document.getElementById('trendHighest').textContent = '₹' + Number(plottable.max_price_inr).toLocaleString('en-IN');
+      renderChart(plottable.history.map(h => ({ price: Number(h.price_inr) })));
+    }
+  } catch (_) {}
+}
 </script>
 <script src="ws-shell.js"></script>
 

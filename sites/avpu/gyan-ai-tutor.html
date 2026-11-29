@@ -1099,6 +1099,7 @@
     </div>
   </footer>
 
+  <script src="/vertex_client.js"></script>
   <script src="app.js"></script>
   <script>
     // ── Mode switching ──
@@ -1143,7 +1144,7 @@
       'gradient descent': `**Gradient Descent** is the backbone of how neural networks learn.\n\nImagine you're blindfolded on a hilly landscape trying to find the lowest valley (minimum loss). You feel the slope under your feet and take a step downhill. Repeat until you're at the bottom.\n\nMathematically:\n\`\`\`\nθ = θ - α × ∂L/∂θ\n\`\`\`\nWhere:\n- θ = model parameters (weights)\n- α = learning rate (step size)\n- ∂L/∂θ = gradient of loss\n\n**Variants:**\n- **Batch GD** — uses all data per step (slow, accurate)\n- **SGD** — one sample per step (fast, noisy)\n- **Adam** — adaptive learning rate (most used in practice)\n\n*Socratic check:* What happens if the learning rate α is too large?`,
       'sql': `**SQL JOINs** combine rows from two tables based on a related column.\n\n\`\`\`sql\n-- INNER JOIN: only matching rows\nSELECT u.name, o.total\nFROM users u\nINNER JOIN orders o ON u.id = o.user_id;\n\n-- LEFT JOIN: all left rows + matching right\nSELECT u.name, COUNT(o.id) AS orders\nFROM users u\nLEFT JOIN orders o ON u.id = o.user_id\nGROUP BY u.id;\n\`\`\`\n\n| Join Type | Returns |\n|-----------|----------|\n| INNER | Matching rows only |\n| LEFT | All left + matched right |\n| RIGHT | All right + matched left |\n| FULL OUTER | All rows from both |\n\n*Tip:* Always think "which table is the source of truth?" → that's your LEFT table.`,
       'transformer': `**Transformer models** (GPT, BERT, etc.) power modern AI by using a mechanism called **Self-Attention**.\n\nInstead of reading text left-to-right like RNNs, a transformer looks at *all words simultaneously* and learns which words attend to each other most.\n\n**Architecture:**\n1. **Tokenisation** — text → token IDs\n2. **Embeddings** — tokens → high-dim vectors\n3. **Self-Attention** — each token weighs its relationship to every other\n4. **Feed-Forward** — non-linear transformation\n5. **Repeat** × N layers\n\n**Why it's powerful:** Parallelisable (unlike RNNs), handles long-range dependencies (unlike CNNs), scales massively with data.\n\n*The paper:* "Attention Is All You Need" (Vaswani et al., 2017) — worth reading!`,
-      'async': `**async/await** is syntax sugar over Promises that makes async code read like synchronous code.\n\n\`\`\`js\n// Without async/await (promise chain)\nfetch('/api/user')\n  .then(res => res.json())\n  .then(data => console.log(data))\n  .catch(err => console.error(err));\n\n// With async/await\nasync function getUser() {\n  try {\n    const res = await fetch('/api/user');\n    const data = await res.json();\n    console.log(data);\n  } catch (err) {\n    console.error(err);\n  }\n}\n\`\`\`\n\n**Key rules:**\n- \`await\` only works inside an \`async\` function\n- \`await\` pauses that function, not the entire thread (JS is single-threaded)\n- Always wrap in try/catch for error handling\n\n*Common trap:* \`await\` inside a \`forEach\` doesn't work as expected — use \`for...of\` instead.`,
+      'async': `**async/await** is syntax sugar over Promises that makes async code read like synchronous code.\n\n\`\`\`js\n// Without async/await (promise chain)\nfetch('/api/health')\n  .then(res => res.json())\n  .then(data => console.log(data))\n  .catch(err => console.error(err));\n\n// With async/await\nasync function getHealth() {\n  try {\n    const res = await fetch('/api/health');\n    const data = await res.json();\n    console.log(data);\n  } catch (err) {\n    console.error(err);\n  }\n}\n\`\`\`\n\n**Key rules:**\n- \`await\` only works inside an \`async\` function\n- \`await\` pauses that function, not the entire thread (JS is single-threaded)\n- Always wrap in try/catch for error handling\n\n*Common trap:* \`await\` inside a \`forEach\` doesn't work as expected — use \`for...of\` instead.`,
       'default': q => `That's a great question about **${q}**!\n\nLet me break it down step by step:\n\n1. **Core concept:** ${q} is a fundamental topic in computer science that involves understanding how systems and data interact.\n\n2. **Why it matters:** Mastering this concept helps you build better, more efficient software and think algorithmically.\n\n3. **Key mental model:** Start by identifying the inputs, the process, and the expected outputs.\n\n*Next step:* Try the Adaptive Quiz to test your understanding, or ask me a more specific question about this topic — like "give me an example" or "how is it used in practice"?`
     };
 
@@ -1205,7 +1206,7 @@
       msgs.scrollTop = msgs.scrollHeight;
     }
 
-    function sendToGyan() {
+    async function sendToGyan() {
       const inp = document.getElementById('chatIn');
       const q = inp.value.trim();
       if (!q) return;
@@ -1213,15 +1214,49 @@
       document.getElementById('sendBtn').disabled = true;
       addMsg('user', q);
       addTyping();
-      const delay = 800 + Math.random() * 600;
-      setTimeout(() => {
-        if (document.getElementById('typingIndicator')) document.getElementById('typingIndicator').remove();
-        addMsg('ai', gyanReply(q));
-        const topic = getTopicFromQuery(q);
-        topicCounts[topic] = (topicCounts[topic] || 0) + 1;
-        updateTopicTracker();
-        document.getElementById('sendBtn').disabled = false;
-      }, delay);
+
+      let replyText = '';
+      try {
+        const hasKeys = window.Vertex && Vertex.getAllKeys && Object.values(Vertex.getAllKeys()).some(Boolean);
+        if (hasKeys && Vertex.chat) {
+          const r = await Vertex.chat(
+            [
+              { role: 'system', content: 'You are Gyan AI, a Socratic CS & STEM tutor at AVPU. Explain clearly with concrete examples, check understanding with one Socratic question, and stay concise.' },
+              { role: 'user', content: q }
+            ],
+            { temperature: 0.4, max_tokens: 700 }
+          );
+          if (r && r.text) replyText = r.text;
+        }
+      } catch (e) { /* fall back to server AI classroom or local study card */ }
+
+      if (!replyText) {
+        try {
+          const hdrs = Object.assign({ 'Content-Type': 'application/json' }, (window.Vertex && Vertex.byokHeaders) ? Vertex.byokHeaders() : {});
+          const res = await fetch('/api/avpu/ai-classroom', {
+            method: 'POST',
+            headers: hdrs,
+            body: JSON.stringify({ topic_or_url: q, learner_level: 'Intermediate' })
+          });
+          if (res.ok) {
+            const d = await res.json();
+            if (d && (d.explanation || d.summary || d.lesson)) {
+              replyText = d.lesson || d.explanation || d.summary;
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (!replyText) {
+        replyText = gyanReply(q) + '\n\n*Note: Shown from local CS reference card. Connect a free BYOK key in /byok.html for live AI tutoring.*';
+      }
+
+      if (document.getElementById('typingIndicator')) document.getElementById('typingIndicator').remove();
+      addMsg('ai', replyText);
+      const topic = getTopicFromQuery(q);
+      topicCounts[topic] = (topicCounts[topic] || 0) + 1;
+      updateTopicTracker();
+      document.getElementById('sendBtn').disabled = false;
     }
 
     function askTopic(q) {

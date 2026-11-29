@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Cap Table Modeller — Sevenseed</title>
+  <meta name="description" content="Model founder ownership through post-money SAFEs, an option pool top-up and a priced round. Every input is yours; nothing is sent anywhere.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .ct-top { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg-1); border-bottom: 1px solid var(--border); }
+    .ct-top a { color: var(--text); text-decoration: none; font-weight: 700; }
+    .ct-top .links { display: flex; gap: 14px; font-size: 14px; }
+    .ct-top .links a { font-weight: 500; color: var(--text-2); }
+    .ct-wrap { max-width: 1180px; margin: 0 auto; padding: 88px 16px 60px; }
+    .ct-wrap h1 { font-size: clamp(24px, 4vw, 38px); font-weight: 800; margin: 0 0 6px; }
+    .ct-lead { color: var(--text-2); max-width: 800px; margin: 0 0 18px; }
+    .ct-grid { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 980px) { .ct-grid { grid-template-columns: minmax(0, 1fr); } }
+    .ct-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .ct-card h2 { font-size: 16px; margin: 0 0 4px; }
+    .ct-sub { font-size: 12.5px; color: var(--text-3); margin: 0 0 10px; }
+    .ct-card input, .ct-card select { background: var(--bg-2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; font: inherit; font-size: 13px; width: 100%; box-sizing: border-box; min-width: 0; }
+    .ct-row { display: grid; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .ct-row.h { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-3); letter-spacing: .04em; }
+    .ct-f { grid-template-columns: 1.4fr 1fr auto; }
+    .ct-s { grid-template-columns: 1.1fr 1fr 1fr .7fr auto; }
+    .ct-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ct-kv label { font-size: 12px; font-weight: 600; color: var(--text-2); display: block; margin-bottom: 4px; }
+    .ct-btn { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-2); color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer; }
+    .ct-btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .ct-x { background: none; border: none; color: var(--text-3); cursor: pointer; padding: 4px 6px; }
+    .ct-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .ct-tbl th, .ct-tbl td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    .ct-tbl th:first-child, .ct-tbl td:first-child { text-align: left; white-space: normal; }
+    .ct-tbl th { font-size: 11px; text-transform: uppercase; color: var(--text-3); letter-spacing: .04em; }
+    .ct-tbl tfoot td { font-weight: 700; }
+    .ct-scroll { overflow-x: auto; }
+    .ct-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 640px) { .ct-stats { grid-template-columns: repeat(2, 1fr); } }
+    .ct-stat { background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .ct-stat .l { font-size: 11px; color: var(--text-3); text-transform: uppercase; font-weight: 700; }
+    .ct-stat .v { font-size: 18px; font-weight: 800; margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+    .ct-bar { display: flex; height: 16px; border-radius: 8px; overflow: hidden; margin: 6px 0 14px; border: 1px solid var(--border); }
+    .ct-bar span { display: block; height: 100%; }
+    .ct-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .ct-warn { color: #fbbf24; font-size: 13px; margin: 8px 0 0; }
+    .ct-note { font-size: 12.5px; color: var(--text-3); }
+  </style>
+</head>
+<body>
+<header class="ct-top">
+  <a href="index.html"><i class="fas fa-seedling"></i> Sevenseed</a>
+  <nav class="links">
+    <a href="startup-runway.html">Runway</a>
+    <a href="pitch-deck.html">Pitch deck</a>
+  </nav>
+</header>
+
+<main class="ct-wrap">
+  <h1>Cap Table Modeller</h1>
+  <p class="ct-lead">See who owns what after your SAFEs convert and a priced round closes, including the option pool the new investor asks you to create before the money comes in. All numbers are your own inputs and the model runs in this browser.</p>
+
+  <div class="ct-grid">
+    <div>
+      <section class="ct-card">
+        <h2>1. Today's shareholders</h2>
+        <p class="ct-sub">Issued shares, including any options already granted or reserved.</p>
+        <div class="ct-row ct-f h"><span>Holder</span><span>Shares</span><span></span></div>
+        <div id="holders"></div>
+        <button class="ct-btn" id="addHolder" type="button">+ Holder</button>
+        <div class="ct-kv" style="margin-top:12px">
+          <div><label for="pool0">Existing option pool (shares)</label><input id="pool0" type="number" min="0" step="1"></div>
+          <div><label for="cur">Currency</label><select id="cur"><option value="INR">₹ INR</option><option value="USD">$ USD</option></select></div>
+        </div>
+      </section>
+
+      <section class="ct-card">
+        <h2>2. SAFEs and notes that convert</h2>
+        <p class="ct-sub">Post-money SAFE maths: the cap is measured against the capitalisation before the new money, including every converting SAFE and the new pool.</p>
+        <div class="ct-row ct-s h"><span>Investor</span><span>Amount</span><span>Cap</span><span>Disc. %</span><span></span></div>
+        <div id="safes"></div>
+        <button class="ct-btn" id="addSafe" type="button">+ SAFE</button>
+      </section>
+
+      <section class="ct-card">
+        <h2>3. Priced round</h2>
+        <div class="ct-kv">
+          <div><label for="pre">Pre-money valuation</label><input id="pre" type="number" min="0" step="any"></div>
+          <div><label for="raise">New money raised</label><input id="raise" type="number" min="0" step="any"></div>
+          <div><label for="poolT">Option pool after the round (%)</label><input id="poolT" type="number" min="0" max="60" step="any"></div>
+          <div><label for="lead">New investor name</label><input id="lead" type="text" maxlength="60"></div>
+        </div>
+        <p class="ct-note" style="margin-top:8px">The pool top-up is counted in the pre-money, as most term sheets ask, so it dilutes existing holders and SAFE holders but not the new investor.</p>
+      </section>
+    </div>
+
+    <div>
+      <section class="ct-card">
+        <h2>Result</h2>
+        <div class="ct-stats">
+          <div class="ct-stat"><div class="l">Price per share</div><div class="v" id="sPrice">—</div></div>
+          <div class="ct-stat"><div class="l">Post-money</div><div class="v" id="sPost">—</div></div>
+          <div class="ct-stat"><div class="l">Founders after</div><div class="v" id="sFounders">—</div></div>
+          <div class="ct-stat"><div class="l">New pool shares</div><div class="v" id="sPool">—</div></div>
+        </div>
+        <div class="ct-bar" id="bar" aria-hidden="true"></div>
+        <div class="ct-scroll">
+          <table class="ct-tbl" id="tbl">
+            <thead><tr><th>Holder</th><th>Before</th><th>% before</th><th>Shares after</th><th>% after</th><th>Paid / price</th></tr></thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+        <div id="warn"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+          <button class="ct-btn" id="csv" type="button"><i class="fas fa-file-csv"></i> Export CSV</button>
+          <button class="ct-btn" id="reset" type="button">Start over</button>
+        </div>
+        <p class="ct-note" style="margin-top:14px">This is a planning model, not legal, tax or investment advice. Real conversions follow the exact terms of each signed document (for example MFN clauses, pro-rata rights, which securities count in the capitalisation, and rounding). Have your lawyer confirm the closing cap table.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'ss_cap_table_v1';
+  var PALETTE = ['#60a5fa', '#34d399', '#f472b6', '#fbbf24', '#a78bfa', '#22d3ee', '#fb923c', '#94a3b8', '#4ade80', '#e879f9'];
+  var $ = function (id) { return document.getElementById(id); };
+  var DEFAULT = {
+    holders: [{ name: 'Founder A', shares: 5000000 }, { name: 'Founder B', shares: 4000000 }],
+    pool0: 1000000, cur: 'INR',
+    safes: [],
+    pre: '', raise: '', poolT: 10, lead: 'New investor'
+  };
+  var m;
+  try { m = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { m = null; }
+  if (!m || !Array.isArray(m.holders)) m = JSON.parse(JSON.stringify(DEFAULT));
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function num(v) { var n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; }
+  function sym() { return m.cur === 'USD' ? '$' : '₹'; }
+  function money(v) {
+    if (!isFinite(v)) return '—';
+    var s = sym(), a = Math.abs(v);
+    if (m.cur === 'INR') { if (a >= 1e7) return s + (v / 1e7).toFixed(2) + ' Cr'; if (a >= 1e5) return s + (v / 1e5).toFixed(2) + ' L'; }
+    else { if (a >= 1e9) return s + (v / 1e9).toFixed(2) + 'B'; if (a >= 1e6) return s + (v / 1e6).toFixed(2) + 'M'; }
+    return s + Math.round(v).toLocaleString(m.cur === 'INR' ? 'en-IN' : 'en-US');
+  }
+  function price(v) { return isFinite(v) ? sym() + (v >= 100 ? v.toFixed(2) : v.toFixed(4)) : '—'; }
+  function sh(v) { return Math.round(v).toLocaleString('en-IN'); }
+  function pct(v) { return isFinite(v) ? (v * 100).toFixed(2) + '%' : '—'; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {} }
+
+  /* ---------- inputs ---------- */
+  function renderInputs() {
+    $('holders').innerHTML = m.holders.map(function (h, i) {
+      return '<div class="ct-row ct-f" data-i="' + i + '"><input data-k="name" value="' + esc(h.name) + '" aria-label="Holder name"><input data-k="shares" type="number" min="0" step="1" value="' + esc(h.shares) + '" aria-label="Shares"><button class="ct-x" data-del="holder" aria-label="Remove holder">✕</button></div>';
+    }).join('');
+    $('safes').innerHTML = m.safes.length ? m.safes.map(function (s, i) {
+      return '<div class="ct-row ct-s" data-i="' + i + '"><input data-k="name" value="' + esc(s.name) + '" aria-label="SAFE investor"><input data-k="amount" type="number" min="0" step="any" value="' + esc(s.amount) + '" aria-label="Amount"><input data-k="cap" type="number" min="0" step="any" placeholder="none" value="' + esc(s.cap) + '" aria-label="Valuation cap"><input data-k="disc" type="number" min="0" max="90" step="any" placeholder="0" value="' + esc(s.disc) + '" aria-label="Discount percent"><button class="ct-x" data-del="safe" aria-label="Remove SAFE">✕</button></div>';
+    }).join('') : '<p class="ct-note" style="margin:0 0 8px">No SAFEs. Add one if you raised on SAFEs or convertible notes.</p>';
+    $('pool0').value = m.pool0; $('cur').value = m.cur; $('pre').value = m.pre; $('raise').value = m.raise; $('poolT').value = m.poolT; $('lead').value = m.lead;
+  }
+  function bindList(boxId, arr) {
+    $(boxId).addEventListener('input', function (e) {
+      var row = e.target.closest('[data-i]'); if (!row) return;
+      m[arr][+row.dataset.i][e.target.dataset.k] = e.target.value; compute();
+    });
+    $(boxId).addEventListener('click', function (e) {
+      if (!e.target.dataset.del) return;
+      m[arr].splice(+e.target.closest('[data-i]').dataset.i, 1); renderInputs(); compute();
+    });
+  }
+  bindList('holders', 'holders'); bindList('safes', 'safes');
+  $('addHolder').onclick = function () { m.holders.push({ name: 'Holder ' + (m.holders.length + 1), shares: '' }); renderInputs(); compute(); };
+  $('addSafe').onclick = function () { m.safes.push({ name: 'SAFE ' + (m.safes.length + 1), amount: '', cap: '', disc: '' }); renderInputs(); compute(); };
+  ['pool0', 'cur', 'pre', 'raise', 'poolT', 'lead'].forEach(function (id) { $(id).addEventListener('input', function () { m[id] = this.value; compute(); }); });
+  $('reset').onclick = function () { if (confirm('Clear every input and start from the example?')) { m = JSON.parse(JSON.stringify(DEFAULT)); renderInputs(); compute(); } };
+
+  /* ---------- model ---------- */
+  function model() {
+    var holders = m.holders.map(function (h) { return { name: h.name || 'Holder', shares: num(h.shares) }; });
+    var pool0 = num(m.pool0);
+    var S0 = holders.reduce(function (a, h) { return a + h.shares; }, 0) + pool0;
+    var pre = num(m.pre), raise = num(m.raise), poolT = Math.min(0.6, num(m.poolT) / 100);
+    var safes = m.safes.map(function (s) { return { name: s.name || 'SAFE', amount: num(s.amount), cap: num(s.cap), disc: Math.min(0.9, num(s.disc) / 100), shares: 0, price: NaN, basis: '' }; }).filter(function (s) { return s.amount > 0; });
+    var out = { holders: holders, pool0: pool0, S0: S0, safes: safes, priced: pre > 0, warnings: [] };
+    if (S0 <= 0) { out.warnings.push('Enter at least one holder with shares.'); return out; }
+    if (!(pre > 0)) {
+      // No priced round yet: show today's table only.
+      out.total = S0; out.newPool = 0; out.newShares = 0; out.pps = NaN; out.post = NaN;
+      if (safes.length) out.warnings.push('SAFEs convert only when a priced round happens. Enter a pre-money valuation to see them convert.');
+      return out;
+    }
+    var newPool = 0, pps = 0, preFD = S0, N = 0;
+    for (var it = 0; it < 500; it++) {
+      var safeSh = safes.reduce(function (a, s) { return a + s.shares; }, 0);
+      preFD = S0 + newPool + safeSh;
+      pps = pre / preFD;
+      var changed = 0;
+      safes.forEach(function (s) {
+        var capP = s.cap > 0 ? s.cap / preFD : Infinity;
+        var discP = s.disc > 0 ? pps * (1 - s.disc) : Infinity;
+        var p = Math.min(capP, discP, pps);
+        s.basis = p === capP && capP < pps ? 'cap' : p === discP && discP < pps ? 'discount' : 'round price';
+        var ns = s.amount / p; changed += Math.abs(ns - s.shares); s.shares = ns; s.price = p;
+      });
+      N = raise / pps;
+      var T = preFD + N;
+      var np = Math.max(0, poolT * T - pool0);
+      changed += Math.abs(np - newPool); newPool = np;
+      if (changed < 0.5) break;
+    }
+    safeSh = safes.reduce(function (a, s) { return a + s.shares; }, 0);
+    preFD = S0 + newPool + safeSh; pps = pre / preFD; N = raise / pps;
+    out.newPool = newPool; out.pps = pps; out.newShares = N; out.total = preFD + N; out.post = pre + raise;
+    if (poolT * out.total < pool0) out.warnings.push('The existing pool is already above the target, so no top-up is needed.');
+    var safePct = safeSh / out.total;
+    if (safePct > 0.3) out.warnings.push('SAFEs end up with ' + pct(safePct) + ' of the company. Check the caps: that is a lot of dilution before the round.');
+    safes.forEach(function (s) { if (s.cap > 0 && s.cap > pre * 1.0001 && !s.disc) out.warnings.push(s.name + ': its cap is above the pre-money, so it converts at the round price.'); });
+    return out;
+  }
+
+  function compute() {
+    save();
+    var r = model();
+    var rows = [], total = r.total || r.S0;
+    r.holders.forEach(function (h) { rows.push({ name: h.name, before: h.shares, after: h.shares, paid: '', kind: 'holder' }); });
+    rows.push({ name: 'Option pool (existing)', before: r.pool0, after: r.pool0, paid: '', kind: 'pool' });
+    if (r.priced) {
+      if (r.newPool > 0) rows.push({ name: 'Option pool (top-up)', before: 0, after: r.newPool, paid: '', kind: 'pool' });
+      r.safes.forEach(function (s) { rows.push({ name: s.name + ' (SAFE)', before: 0, after: s.shares, paid: money(s.amount) + ' @ ' + price(s.price) + ' via ' + s.basis, kind: 'safe' }); });
+      if (r.newShares > 0) rows.push({ name: (m.lead || 'New investor'), before: 0, after: r.newShares, paid: money(num(m.raise)) + ' @ ' + price(r.pps), kind: 'new' });
+    }
+    var tb = $('tbl').tBodies[0];
+    tb.innerHTML = rows.map(function (x, i) {
+      return '<tr><td><span class="ct-dot" style="background:' + PALETTE[i % PALETTE.length] + '"></span>' + esc(x.name) + '</td><td>' + (x.before ? sh(x.before) : '—') + '</td><td>' + (x.before ? pct(x.before / r.S0) : '—') + '</td><td>' + sh(x.after) + '</td><td>' + pct(x.after / total) + '</td><td>' + esc(x.paid) + '</td></tr>';
+    }).join('');
+    $('tbl').tFoot.innerHTML = '<tr><td>Total (fully diluted)</td><td>' + sh(r.S0) + '</td><td>100%</td><td>' + sh(total) + '</td><td>100%</td><td></td></tr>';
+    $('bar').innerHTML = rows.map(function (x, i) { var w = x.after / total * 100; return w > 0 ? '<span title="' + esc(x.name) + ' ' + w.toFixed(1) + '%" style="width:' + w + '%;background:' + PALETTE[i % PALETTE.length] + '"></span>' : ''; }).join('');
+    var fShares = r.holders.reduce(function (a, h) { return a + h.shares; }, 0);
+    $('sPrice').textContent = r.priced ? price(r.pps) : '—';
+    $('sPost').textContent = r.priced ? money(r.post) : '—';
+    $('sFounders').textContent = pct(fShares / total);
+    $('sPool').textContent = r.priced ? sh(r.newPool) : '—';
+    $('warn').innerHTML = r.warnings.map(function (w) { return '<p class="ct-warn"><i class="fas fa-triangle-exclamation"></i> ' + esc(w) + '</p>'; }).join('');
+    compute.rows = rows; compute.total = total; compute.r = r;
+  }
+
+  $('csv').onclick = function () {
+    var cell = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var r = compute.r, total = compute.total;
+    var lines = [['Holder', 'Shares before', '% before', 'Shares after', '% after', 'Paid / price']];
+    compute.rows.forEach(function (x) { lines.push([x.name, Math.round(x.before), (x.before / r.S0 * 100).toFixed(4), Math.round(x.after), (x.after / total * 100).toFixed(4), x.paid]); });
+    lines.push([]); lines.push(['Pre-money', num(m.pre), '', 'Raise', num(m.raise)]); lines.push(['Price per share', r.priced ? r.pps : '', '', 'Currency', m.cur]);
+    lines.push(['Model only: confirm against signed documents.']);
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + lines.map(function (l) { return l.map(cell).join(','); }).join('\r\n')], { type: 'text/csv' }));
+    a.download = 'cap-table-model.csv'; document.body.appendChild(a); a.click(); a.remove();
+  };
+
+  renderInputs(); compute();
+})();
+</script>
+</body>
+</html>

@@ -908,11 +908,17 @@
           <i class="fas fa-rotate-left"></i> Scan Another
         </button>
         <button class="scan-btn"
+          style="width:auto;padding:12px 24px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#34d399"
+          onclick="exportBoqCsv()">
+          <i class="fas fa-file-csv"></i> Export IS 1200 CSV BOQ
+        </button>
+        <button class="scan-btn"
           style="width:auto;padding:12px 24px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);color:#f59e0b"
           onclick="shareReport()">
           <i class="fas fa-share-nodes"></i> Share Report
         </button>
       </div>
+      <div id="boqCsvStatus" style="display:none;margin-top:10px;padding:10px 12px;border-radius:8px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:#86efac;font-size:12.5px;"></div>
       <div class="share-url-wrap" id="shareUrlWrap">
         <input type="text" id="shareUrlInput" readonly onclick="this.select()" title="Click to select the share URL">
       </div>
@@ -974,6 +980,34 @@
         <p style="color:#64748b;font-size:13px">No scans yet.</p>
       </div>
     </div>
+
+    <!-- Procore-Style Field Punch-List Observation Log -->
+    <div style="margin-top:36px;background:rgba(15,23,42,0.9);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0;font-size:17px;font-weight:800;color:#fff;"><i class="fas fa-clipboard-check" style="color:#f59e0b;"></i> Site Punch-List Observation Log (SQLite)</h3>
+          <p style="margin:4px 0 0;font-size:12.5px;color:#94a3b8;">Track site defects, estimated rework cost, and resolution sign-off across floors/blocks.</p>
+        </div>
+        <div id="punchSummaryBadge" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#fbbf24;">Loading...</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px;">
+        <input id="plLocation" placeholder="Location (e.g. Block B · Column C4)" style="padding:10px 12px;background:#0f172a;border:1px solid rgba(255,255,255,0.14);border-radius:8px;color:#fff;font-size:13px;">
+        <input id="plDefectType" placeholder="Defect (e.g. Honeycombing / Rebar Cover)" style="padding:10px 12px;background:#0f172a;border:1px solid rgba(255,255,255,0.14);border-radius:8px;color:#fff;font-size:13px;">
+        <select id="plSeverity" style="padding:10px 12px;background:#0f172a;border:1px solid rgba(255,255,255,0.14);border-radius:8px;color:#fff;font-size:13px;">
+          <option value="CRITICAL">CRITICAL</option>
+          <option value="HIGH" selected>HIGH</option>
+          <option value="MODERATE">MODERATE</option>
+          <option value="MINOR">MINOR</option>
+        </select>
+        <input id="plRework" type="number" min="0" placeholder="Est. Rework (INR)" value="15000" style="padding:10px 12px;background:#0f172a;border:1px solid rgba(255,255,255,0.14);border-radius:8px;color:#fff;font-size:13px;">
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+        <input id="plNotes" placeholder="Inspection notes / IS 456 action needed..." style="flex:1;min-width:240px;padding:10px 12px;background:#0f172a;border:1px solid rgba(255,255,255,0.14);border-radius:8px;color:#fff;font-size:13px;">
+        <button type="button" id="plAddBtn" onclick="createPunchObservation()" style="padding:10px 18px;border:none;border-radius:8px;background:#f59e0b;color:#020617;font-weight:800;font-size:13px;cursor:pointer;"><i class="fas fa-plus"></i> Log Punch Item</button>
+      </div>
+      <div id="plStatusNotice" style="font-size:12.5px;color:#94a3b8;margin-bottom:10px;"></div>
+      <div id="plListBody" style="display:grid;gap:10px;"></div>
+    </div>
   </div><!-- /.scanner-wrap -->
 
   <footer class="foot" style="margin-top:80px">
@@ -1000,14 +1034,27 @@
   <script>
     let uploadedFile = null;
     let uploadedURL = null;
+    let scanData = null;
+    let scanRequest = 0;
+    const scanStatus = document.createElement('p');
+    scanStatus.setAttribute('role', 'status');
+    document.getElementById('scanBtn').after(scanStatus);
+
+    function queueImage(file) {
+      if (uploadedURL) URL.revokeObjectURL(uploadedURL);
+      uploadedFile = file;
+      uploadedURL = URL.createObjectURL(file);
+      scanData = null;
+      scanRequest += 1;
+      document.getElementById('resultsPanel').classList.remove('visible');
+      document.getElementById('emptyState').style.display = 'block';
+      document.getElementById('scanBtn').disabled = false;
+      scanStatus.textContent = file.name + ' ready to scan.';
+    }
 
     function handleFile(input) {
       if (!input.files || !input.files[0]) return;
-      uploadedFile = input.files[0];
-      uploadedURL = URL.createObjectURL(uploadedFile);
-      document.getElementById('uploadZone').style.borderColor = '#f59e0b';
-      document.getElementById('uploadZone').innerHTML += `<div style="margin-top:12px;color:#4ade80;font-size:13px;font-weight:600"><i class="fas fa-check-circle"></i> ${uploadedFile.name} ready</div>`;
-      document.getElementById('scanBtn').disabled = false;
+      queueImage(input.files[0]);
     }
 
     // Drag-drop
@@ -1017,14 +1064,10 @@
     zone.addEventListener('drop', e => {
       e.preventDefault(); zone.classList.remove('drag-over');
       const f = e.dataTransfer.files[0];
-      if (f && f.type.startsWith('image/')) {
-        uploadedFile = f; uploadedURL = URL.createObjectURL(f);
-        document.getElementById('scanBtn').disabled = false;
-        zone.querySelector('.upload-title').textContent = f.name + ' — ready to scan';
-      }
+      if (f && f.type.startsWith('image/')) queueImage(f);
     });
 
-    const DETECTIONS = [
+    let DETECTIONS = [
       { type: 'crack', label: 'Structural Crack', conf: 94, color: '#ef4444', dotColor: '#ef4444', desc: 'Two diagonal cracks detected running from column base. Width ≈ 1.8mm, length ≈ 340mm. Likely caused by differential settlement or seismic loading.', bbox: { top: '28%', left: '18%', width: '24%', height: '38%' } },
       { type: 'spalling', label: 'Concrete Spalling', conf: 87, color: '#f59e0b', dotColor: '#f59e0b', desc: 'Surface spalling of ~0.4m² near beam soffit. Concrete cover loss of 22–35mm exposing aggregate. Associated with freeze-thaw cycles or chemical attack.', bbox: { top: '12%', left: '52%', width: '30%', height: '22%' } },
       { type: 'rebar', label: 'Rebar Corrosion', conf: 78, color: '#a855f7', dotColor: '#a855f7', desc: 'Exposed reinforcement with visible rust staining. Rust depth estimated at 1.2mm. Requires immediate chloride ingress assessment per IS 456 Cl. 8.2.8.', bbox: { top: '58%', left: '35%', width: '22%', height: '20%' } },
@@ -1049,7 +1092,10 @@
       { item: 'Labour + scaffold + curing supervision (3 days)', cost: '₹15,000' },
     ];
 
+    const DEMO_DETECTIONS = DETECTIONS.slice();
+
     function renderResults(imgURL, isDemo) {
+      if (isDemo) DETECTIONS = DEMO_DETECTIONS;
       document.getElementById('emptyState').style.display = 'none';
       const panel = document.getElementById('resultsPanel');
       panel.classList.add('visible');
@@ -1057,7 +1103,7 @@
       // Image
       const img = document.getElementById('resultImage');
       img.src = imgURL || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80';
-      img.onerror = () => { img.src = ''; img.parentElement.querySelector('.demo-placeholder') && null; };
+      img.onerror = () => { img.onerror = null; img.removeAttribute('src'); };
 
       // Bounding boxes
       const overlay = document.getElementById('bboxOverlay');
@@ -1097,7 +1143,13 @@
       // IS 456 table
       const tbody = document.getElementById('complianceBody');
       tbody.innerHTML = '';
-      COMPLIANCE.forEach(r => {
+      if (!isDemo) {
+        const row = tbody.insertRow();
+        const cell = row.insertCell();
+        cell.colSpan = 5;
+        cell.textContent = 'An image scan cannot assess code compliance. Request a qualified site review.';
+      }
+      (isDemo ? COMPLIANCE : []).forEach(r => {
         const tr = document.createElement('tr');
         const statusHtml = r.status === 'pass'
           ? '<span class="ct-pass"><i class="fas fa-check-circle"></i> PASS</span>'
@@ -1109,7 +1161,7 @@
       });
 
       // BOQ
-      const totalAmt = 56000;
+      const totalAmt = isDemo ? 56000 : Number(scanData.boq_takeoff?.total_estimated_inr || 0);
       const boqEl = document.getElementById('boqCard');
       boqEl.innerHTML = `
     <h3><i class="fas fa-file-invoice-dollar" style="color:#f59e0b;margin-right:8px"></i> CPWD BOQ — Repair Cost Estimate</h3>
@@ -1117,81 +1169,125 @@
     <div class="boq-total"><span class="bt-label">Total Estimated Repair Cost</span><span class="bt-amount">₹56,000</span></div>
     <p style="font-size:11px;color:#64748b;margin-top:12px">* Estimates based on CPWD DSR 2023 rates for Ahmedabad. Actual costs may vary by ±20%. Structural engineer consultation required before work commences.</p>`;
 
+      if (!isDemo) {
+        boqEl.textContent = DETECTIONS.length
+          ? 'Preliminary model estimate: ₹' + totalAmt.toLocaleString('en-IN')
+          : 'No findings above the selected threshold. No repair quantity estimated.';
+      }
+
       panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
       saveScanHistory({
         ts: Date.now(),
-        label: uploadedFile ? uploadedFile.name : 'demo',
+        label: isDemo ? 'Demo sample' : 'Uploaded image',
         defects: DETECTIONS.map(function (d) { return { label: d.label, conf: d.conf }; }),
-        severity: 'Critical',
-        boq_estimate: 56000
+        severity: isDemo ? 'Demo sample' : scanData.overall_severity,
+        boq_estimate: totalAmt
       });
       renderScanHistory();
     }
 
     async function runScan() {
+      const file = uploadedFile;
+      if (!file) return;
+      const request = ++scanRequest;
       const btn = document.getElementById('scanBtn');
       btn.disabled = true;
-      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> RUNNING YOLOv8 INFERENCE…';
+      scanData = null;
+      document.getElementById('resultsPanel').classList.remove('visible');
+      scanStatus.textContent = 'Scanning image…';
 
       try {
-        let base64 = "";
-        if (uploadedFile) {
-          base64 = await new Promise((res) => {
-            const r = new FileReader();
-            r.onload = () => res(r.result);
-            r.readAsDataURL(uploadedFile);
-          });
+        const base64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('Could not read the file.'));
+          reader.readAsDataURL(file);
+        });
+        if (request !== scanRequest) return;
+
+        const response = await fetch('/api/breakdown/detect', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({image_base64: base64, engine: 'tflite'})
+        });
+        const result = await response.json();
+        if (request !== scanRequest) return;
+        if (!response.ok || !Array.isArray(result.detections) || result.is_sample) {
+          throw new Error(typeof result.detail === 'string' ? result.detail : 'No upload scan result was returned.');
         }
-        
-        const apiRes = await fetch('/api/breakdown/detect', {
+        scanData = result;
+        window._lastUploadedBase64 = base64;
+        DETECTIONS = result.detections.map(det => {
+          const [x, y, width, height] = det.bbox;
+          const image = result.image_dimensions;
+          return {
+            type: 'model',
+            label: escPl(det.display_name),
+            conf: det.confidence_pct,
+            dotColor: det.severity === 'CRITICAL' ? '#ef4444' : '#f59e0b',
+            desc: escPl(det.treatment || ''),
+            bbox: {
+              left: (x / image.width * 100) + '%',
+              top: (y / image.height * 100) + '%',
+              width: (width / image.width * 100) + '%',
+              height: (height / image.height * 100) + '%'
+            }
+          };
+        });
+        scanStatus.textContent = DETECTIONS.length ? 'Image scan completed.' : 'No findings above the selected threshold.';
+        renderResults(uploadedURL, false);
+      } catch (error) {
+        if (request === scanRequest) scanStatus.textContent = error.message;
+      } finally {
+        if (request === scanRequest) btn.disabled = false;
+      }
+    }
+
+    async function exportBoqCsv() {
+      const box = document.getElementById('boqCsvStatus');
+      if (box) { box.style.display = 'block'; box.textContent = 'Generating IS 1200 CSV BOQ via /api/breakdown/export-boq-csv...'; }
+      try {
+        if (!scanData && uploadedFile) throw new Error('Complete a successful scan before exporting.');
+        const res = await fetch('/api/breakdown/export-boq-csv', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ image_base64: base64, sample_id: 'wall_crack', engine: 'tflite' })
+          body: JSON.stringify({ sample_id: 'wall_crack', image_base64: scanData ? window._lastUploadedBase64 : '', confidence_threshold: 0.25 })
         });
-
-        if (apiRes.ok) {
-          const apiData = await apiRes.json();
-          if (apiData.detections && apiData.detections.length > 0) {
-            DETECTIONS = apiData.detections.map((d) => {
-              const bbox = d.bbox || [140, 85, 340, 260];
-              const wImg = apiData.image_dimensions ? apiData.image_dimensions.width : 640;
-              const hImg = apiData.image_dimensions ? apiData.image_dimensions.height : 480;
-              const leftPct = Math.round((bbox[0] / wImg) * 100);
-              const topPct = Math.round((bbox[1] / hImg) * 100);
-              const widthPct = Math.round((bbox[2] / wImg) * 100);
-              const heightPct = Math.round((bbox[3] / hImg) * 100);
-              return {
-                type: d.class_name || 'crack',
-                label: d.display_name,
-                conf: d.confidence_pct || 94,
-                dotColor: d.severity === 'CRITICAL' ? '#ef4444' : '#f59e0b',
-                desc: d.treatment || ('Structural remediation under ' + d.is_code),
-                bbox: { top: topPct + '%', left: leftPct + '%', width: widthPct + '%', height: heightPct + '%' }
-              };
-            });
-          }
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || ('HTTP ' + res.status));
+        if (d.csv_export) {
+          const blob = new Blob([d.csv_export], { type: 'text/csv;charset=utf-8;' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = d.is_sample ? 'breakdown-demo-boq.csv' : 'breakdown-is1200-boq.csv';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
         }
-      } catch(e) {
-        console.warn('API inference fallback:', e);
+        if (box) box.textContent = (d.is_sample ? 'Downloaded example BOQ (' : 'Downloaded scan BOQ (') + (d.detection_count || 0) + ' detections exported).';
+      } catch (err) {
+        if (box) box.textContent = 'CSV export failed: ' + err.message;
       }
-
-      renderResults(uploadedURL, false);
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-magnifying-glass-chart"></i> ANALYSE STRUCTURE';
     }
 
     function runDemoScan() {
       document.getElementById('emptyState').querySelector('button').disabled = true;
       document.getElementById('emptyState').querySelector('button').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running demo…';
-      setTimeout(() => renderResults(null, true), 1800);
+      scanData = null;
+      scanRequest += 1;
+      scanStatus.textContent = 'Demo sample results.';
+      renderResults(null, true);
     }
 
     function resetScanner() {
       document.getElementById('resultsPanel').classList.remove('visible');
       document.getElementById('emptyState').style.display = 'block';
       document.getElementById('scanBtn').disabled = true;
+      scanRequest += 1;
+      scanData = null;
+      if (uploadedURL) URL.revokeObjectURL(uploadedURL);
       uploadedFile = null; uploadedURL = null;
+      scanStatus.textContent = '';
       window.location.hash = '';
     }
 
@@ -1239,10 +1335,10 @@
     function shareReport() {
       var summary = {
         ts: Date.now(),
-        label: uploadedFile ? uploadedFile.name : 'demo',
+        label: scanData ? 'Uploaded image' : 'Demo sample',
         defects: DETECTIONS.map(function (d) { return { label: d.label, conf: d.conf }; }),
-        severity: 'Critical',
-        boq_estimate: 56000
+        severity: scanData ? scanData.overall_severity : 'Demo sample',
+        boq_estimate: scanData ? Number(scanData.boq_takeoff?.total_estimated_inr || 0) : 56000
       };
       var encoded = encodeReport(summary);
       window.location.hash = encoded;
@@ -1275,7 +1371,10 @@
     function loadDemoScenario(index) {
       document.getElementById('emptyState').style.display = 'none';
       // All 3 demo scenarios produce the same result for now (the pre-defined DETECTIONS)
-      setTimeout(function () { renderResults(null, true); }, 800);
+      scanData = null;
+      scanRequest += 1;
+      scanStatus.textContent = 'Demo sample results.';
+      renderResults(null, true);
     }
 
     // ── 14.1E: Check URL hash on load ────────────────────────────────────────
@@ -1288,13 +1387,95 @@
       banner.innerHTML = '<div style="font-size:14px;font-weight:700;color:#06b6d4;margin-bottom:8px"><i class="fas fa-share-nodes"></i> Shared Scan Summary</div>'
         + '<div style="font-size:13px;color:#94a3b8;line-height:1.8">'
         + 'Defects detected: <strong style="color:#e2e8f0">' + (summary.defects ? summary.defects.length : 0) + '</strong> &nbsp;|&nbsp; '
-        + 'Severity: <strong style="color:#ef4444">' + (summary.severity || 'Unknown') + '</strong> &nbsp;|&nbsp; '
+        + 'Severity: <strong style="color:#ef4444">' + escPl(summary.severity || 'Unknown') + '</strong> &nbsp;|&nbsp; '
         + 'BOQ Estimate: <strong style="color:#f59e0b">₹' + ((summary.boq_estimate || 0).toLocaleString('en-IN')) + '</strong></div>';
       document.querySelector('.scanner-wrap').prepend(banner);
     })();
 
     // ── 14.1G: Render scan history on load ───────────────────────────────────
     renderScanHistory();
+
+    function escPl(v) {
+      return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    async function loadPunchList() {
+      var body = document.getElementById('plListBody');
+      var badge = document.getElementById('punchSummaryBadge');
+      if (!body) return;
+      try {
+        var res = await fetch('/api/breakdown/observations');
+        var d = await res.json();
+        var items = d.observations || [];
+        if (badge) {
+          badge.textContent = (d.open_count || 0) + ' Open · Rework Exposure: ₹' + Number(d.open_rework_inr || 0).toLocaleString('en-IN');
+        }
+        if (!items.length) {
+          body.innerHTML = '<div style="font-size:13px;color:#64748b;padding:10px;border:1px dashed rgba(255,255,255,0.12);border-radius:8px;">No site punch-list observations logged yet.</div>';
+          return;
+        }
+        body.innerHTML = items.map(function (o) {
+          var isDone = o.status === 'resolved';
+          return '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 14px;background:#0f172a;border:1px solid rgba(255,255,255,0.08);border-radius:10px;opacity:' + (isDone ? '0.68' : '1') + ';">'
+            + '<div>'
+            + '<div style="font-size:13.5px;font-weight:700;color:#fff;">' + escPl(o.defect_type) + ' <span style="font-size:11px;color:#f59e0b;font-family:\'JetBrains Mono\',monospace;">[' + escPl(o.severity) + ']</span></div>'
+            + '<div style="font-size:12px;color:#94a3b8;">' + escPl(o.location) + (o.notes ? ' — ' + escPl(o.notes) : '') + '</div>'
+            + '</div>'
+            + '<div style="display:flex;align-items:center;gap:10px;">'
+            + '<span style="font-family:\'JetBrains Mono\',monospace;font-size:12px;color:#fbbf24;">₹' + Number(o.estimated_rework_inr || 0).toLocaleString('en-IN') + '</span>'
+            + (isDone
+              ? '<span style="padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(16,185,129,0.15);color:#34d399;">Resolved</span>'
+              : '<button type="button" onclick="resolvePunchObservation(\'' + escPl(o.id) + '\')" style="padding:5px 12px;border-radius:8px;border:1px solid rgba(16,185,129,0.4);background:rgba(16,185,129,0.12);color:#34d399;font-size:12px;font-weight:700;cursor:pointer;">Mark Resolved</button>')
+            + '</div></div>';
+        }).join('');
+      } catch (err) {
+        if (badge) badge.textContent = 'Punch-list API offline';
+      }
+    }
+
+    async function createPunchObservation() {
+      var loc = (document.getElementById('plLocation')?.value || '').trim();
+      var dtype = (document.getElementById('plDefectType')?.value || '').trim();
+      var sev = document.getElementById('plSeverity')?.value || 'HIGH';
+      var rework = parseFloat(document.getElementById('plRework')?.value || '0') || 0;
+      var notes = (document.getElementById('plNotes')?.value || '').trim();
+      var statusEl = document.getElementById('plStatusNotice');
+      if (!loc || !dtype) {
+        if (statusEl) statusEl.textContent = 'Enter both site location and defect type.';
+        return;
+      }
+      if (statusEl) statusEl.textContent = 'Saving punch item...';
+      try {
+        var res = await fetch('/api/breakdown/observations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ location: loc, defect_type: dtype, severity: sev, notes: notes, estimated_rework_inr: rework })
+        });
+        var d = await res.json();
+        if (!res.ok) throw new Error(d.detail || ('HTTP ' + res.status));
+        document.getElementById('plLocation').value = '';
+        document.getElementById('plDefectType').value = '';
+        document.getElementById('plNotes').value = '';
+        if (statusEl) statusEl.textContent = 'Logged punch item ' + d.id + '.';
+        await loadPunchList();
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    async function resolvePunchObservation(id) {
+      var statusEl = document.getElementById('plStatusNotice');
+      try {
+        var res = await fetch('/api/breakdown/observations/' + encodeURIComponent(id) + '/resolve', { method: 'PATCH' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (statusEl) statusEl.textContent = 'Marked ' + id + ' resolved.';
+        await loadPunchList();
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Resolve failed: ' + err.message;
+      }
+    }
+
+    loadPunchList();
   </script>
 </body>
 

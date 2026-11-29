@@ -39,7 +39,7 @@
 
     /* ── Two-column layout ── */
     .vp-grid { display: grid; grid-template-columns: 380px 1fr; gap: 32px; align-items: start; }
-    @media (max-width: 900px) { .vp-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .vp-grid { grid-template-columns: minmax(0, 1fr); } .vp-grid .reg-card { position: static; } }
 
     /* ── Registration card ── */
     .reg-card {
@@ -138,7 +138,7 @@
       box-shadow: 0 0 0 1px rgba(16,185,129,.15), var(--shadow);
     }
 
-    .opp-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .opp-card-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
     .opp-role { font-size: 16px; font-weight: 700; }
     .match-badge {
       display: none; align-items: center; gap: 6px;
@@ -256,15 +256,14 @@
 
   <!-- ── Hero ── -->
   <div class="vp-hero">
-    <div class="vp-hero-pill"><i class="fas fa-hands-helping"></i> AI-Matched Volunteering · Open Opportunities</div>
+    <div class="vp-hero-pill"><i class="fas fa-hands-helping"></i> Volunteer planning</div>
     <h1 class="vp-hero-title">Join the <span class="grad">AVP Volunteer Network</span></h1>
-    <p class="vp-hero-sub">Register your skills and availability — our AI coordinator matches you to programs where your contribution matters most.</p>
+    <p class="vp-hero-sub">Save your skills and availability on this device. Use the examples to explore roles and find open opportunities through iVolunteer.</p>
   </div>
 
   <!-- ── Stats bar ── -->
   <div class="vp-stats">
-    <div class="vp-stat"><div class="vp-stat-num">4</div><div class="vp-stat-lbl">Open Roles</div></div>
-    <div class="vp-stat"><div class="vp-stat-num" id="statVolunteers">0</div><div class="vp-stat-lbl">Volunteers Registered</div></div>
+    <div class="vp-stat"><div class="vp-stat-num">4</div><div class="vp-stat-lbl">Example Roles</div></div>
     <div class="vp-stat"><div class="vp-stat-num">6</div><div class="vp-stat-lbl">Skill Categories</div></div>
     <div class="vp-stat"><div class="vp-stat-num">Gujarat</div><div class="vp-stat-lbl">Primary Region</div></div>
   </div>
@@ -274,15 +273,15 @@
 
     <!-- Left: Registration form -->
     <aside class="reg-card">
-      <h2><i class="fas fa-user-plus" style="color:#fda4af; margin-right:8px;"></i>Register as Volunteer</h2>
-      <p>Tell us about yourself and your skills — we'll show you where you can help.</p>
+      <h2><i class="fas fa-user-plus" style="color:#fda4af; margin-right:8px;"></i>Save a volunteer profile</h2>
+      <p>Your profile stays on this device. <a href="https://www.ivolunteer.in/search">Find current opportunities</a>.</p>
 
       <!-- Confirmation card -->
       <div class="confirm-card" id="confirmCard">
         <div class="confirm-icon"><i class="fas fa-check"></i></div>
         <div>
-          <div class="confirm-title">Registration Saved!</div>
-          <div class="confirm-sub" id="confirmSubText">Your profile is active. Matching opportunities are highlighted below.</div>
+          <div class="confirm-title">Profile on this device</div>
+          <div class="confirm-sub" id="confirmSubText">Your locally saved profile.</div>
         </div>
       </div>
 
@@ -352,10 +351,11 @@
         </div>
 
         <button type="submit" class="btn-register" id="regBtn">
-          <i class="fas fa-check-circle"></i> Register &amp; Find Matches
+          <i class="fas fa-check-circle"></i> Save profile and find matches
         </button>
 
       </form>
+      <button type="button" id="clearProfile" class="btn btn-ghost sm">Delete local profile</button>
     </aside>
 
     <!-- Right: Opportunities -->
@@ -440,15 +440,24 @@ const LS_KEY = 'ss_trust_volunteers';
 function saveRegistration(data) {
   try {
     localStorage.setItem(LS_KEY, JSON.stringify(data));
+    return true;
   } catch (e) {
-    console.warn('localStorage quota exceeded:', e);
+    return false;
   }
 }
 
 function loadRegistration() {
   try {
     const raw = localStorage.getItem(LS_KEY);
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    const profile = JSON.parse(raw);
+    if (!profile || typeof profile !== 'object') return null;
+    if (Array.isArray(profile.applications)) {
+      profile.applications = profile.applications
+        .filter(entry => entry && typeof entry.opportunityId === 'string')
+        .map(entry => ({opportunityId: entry.opportunityId, status: 'Interest saved locally'}));
+    }
+    return profile;
   } catch (e) {
     return null;
   }
@@ -477,8 +486,11 @@ function applyToOpportunity(oppId) {
   // Check if already applied
   var existing = data.applications.find(function(a) { return a.opportunityId === oppId; });
   if (!existing) {
-    data.applications.push({ opportunityId: oppId, status: 'Applied — Pending Review' });
-    saveRegistration(data);
+    data.applications.push({ opportunityId: oppId, status: 'Interest saved locally' });
+    if (!saveRegistration(data)) {
+      document.getElementById('confirmSubText').textContent = 'Browser storage is unavailable. Interest was not saved.';
+      return;
+    }
   }
 
   // Update the card UI
@@ -524,7 +536,7 @@ function renderOpportunities(registeredSkills) {
     }).join('');
 
     var urgencyClass = { high: 'urgency-high', medium: 'urgency-medium', low: 'urgency-low' }[opp.urgency] || 'urgency-low';
-    var urgencyLabel = { high: 'Urgent', medium: 'Active', low: 'Open' }[opp.urgency];
+    var urgencyLabel = 'Example role';
 
     return '<div class="opp-card' + (isMatched ? ' matched' : '') + '" data-opp-id="' + opp.id + '">'
       + '<div class="opp-card-top">'
@@ -546,10 +558,10 @@ function renderOpportunities(registeredSkills) {
         + '<button class="btn-apply"'
             + (isApplied ? ' disabled style="display:none;"' : '')
             + ' onclick="applyToOpportunity(\'' + opp.id + '\')" type="button">'
-          + '<i class="fas fa-paper-plane"></i> Apply Now'
+          + '<i class="fas fa-paper-plane"></i> Save interest'
         + '</button>'
         + '<div class="applied-badge' + (isApplied ? ' show' : '') + '">'
-          + '<i class="fas fa-circle-check"></i> Applied — Pending Review'
+          + '<i class="fas fa-circle-check"></i> Interest saved locally'
         + '</div>'
       + '</div>'
     + '</div>';
@@ -642,26 +654,31 @@ document.getElementById('regForm').addEventListener('submit', function(e) {
   var applications = existing && Array.isArray(existing.applications) ? existing.applications : [];
 
   var data = { name: name, email: email, skills: skills, availability: availability, location: location, applications: applications };
-  saveRegistration(data);
-
-  // Show confirmation
   var confirmCard = document.getElementById('confirmCard');
+  if (!saveRegistration(data)) {
+    document.getElementById('confirmSubText').textContent = 'Browser storage is unavailable. Your profile was not saved.';
+    confirmCard.classList.add('show');
+    return;
+  }
   document.getElementById('confirmSubText').textContent =
-    'Welcome, ' + name + '! Your profile is active. Matching opportunities are highlighted below.';
+    'Welcome, ' + name + '! Your locally saved profile.';
   confirmCard.classList.add('show');
-
-  // Update volunteer count stat (simulated: local count + base)
-  var base = 47;
-  document.getElementById('statVolunteers').textContent = base + 1;
 
   // Re-render opportunities with highlights
   renderOpportunities(skills);
 
-  // Scroll to opportunities on mobile
-  if (window.innerWidth < 900) {
-    setTimeout(function() {
-      document.getElementById('oppList').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 300);
+});
+
+document.getElementById('clearProfile').addEventListener('click', function() {
+  const status = document.getElementById('confirmSubText');
+  document.getElementById('confirmCard').classList.add('show');
+  try {
+    localStorage.removeItem(LS_KEY);
+    prefillForm({});
+    renderOpportunities(null);
+    status.textContent = 'Local profile and saved interests deleted.';
+  } catch (error) {
+    status.textContent = 'Browser storage could not be cleared.';
   }
 });
 
@@ -692,13 +709,11 @@ document.getElementById('reg-email').addEventListener('blur', function() {
     // Show confirmation card as "previously registered"
     var confirmCard = document.getElementById('confirmCard');
     document.getElementById('confirmSubText').textContent =
-      'Welcome back, ' + (reg.name || 'volunteer') + '! Your saved registration is shown below.';
+      'Welcome back, ' + (reg.name || 'volunteer') + '! Your local profile is shown below.';
     confirmCard.classList.add('show');
     renderOpportunities(reg.skills);
-    document.getElementById('statVolunteers').textContent = 48;
   } else {
     renderOpportunities(null);
-    document.getElementById('statVolunteers').textContent = 47;
   }
 
   // Footer year

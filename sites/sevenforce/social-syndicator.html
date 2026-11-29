@@ -290,7 +290,15 @@ What AI tools are saving your team the most time this quarter? Drop your thought
     const goal = document.getElementById('primaryGoal').value;
 
     if (!topic) {
-      alert('Please enter a campaign topic.');
+      let n = document.getElementById('socSynNotice');
+      const anchor = document.getElementById('campaignTopic') || document.body;
+      if (!n && anchor.parentElement) {
+        n = document.createElement('div');
+        n.id = 'socSynNotice';
+        n.style.cssText = 'margin-top:8px;padding:8px 12px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);color:#fde68a;font-size:12.5px;';
+        anchor.parentElement.appendChild(n);
+      }
+      if (n) n.textContent = 'Enter a campaign topic before synthesizing posts.';
       return;
     }
 
@@ -315,7 +323,8 @@ What AI tools are saving your team the most time this quarter? Drop your thought
       }
     } catch (err) {
       console.error('Syndication error:', err);
-      alert('Error communicating with social syndicator API.');
+      let n = document.getElementById('socSynNotice');
+      if (n) n.textContent = 'Social syndicator API error: ' + err.message;
     } finally {
       btn.disabled = false;
       btn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i> Synthesize Multi-Platform Campaign';
@@ -371,15 +380,18 @@ What AI tools are saving your team the most time this quarter? Drop your thought
   }
 
   function copyText(elId) {
-    const text = document.getElementById(elId).innerText;
+    const el = document.getElementById(elId);
+    const text = el.innerText;
     navigator.clipboard.writeText(text);
-    alert('Copied to clipboard!');
+    let n = document.getElementById('socSynNotice');
+    if (n) n.textContent = '✓ Content copied to clipboard.';
   }
 
   function copyThread() {
     if (currentCampaign && currentCampaign.twitter_thread) {
       navigator.clipboard.writeText(currentCampaign.twitter_thread.join('\n\n---\n\n'));
-      alert('Complete 5-tweet thread copied to clipboard!');
+      let n = document.getElementById('socSynNotice');
+      if (n) n.textContent = '✓ 5-tweet thread copied to clipboard.';
     }
   }
 </script>

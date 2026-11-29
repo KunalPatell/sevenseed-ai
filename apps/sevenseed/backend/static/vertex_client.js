@@ -18,9 +18,12 @@ const Vertex = (() => {
   const BASE_URL = '';
 
   const KEY_SOURCES = {
-    'X-Groq-API-Key': ['user_groq_key', 'ss_key_groq', 'groq_api_key'],
+    'X-Groq-API-Key': ['user_groq_key', 'ss_key_groq', 'groq_api_key', 'byok_groq_key'],
     'X-Gemini-API-Key': ['user_gemini_key', 'ss_key_gemini', 'ss_apikey_gemini'],
     'X-OpenAI-API-Key': ['user_openai_key', 'ss_key_openai'],
+    'X-Anthropic-API-Key': ['user_anthropic_key', 'ss_key_anthropic'],
+    'X-Mistral-API-Key': ['user_mistral_key', 'ss_key_mistral', 'ss_key_m1'],
+    'X-OpenRouter-API-Key': ['user_openrouter_key', 'ss_key_openrouter'],
   };
 
   function byokHeaders() {
@@ -246,5 +249,5 @@ SEVENSEED HYBRID AI ENGINE — EXECUTIVE ANALYSIS
     el.textContent = text;
   }
 
-  return { ask, chat, isOnline, showStatus, typeInto, BASE_URL };
+  return { ask, chat, isOnline, showStatus, typeInto, byokHeaders, BASE_URL };
 })();
