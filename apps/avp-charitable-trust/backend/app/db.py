@@ -7,6 +7,15 @@ from __future__ import annotations
 import datetime
 import json
 import sqlite3
+
+
+def _ss_connect(slug, path):
+    """Postgres when the hub provides DATABASE_URL (survives redeploys), else SQLite."""
+    try:
+        from sevenseed_common import store
+        return store.connect(slug, path)
+    except ImportError:
+        return sqlite3.connect(path)
 import threading
 import logging
 from . import config
@@ -17,7 +26,7 @@ _available = True
 
 
 def _conn() -> sqlite3.Connection:
-    conn = sqlite3.connect(config.DB_PATH)
+    conn = _ss_connect("trust", config.DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 

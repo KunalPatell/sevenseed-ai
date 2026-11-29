@@ -3,7 +3,7 @@
 from __future__ import annotations
 import os, datetime, hashlib, hmac, re, secrets, sqlite3, html as _html
 from itsdangerous import URLSafeTimedSerializer
-from fastapi import APIRouter, Depends, HTTPException, Header
+from fastapi import APIRouter, Depends, HTTPException, Header, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 import campaign_manager
@@ -71,7 +71,32 @@ def _llm(system, user, t=0.4):
 _SER = URLSafeTimedSerializer(os.environ.get("AUTH_SECRET", "trust-dev-secret"), salt="trust-auth")
 _MAXAGE = 60 * 60 * 24 * 30
 def _c():
-    c = sqlite3.connect(DB_PATH); c.row_factory = sqlite3.Row; return c
+    # Postgres when the hub provides DATABASE_URL (survives redeploys), else SQLite.
+    try:
+        from sevenseed_common import store
+        return store.connect("trust", DB_PATH)
+    except ImportError:
+        c = sqlite3.connect(DB_PATH); c.row_factory = sqlite3.Row; return c
+
+
+def _account_user(request) -> dict | None:
+    """The local user for a signed-in Sevenseed account (created on first visit)."""
+    try:
+        from sevenseed_common import identity
+        ss = identity.current_user(request)
+    except Exception:
+        ss = None
+    if not ss or not ss.get("email"):
+        return None
+    email = ss["email"].strip().lower()
+    with _c() as c:
+        r = c.execute("SELECT id,name,email FROM users WHERE email=?", (email,)).fetchone()
+        if not r:
+            h, salt = _hash(secrets.token_urlsafe(24))
+            c.execute("INSERT INTO users (created_at,name,email,pw_hash,pw_salt) VALUES (?,?,?,?,?)",
+                      (datetime.datetime.utcnow().isoformat(), ss.get("name") or "Member", email, h, salt))
+            r = c.execute("SELECT id,name,email FROM users WHERE email=?", (email,)).fetchone()
+    return dict(r) if r else None
 def _init():
     try:
         with _c() as c:
@@ -193,7 +218,7 @@ section div{{background:#f6f7fb;border-radius:10px;padding:14px 16px}}
 router = APIRouter()
 
 
-def require_user(authorization: str | None = Header(default=None)):
+def require_user(request: Request, authorization: str | None = Header(default=None)):
     # `str = Header(None)` types the header as a required str with a None
     # default, so FastAPI rejects a missing header with 422 instead of
     # reaching this function and returning 401. The platform's own test
@@ -215,6 +240,8 @@ def require_user(authorization: str | None = Header(default=None)):
     token = authorization.replace("Bearer ", "").strip() if authorization else None
     user = _verify(token)
     if not user:
+        user = _account_user(request)  # a signed-in Sevenseed account works too
+    if not user:
         raise HTTPException(status_code=401, detail="Sign in to view this data.")
     return user
 _init()
@@ -225,7 +252,7 @@ class DonationReq(BaseModel): donor: str; email: str = ""; amount: float; pan: s
 class VolunteerReq(BaseModel): name: str; email: str = ""; skills: str = ""; availability: str = ""
 class ReceiptReq(BaseModel): donor: str; amount: float; pan: str = ""; purpose: str = ""
 class ReportReq(BaseModel): title: str; subtitle: str = ""; sections: list[dict] = []
-class ReminderReq(BaseModel): email: str; title: str; remind_at: str = ""
+class ReminderReq(BaseModel): email: str = ""; title: str; remind_at: str = ""
 
 @router.post("/api/auth/signup")
 def signup(r: SignupReq):
@@ -279,6 +306,7 @@ def export_form_10bd(financial_year: str = "", _user: dict = Depends(require_use
     valid PAN are returned separately rather than silently dropped: they cannot be
     filed, and the trust needs to know which donors to chase.
     """
+    _staff_only(_user)  # holds other people's personal data
     return _form10bd_report(financial_year)
 
 
@@ -357,6 +385,7 @@ def notify_form10be(r: Form10beNotifyReq, _user: dict = Depends(require_user)):
     filed at all) get notified. Each email is sent independently so one bad
     address or a transient SMTP error doesn't abort the rest of the batch.
     """
+    _staff_only(_user)  # holds other people's personal data
     report = _form10bd_report(r.financial_year)
     notified = 0
     failed = []
@@ -382,12 +411,32 @@ def notify_form10be(r: Form10beNotifyReq, _user: dict = Depends(require_user)):
     return {"financial_year": report["financial_year"], "notified": notified, "failed": failed}
 
 
+def _is_staff(user: dict) -> bool:
+    """Trust staff, by email (TRUST_ADMIN_EMAILS, comma-separated).
+
+    The donation, donor and volunteer ledgers hold other people's names, emails,
+    phone numbers and PAN. Any signed-in user used to be able to list them all;
+    now only staff can, and everyone else sees just their own entries.
+    """
+    staff = {e.strip().lower() for e in os.environ.get("TRUST_ADMIN_EMAILS", "").split(",") if e.strip()}
+    return bool(user and (user.get("email") or "").lower() in staff)
+
+
+def _staff_only(user: dict) -> None:
+    if not _is_staff(user):
+        raise HTTPException(status_code=403, detail="Only Trust staff can view this.")
+
+
 @router.get("/api/donations")
 def list_donations(_user: dict = Depends(require_user)):
     with _c() as c:
-        rows = c.execute("SELECT * FROM donations ORDER BY id DESC LIMIT 100").fetchall()
-        total = c.execute("SELECT COALESCE(SUM(amount),0) FROM donations").fetchone()[0]
-    return {"donations": [dict(x) for x in rows], "total": total}
+        if _is_staff(_user):
+            rows = c.execute("SELECT * FROM donations ORDER BY id DESC LIMIT 100").fetchall()
+            total = c.execute("SELECT COALESCE(SUM(amount),0) FROM donations").fetchone()[0]
+        else:
+            rows = c.execute("SELECT * FROM donations WHERE email=? ORDER BY id DESC LIMIT 100", (_user["email"],)).fetchall()
+            total = c.execute("SELECT COALESCE(SUM(amount),0) FROM donations WHERE email=?", (_user["email"],)).fetchone()[0]
+    return {"donations": [dict(x) for x in rows], "total": total, "scope": "all" if _is_staff(_user) else "mine"}
 @router.post("/api/export/receipt")
 def export_receipt(r: ReceiptReq):
     with _c() as c:
@@ -404,23 +453,28 @@ def add_volunteer(r: VolunteerReq):
 @router.get("/api/volunteers")
 def list_volunteers(_user: dict = Depends(require_user)):
     with _c() as c:
-        return {"volunteers": [dict(x) for x in c.execute("SELECT * FROM volunteers ORDER BY id DESC LIMIT 100").fetchall()]}
+        if _is_staff(_user):
+            return {"volunteers": [dict(x) for x in c.execute("SELECT * FROM volunteers ORDER BY id DESC LIMIT 100").fetchall()]}
+        return {"volunteers": [dict(x) for x in c.execute(
+            "SELECT * FROM volunteers WHERE email=? ORDER BY id DESC LIMIT 100", (_user["email"],)).fetchall()]}
 
 @router.get("/api/analytics/overview")
-def analytics(_user: dict = Depends(require_user)): return _overview()
+def analytics(_user: dict = Depends(require_user)):
+    _staff_only(_user)
+    return _overview()
 @router.post("/api/export/report")
 def export_report(r: ReportReq): return HTMLResponse(_report_html(r.title, r.subtitle, r.sections))
 @router.post("/api/reminders")
 def add_reminder(r: ReminderReq, _user: dict = Depends(require_user)):
     with _c() as c:
         c.execute("INSERT INTO reminders (created_at,email,title,remind_at) VALUES (?,?,?,?)",
-                  (datetime.datetime.utcnow().isoformat(), r.email, r.title, r.remind_at))
+                  (datetime.datetime.utcnow().isoformat(), _user["email"], r.title, r.remind_at))
     return {"saved": True}
 @router.get("/api/reminders")
 def list_reminders(email: str = "", _user: dict = Depends(require_user)):
     with _c() as c:
-        q = "SELECT * FROM reminders" + (" WHERE email=?" if email else "") + " ORDER BY id DESC LIMIT 50"
-        return {"reminders": [dict(x) for x in c.execute(q, (email,) if email else ()).fetchall()]}
+        q = "SELECT * FROM reminders WHERE email=? ORDER BY id DESC LIMIT 50"  # caller's own rows only
+        return {"reminders": [dict(x) for x in c.execute(q, (_user["email"],)).fetchall()]}
 
 # ── More AI tools (wave 2) ────────────────────────────────────────────────────
 class TaxReq(BaseModel): amount: float
@@ -464,6 +518,7 @@ class ThankReq(BaseModel): donor: str; amount: float = 0
 
 @router.post("/api/campaigns")
 def create_campaign(r: CampaignReq2, _user: dict = Depends(require_user)):
+    _staff_only(_user)  # holds other people's personal data
     with _c() as c:
         cid = c.execute("INSERT INTO campaigns (created_at,title,goal,raised,cause) VALUES (?,?,?,?,?)",
                         (datetime.datetime.utcnow().isoformat(), r.title, r.goal, 0, r.cause)).lastrowid
@@ -479,6 +534,7 @@ def list_campaigns(_user: dict = Depends(require_user)):
 
 @router.post("/api/events")
 def create_event(r: EventReq, _user: dict = Depends(require_user)):
+    _staff_only(_user)  # holds other people's personal data
     with _c() as c:
         eid = c.execute("INSERT INTO events (created_at,title,date,location,volunteers_needed) VALUES (?,?,?,?,?)",
                         (datetime.datetime.utcnow().isoformat(), r.title, r.date, r.location, r.volunteers_needed)).lastrowid
@@ -508,6 +564,7 @@ class AppealReq(BaseModel): cause: str; donor: str = "Friend"
 
 @router.post("/api/donors")
 def add_donor(r: DonorReq, _user: dict = Depends(require_user)):
+    _staff_only(_user)  # holds other people's personal data
     with _c() as c:
         did = c.execute("INSERT INTO donors (created_at,name,email,phone,total_given) VALUES (?,?,?,?,?)",
                         (datetime.datetime.utcnow().isoformat(), r.name, r.email, r.phone, r.total_given)).lastrowid
@@ -515,6 +572,7 @@ def add_donor(r: DonorReq, _user: dict = Depends(require_user)):
 
 @router.get("/api/donors")
 def list_donors(_user: dict = Depends(require_user)):
+    _staff_only(_user)  # holds other people's personal data
     with _c() as c:
         rows = [dict(x) for x in c.execute("SELECT * FROM donors ORDER BY total_given DESC LIMIT 100").fetchall()]
         total = c.execute("SELECT COALESCE(SUM(total_given),0) FROM donors").fetchone()[0]

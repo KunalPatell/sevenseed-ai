@@ -395,10 +395,10 @@ def post_tax_80g(req: Tax80GReq):
 def campaign_send(req: CampaignSendReq):
     try:
         import sqlite3
-        from campaign_manager import send_donor_email
+        from campaign_manager import send_donor_email, _ss_connect
         msg_id = send_donor_email(req.email, req.subject, req.body)
         
-        conn = sqlite3.connect("db.sqlite3")
+        conn = _ss_connect("trust", "db.sqlite3")
         conn.execute(
             "INSERT INTO campaign_sent_logs (campaign_id, email, message_id, status, created_at) VALUES (?,?,?,?,?)",
             (1, req.email, msg_id, "sent", datetime.datetime.utcnow().isoformat())

@@ -2,520 +2,71 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Breakdown Factor Construction — AI-Driven Construction & Infrastructure</title>
-  <meta name="description" content="A construction company where computer vision monitors site safety, AI forecasts cost and schedule, and intelligent project agents keep every residential, commercial, and industrial build on track.">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Breakdown Factor — Safer, better-planned construction</title>
+  <meta name="description" content="Free construction tools: scan photos for cracks and defects, estimate BOQ and RCC quantities with CPWD rates, run a site safety audit and write site visit reports.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Breakdown Factor Construction — AI-Driven Construction & Infrastructure">
-  <meta property="og:description" content="A construction company where computer vision monitors site safety, AI forecasts cost and schedule, and intelligent project agents keep every residential, commercial, and industrial build on track.">
-  <meta property="og:url" content="https://sevenseed.onrender.com/breakdown-factor/">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Breakdown Factor Construction — AI-Driven Construction & Infrastructure">
-  <meta name="twitter:description" content="A construction company where computer vision monitors site safety, AI forecasts cost and schedule, and intelligent project agents keep every residential, commercial, and industrial build on track.">
+  <meta property="og:title" content="Breakdown Factor — Safer, better-planned construction">
+  <meta property="og:description" content="Free construction tools: scan photos for cracks and defects, estimate BOQ and RCC quantities with CPWD rates, run a site safety audit and write site visit reports.">
+  <meta property="og:url" content="https://sevenseed.onrender.com/breakdown/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🏗️%3C/text%3E%3C/svg%3E">
-  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="style.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="stylesheet" href="/site-shell.css">
   <link rel="stylesheet" href="/tool-finder.css">
+  <link rel="stylesheet" href="/brand.css">
 </head>
-<body data-variant="industrial-blueprint" style="--font-display:'Oswald', system-ui, -apple-system, sans-serif">
+<body style="--accent:#d97706;--accent-2:#dc2626">
 <a class="skip-link" href="#main-content">Skip to main content</a>
-<span id="top"></span>
-
-<div class="preloader" id="preloader">
-  <div class="pl-glow pl-glow-1"></div>
-  <div class="pl-glow pl-glow-2"></div>
-  <div class="pl-content">
-    <div class="pl-logo">
-      <div class="pl-icon-wrap"><i class="fas fa-helmet-safety pl-icon"></i><span class="pl-ring"></span></div>
-      <div class="pl-name">Breakdown Factor Construction</div>
+<nav class="b-nav" aria-label="Primary">
+  <div class="wrap">
+    <a class="b-logo" href="/breakdown/"><span class="mark"><i class="fas fa-helmet-safety" aria-hidden="true"></i></span><span>Breakdown Factor <small class="hide-sm">by Sevenseed</small></span></a>
+    <div class="b-links" id="navLinks"><a href="#inspect">Inspect</a><a href="#estimate">Estimate</a><a href="#site">Site reports</a><a href="#faq">FAQ</a></div>
+    <div class="b-actions">
+      <a class="b-icon" id="searchBtn" href="/workstations.html" aria-label="Find a tool (Ctrl or Command + K)" title="Find a tool (Ctrl+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
+      <button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button>
+      <a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/breakdown/">Sign in</a>
+      <button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
     </div>
-    <div class="pl-progress">
-      <div class="pl-bar-track"><div class="pl-bar" id="plBar"></div></div>
-      <div class="pl-text">INITIALIZING SYSTEM… <span id="plPct">0</span>%</div>
-    </div>
-  </div>
-</div>
-<div class="grain" aria-hidden="true"></div>
-<div class="scroll-progress" id="scrollProgress"></div>
-<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
-
-<nav class="nav" aria-label="Primary">
-  <a class="logo" href="#top">
-    <span class="logo-icon"><i class="fas fa-helmet-safety"></i></span>
-    <span class="logo-text">Breakdown Factor <span class="logo-accent">Construction</span></span>
-  </a>
-  <div class="nav-links" id="navLinks">
-        <a href="/" style="color:#818cf8;font-weight:700;"><i class="fas fa-seedling"></i> Sevenseed Hub</a>
-    <a href="boq-estimator.html"><i class="fas fa-calculator" style="color:var(--accent,#f59e0b)"></i> CPWD BOQ Estimator</a>
-    <a href="plan-takeoff.html"><i class="fas fa-ruler-combined" style="color:var(--accent,#f59e0b)"></i> Plan Takeoff</a>
-    <a href="safety-audit.html"><i class="fas fa-clipboard-check" style="color:var(--accent,#f59e0b)"></i> OSHA Safety Audit</a>
-    <a href="cv-scanner.html"><i class="fas fa-camera" style="color:var(--accent,#f59e0b)"></i> CV Site Scanner</a>
-    <a href="/byok.html" style="color:#f59e0b;font-weight:700;"><i class="fas fa-key"></i> BYOK Vault</a>
-    <a href="#feature-suites">Labs</a>
-    <a href="#faq">FAQ</a>
-  </div>
-  <div class="nav-right">
-    <a class="icon-btn" id="searchBtn" href="/workstations.html" aria-label="Find a tool" title="Find a tool (Ctrl or Command+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
-    <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle light / dark theme" title="Toggle theme"><i class="fas fa-moon"></i></button>
-    <a class="btn btn-ghost" href="/breakdown-factor/app/"><i class="fas fa-wand-magic-sparkles"></i> Launch App</a>
-    <a class="btn btn-primary" href="#contact"><i class="fas fa-envelope"></i> Contact</a>
-    <button class="hamburger" id="hamburger" type="button" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
   </div>
 </nav>
-
 <main id="main-content" tabindex="-1">
-<header class="hero">
-  <div class="hero-lamp"></div>
-  <div class="hero-lamp-line"></div>
-  <div class="liquid-mesh"></div>
-  <div class="meteors-container">
-    <span class="meteor" style="--top:8%; --left:22%; --delay:0s; --duration:3.8s;"></span>
-    <span class="meteor" style="--top:26%; --left:68%; --delay:1.2s; --duration:5.2s;"></span>
-    <span class="meteor" style="--top:6%; --left:88%; --delay:2.4s; --duration:4.1s;"></span>
-    <span class="meteor" style="--top:38%; --left:14%; --delay:3.6s; --duration:4.8s;"></span>
-    <span class="meteor" style="--top:16%; --left:52%; --delay:0.7s; --duration:5.5s;"></span>
-  </div>
-  <div class="hero-glow"></div>
-  <div class="hero-grid" data-scroll-parallax style="--depth:.55"></div>
-  
-  <div class="hero-content">
-    <div class="hero-pill" data-blur-in style="--i:0"><i class="fas fa-microchip"></i> <span class="scramble">AI Site Safety · Cost Prediction · Computer-Vision QA</span></div>
-    <h1 class="hero-title" data-blur-in style="--i:1">AI-driven construction —<br><span class="grad">on time, on budget</span>, built to last</h1>
-    <p class="hero-sub" data-blur-in style="--i:2">A construction company where computer vision monitors site safety, AI forecasts cost and schedule, and intelligent project agents keep every residential, commercial, and industrial build on track.</p>
-    <div class="hero-actions" data-blur-in style="--i:3">
-      <a class="btn btn-primary lg" href="#contact"><i class="fas fa-paper-plane"></i> Request a Quote</a><a class="btn btn-ghost lg" href="#services"><i class="fas fa-microchip"></i> See the AI</a>
-    </div>
-    <div class="stats-row" data-blur-in style="--i:4">
-        <div class="hs"><div class="hs-num count">20+</div><div class="hs-lbl">Projects</div></div>
-        <div class="hs-sep"></div>
-        <div class="hs"><div class="hs-num count">98%</div><div class="hs-lbl">On-Time</div></div>
-        <div class="hs-sep"></div>
-        <div class="hs"><div class="hs-num count">Zero</div><div class="hs-lbl">Safety Incidents</div></div>
-        <div class="hs-sep"></div>
-        <div class="hs"><div class="hs-num count">24/7</div><div class="hs-lbl">AI Monitoring</div></div>
-    </div>
-    <div class="hero-marquee" data-blur-in style="--i:5"><div class="marquee-track"><span>Vision Site Safety</span><span>Cost Forecasting</span><span>Defect Detection</span><span>Project Copilot</span><span>Smart Estimation</span><span>Quality AI</span><span>Residential</span><span>Commercial</span><span>Industrial</span><span>Govt Tenders</span><span>Vision Site Safety</span><span>Cost Forecasting</span><span>Defect Detection</span><span>Project Copilot</span><span>Smart Estimation</span><span>Quality AI</span><span>Residential</span><span>Commercial</span><span>Industrial</span><span>Govt Tenders</span></div></div>
-  </div>
-
-  <div class="hero-3d-stage" id="hero3dStage">
-    <canvas id="hero3dCanvas"></canvas>
-    <div class="aura-telemetry left"><span class="aura-dot"></span> 120 FPS WebGL · PBR Engine</div>
-    <div class="aura-telemetry right"><i class="fas fa-arrows-spin"></i> 360° Drag & Orbit</div>
-  </div>
-</header>
-
-<section class="pillars-band">
-  <div class="pillars-inner">
-        <div class="pillar reveal"><div class="pillar-ic"><i class="fas fa-eye"></i></div><div class="pillar-txt"><strong>Vision Safety</strong><span>Computer vision watches every site.</span></div></div>
-        <div class="pillar reveal"><div class="pillar-ic"><i class="fas fa-chart-line"></i></div><div class="pillar-txt"><strong>AI Forecasting</strong><span>Cost & schedule predicted early.</span></div></div>
-        <div class="pillar reveal"><div class="pillar-ic"><i class="fas fa-medal"></i></div><div class="pillar-txt"><strong>Quality AI</strong><span>Automated ISO-aligned inspection.</span></div></div>
-        <div class="pillar reveal"><div class="pillar-ic"><i class="fas fa-sack-dollar"></i></div><div class="pillar-txt"><strong>On-Budget</strong><span>AI estimates you can trust.</span></div></div>
-  </div>
-</section>
-
-<section class="section" id="feature-suites" style="padding-top:40px; padding-bottom:60px;">
-  <div class="sec-head reveal">
-    <div class="eyebrow"><i class="fas fa-cubes"></i> Construction Engineering Workstations</div>
-    <h2 class="sec-title">Interactive AEC & Civil Engines</h2>
-    <p class="sec-sub">Built to CPWD DSR 2023 civil schedules, Procore OSHA compliance rubrics, and computer vision site monitoring standards.</p>
-  </div>
-  <div class="bento-showcase">
-    <div class="border-beam-card">
+  <header class="b-hero">
+    <div class="wrap">
       <div>
-        <div style="font-size:32px; margin-bottom:12px;">🏗️</div>
-        <h3 style="font-size:18px; font-weight:700; color:#fff; margin-bottom:8px;">CPWD DSR 2023 BOQ Estimator</h3>
-        <p style="font-size:13px; color:var(--text-2); line-height:1.6; margin-bottom:16px;">Civil construction bill-of-quantities takeoff with RCC M25, brickwork, plastering, 15% contractor profit, and 18% GST calculation.</p>
-      </div>
-      <a class="btn btn-primary sm" href="boq-estimator.html"><i class="fas fa-calculator"></i> Open BOQ Estimator →</a>
-    </div>
-
-    <div class="border-beam-card">
-      <div>
-        <div style="font-size:32px; margin-bottom:12px;">🦺</div>
-        <h3 style="font-size:18px; font-weight:700; color:#fff; margin-bottom:8px;">Procore OSHA Safety Audit</h3>
-        <p style="font-size:13px; color:var(--text-2); line-height:1.6; margin-bottom:16px;">Standardized site safety inspection checklist, live safety compliance scoring, risk level tiering, and CAPA corrective action generator.</p>
-      </div>
-      <a class="btn btn-primary sm" href="safety-audit.html"><i class="fas fa-clipboard-check"></i> Run Safety Audit →</a>
-    </div>
-
-    <div class="border-beam-card">
-      <div>
-        <div style="font-size:32px; margin-bottom:12px;">📷</div>
-        <h3 style="font-size:18px; font-weight:700; color:#fff; margin-bottom:8px;">CV Site Safety Scanner</h3>
-        <p style="font-size:13px; color:var(--text-2); line-height:1.6; margin-bottom:16px;">Live camera and image scanning for PPE compliance: hardhat detection, high-vis vests, harness attachment, and perimeter monitoring.</p>
-      </div>
-      <a class="btn btn-primary sm" href="cv-scanner.html"><i class="fas fa-camera"></i> Launch CV Scanner →</a>
-    </div>
-  </div>
-</section>
-
-
-<section class="section" id="live-civil-deck" style="padding-top:10px;padding-bottom:60px;">
-  <div class="sec-head reveal">
-    <div class="eyebrow"><i class="fas fa-helmet-safety"></i> Live Civil &amp; Structural Engineering Workbench</div>
-    <h2 class="sec-title">IS 456 Crack Forensics, FMEA RPN &amp; CPWD DSR 2026 BOQ</h2>
-    <p class="sec-sub">Simulate structural crack width compliance, calculate Failure Mode Risk Priority Numbers (S×O×D), and price epoxy/micro-concrete retrofits live.</p>
-  </div>
-  <div class="reveal" style="max-width:1200px;margin:0 auto;background:rgba(15,23,42,0.82);border:1px solid rgba(245,158,11,0.32);border-radius:24px;padding:26px;">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;">
-      <div style="background:rgba(2,6,23,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:20px;">
-        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#fbbf24;margin-bottom:6px;"><i class="fas fa-ruler-combined"></i> IS 456:2000 Crack Width Diagnostic</div>
-        <label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:10px;">Measured Surface Crack Width: <strong id="bfHomeCrackLbl" style="color:#fff;">0.45 mm</strong>
-          <input type="range" id="bfHomeCrackSlider" min="0.05" max="2.50" step="0.05" value="0.45" style="width:100%;accent-color:#f59e0b;margin-top:4px;">
-        </label>
-        <div id="bfHomeCrackResult" style="font-size:13px;color:#cbd5e1;line-height:1.6;"></div>
-        <a href="crack-forensics.html" class="btn btn-primary sm" style="margin-top:10px;">Open CAD Crack Forensics →</a>
-      </div>
-      <div style="background:rgba(2,6,23,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:20px;">
-        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#38bdf8;margin-bottom:6px;"><i class="fas fa-cubes"></i> CPWD DSR 2026 Retrofit BOQ Calculator</div>
-        <label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:10px;">Damaged RCC Area (Sq.m): <strong id="bfHomeAreaLbl" style="color:#fff;">45 sq.m</strong>
-          <input type="range" id="bfHomeAreaSlider" min="5" max="500" step="5" value="45" style="width:100%;accent-color:#38bdf8;margin-top:4px;">
-        </label>
-        <div id="bfHomeBoqResult" style="font-size:13px;color:#cbd5e1;line-height:1.6;"></div>
-        <div style="display:flex;gap:8px;margin-top:10px;">
-          <a href="boq-estimator.html" class="btn btn-ghost sm">Full BOQ Studio →</a>
-          <a href="bim-viewer.html" class="btn btn-ghost sm">3D BIM Twin →</a>
+        <span class="eyebrow"><i class="fas fa-helmet-safety" aria-hidden="true"></i> Construction, made safer</span>
+        <h1>Spot problems early, <em>estimate with confidence</em></h1>
+        <p class="lead">Photograph a wall or slab and let AI flag cracks and defects. Estimate quantities and costs with CPWD rates, audit site safety, and turn a site visit into a clean report.</p>
+        <div class="b-cta">
+          <a class="btn btn-primary btn-lg" href="/breakdown/defect-scanner.html"><i class="fas fa-camera" aria-hidden="true"></i> Scan a photo for defects</a>
+          <a class="btn btn-lg" href="/breakdown/boq-estimator.html">Estimate a BOQ <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
         </div>
+        <div class="b-proof"><span><i class="fas fa-circle-check" aria-hidden="true"></i> Free to use</span><span><i class="fas fa-mobile-screen" aria-hidden="true"></i> Works from your phone</span><span><i class="fas fa-user-gear" aria-hidden="true"></i> Helps engineers, doesn&#x27;t replace them</span></div>
       </div>
+      <div class="preview" aria-label="Example"><div class="preview-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span style="margin-left:8px">Example · site check</span></div><div class="preview-body"><div class="p-row"><span class="ic" style="background:#dc2626"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i></span><div><b>Diagonal crack · column C3</b><small>Flagged for an engineer to inspect</small></div><span class="tag tag-warn">Review</span></div><div class="p-row"><span class="ic" style="background:#d97706"><i class="fas fa-calculator" aria-hidden="true"></i></span><div><b>Slab RCC estimate</b><small>Concrete, steel and shuttering quantities</small></div><span class="tag tag-info">Estimated</span></div><div class="p-row"><span class="ic" style="background:#059669"><i class="fas fa-clipboard-check" aria-hidden="true"></i></span><div><b>Safety audit</b><small>Helmets, edge protection, scaffolding</small></div><span class="tag tag-good">Done</span></div></div></div>
     </div>
-  </div>
-</section>
-<script>
-(function(){
-  function updCrack() {
-    const w = Number(document.getElementById('bfHomeCrackSlider').value);
-    document.getElementById('bfHomeCrackLbl').textContent = w.toFixed(2) + ' mm';
-    let status = '';
-    if (w <= 0.30) status = '<span style="color:#34d399;font-weight:800;">✓ WITHIN IS 456 LIMIT (≤0.3mm):</span> Cosmetic hairline crack. Apply elastomeric breathable UV coating.';
-    else if (w <= 1.00) status = '<span style="color:#fbbf24;font-weight:800;">⚠ MODERATE STRUCTURAL CRACK:</span> Exceeds IS 456 serviceability limit. Specify low-viscosity epoxy injection grouting (CPWD DSR 14.82).';
-    else status = '<span style="color:#f87171;font-weight:800;">🚨 CRITICAL SHEAR / FLEXURAL BREACH:</span> Immediate propping + carbon-fiber FRP wrapping &amp; micro-concrete jacketing required.';
-    document.getElementById('bfHomeCrackResult').innerHTML = status;
-  }
-  function updBoq() {
-    const a = Number(document.getElementById('bfHomeAreaSlider').value);
-    document.getElementById('bfHomeAreaLbl').textContent = a + ' sq.m';
-    const epoxyCost = a * 1450;
-    const jacketCost = a * 2850;
-    const gst = Math.round((epoxyCost + jacketCost) * 0.18);
-    const tot = epoxyCost + jacketCost + gst;
-    document.getElementById('bfHomeBoqResult').innerHTML = `<div>Epoxy Grouting + Micro-Concrete: <strong>₹${(epoxyCost+jacketCost).toLocaleString('en-IN')}</strong></div><div>18% GST: <strong>₹${gst.toLocaleString('en-IN')}</strong> · Total Estimate: <strong style="color:#34d399;font-size:16px;">₹${tot.toLocaleString('en-IN')}</strong></div>`;
-  }
-  document.getElementById('bfHomeCrackSlider').addEventListener('input', updCrack);
-  document.getElementById('bfHomeAreaSlider').addEventListener('input', updBoq);
-  updCrack(); updBoq();
-})();
-</script>
+  </header>
+<section class="b-section alt" id="inspect"><div class="wrap"><div class="b-head center"><span class="kicker">Inspect</span><h2>Find defects before they grow</h2></div><div class="grid g3"><a class="card" href="/breakdown/defect-scanner.html"><span class="ic"><i class="fas fa-camera" aria-hidden="true"></i></span><h3>Photo defect scanner</h3><p>Upload a site photo; AI marks likely cracks, spalling and other defects.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/breakdown/crack-forensics.html"><span class="ic"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></span><h3>Crack forensics</h3><p>Understand a crack&#x27;s likely cause and the repair it may need.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/breakdown/cv-scanner.html"><span class="ic"><i class="fas fa-building-circle-check" aria-hidden="true"></i></span><h3>Structural health check</h3><p>Review a structure photo for signs of distress.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a></div></div></section>
+<section class="b-section" id="estimate"><div class="wrap"><div class="b-head center"><span class="kicker">Estimate</span><h2>Quantities and costs, worked out</h2></div><div class="grid g3"><a class="card" href="/breakdown/boq-estimator.html"><span class="ic"><i class="fas fa-file-invoice" aria-hidden="true"></i></span><h3>BOQ estimator</h3><p>Build a bill of quantities with CPWD schedule rates.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/breakdown/rcc-estimator.html"><span class="ic"><i class="fas fa-cubes" aria-hidden="true"></i></span><h3>RCC quantity &amp; cost</h3><p>Concrete, steel and formwork for slabs, beams and columns.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/breakdown/plan-takeoff.html"><span class="ic"><i class="fas fa-ruler-combined" aria-hidden="true"></i></span><h3>Plan takeoff</h3><p>Measure areas and lengths from a drawing.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a></div></div></section>
+<section class="b-section alt" id="site"><div class="wrap"><div class="b-head center"><span class="kicker">On site</span><h2>Safer sites, clearer reports</h2></div><div class="grid g2"><a class="card" href="/breakdown/safety-audit.html"><span class="ic"><i class="fas fa-helmet-safety" aria-hidden="true"></i></span><h3>Site safety audit</h3><p>Walk the site with a checklist of common hazards and fixes.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/breakdown/site-visit-report.html"><span class="ic"><i class="fas fa-clipboard-list" aria-hidden="true"></i></span><h3>Site visit report</h3><p>Turn your notes and photos into a tidy inspection report.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a></div></div></section>
 
-<section class="ai-strip">
-  <span class="ai-strip-label"><i class="fas fa-bolt"></i> Powered by a production-grade AI stack</span>
-  <div class="ai-marquee"><div class="marquee-track ai-track"><span class="ai-chip"><i class="fas fa-microchip"></i>LangGraph Multi-Agent</span><span class="ai-chip"><i class="fas fa-microchip"></i>Groq LLaMA 3.3 70B</span><span class="ai-chip"><i class="fas fa-microchip"></i>ChromaDB RAG</span><span class="ai-chip"><i class="fas fa-microchip"></i>MiniLM Embeddings</span><span class="ai-chip"><i class="fas fa-microchip"></i>FastAPI</span><span class="ai-chip"><i class="fas fa-microchip"></i>YOLO Vision</span><span class="ai-chip"><i class="fas fa-microchip"></i>ML Forecasting</span><span class="ai-chip"><i class="fas fa-microchip"></i>LangGraph Multi-Agent</span><span class="ai-chip"><i class="fas fa-microchip"></i>Groq LLaMA 3.3 70B</span><span class="ai-chip"><i class="fas fa-microchip"></i>ChromaDB RAG</span><span class="ai-chip"><i class="fas fa-microchip"></i>MiniLM Embeddings</span><span class="ai-chip"><i class="fas fa-microchip"></i>FastAPI</span><span class="ai-chip"><i class="fas fa-microchip"></i>YOLO Vision</span><span class="ai-chip"><i class="fas fa-microchip"></i>ML Forecasting</span></div></div>
-</section>
-
-<section class="trust-strip">
-  <div class="trust-item"><i class="fas fa-lock"></i> Your API keys stay in your browser — never sent to our servers</div>
-  <div class="trust-item"><i class="fas fa-headset"></i> Real support at projects@breakdownfactor.in</div>
-  <div class="trust-item"><i class="fas fa-seedling"></i> Part of the Sevenseed AI venture portfolio</div>
-  <button class="trust-item trust-print" id="printBtn" type="button"><i class="fas fa-file-arrow-down"></i> Download overview</button>
-</section>
-
-<section class="section about" id="about">
-  <div class="about-grid">
-    <div class="about-copy reveal">
-      <div class="eyebrow">Est. 2026 · AI-Driven Construction & Infrastructure</div>
-      <h2 class="sec-title left">Construction, engineered with AI.</h2>
-      <p>Breakdown Factor Construction delivers residential, commercial, and industrial projects with an AI edge. Computer vision watches every site for safety, and ML forecasts budgets and timelines before problems appear.</p><p>From AI-generated estimates to automated quality inspection, intelligent software keeps every phase on time, on budget, and built to last — with a relentless, zero-incident safety culture.</p>
-    </div>
-    <aside class="about-card glow reveal">
-      <div class="about-card-ic"><i class="fas fa-helmet-safety"></i></div>
-      <h3>Why Breakdown Factor?</h3>
-      <ul class="hl-list">
-          <li><i class="fas fa-check"></i>Computer-vision site safety, 24/7</li>
-          <li><i class="fas fa-check"></i>AI cost & schedule forecasting</li>
-          <li><i class="fas fa-check"></i>Automated defect detection</li>
-          <li><i class="fas fa-check"></i>AI project copilot & reporting</li>
-      </ul>
-    </aside>
-  </div>
-</section>
-
-<section class="section" id="services">
-  <div class="eyebrow center">AI CAPABILITIES</div>
-  <h2 class="sec-title">AI on every site, every phase</h2>
-  <div class="svc-grid">
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic p"><i class="fas fa-helmet-safety"></i></div><h4>AI Site Safety Monitor</h4><p>Computer vision detects PPE, hazards, and unsafe zones in real time.</p><span class="svc-tag"><i class="fas fa-bolt"></i>Computer Vision</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic s"><i class="fas fa-calculator"></i></div><h4>Cost & Schedule Prediction</h4><p>ML models forecast budgets and timelines and flag overruns early.</p><span class="svc-tag"><i class="fas fa-bolt"></i>ML Forecasting</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic p"><i class="fas fa-magnifying-glass"></i></div><h4>Damage & Defect Detection</h4><p>Vision models inspect structures for cracks, pipe damage, and defects.</p><span class="svc-tag"><i class="fas fa-bolt"></i>YOLO Vision</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic s"><i class="fas fa-robot"></i></div><h4>AI Project Copilot</h4><p>An LLM agent tracks progress, drafts reports, and answers project queries.</p><span class="svc-tag"><i class="fas fa-bolt"></i>LangGraph Agent</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic p"><i class="fas fa-file-invoice-dollar"></i></div><h4>Smart Estimation</h4><p>AI generates material and labour estimates from your plans in minutes.</p><span class="svc-tag"><i class="fas fa-bolt"></i>LLM + Vision</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic s"><i class="fas fa-clipboard-check"></i></div><h4>Quality Assurance AI</h4><p>Automated visual QA checks work against ISO standards at every phase.</p><span class="svc-tag"><i class="fas fa-bolt"></i>Computer Vision</span></article>
-  </div>
-</section>
-
-
-<section class="section sandbox-sec" id="sandbox">
-  <div class="eyebrow center">AI PLAYGROUND</div>
-  <h2 class="sec-title">Try the AI Live</h2>
-  <p class="sandbox-subtitle center">Calculate construction materials (cement, bricks, steel) and estimates. Enter the built-up area and quality grade.</p>
-  
-  <div class="sandbox-container reveal">
-    <div class="sandbox-card glow">
-      <div class="sandbox-card-header">
-        <div class="sandbox-dot red"></div>
-        <div class="sandbox-dot yellow"></div>
-        <div class="sandbox-dot green"></div>
-        <span class="sandbox-card-title">AI BOQ & Material Cost Estimator</span>
-      </div>
-      <div class="sandbox-card-body">
-        <form class="sandbox-form" id="sandboxForm" data-endpoint="/breakdown/api/tools/boq">
-          
-        <div class="sandbox-field">
-          <label for="sb-area">Built-Up Area (sq ft)</label>
-          <input type="number" id="sb-area" placeholder="e.g. 1500" min="100" max="50000" required>
-        </div>
-        <div class="sandbox-field">
-          <label for="sb-quality">Construction Quality</label>
-          <select id="sb-quality">
-            <option value="Standard">Standard (Quality local materials)</option>
-            <option value="Premium">Premium (Branded modular fits)</option>
-            <option value="Ultra-Premium">Ultra-Premium (Top international luxury imports)</option>
-          </select>
-        </div>
-        
-          <button type="submit" class="btn btn-primary lg" id="sandboxBtn">
-            <i class="fas fa-play"></i> Run AI Model
-          </button>
-        </form>
-        <div class="sandbox-result">
-          <div class="sandbox-result-header">
-            <span>Terminal Output</span>
-            <button class="sandbox-copy-btn" id="sandboxCopy" type="button" aria-label="Copy output">
-              <i class="far fa-copy"></i>
-            </button>
-          </div>
-          <div class="sandbox-pre-wrap">
-            <pre class="sandbox-pre" id="sandboxOutput">// Output will be displayed here after you execute the model...</pre>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section process" id="process">
-  <div class="eyebrow center">THE PROCESS</div>
-  <h2 class="sec-title">How AI delivers your project</h2>
-  <div class="proc-grid">
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">01</div><div class="proc-ic"><i class="fas fa-pencil-ruler"></i></div><h4>Consult & Design</h4><p>We capture your vision; AI turns plans into instant estimates.</p></div>
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">02</div><div class="proc-ic"><i class="fas fa-calculator"></i></div><h4>Plan & Predict</h4><p>ML forecasts budget and schedule before we break ground.</p></div>
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">03</div><div class="proc-ic"><i class="fas fa-eye"></i></div><h4>Build & Monitor</h4><p>Computer vision watches safety and quality on site, 24/7.</p></div>
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">04</div><div class="proc-ic"><i class="fas fa-key"></i></div><h4>Handover</h4><p>On-time delivery of a project built to stand the test of time.</p></div>
-  </div>
-</section>
-
-<section class="impact" id="impact">
-  <div class="impact-inner">
-    <div class="eyebrow center">BY THE NUMBERS</div>
-    <h2 class="sec-title">AI-built, on trust and results</h2>
-    <div class="impact-grid">
-        <div class="metric glow reveal" data-tilt><div class="metric-num count">20+</div><div class="metric-lbl">Projects</div><div class="metric-sub">Targeted portfolio</div></div>
-        <div class="metric glow reveal" data-tilt><div class="metric-num count">98%</div><div class="metric-lbl">On-Time</div><div class="metric-sub">AI-forecast delivery</div></div>
-        <div class="metric glow reveal" data-tilt><div class="metric-num count">0</div><div class="metric-lbl">Incidents</div><div class="metric-sub">Vision-monitored safety</div></div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="testimonials">
-  <div class="eyebrow center">WHAT PEOPLE SAY</div>
-  <h2 class="sec-title">Trusted by the people we serve</h2>
-  <div class="tcarousel">
-    <button class="tnav tprev" id="tPrev" type="button" aria-label="Previous reviews"><i class="fas fa-chevron-left"></i></button>
-    <div class="tgrid" id="tTrack">
-        <figure class="tcard glow reveal"><div class="tstars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><blockquote>&ldquo;Their AI safety monitoring flagged a hazard before it became an incident.&rdquo;</blockquote><figcaption><span class="tavatar">C</span><span class="tmeta"><strong>Client</strong><small>Retail Developer</small></span></figcaption></figure>
-        <figure class="tcard glow reveal"><div class="tstars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><blockquote>&ldquo;The cost forecast was accurate to the rupee — no surprises.&rdquo;</blockquote><figcaption><span class="tavatar">C</span><span class="tmeta"><strong>Client</strong><small>Homeowner</small></span></figcaption></figure>
-        <figure class="tcard glow reveal"><div class="tstars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><blockquote>&ldquo;The AI project copilot kept us updated at every milestone, automatically.&rdquo;</blockquote><figcaption><span class="tavatar">C</span><span class="tmeta"><strong>Client</strong><small>Industrial Client</small></span></figcaption></figure>
-    </div>
-    <button class="tnav tnext" id="tNext" type="button" aria-label="Next reviews"><i class="fas fa-chevron-right"></i></button>
-  </div>
-  <div class="tdots" id="tDots" aria-hidden="true"></div>
-</section>
-
-<section class="section faq-sec" id="faq">
-  <div class="eyebrow center">FAQ</div>
-  <h2 class="sec-title">Questions, answered</h2>
-  <div class="faq-list">
-        <details class="faq reveal"><summary>How do you use AI on site?<i class="fas fa-plus"></i></summary><div class="faq-a">Computer vision monitors PPE and hazards in real time, while ML forecasts cost and schedule and AI agents track progress and draft reports.</div></details>
-        <details class="faq reveal"><summary>What types of projects do you take on?<i class="fas fa-plus"></i></summary><div class="faq-a">Residential, commercial, and industrial construction, plus turnkey projects and government tenders.</div></details>
-        <details class="faq reveal"><summary>Are you ISO certified?<i class="fas fa-plus"></i></summary><div class="faq-a">We follow ISO-aligned quality management with automated AI inspection, and are pursuing formal certification.</div></details>
-        <details class="faq reveal"><summary>How do you ensure safety?<i class="fas fa-plus"></i></summary><div class="faq-a">A computer-vision safety monitor plus a strict, zero-incident safety culture across all sites.</div></details>
-  </div>
-</section>
-
-<section class="section enterprise-sec" id="enterprise">
-  <div class="ent-card reveal glow" data-tilt>
-    <div class="ent-copy">
-      <div class="eyebrow"><i class="fas fa-building"></i> FOR TEAMS &amp; ENTERPRISE</div>
-      <h2 class="sec-title left">Built for institutions, not just individuals</h2>
-      <p>Breakdown Factor works with teams, institutions, and government partners who need more than the self-serve experience — a dedicated point of contact, custom rollout, and terms that fit multi-site or multi-year arrangements.</p>
-      <ul class="ent-list">
-        <li><i class="fas fa-user-tie"></i> A dedicated account contact, not a ticket queue</li>
-        <li><i class="fas fa-gears"></i> Custom integration &amp; rollout for your existing workflows</li>
-        <li><i class="fas fa-layer-group"></i> Volume, multi-site &amp; multi-year arrangements</li>
-        <li><i class="fas fa-bolt"></i> Priority response and hands-on onboarding</li>
-      </ul>
-      <a class="btn btn-primary lg" href="#contact" id="enterpriseCta"><i class="fas fa-handshake"></i> Talk to our enterprise team</a>
-    </div>
-  </div>
-</section>
-
-<section class="cta" id="contact">
-  <div class="cta-glow"></div>
-  <div class="cta-content reveal">
-    <div class="cta-badge"><i class="fas fa-microchip"></i> Est. 2026 · AI-Driven Construction & Infrastructure</div>
-    <h2>Have a project in mind? Let's build it smart.</h2>
-    <p>From homes to industrial facilities and government infrastructure, our AI-driven team delivers quality on time and on budget. Tell us about your project.</p>
-    <div class="cta-actions">
-      <a class="btn btn-primary lg" href="mailto:projects@breakdownfactor.in"><i class="fas fa-paper-plane"></i> Request a Quote</a>
-      <a class="btn btn-ghost lg" href="tel:+918490861586"><i class="fas fa-phone"></i> +91 84908 61586</a>
-    </div>
-    <form class="contact-form" id="contactForm" data-email="projects@breakdownfactor.in" data-company="Breakdown Factor Construction">
-      <select id="cf-type">
-        <option value="">I'm reaching out about…</option>
-        <option value="Individual">Individual enquiry</option>
-        <option value="Business">Business enquiry</option>
-        <option value="Enterprise / Government">Enterprise / Government partnership</option>
-        <option value="Media / Press">Media / Press</option>
-      </select>
-      <div class="cf-row">
-        <input type="text" id="cf-name" placeholder="Your name" autocomplete="name" required>
-        <input type="email" id="cf-email" placeholder="Your email" autocomplete="email" required>
-      </div>
-      <div class="cf-row">
-        <input type="text" id="cf-org" placeholder="Company / organisation (optional)" autocomplete="organization">
-        <select id="cf-size">
-          <option value="">Team size (optional)</option>
-          <option value="Just me">Just me</option>
-          <option value="2-10">2–10</option>
-          <option value="11-50">11–50</option>
-          <option value="51-200">51–200</option>
-          <option value="200+">200+ (enterprise)</option>
-        </select>
-      </div>
-      <input type="text" id="cf-subject" placeholder="Subject">
-      <textarea id="cf-msg" rows="4" placeholder="How can we help you?" required></textarea>
-      <button type="submit" class="btn btn-primary lg"><i class="fas fa-paper-plane"></i> Send message</button>
-      <p class="cf-note" id="cf-note" role="status"></p>
-    </form>
-    <div class="cta-contact">
-      <span><i class="fas fa-envelope"></i> projects@breakdownfactor.in</span>
-      <span><i class="fas fa-location-dot"></i> Ahmedabad, Gujarat, India</span>
-    </div>
-  </div>
-</section>
-
+  <section class="b-section" id="faq"><div class="wrap" style="max-width:820px"><div class="b-head center"><span class="kicker">Questions</span><h2>Frequently asked</h2></div><div class="faq"><details><summary>Can AI replace a structural engineer?</summary><p>No. The scanner highlights things worth a closer look. A qualified engineer must assess anything structural.</p></details><details><summary>Which rates do the estimators use?</summary><p>CPWD schedule rates as a starting point. Adjust them for your city and current market prices before you quote.</p></details><details><summary>Are my photos stored?</summary><p>Photos are processed to give you a result. Don&#x27;t upload photos showing people&#x27;s faces or private information.</p></details></div></div></section>
+  <section class="b-section" style="padding-top:0"><div class="wrap"><div class="band"><div><h2>Check your site today</h2><p>Upload one photo and see what the scanner finds.</p></div><a class="btn btn-lg" href="/breakdown/defect-scanner.html"><i class="fas fa-camera" aria-hidden="true"></i> Scan a photo for defects</a></div></div></section>
 </main>
-
-<footer class="foot">
-  <div class="foot-grid">
-    <div class="foot-brand">
-      <a class="logo" href="#top">
-        <span class="logo-icon"><i class="fas fa-helmet-safety"></i></span>
-        <span class="logo-text">Breakdown Factor <span class="logo-accent">Construction</span></span>
-      </a>
-      <p>A construction company where computer vision monitors site safety, AI forecasts cost and schedule, and intelligent project agents keep every residential, commercial, and industrial build on track.</p>
-      <div class="foot-social">
-        <a href="mailto:projects@breakdownfactor.in" aria-label="Email"><i class="fas fa-envelope"></i></a>
-      </div>
+<footer class="b-foot">
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="b-logo" href="/breakdown/"><span class="mark"><i class="fas fa-helmet-safety" aria-hidden="true"></i></span>Breakdown Factor</a><p style="margin-top:12px;max-width:300px">Construction tools from the Sevenseed family.</p></div>
+      <div><h4>Tools</h4><ul><li><a href="/breakdown/defect-scanner.html">Defect scanner</a></li><li><a href="/breakdown/boq-estimator.html">BOQ estimator</a></li><li><a href="/breakdown/safety-audit.html">Safety audit</a></li></ul></div>
+      <div><h4>Sevenseed</h4><ul><li><a href="/">All ventures</a></li><li><a href="/account/">Your account</a></li><li><a href="/workstations.html">All tools</a></li></ul></div>
     </div>
-    <div class="foot-col">
-      <h5>Explore</h5>
-      <ul>
-        <li><a href="#about">About</a></li>
-        <li><a href="#services">AI Tools</a></li>
-        <li><a href="#process">Process</a></li>
-        <li><a href="#faq">FAQ</a></li>
-        <li><a href="#enterprise">Enterprise</a></li>
-        <li><a href="#contact">Contact</a></li>
-        <li><button type="button" id="shortcutsBtn">Keyboard shortcuts</button></li>
-      </ul>
-    </div>
-    <div class="foot-col">
-      <h5>The AI Group</h5>
-      <ul>
-          <li><a href="../comonk/index.html">Comonk Technology</a></li>
-          <li><a href="../sevenseed/index.html">Sevenseed</a></li>
-          <li><a href="../sevenforce/index.html">Sevenforce</a></li>
-          <li><a href="../avpu/index.html">Alpaben Vipulbhai Patel University</a></li>
-          <li><a href="../decode-forest-pharmacy/index.html">Decode Forest Pharmacy</a></li>
-          <li><span class="foot-current">Breakdown Factor Construction</span></li>
-          <li><a href="../avp-charitable-trust/index.html">AVP Charitable Trust</a></li>
-          <li><a href="../avp-emart/index.html">AVP Emart</a></li>
-          <li><a href="../rakshak-ai/index.html">Rakshak AI Safety</a></li>
-      </ul>
-    </div>
-    <div class="foot-col">
-      <h5>Get in touch</h5>
-      <ul class="foot-contact">
-        <li><i class="fas fa-envelope"></i> projects@breakdownfactor.in</li>
-        <li><i class="fas fa-phone"></i> +91 84908 61586</li>
-        <li><i class="fas fa-location-dot"></i> Ahmedabad, Gujarat, India</li>
-      </ul>
-    </div>
-  </div>
-  <div class="foot-bottom">
-    <span>© <span data-year></span> Breakdown Factor Construction. All rights reserved.</span>
-    <span class="foot-venture"><i class="fas fa-seedling"></i> A Sevenseed AI venture</span>
+    <div class="legal"><span>© 2026 Sevenseed</span><span>Made in India 🇮🇳</span></div>
   </div>
 </footer>
-
-<div class="toast-stack" id="toastStack" aria-live="polite"></div>
-
-<div class="fab-stack">
-  <button class="fab" id="backToTop" type="button" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
-  <button class="fab fab-chat" id="chatToggle" type="button" aria-label="Open AI assistant"><i class="fas fa-comment-dots"></i></button>
-</div>
-
-<div class="chat-panel" id="chatPanel" aria-hidden="true">
-  <div class="chat-head">
-    <span><i class="fas fa-helmet-safety"></i> Breakdown Factor AI Assistant</span>
-    <button class="chat-close" id="chatClose" type="button" aria-label="Close assistant"><i class="fas fa-xmark"></i></button>
-  </div>
-  <div class="chat-body" id="chatBody">
-    <div class="chat-msg bot">Hi, I'm the Breakdown Factor AI Assistant — ask me about our services, how it works, or how to get in touch.</div>
-  </div>
-  <div class="chat-keybar" id="chatKeybar">
-    <span>Add a free Gemini API key for open-ended AI answers</span>
-    <input type="password" id="chatKeyInput" placeholder="Gemini API key" autocomplete="off">
-    <button type="button" id="chatKeySave" class="btn btn-ghost">Save</button>
-  </div>
-  <form class="chat-input-row" id="chatForm">
-    <input type="text" id="chatInput" placeholder="Ask a question…" autocomplete="off">
-    <button type="submit" class="btn btn-primary" aria-label="Send message"><i class="fas fa-paper-plane"></i></button>
-  </form>
-</div>
-
 <dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
-
-<div class="cmdk-overlay" id="shortcutsModal" aria-hidden="true">
-  <div class="cmdk-panel shortcuts-panel">
-    <div class="shortcuts-head">Keyboard shortcuts</div>
-    <div class="shortcuts-list">
-      <div class="shortcuts-row"><span>Open search / command palette</span><span><kbd>Ctrl</kbd>+<kbd>K</kbd></span></div>
-      <div class="shortcuts-row"><span>Toggle light / dark theme</span><span>click the sun/moon icon</span></div>
-      <div class="shortcuts-row"><span>Open this list</span><span><kbd>?</kbd></span></div>
-      <div class="shortcuts-row"><span>Close any dialog</span><span><kbd>esc</kbd></span></div>
-    </div>
-  </div>
-</div>
-
-<script id="ssData" type="application/json">{"site": "Breakdown Factor Construction", "sector": "AI-Driven Construction & Infrastructure", "summary": "A construction company where computer vision monitors site safety, AI forecasts cost and schedule, and intelligent project agents keep every residential, commercial, and industrial build on track.", "about": "Breakdown Factor Construction delivers residential, commercial, and industrial projects with an AI edge. Computer vision watches every site for safety, and ML forecasts budgets and timelines before problems appear. From AI-generated estimates to automated quality inspection, intelligent software keeps every phase on time, on budget, and built to last — with a relentless, zero-incident safety culture.", "highlights": ["Computer-vision site safety, 24/7", "AI cost & schedule forecasting", "Automated defect detection", "AI project copilot & reporting"], "services": [{"name": "AI Site Safety Monitor", "desc": "Computer vision detects PPE, hazards, and unsafe zones in real time."}, {"name": "Cost & Schedule Prediction", "desc": "ML models forecast budgets and timelines and flag overruns early."}, {"name": "Damage & Defect Detection", "desc": "Vision models inspect structures for cracks, pipe damage, and defects."}, {"name": "AI Project Copilot", "desc": "An LLM agent tracks progress, drafts reports, and answers project queries."}, {"name": "Smart Estimation", "desc": "AI generates material and labour estimates from your plans in minutes."}, {"name": "Quality Assurance AI", "desc": "Automated visual QA checks work against ISO standards at every phase."}], "faqs": [{"q": "How do you use AI on site?", "a": "Computer vision monitors PPE and hazards in real time, while ML forecasts cost and schedule and AI agents track progress and draft reports."}, {"q": "What types of projects do you take on?", "a": "Residential, commercial, and industrial construction, plus turnkey projects and government tenders."}, {"q": "Are you ISO certified?", "a": "We follow ISO-aligned quality management with automated AI inspection, and are pursuing formal certification."}, {"q": "How do you ensure safety?", "a": "A computer-vision safety monitor plus a strict, zero-incident safety culture across all sites."}], "contact": {"email": "projects@breakdownfactor.in", "phone": "+91 84908 61586", "location": "Ahmedabad, Gujarat, India"}, "sections": [{"label": "About", "hash": "#about"}, {"label": "AI Tools", "hash": "#services"}, {"label": "Live Demo", "hash": "#sandbox"}, {"label": "Process", "hash": "#process"}, {"label": "Impact", "hash": "#impact"}, {"label": "Reviews", "hash": "#testimonials"}, {"label": "FAQ", "hash": "#faq"}, {"label": "Enterprise", "hash": "#enterprise"}, {"label": "Contact", "hash": "#contact"}], "ventures": [{"label": "Comonk Technology", "href": "/comonk-ai/"}, {"label": "Sevenseed", "href": "/"}, {"label": "Sevenforce", "href": "/sevenforce/"}, {"label": "Alpaben Vipulbhai Patel University", "href": "/avpu/"}, {"label": "Decode Forest Pharmacy", "href": "/pharmacy/"}, {"label": "AVP Charitable Trust", "href": "/trust/"}, {"label": "AVP Emart", "href": "/avp-emart/"}, {"label": "Rakshak AI Safety", "href": "/rakshak-ai/"}]}</script>
-<script src="app.js"></script>
 <script src="/tool-finder.js" defer></script>
+<script src="/brand.js" defer></script>
 </body>
 </html>

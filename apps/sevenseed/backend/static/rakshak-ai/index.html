@@ -2,494 +2,76 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rakshak AI — AI Public Safety & Vision Security Platform</title>
-  <meta name="description" content="Rakshak AI is a 5-in-1 public safety and computer vision platform combining automatic FIR generation (BNS/IPC), multilingual AI chatbot, cybercrime scam analyzer, safety mask PPE scanner, and YOLO occupancy detection.">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Rakshak AI — Everyday safety and cyber protection</title>
+  <meta name="description" content="Free safety tools: check suspicious links, test password strength, draft a cyber-crime complaint for 1930, know your legal rights and find the nearest police station.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Rakshak AI — AI Public Safety & Vision Security Platform">
-  <meta property="og:description" content="Rakshak AI is a 5-in-1 public safety and computer vision platform combining automatic FIR generation (BNS/IPC), multilingual AI chatbot, cybercrime scam analyzer, safety mask PPE scanner, and YOLO occupancy detection.">
+  <meta property="og:title" content="Rakshak AI — Everyday safety and cyber protection">
+  <meta property="og:description" content="Free safety tools: check suspicious links, test password strength, draft a cyber-crime complaint for 1930, know your legal rights and find the nearest police station.">
   <meta property="og:url" content="https://sevenseed.onrender.com/rakshak-ai/">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Rakshak AI — AI Public Safety & Vision Security Platform">
-  <meta name="twitter:description" content="Rakshak AI is a 5-in-1 public safety and computer vision platform combining automatic FIR generation (BNS/IPC), multilingual AI chatbot, cybercrime scam analyzer, safety mask PPE scanner, and YOLO occupancy detection.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🛡️%3C/text%3E%3C/svg%3E">
-  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="style.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="stylesheet" href="/site-shell.css">
   <link rel="stylesheet" href="/tool-finder.css">
+  <link rel="stylesheet" href="/brand.css">
 </head>
-<body data-variant="tactical-alert" style="--font-display:'Rajdhani', system-ui, -apple-system, sans-serif">
+<body style="--accent:#2563eb;--accent-2:#dc2626">
 <a class="skip-link" href="#main-content">Skip to main content</a>
-<span id="top"></span>
-
-<div class="preloader" id="preloader">
-  <div class="pl-glow pl-glow-1"></div>
-  <div class="pl-glow pl-glow-2"></div>
-  <div class="pl-content">
-    <div class="pl-logo">
-      <div class="pl-icon-wrap"><i class="fas fa-shield-halved pl-icon"></i><span class="pl-ring"></span></div>
-      <div class="pl-name">Rakshak AI</div>
+<nav class="b-nav" aria-label="Primary">
+  <div class="wrap">
+    <a class="b-logo" href="/rakshak-ai/"><span class="mark"><i class="fas fa-shield-halved" aria-hidden="true"></i></span><span>Rakshak AI <small class="hide-sm">by Sevenseed</small></span></a>
+    <div class="b-links" id="navLinks"><a href="#cyber">Cyber safety</a><a href="#report">Report &amp; rights</a><a href="#help">Find help</a><a href="#faq">FAQ</a></div>
+    <div class="b-actions">
+      <a class="b-icon" id="searchBtn" href="/workstations.html" aria-label="Find a tool (Ctrl or Command + K)" title="Find a tool (Ctrl+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
+      <button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button>
+      <a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/rakshak-ai/">Sign in</a>
+      <button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
     </div>
-    <div class="pl-progress">
-      <div class="pl-bar-track"><div class="pl-bar" id="plBar"></div></div>
-      <div class="pl-text">INITIALIZING SYSTEM… <span id="plPct">0</span>%</div>
-    </div>
-  </div>
-</div>
-<div class="grain" aria-hidden="true"></div>
-<div class="scroll-progress" id="scrollProgress"></div>
-<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
-
-<nav class="nav" aria-label="Primary">
-  <a class="logo" href="#top">
-    <span class="logo-icon"><i class="fas fa-shield-halved"></i></span>
-    <span class="logo-text">Rakshak <span class="logo-accent">AI</span></span>
-  </a>
-  <div class="nav-links" id="navLinks">
-        <a href="/" style="color:#818cf8;font-weight:700;"><i class="fas fa-seedling"></i> Sevenseed Hub</a>
-    <a href="fir-generator.html"><i class="fas fa-file-shield" style="color:var(--accent,#ef4444)"></i> BNS FIR Generator</a>
-    <a href="sentinel-vision.html"><i class="fas fa-video" style="color:var(--accent,#ef4444)"></i> Vision Sentinel</a>
-    <a href="threat-radar.html"><i class="fas fa-shield-virus" style="color:var(--accent,#ef4444)"></i> Cyber Threat Radar</a>
-    <a href="/byok.html" style="color:#f59e0b;font-weight:700;"><i class="fas fa-key"></i> BYOK Vault</a>
-    <a href="#feature-suites">Labs</a>
-    <a href="#faq">FAQ</a>
-  </div>
-  <div class="nav-right">
-    <a class="icon-btn" id="searchBtn" href="/workstations.html" aria-label="Find a tool" title="Find a tool (Ctrl or Command+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
-    <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle light / dark theme" title="Toggle theme"><i class="fas fa-moon"></i></button>
-    <a class="btn btn-ghost" href="/rakshak-ai/app/"><i class="fas fa-wand-magic-sparkles"></i> Launch App</a>
-    <a class="btn btn-primary" href="/rakshak-ai/app/"><i class="fas fa-rocket"></i> Launch</a>
-    <button class="hamburger" id="hamburger" type="button" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
   </div>
 </nav>
-
 <main id="main-content" tabindex="-1">
-<header class="hero">
-  <div class="hero-lamp"></div>
-  <div class="hero-lamp-line"></div>
-  <div class="liquid-mesh"></div>
-  <div class="meteors-container">
-    <span class="meteor" style="--top:8%; --left:22%; --delay:0s; --duration:3.8s;"></span>
-    <span class="meteor" style="--top:26%; --left:68%; --delay:1.2s; --duration:5.2s;"></span>
-    <span class="meteor" style="--top:6%; --left:88%; --delay:2.4s; --duration:4.1s;"></span>
-    <span class="meteor" style="--top:38%; --left:14%; --delay:3.6s; --duration:4.8s;"></span>
-    <span class="meteor" style="--top:16%; --left:52%; --delay:0.7s; --duration:5.5s;"></span>
-  </div>
-  <div class="hero-glow"></div>
-  <div class="hero-grid" data-scroll-parallax style="--depth:.55"></div>
-  
-  <div class="hero-content">
-    <div class="hero-pill" data-blur-in style="--i:0"><i class="fas fa-microchip"></i> <span class="scramble">AI Citizen Safety · BNS FIR Generator · Vision Sentinel · 100% Free</span></div>
-    <h1 class="hero-title" data-blur-in style="--i:1">AI Citizen Assistant, Police Copilot & <span class="grad">Vision Security Sentinel</span></h1>
-    <p class="hero-sub" data-blur-in style="--i:2">Rakshak AI is a 5-in-1 public safety and computer vision platform combining automatic FIR generation (BNS/IPC), multilingual AI chatbot, cybercrime scam analyzer, safety mask PPE scanner, and YOLO occupancy detection.</p>
-    <div class="hero-actions" data-blur-in style="--i:3">
-      <a class="btn btn-primary lg" href="/rakshak-ai/app/"><i class="fas fa-rocket"></i> Launch Rakshak AI</a><a class="btn btn-ghost lg" href="#services"><i class="fas fa-microchip"></i> See the AI</a>
-    </div>
-    <div class="stats-row" data-blur-in style="--i:4">
-        <div class="hs"><div class="hs-num count">5-in-1</div><div class="hs-lbl">AI Workstations</div></div>
-        <div class="hs-sep"></div>
-        <div class="hs"><div class="hs-num count">BNS & IPC</div><div class="hs-lbl">Legal Mapping</div></div>
-        <div class="hs-sep"></div>
-        <div class="hs"><div class="hs-num count">100%</div><div class="hs-lbl">Free Forever</div></div>
-        <div class="hs-sep"></div>
-        <div class="hs"><div class="hs-num count">24/7</div><div class="hs-lbl">AI Copilot</div></div>
-    </div>
-    <div class="hero-marquee" data-blur-in style="--i:5"><div class="marquee-track"><span>Automatic FIR</span><span>BNS Legal RAG</span><span>Cybercrime 1930</span><span>Emergency SOS</span><span>PPE Mask Scanner</span><span>Facial Attendance</span><span>YOLO Occupancy</span><span>Officer Copilot</span><span>SHA-256 Audit Trail</span><span>AI Telemetry</span><span>Automatic FIR</span><span>BNS Legal RAG</span><span>Cybercrime 1930</span><span>Emergency SOS</span><span>PPE Mask Scanner</span><span>Facial Attendance</span><span>YOLO Occupancy</span><span>Officer Copilot</span><span>SHA-256 Audit Trail</span><span>AI Telemetry</span></div></div>
-  </div>
-
-  <div class="hero-3d-stage" id="hero3dStage">
-    <canvas id="hero3dCanvas"></canvas>
-    <div class="aura-telemetry left"><span class="aura-dot"></span> 120 FPS WebGL · PBR Engine</div>
-    <div class="aura-telemetry right"><i class="fas fa-arrows-spin"></i> 360° Drag & Orbit</div>
-  </div>
-</header>
-
-
-
-<section class="section" id="feature-suites" style="padding-top:40px; padding-bottom:60px;">
-  <div class="sec-head reveal">
-    <div class="eyebrow"><i class="fas fa-cubes"></i> Public Safety & Forensic Workstations</div>
-    <h2 class="sec-title">Interactive AI Defense & Legal Engines</h2>
-    <p class="sec-sub">Built to Bharatiya Nyaya Sanhita (BNS 2023) legal codes, RapidSOS emergency standards, and real-time computer vision security.</p>
-  </div>
-  <div class="bento-showcase">
-    <div class="border-beam-card">
+  <header class="b-hero">
+    <div class="wrap">
       <div>
-        <div style="font-size:32px; margin-bottom:12px;">⚖️</div>
-        <h3 style="font-size:18px; font-weight:700; color:#fff; margin-bottom:8px;">BNS 2023 Auto-FIR Generator</h3>
-        <p style="font-size:13px; color:var(--text-2); line-height:1.6; margin-bottom:16px;">Guided incident intake mapping real incidents to new Bharatiya Nyaya Sanhita legal sections, IPC legacy cross-references, and printable PDF drafts.</p>
-      </div>
-      <a class="btn btn-primary sm" href="fir-generator.html"><i class="fas fa-file-shield"></i> Draft BNS FIR →</a>
-    </div>
-
-    <div class="border-beam-card">
-      <div>
-        <div style="font-size:32px; margin-bottom:12px;">🛡️</div>
-        <h3 style="font-size:18px; font-weight:700; color:#fff; margin-bottom:8px;">Vision Security Sentinel</h3>
-        <p style="font-size:13px; color:var(--text-2); line-height:1.6; margin-bottom:16px;">Computer vision workstation scanning for mask PPE compliance, perimeter intrusions, and YOLO real-time crowd occupancy density.</p>
-      </div>
-      <a class="btn btn-primary sm" href="sentinel-vision.html"><i class="fas fa-video"></i> Launch Vision Sentinel →</a>
-    </div>
-
-    <div class="border-beam-card">
-      <div>
-        <div style="font-size:32px; margin-bottom:12px;">🚨</div>
-        <h3 style="font-size:18px; font-weight:700; color:#fff; margin-bottom:8px;">Cybercrime Threat Radar</h3>
-        <p style="font-size:13px; color:var(--text-2); line-height:1.6; margin-bottom:16px;">Real-time scam verification for WhatsApp scams, APK malware, fake bank portals, with 1-click filing guidance to 1930 National Cyber Crime portal.</p>
-      </div>
-      <a class="btn btn-primary sm" href="threat-radar.html"><i class="fas fa-shield-virus"></i> Open Threat Radar →</a>
-    </div>
-  </div>
-</section>
-
-
-<section class="section" id="live-rakshak-deck" style="padding-top:10px;padding-bottom:60px;">
-  <div class="sec-head reveal">
-    <div class="eyebrow"><i class="fas fa-shield-halved"></i> Live Legal-Tech &amp; Citizen Safety Workbench</div>
-    <h2 class="sec-title">IPC-to-BNS 2023 Crosswalk &amp; Amber Alert Broadcast Simulator</h2>
-    <p class="sec-sub">Convert legacy Indian Penal Code sections to Bharatiya Nyaya Sanhita (BNS 2023) instantly and simulate geo-fenced emergency cell broadcasts.</p>
-  </div>
-  <div class="reveal" style="max-width:1200px;margin:0 auto;background:rgba(15,23,42,0.82);border:1px solid rgba(239,68,68,0.32);border-radius:24px;padding:26px;">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;">
-      <div style="background:rgba(2,6,23,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:20px;">
-        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#f87171;margin-bottom:6px;"><i class="fas fa-scale-balanced"></i> IPC 1860 → BNS 2023 Statutory Crosswalk</div>
-        <select id="rkHomeIpcSelect" style="width:100%;background:#0f172a;border:1px solid rgba(255,255,255,0.15);color:#fff;padding:10px;border-radius:10px;font-size:13px;margin-bottom:10px;">
-          <option value="420">IPC Section 420 (Cheating &amp; Cyber Fraud)</option>
-          <option value="379">IPC Section 379 (Theft / Vehicle Snatching)</option>
-          <option value="302">IPC Section 302 (Punishment for Murder)</option>
-          <option value="506">IPC Section 506 (Criminal Intimidation)</option>
-        </select>
-        <div id="rkHomeIpcResult" style="font-size:13px;color:#cbd5e1;line-height:1.6;"></div>
-        <a href="fir-generator.html" class="btn btn-primary sm" style="margin-top:10px;">Draft BNS 2023 e-FIR →</a>
-      </div>
-      <div style="background:rgba(2,6,23,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:20px;">
-        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#fbbf24;margin-bottom:6px;"><i class="fas fa-tower-broadcast"></i> Amber Alert Geo-Fence Simulator</div>
-        <label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:8px;">Broadcast Radius (km): <strong id="rkHomeRadLbl" style="color:#fff;">15 km</strong>
-          <input type="range" id="rkHomeRadSlider" min="2" max="50" value="15" style="width:100%;accent-color:#f59e0b;margin-top:4px;">
-        </label>
-        <div id="rkHomeRadResult" style="font-size:13px;color:#cbd5e1;line-height:1.6;"></div>
-        <a href="missing-person.html" class="btn btn-ghost sm" style="margin-top:10px;">Missing Person &amp; Sighting Hub →</a>
-      </div>
-    </div>
-  </div>
-</section>
-<script>
-(function(){
-  const bnsMap = {
-    '420': '→ <strong style="color:#34d399;">BNS Section 318(4):</strong> Cheating and dishonestly inducing delivery of property. Cognizable, Non-bailable, up to 7 years imprisonment. Include Sec 63 BSA 2023 certificate for UPI/screen logs.',
-    '379': '→ <strong style="color:#34d399;">BNS Section 303(2):</strong> Theft &amp; snatching (BNS Sec 304). Zero-FIR filing mandatory under Sec 173 BNSS 2023 regardless of jurisdiction.',
-    '302': '→ <strong style="color:#34d399;">BNS Section 103(1):</strong> Punishment for murder. Mandatory forensic videography of crime scene under Sec 176(3) BNSS 2023.',
-    '506': '→ <strong style="color:#34d399;">BNS Section 351(2)/(3):</strong> Criminal intimidation &amp; extortion threats via electronic communication.'
-  };
-  function updIpc() { document.getElementById('rkHomeIpcResult').innerHTML = bnsMap[document.getElementById('rkHomeIpcSelect').value] || ''; }
-  function updRad() {
-    const r = Number(document.getElementById('rkHomeRadSlider').value);
-    document.getElementById('rkHomeRadLbl').textContent = r + ' km';
-    const towers = Math.round(r * r * 1.4);
-    const citizens = (towers * 1850).toLocaleString('en-IN');
-    document.getElementById('rkHomeRadResult').innerHTML = `<div>Active Telecom Cell Towers: <strong>${towers} towers</strong></div><div>Estimated Citizen Handsets Reached: <strong style="color:#34d399;font-size:16px;">${citizens} devices</strong> in &lt;4.2 seconds</div>`;
-  }
-  document.getElementById('rkHomeIpcSelect').addEventListener('change', updIpc);
-  document.getElementById('rkHomeRadSlider').addEventListener('input', updRad);
-  updIpc(); updRad();
-})();
-</script>
-
-<section class="ai-strip">
-  <span class="ai-strip-label"><i class="fas fa-bolt"></i> Powered by a production-grade AI stack</span>
-  <div class="ai-marquee"><div class="marquee-track ai-track"><span class="ai-chip"><i class="fas fa-microchip"></i>LangGraph Multi-Agent</span><span class="ai-chip"><i class="fas fa-microchip"></i>Groq LLaMA 3.3 70B</span><span class="ai-chip"><i class="fas fa-microchip"></i>ChromaDB RAG</span><span class="ai-chip"><i class="fas fa-microchip"></i>MiniLM Embeddings</span><span class="ai-chip"><i class="fas fa-microchip"></i>FastAPI</span><span class="ai-chip"><i class="fas fa-microchip"></i>YOLO Vision</span><span class="ai-chip"><i class="fas fa-microchip"></i>BNS Legal RAG</span><span class="ai-chip"><i class="fas fa-microchip"></i>OpenCV</span><span class="ai-chip"><i class="fas fa-microchip"></i>LangGraph Multi-Agent</span><span class="ai-chip"><i class="fas fa-microchip"></i>Groq LLaMA 3.3 70B</span><span class="ai-chip"><i class="fas fa-microchip"></i>ChromaDB RAG</span><span class="ai-chip"><i class="fas fa-microchip"></i>MiniLM Embeddings</span><span class="ai-chip"><i class="fas fa-microchip"></i>FastAPI</span><span class="ai-chip"><i class="fas fa-microchip"></i>YOLO Vision</span><span class="ai-chip"><i class="fas fa-microchip"></i>BNS Legal RAG</span><span class="ai-chip"><i class="fas fa-microchip"></i>OpenCV</span></div></div>
-</section>
-
-<section class="trust-strip">
-  <div class="trust-item"><i class="fas fa-lock"></i> Your API keys stay in your browser — never sent to our servers</div>
-  <div class="trust-item"><i class="fas fa-headset"></i> Real support at help@rakshak-ai.in</div>
-  <div class="trust-item"><i class="fas fa-seedling"></i> Part of the Sevenseed AI venture portfolio</div>
-  <button class="trust-item trust-print" id="printBtn" type="button"><i class="fas fa-file-arrow-down"></i> Download overview</button>
-</section>
-
-<section class="section about" id="about">
-  <div class="about-grid">
-    <div class="about-copy reveal">
-      <div class="eyebrow">Est. 2026 · AI Public Safety & Vision Security Platform</div>
-      <h2 class="sec-title left">Public safety, powered by AI intelligence.</h2>
-      <p>Rakshak AI transforms citizen safety and smart policing with a 5-in-1 AI platform. From automated FIR drafts citing current Bharatiya Nyaya Sanhita (BNS) codes to 24/7 cybercrime scam guidance, AI empowers citizens and police officers alike.</p><p>Integrated computer vision workstations provide safety mask PPE compliance scanning, facial attendance verification, and real-time YOLO occupancy monitoring — backed by a tamper-proof SHA-256 cryptographic audit ledger.</p>
-    </div>
-    <aside class="about-card glow reveal">
-      <div class="about-card-ic"><i class="fas fa-shield-halved"></i></div>
-      <h3>Why Rakshak?</h3>
-      <ul class="hl-list">
-          <li><i class="fas fa-check"></i>Automatic FIR Generator with BNS/IPC mapping</li>
-          <li><i class="fas fa-check"></i>Multilingual Citizen AI Copilot (EN/HI/GJ)</li>
-          <li><i class="fas fa-check"></i>Cybercrime Scam Analyzer & Evidence Checklist</li>
-          <li><i class="fas fa-check"></i>Computer Vision Safety Mask & Facial Attendance Workstations</li>
-      </ul>
-    </aside>
-  </div>
-</section>
-
-<section class="section" id="services">
-  <div class="eyebrow center">PUBLIC SAFETY WORKSTATIONS</div>
-  <h2 class="sec-title">AI Workstations for Citizens & Officers</h2>
-  <div class="svc-grid">
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic p"><i class="fas fa-file-signature"></i></div><h4>Automatic FIR Generator</h4><p>Generates structured FIR drafts automatically under Bharatiya Nyaya Sanhita (BNS) & IPC laws.</p><span class="svc-tag"><i class="fas fa-bolt"></i>BNS Legal RAG</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic s"><i class="fas fa-comments"></i></div><h4>Multilingual Citizen AI</h4><p>24/7 AI safety copilot answering legal queries, emergency assistance, and station finding.</p><span class="svc-tag"><i class="fas fa-bolt"></i>Groq LLaMA 3.3</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic p"><i class="fas fa-user-shield"></i></div><h4>Cybercrime Scam Analyzer</h4><p>Analyzes fraud patterns (OTP, UPI, loan scams), provides action steps, and evidence lists.</p><span class="svc-tag"><i class="fas fa-bolt"></i>Cyber Intelligence</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic s"><i class="fas fa-masks-theater"></i></div><h4>Safety Mask PPE Scanner</h4><p>Real-time OpenCV & PyTorch computer vision workstation for safety compliance monitoring.</p><span class="svc-tag"><i class="fas fa-bolt"></i>Computer Vision</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic p"><i class="fas fa-user-check"></i></div><h4>Facial Attendance System</h4><p>Sub-second facial identity verification and attendance tracking.</p><span class="svc-tag"><i class="fas fa-bolt"></i>InsightFace Deep AI</span></article>
-        <article class="svc-card glow reveal" data-tilt><div class="svc-ic s"><i class="fas fa-[#000]"></i></div><h4>SHA-256 Hash Audit Trail</h4><p>Tamper-proof cryptographic ledger verifying all complaints, reports, and AI actions.</p><span class="svc-tag"><i class="fas fa-bolt"></i>SHA-256 Cryptography</span></article>
-  </div>
-</section>
-
-
-<section class="section sandbox-sec" id="sandbox">
-  <div class="eyebrow center">AI PLAYGROUND</div>
-  <h2 class="sec-title">Try the AI Live</h2>
-  <p class="sandbox-subtitle center"></p>
-  
-  <div class="sandbox-container reveal">
-    <div class="sandbox-card glow">
-      <div class="sandbox-card-header">
-        <div class="sandbox-dot red"></div>
-        <div class="sandbox-dot yellow"></div>
-        <div class="sandbox-dot green"></div>
-        <span class="sandbox-card-title"></span>
-      </div>
-      <div class="sandbox-card-body">
-        <form class="sandbox-form" id="sandboxForm" data-endpoint="">
-          
-          <button type="submit" class="btn btn-primary lg" id="sandboxBtn">
-            <i class="fas fa-play"></i> Run AI Model
-          </button>
-        </form>
-        <div class="sandbox-result">
-          <div class="sandbox-result-header">
-            <span>Terminal Output</span>
-            <button class="sandbox-copy-btn" id="sandboxCopy" type="button" aria-label="Copy output">
-              <i class="far fa-copy"></i>
-            </button>
-          </div>
-          <div class="sandbox-pre-wrap">
-            <pre class="sandbox-pre" id="sandboxOutput">// Output will be displayed here after you execute the model...</pre>
-          </div>
+        <span class="eyebrow"><i class="fas fa-shield-halved" aria-hidden="true"></i> Stay safe online and offline</span>
+        <h1>Spot scams fast, <em>report them right</em></h1>
+        <p class="lead">Check a suspicious link before you tap it, make a strong password, and if something goes wrong, draft a clear cyber-crime complaint and know your rights. In danger? Call 112.</p>
+        <div class="b-cta">
+          <a class="btn btn-primary btn-lg" href="/rakshak-ai/url-risk-scanner.html"><i class="fas fa-link" aria-hidden="true"></i> Check a suspicious link</a>
+          <a class="btn btn-lg" href="/rakshak-ai/cyber-complaint.html">Report cyber fraud <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
         </div>
+        <div class="b-proof"><span><i class="fas fa-phone" aria-hidden="true"></i> Cyber fraud helpline 1930</span><span><i class="fas fa-circle-check" aria-hidden="true"></i> Free to use</span><span><i class="fas fa-scale-balanced" aria-hidden="true"></i> Plain-language legal help</span></div>
       </div>
+      <div class="preview" aria-label="Example"><div class="preview-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span style="margin-left:8px">Example · safety checks</span></div><div class="preview-body"><div class="p-row"><span class="ic" style="background:#dc2626"><i class="fas fa-link-slash" aria-hidden="true"></i></span><div><b>Link looks risky</b><small>Misspelled bank name and a new domain</small></div><span class="tag tag-warn">Don&#x27;t open</span></div><div class="p-row"><span class="ic" style="background:#059669"><i class="fas fa-key" aria-hidden="true"></i></span><div><b>Password strength</b><small>Long passphrase, not found in common lists</small></div><span class="tag tag-good">Strong</span></div><div class="p-row"><span class="ic" style="background:#2563eb"><i class="fas fa-file-lines" aria-hidden="true"></i></span><div><b>Complaint draft ready</b><small>Copy it into cybercrime.gov.in or call 1930</small></div><span class="tag tag-info">Draft</span></div></div></div>
     </div>
-  </div>
-</section>
+  </header>
+  <section class="b-section" style="padding:0 0 40px"><div class="wrap"><div class="grid g3">
+    <a class="card" href="tel:112" style="--c:#dc2626"><span class="ic"><i class="fas fa-phone" aria-hidden="true"></i></span><h3>112 · Emergency</h3><p>Police, fire and ambulance, anywhere in India.</p></a>
+    <a class="card" href="tel:1930" style="--c:#2563eb"><span class="ic"><i class="fas fa-shield-halved" aria-hidden="true"></i></span><h3>1930 · Cyber fraud</h3><p>Call quickly after money is lost online; it can help freeze the transfer.</p></a>
+    <a class="card" href="https://cybercrime.gov.in/" target="_blank" rel="noopener" style="--c:#7c3aed"><span class="ic"><i class="fas fa-globe" aria-hidden="true"></i></span><h3>cybercrime.gov.in</h3><p>The official portal to file a cyber-crime complaint.</p></a>
+  </div></div></section>
+<section class="b-section alt" id="cyber"><div class="wrap"><div class="b-head center"><span class="kicker">Cyber safety</span><h2>Stop scams before they start</h2></div><div class="grid g3"><a class="card" href="/rakshak-ai/url-risk-scanner.html"><span class="ic"><i class="fas fa-link" aria-hidden="true"></i></span><h3>Suspicious link checker</h3><p>Paste a link from an SMS or WhatsApp to see warning signs of phishing.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/rakshak-ai/password-checker.html"><span class="ic"><i class="fas fa-key" aria-hidden="true"></i></span><h3>Password strength checker</h3><p>Test a password and generate a stronger one, right in your browser.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/rakshak-ai/dpdp-auditor.html"><span class="ic"><i class="fas fa-user-shield" aria-hidden="true"></i></span><h3>Personal data check</h3><p>For small businesses: check what personal data you hold and how to protect it.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a></div></div></section>
+<section class="b-section" id="report"><div class="wrap"><div class="b-head center"><span class="kicker">Report &amp; rights</span><h2>If something goes wrong</h2></div><div class="grid g3"><a class="card" href="/rakshak-ai/cyber-complaint.html"><span class="ic"><i class="fas fa-file-lines" aria-hidden="true"></i></span><h3>Cyber complaint draft</h3><p>Turn what happened into a clear complaint to file on 1930 or cybercrime.gov.in.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/rakshak-ai/fir-generator.html"><span class="ic"><i class="fas fa-file-signature" aria-hidden="true"></i></span><h3>FIR draft helper</h3><p>Prepare the facts for a police complaint in a clear order.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/rakshak-ai/legal-rights.html"><span class="ic"><i class="fas fa-scale-balanced" aria-hidden="true"></i></span><h3>Know your rights</h3><p>Plain-language answers about your rights with the police and in common disputes.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a></div></div></section>
+<section class="b-section alt" id="help"><div class="wrap"><div class="b-head center"><span class="kicker">Find help</span><h2>Help near you</h2></div><div class="grid g2"><a class="card" href="/rakshak-ai/police-station-locator.html"><span class="ic"><i class="fas fa-building-shield" aria-hidden="true"></i></span><h3>Police station locator</h3><p>Find the police stations nearest to you.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/rakshak-ai/missing-person.html"><span class="ic"><i class="fas fa-person-circle-question" aria-hidden="true"></i></span><h3>Missing person &amp; lost items</h3><p>What to do first, and how to share details quickly.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a></div></div></section>
 
-<section class="section process" id="process">
-  <div class="eyebrow center">THE PROCESS</div>
-  <h2 class="sec-title">How Rakshak AI protects citizens</h2>
-  <div class="proc-grid">
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">01</div><div class="proc-ic"><i class="fas fa-comment-dots"></i></div><h4>Report Incident</h4><p>Type or speak incident details to the AI Citizen Assistant in your language.</p></div>
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">02</div><div class="proc-ic"><i class="fas fa-scale-balanced"></i></div><h4>Legal Mapping</h4><p>AI analyzes BNS & IPC sections and drafts an official FIR report.</p></div>
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">03</div><div class="proc-ic"><i class="fas fa-eye"></i></div><h4>Vision Sentinel</h4><p>Computer vision monitors PPE compliance, face attendance, and occupancy.</p></div>
-        <div class="proc-step glow reveal" data-tilt><div class="proc-num">04</div><div class="proc-ic"><i class="fas fa-shield-halved"></i></div><h4>Cryptographic Ledger</h4><p>All records hashed into a tamper-proof audit trail for safety.</p></div>
-  </div>
-</section>
-
-<section class="impact" id="impact">
-  <div class="impact-inner">
-    <div class="eyebrow center">BY THE NUMBERS</div>
-    <h2 class="sec-title">AI for public safety, free forever</h2>
-    <div class="impact-grid">
-        <div class="metric glow reveal" data-tilt><div class="metric-num count">5in-1</div><div class="metric-lbl">Workstations</div><div class="metric-sub">In one platform</div></div>
-        <div class="metric glow reveal" data-tilt><div class="metric-num count">100%</div><div class="metric-lbl">Free</div><div class="metric-sub">For citizens & officers</div></div>
-        <div class="metric glow reveal" data-tilt><div class="metric-num count">24/7</div><div class="metric-lbl">Monitoring</div><div class="metric-sub">Hours a day</div></div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="testimonials">
-  <div class="eyebrow center">WHAT PEOPLE SAY</div>
-  <h2 class="sec-title">Trusted by the people we serve</h2>
-  <div class="tcarousel">
-    <button class="tnav tprev" id="tPrev" type="button" aria-label="Previous reviews"><i class="fas fa-chevron-left"></i></button>
-    <div class="tgrid" id="tTrack">
-        <figure class="tcard glow reveal"><div class="tstars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><blockquote>&ldquo;The AI features and legal accuracy save hours of manual drafting.&rdquo;</blockquote><figcaption><span class="tavatar">IR</span><span class="tmeta"><strong>Inspector R. Sharma</strong><small>Ahmedabad Police</small></span></figcaption></figure>
-        <figure class="tcard glow reveal"><div class="tstars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><blockquote>&ldquo;Instant, trustworthy guidance when facing cyber fraud and emergency situations.&rdquo;</blockquote><figcaption><span class="tavatar">PP</span><span class="tmeta"><strong>Priya Patel</strong><small>Verified User</small></span></figcaption></figure>
-        <figure class="tcard glow reveal"><div class="tstars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><blockquote>&ldquo;Vision sentinel tools provide reliable security and attendance monitoring.&rdquo;</blockquote><figcaption><span class="tavatar">VD</span><span class="tmeta"><strong>Vikram Desai</strong><small>Security Director</small></span></figcaption></figure>
-    </div>
-    <button class="tnav tnext" id="tNext" type="button" aria-label="Next reviews"><i class="fas fa-chevron-right"></i></button>
-  </div>
-  <div class="tdots" id="tDots" aria-hidden="true"></div>
-</section>
-
-<section class="section faq-sec" id="faq">
-  <div class="eyebrow center">FAQ</div>
-  <h2 class="sec-title">Questions, answered</h2>
-  <div class="faq-list">
-        <details class="faq reveal"><summary>Is this platform completely free to use?<i class="fas fa-plus"></i></summary><div class="faq-a">Yes, 100% free with no paywalls or hidden fees.</div></details>
-        <details class="faq reveal"><summary>How does the AI engine work?<i class="fas fa-plus"></i></summary><div class="faq-a">It runs on a production-grade AI stack with Groq LLaMA 3.3 70B, RAG search, and computer vision.</div></details>
-        <details class="faq reveal"><summary>Can I access all workstations from one dashboard?<i class="fas fa-plus"></i></summary><div class="faq-a">Yes, all workstations and tools are accessible from the unified dashboard.</div></details>
-  </div>
-</section>
-
-<section class="section enterprise-sec" id="enterprise">
-  <div class="ent-card reveal glow" data-tilt>
-    <div class="ent-copy">
-      <div class="eyebrow"><i class="fas fa-building"></i> FOR TEAMS &amp; ENTERPRISE</div>
-      <h2 class="sec-title left">Built for institutions, not just individuals</h2>
-      <p>Rakshak works with teams, institutions, and government partners who need more than the self-serve experience — a dedicated point of contact, custom rollout, and terms that fit multi-site or multi-year arrangements.</p>
-      <ul class="ent-list">
-        <li><i class="fas fa-user-tie"></i> A dedicated account contact, not a ticket queue</li>
-        <li><i class="fas fa-gears"></i> Custom integration &amp; rollout for your existing workflows</li>
-        <li><i class="fas fa-layer-group"></i> Volume, multi-site &amp; multi-year arrangements</li>
-        <li><i class="fas fa-bolt"></i> Priority response and hands-on onboarding</li>
-      </ul>
-      <a class="btn btn-primary lg" href="#contact" id="enterpriseCta"><i class="fas fa-handshake"></i> Talk to our enterprise team</a>
-    </div>
-  </div>
-</section>
-
-<section class="cta" id="contact">
-  <div class="cta-glow"></div>
-  <div class="cta-content reveal">
-    <div class="cta-badge"><i class="fas fa-microchip"></i> Est. 2026 · AI Public Safety & Vision Security Platform</div>
-    <h2>Need AI safety assistance or legal guidance?</h2>
-    <p>Access the 5-in-1 Rakshak AI platform for automatic FIR generation, cybercrime support, and vision security tools — 100% free for all.</p>
-    <div class="cta-actions">
-      <a class="btn btn-primary lg" href="https://sevenseed.onrender.com/rakshak-ai" target="_blank" rel="noopener"><i class="fas fa-rocket"></i> Launch Rakshak AI</a>
-      <a class="btn btn-ghost lg" href="tel:+918490861586"><i class="fas fa-phone"></i> +91 84908 61586</a>
-    </div>
-    <form class="contact-form" id="contactForm" data-email="help@rakshak-ai.in" data-company="Rakshak AI">
-      <select id="cf-type">
-        <option value="">I'm reaching out about…</option>
-        <option value="Individual">Individual enquiry</option>
-        <option value="Business">Business enquiry</option>
-        <option value="Enterprise / Government">Enterprise / Government partnership</option>
-        <option value="Media / Press">Media / Press</option>
-      </select>
-      <div class="cf-row">
-        <input type="text" id="cf-name" placeholder="Your name" autocomplete="name" required>
-        <input type="email" id="cf-email" placeholder="Your email" autocomplete="email" required>
-      </div>
-      <div class="cf-row">
-        <input type="text" id="cf-org" placeholder="Company / organisation (optional)" autocomplete="organization">
-        <select id="cf-size">
-          <option value="">Team size (optional)</option>
-          <option value="Just me">Just me</option>
-          <option value="2-10">2–10</option>
-          <option value="11-50">11–50</option>
-          <option value="51-200">51–200</option>
-          <option value="200+">200+ (enterprise)</option>
-        </select>
-      </div>
-      <input type="text" id="cf-subject" placeholder="Subject">
-      <textarea id="cf-msg" rows="4" placeholder="How can we help you?" required></textarea>
-      <button type="submit" class="btn btn-primary lg"><i class="fas fa-paper-plane"></i> Send message</button>
-      <p class="cf-note" id="cf-note" role="status"></p>
-    </form>
-    <div class="cta-contact">
-      <span><i class="fas fa-envelope"></i> help@rakshak-ai.in</span>
-      <span><i class="fas fa-location-dot"></i> Ahmedabad, Gujarat, India</span>
-    </div>
-  </div>
-</section>
-
+  <section class="b-section" id="faq"><div class="wrap" style="max-width:820px"><div class="b-head center"><span class="kicker">Questions</span><h2>Frequently asked</h2></div><div class="faq"><details><summary>Is a draft complaint the same as filing one?</summary><p>No. Rakshak helps you write it clearly. You still file it on cybercrime.gov.in, by calling 1930, or at a police station.</p></details><details><summary>Does the password checker send my password anywhere?</summary><p>No. It runs in your browser. Still, don&#x27;t type passwords you use for banking into any website you don&#x27;t trust.</p></details><details><summary>Is this legal advice?</summary><p>It&#x27;s general information to help you understand your options. For your specific case, talk to a lawyer or free legal aid (call 15100).</p></details></div></div></section>
+  <section class="b-section" style="padding-top:0"><div class="wrap"><div class="band"><div><h2>Got a suspicious message?</h2><p>Check the link before you tap it. It takes seconds.</p></div><a class="btn btn-lg" href="/rakshak-ai/url-risk-scanner.html"><i class="fas fa-link" aria-hidden="true"></i> Check a suspicious link</a></div></div></section>
 </main>
-
-<footer class="foot">
-  <div class="foot-grid">
-    <div class="foot-brand">
-      <a class="logo" href="#top">
-        <span class="logo-icon"><i class="fas fa-shield-halved"></i></span>
-        <span class="logo-text">Rakshak <span class="logo-accent">AI</span></span>
-      </a>
-      <p>Rakshak AI is a 5-in-1 public safety and computer vision platform combining automatic FIR generation (BNS/IPC), multilingual AI chatbot, cybercrime scam analyzer, safety mask PPE scanner, and YOLO occupancy detection.</p>
-      <div class="foot-social">
-        <a href="mailto:help@rakshak-ai.in" aria-label="Email"><i class="fas fa-envelope"></i></a>
-      </div>
+<footer class="b-foot">
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="b-logo" href="/rakshak-ai/"><span class="mark"><i class="fas fa-shield-halved" aria-hidden="true"></i></span>Rakshak AI</a><p style="margin-top:12px;max-width:300px">Safety tools from the Sevenseed family.</p></div>
+      <div><h4>Tools</h4><ul><li><a href="/rakshak-ai/url-risk-scanner.html">Link checker</a></li><li><a href="/rakshak-ai/cyber-complaint.html">Cyber complaint</a></li><li><a href="/rakshak-ai/legal-rights.html">Your rights</a></li></ul></div>
+      <div><h4>Sevenseed</h4><ul><li><a href="/">All ventures</a></li><li><a href="/account/">Your account</a></li><li><a href="/workstations.html">All tools</a></li></ul></div>
     </div>
-    <div class="foot-col">
-      <h5>Explore</h5>
-      <ul>
-        <li><a href="#about">About</a></li>
-        <li><a href="#services">AI Tools</a></li>
-        <li><a href="#process">Process</a></li>
-        <li><a href="#faq">FAQ</a></li>
-        <li><a href="#enterprise">Enterprise</a></li>
-        <li><a href="#contact">Contact</a></li>
-        <li><button type="button" id="shortcutsBtn">Keyboard shortcuts</button></li>
-      </ul>
-    </div>
-    <div class="foot-col">
-      <h5>The AI Group</h5>
-      <ul>
-          <li><a href="../comonk/index.html">Comonk Technology</a></li>
-          <li><a href="../sevenseed/index.html">Sevenseed</a></li>
-          <li><a href="../sevenforce/index.html">Sevenforce</a></li>
-          <li><a href="../avpu/index.html">Alpaben Vipulbhai Patel University</a></li>
-          <li><a href="../decode-forest-pharmacy/index.html">Decode Forest Pharmacy</a></li>
-          <li><a href="../breakdown-factor/index.html">Breakdown Factor Construction</a></li>
-          <li><a href="../avp-charitable-trust/index.html">AVP Charitable Trust</a></li>
-          <li><a href="../avp-emart/index.html">AVP Emart</a></li>
-          <li><span class="foot-current">Rakshak AI Safety</span></li>
-      </ul>
-    </div>
-    <div class="foot-col">
-      <h5>Get in touch</h5>
-      <ul class="foot-contact">
-        <li><i class="fas fa-envelope"></i> help@rakshak-ai.in</li>
-        <li><i class="fas fa-phone"></i> +91 84908 61586</li>
-        <li><i class="fas fa-location-dot"></i> Ahmedabad, Gujarat, India</li>
-      </ul>
-    </div>
-  </div>
-  <div class="foot-bottom">
-    <span>© <span data-year></span> Rakshak AI. All rights reserved.</span>
-    <span class="foot-venture"><i class="fas fa-seedling"></i> A Sevenseed AI venture</span>
+    <div class="legal"><span>© 2026 Sevenseed</span><span>Emergency 112 · Cyber fraud 1930</span></div>
   </div>
 </footer>
-
-<div class="toast-stack" id="toastStack" aria-live="polite"></div>
-
-<div class="fab-stack">
-  <button class="fab" id="backToTop" type="button" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
-  <button class="fab fab-chat" id="chatToggle" type="button" aria-label="Open AI assistant"><i class="fas fa-comment-dots"></i></button>
-</div>
-
-<div class="chat-panel" id="chatPanel" aria-hidden="true">
-  <div class="chat-head">
-    <span><i class="fas fa-shield-halved"></i> Rakshak AI Assistant</span>
-    <button class="chat-close" id="chatClose" type="button" aria-label="Close assistant"><i class="fas fa-xmark"></i></button>
-  </div>
-  <div class="chat-body" id="chatBody">
-    <div class="chat-msg bot">Hi, I'm the Rakshak AI Assistant — ask me about our services, how it works, or how to get in touch.</div>
-  </div>
-  <div class="chat-keybar" id="chatKeybar">
-    <span>Add a free Gemini API key for open-ended AI answers</span>
-    <input type="password" id="chatKeyInput" placeholder="Gemini API key" autocomplete="off">
-    <button type="button" id="chatKeySave" class="btn btn-ghost">Save</button>
-  </div>
-  <form class="chat-input-row" id="chatForm">
-    <input type="text" id="chatInput" placeholder="Ask a question…" autocomplete="off">
-    <button type="submit" class="btn btn-primary" aria-label="Send message"><i class="fas fa-paper-plane"></i></button>
-  </form>
-</div>
-
 <dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
-
-<div class="cmdk-overlay" id="shortcutsModal" aria-hidden="true">
-  <div class="cmdk-panel shortcuts-panel">
-    <div class="shortcuts-head">Keyboard shortcuts</div>
-    <div class="shortcuts-list">
-      <div class="shortcuts-row"><span>Open search / command palette</span><span><kbd>Ctrl</kbd>+<kbd>K</kbd></span></div>
-      <div class="shortcuts-row"><span>Toggle light / dark theme</span><span>click the sun/moon icon</span></div>
-      <div class="shortcuts-row"><span>Open this list</span><span><kbd>?</kbd></span></div>
-      <div class="shortcuts-row"><span>Close any dialog</span><span><kbd>esc</kbd></span></div>
-    </div>
-  </div>
-</div>
-
-<script id="ssData" type="application/json">{"site": "Rakshak AI", "sector": "AI Public Safety & Vision Security Platform", "summary": "Rakshak AI is a 5-in-1 public safety and computer vision platform combining automatic FIR generation (BNS/IPC), multilingual AI chatbot, cybercrime scam analyzer, safety mask PPE scanner, and YOLO occupancy detection.", "about": "Rakshak AI transforms citizen safety and smart policing with a 5-in-1 AI platform. From automated FIR drafts citing current Bharatiya Nyaya Sanhita (BNS) codes to 24/7 cybercrime scam guidance, AI empowers citizens and police officers alike. Integrated computer vision workstations provide safety mask PPE compliance scanning, facial attendance verification, and real-time YOLO occupancy monitoring — backed by a tamper-proof SHA-256 cryptographic audit ledger.", "highlights": ["Automatic FIR Generator with BNS/IPC mapping", "Multilingual Citizen AI Copilot (EN/HI/GJ)", "Cybercrime Scam Analyzer & Evidence Checklist", "Computer Vision Safety Mask & Facial Attendance Workstations"], "services": [{"name": "Automatic FIR Generator", "desc": "Generates structured FIR drafts automatically under Bharatiya Nyaya Sanhita (BNS) & IPC laws."}, {"name": "Multilingual Citizen AI", "desc": "24/7 AI safety copilot answering legal queries, emergency assistance, and station finding."}, {"name": "Cybercrime Scam Analyzer", "desc": "Analyzes fraud patterns (OTP, UPI, loan scams), provides action steps, and evidence lists."}, {"name": "Safety Mask PPE Scanner", "desc": "Real-time OpenCV & PyTorch computer vision workstation for safety compliance monitoring."}, {"name": "Facial Attendance System", "desc": "Sub-second facial identity verification and attendance tracking."}, {"name": "SHA-256 Hash Audit Trail", "desc": "Tamper-proof cryptographic ledger verifying all complaints, reports, and AI actions."}], "faqs": [{"q": "Is this platform completely free to use?", "a": "Yes, 100% free with no paywalls or hidden fees."}, {"q": "How does the AI engine work?", "a": "It runs on a production-grade AI stack with Groq LLaMA 3.3 70B, RAG search, and computer vision."}, {"q": "Can I access all workstations from one dashboard?", "a": "Yes, all workstations and tools are accessible from the unified dashboard."}], "contact": {"email": "help@rakshak-ai.in", "phone": "+91 84908 61586", "location": "Ahmedabad, Gujarat, India"}, "sections": [{"label": "About", "hash": "#about"}, {"label": "AI Tools", "hash": "#services"}, {"label": "Live Demo", "hash": "#sandbox"}, {"label": "Process", "hash": "#process"}, {"label": "Impact", "hash": "#impact"}, {"label": "Reviews", "hash": "#testimonials"}, {"label": "FAQ", "hash": "#faq"}, {"label": "Enterprise", "hash": "#enterprise"}, {"label": "Contact", "hash": "#contact"}], "ventures": [{"label": "Comonk Technology", "href": "/comonk-ai/"}, {"label": "Sevenseed", "href": "/"}, {"label": "Sevenforce", "href": "/sevenforce/"}, {"label": "Alpaben Vipulbhai Patel University", "href": "/avpu/"}, {"label": "Decode Forest Pharmacy", "href": "/pharmacy/"}, {"label": "Breakdown Factor Construction", "href": "/breakdown/"}, {"label": "AVP Charitable Trust", "href": "/trust/"}, {"label": "AVP Emart", "href": "/avp-emart/"}]}</script>
-<script src="app.js"></script>
 <script src="/tool-finder.js" defer></script>
+<script src="/brand.js" defer></script>
 </body>
 </html>

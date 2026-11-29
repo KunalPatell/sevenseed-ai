@@ -9,6 +9,15 @@ import email
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import sqlite3
+
+
+def _ss_connect(slug, path):
+    """Postgres when the hub provides DATABASE_URL (survives redeploys), else SQLite."""
+    try:
+        from sevenseed_common import store
+        return store.connect(slug, path)
+    except ImportError:
+        return sqlite3.connect(path)
 import datetime
 import logging
 
@@ -24,7 +33,7 @@ IMAP_SERVER = os.getenv("IMAP_SERVER", "imap.gmail.com")
 IMAP_PORT = int(os.getenv("IMAP_PORT", "993"))
 
 def init_campaign_db():
-    conn = sqlite3.connect(DB_PATH)
+    conn = _ss_connect("trust", DB_PATH)
     conn.execute("""
     CREATE TABLE IF NOT EXISTS donor_campaigns (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -86,7 +95,7 @@ def track_donor_replies():
         mail.select("inbox")
         
         # Connect sqlite
-        conn = sqlite3.connect(DB_PATH)
+        conn = _ss_connect("trust", DB_PATH)
         conn.row_factory = sqlite3.Row
         
         # Find sent logs that haven't received a reply yet

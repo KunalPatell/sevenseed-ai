@@ -9,6 +9,15 @@ and a cryptographically chained, tamper-proof audit trail for police operations.
 import os
 import json
 import sqlite3
+
+
+def _ss_connect(slug, path):
+    """Postgres when the hub provides DATABASE_URL (survives redeploys), else SQLite."""
+    try:
+        from sevenseed_common import store
+        return store.connect(slug, path)
+    except ImportError:
+        return sqlite3.connect(path)
 import datetime
 import random
 import hashlib
@@ -62,7 +71,7 @@ def _build_timeline(created, status):
 def init_db():
     os.makedirs(DB_DIR, exist_ok=True)
     with _lock:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _ss_connect("rakshak", DB_PATH)
         cursor = conn.cursor()
         
         # Complaints table
@@ -141,7 +150,7 @@ def _log_audit_chain(action, record_id, record_dict):
     
     timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     
-    conn = sqlite3.connect(DB_PATH)
+    conn = _ss_connect("rakshak", DB_PATH)
     cursor = conn.cursor()
     
     # Retrieve the hash from the last audit ledger entry
@@ -162,7 +171,7 @@ def _log_audit_chain(action, record_id, record_dict):
 
 # --- Database Seeding ---
 def _seed_db():
-    conn = sqlite3.connect(DB_PATH)
+    conn = _ss_connect("rakshak", DB_PATH)
     cursor = conn.cursor()
     cursor.execute("SELECT COUNT(*) FROM complaints")
     count = cursor.fetchone()[0]
@@ -211,7 +220,7 @@ def _seed_db():
         )
         
         # Override initial timestamps and details to preserve seed timeline properties
-        conn = sqlite3.connect(DB_PATH)
+        conn = _ss_connect("rakshak", DB_PATH)
         cursor = conn.cursor()
         cursor.execute("UPDATE complaints SET email_logs = ?, officer = ?, created_at = ? WHERE id = ?", 
                        (json.dumps(email_logs), officer, created_at_str, cid))
@@ -262,7 +271,7 @@ def add_complaint(cid, ctype, summary, crime_type="", location="", time="",
     }
     
     with _lock:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _ss_connect("rakshak", DB_PATH)
         cursor = conn.cursor()
         cursor.execute("""
             INSERT OR REPLACE INTO complaints (
@@ -291,7 +300,7 @@ def add_complaint(cid, ctype, summary, crime_type="", location="", time="",
 def log_email_sent(cid, subject, recipient):
     """Log a simulated or sent email notification to the complaint's history."""
     with _lock:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _ss_connect("rakshak", DB_PATH)
         cursor = conn.cursor()
         cursor.execute("SELECT email_logs FROM complaints WHERE id = ?", (cid,))
         row = cursor.fetchone()
@@ -319,7 +328,7 @@ def log_email_sent(cid, subject, recipient):
 def update_subscription(cid, email, subscribed=True):
     """Subscribe a citizen email to status updates for a complaint."""
     with _lock:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _ss_connect("rakshak", DB_PATH)
         cursor = conn.cursor()
         cursor.execute("SELECT name, phone FROM complaints WHERE id = ?", (cid,))
         row = cursor.fetchone()
@@ -346,7 +355,7 @@ def find_linked(crime_type, location, exclude_id=None):
     
     out = []
     with _lock:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _ss_connect("rakshak", DB_PATH)
         cursor = conn.cursor()
         if exclude_id:
             cursor.execute(
@@ -377,7 +386,7 @@ def get_complaint(cid):
         return None
     cid = cid.strip().upper()
     with _lock:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _ss_connect("rakshak", DB_PATH)
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM complaints WHERE UPPER(id) = ?", (cid,))
         row = cursor.fetchone()
@@ -412,7 +421,7 @@ def get_complaint(cid):
 
 def list_complaints(priority=None, ctype=None, status=None):
     with _lock:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _ss_connect("rakshak", DB_PATH)
         cursor = conn.cursor()
         
         query = "SELECT * FROM complaints WHERE 1=1"
@@ -463,7 +472,7 @@ def list_complaints(priority=None, ctype=None, status=None):
 
 def stats():
     with _lock:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _ss_connect("rakshak", DB_PATH)
         cursor = conn.cursor()
         
         cursor.execute("SELECT COUNT(*) FROM complaints")
@@ -491,7 +500,7 @@ def stats():
 
 def add_telemetry(action, provider, duration_ms, input_tokens, output_tokens, status="SUCCESS", cost=0.0):
     with _lock:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _ss_connect("rakshak", DB_PATH)
         cursor = conn.cursor()
         timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         cursor.execute("""
@@ -510,7 +519,7 @@ def add_telemetry(action, provider, duration_ms, input_tokens, output_tokens, st
 
 def get_telemetry():
     with _lock:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _ss_connect("rakshak", DB_PATH)
         cursor = conn.cursor()
         cursor.execute("SELECT time, action, provider, duration_ms, input_tokens, output_tokens, status, cost FROM telemetry ORDER BY id DESC")
         rows = cursor.fetchall()
@@ -540,7 +549,7 @@ def add_custom_chunk(text, filename=""):
     added_count = 0
     
     with _lock:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _ss_connect("rakshak", DB_PATH)
         cursor = conn.cursor()
         for idx, chunk in enumerate(chunks):
             chunk_id = f"CST-{datetime.datetime.now().strftime('%Y%m%d')}-{random.randint(1000, 9999)}"
@@ -555,7 +564,7 @@ def add_custom_chunk(text, filename=""):
 
 def clear_custom_chunks():
     with _lock:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _ss_connect("rakshak", DB_PATH)
         cursor = conn.cursor()
         cursor.execute("DELETE FROM custom_chunks")
         conn.commit()
@@ -567,7 +576,7 @@ def search_custom_chunks(query, limit=3):
     query_words = set(re_local.findall(r"\b\w+\b", query.lower()))
     
     with _lock:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _ss_connect("rakshak", DB_PATH)
         cursor = conn.cursor()
         cursor.execute("SELECT id, filename, text, chunk_index FROM custom_chunks")
         rows = cursor.fetchall()
@@ -596,7 +605,7 @@ def verify_audit_trail():
     """
     import hashlib
     with _lock:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _ss_connect("rakshak", DB_PATH)
         cursor = conn.cursor()
         cursor.execute("SELECT id, time, action, record_id, payload_hash, chain_hash FROM audit_log ORDER BY id ASC")
         rows = cursor.fetchall()
