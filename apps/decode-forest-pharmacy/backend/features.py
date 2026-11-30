@@ -191,6 +191,18 @@ section div{{background:#f6f7fb;border-radius:10px;padding:14px 16px}}
 
 router = APIRouter()
 
+
+def _staff_gate(request: Request):
+    """Only this deployment's operators may use the company's email, WhatsApp,
+    CRM and whole-database tools (SEVENSEED_ADMIN_EMAILS / PHARMACY_ADMIN_EMAILS / ADMIN_KEY)."""
+    try:
+        from sevenseed_common import identity
+        ok = identity.is_staff(request, "PHARMACY_ADMIN_EMAILS")
+    except ImportError:
+        ok = False
+    if not ok:
+        raise HTTPException(status_code=403, detail="Only the operators of this workspace can use this.")
+
 def require_user(request: Request, authorization: str | None = Header(default=None)):
     # `str = Header(None)` types the header as a required str with a None
     # default, so FastAPI rejects a missing header with 422 instead of
@@ -484,7 +496,7 @@ def _brevo_email(to, subject, body, to_name=""):
         return {"sent": False, "error": str(e)}
 
 @router.post("/api/notify/email")
-def notify_email(r: EmailReq):
+def notify_email(r: EmailReq, _g: None = Depends(_staff_gate)):
     return _brevo_email(r.to, r.subject, r.body, r.name)
 
 
@@ -518,7 +530,7 @@ class WaReq(BaseModel):
 
 
 @router.post("/api/notify/whatsapp")
-def notify_whatsapp(r: WaReq):
+def notify_whatsapp(r: WaReq, _g: None = Depends(_staff_gate)):
     return _whatsapp_send(r.to, r.body)
 
 

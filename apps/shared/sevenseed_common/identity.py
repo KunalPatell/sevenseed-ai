@@ -87,3 +87,30 @@ def verify(value: Optional[str]) -> Optional[dict[str, Any]]:
 def current_user(request) -> Optional[dict[str, Any]]:
     """Venture side: the signed-in Sevenseed user, or None for a visitor."""
     return verify(request.headers.get(HEADER))
+
+
+def is_staff(request, *env_names: str) -> bool:
+    """True for the operators of this deployment.
+
+    Staff are signed-in Sevenseed accounts whose email is listed in
+    SEVENSEED_ADMIN_EMAILS (or any extra env var named, comma-separated), or a
+    request carrying X-Admin-Key equal to ADMIN_KEY.
+    """
+    key = os.environ.get("ADMIN_KEY", "").strip()
+    if key and hmac.compare_digest(request.headers.get("x-admin-key", ""), key):
+        return True
+    user = current_user(request)
+    email = ((user or {}).get("email") or "").strip().lower()
+    if not email:
+        return False
+    allowed = set()
+    for name in ("SEVENSEED_ADMIN_EMAILS",) + env_names:
+        allowed |= {e.strip().lower() for e in os.environ.get(name, "").split(",") if e.strip()}
+    return email in allowed
+
+
+def require_staff(request) -> None:
+    """FastAPI dependency body: 403 unless is_staff(). Use as Depends(staff_dep)."""
+    if not is_staff(request):
+        from fastapi import HTTPException
+        raise HTTPException(status_code=403, detail="Only the operators of this workspace can do this.")
