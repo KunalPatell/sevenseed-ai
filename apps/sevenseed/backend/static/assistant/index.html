@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Assistant — Sevenseed</title>
+  <meta name="description" content="Say what you need in plain words. The Sevenseed Assistant sets reminders, schedules your medicines and tracks your job applications for you.">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root { --bg:#030712; --panel:#0b1222; --panel2:#020617; --line:#1e293b; --tx:#f8fafc; --mut:#94a3b8; --acc:#10b981; --acc2:#06b6d4; --bad:#f87171; --warn:#fbbf24; }
+    [data-theme="light"] { --bg:#f8fafc; --panel:#ffffff; --panel2:#f1f5f9; --line:#cbd5e1; --tx:#0f172a; --mut:#475569; --acc:#059669; --acc2:#0891b2; --bad:#dc2626; --warn:#b45309; }
+    * { box-sizing:border-box; }
+    body { background:var(--bg); color:var(--tx); font-family:'Inter',sans-serif; margin:0; }
+    .skip { position:absolute; left:-9999px; } .skip:focus { left:12px; top:12px; background:var(--acc); color:#fff; padding:8px 12px; border-radius:8px; z-index:9; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; border-bottom:1px solid var(--line); }
+    header nav { display:flex; gap:18px; } header a { color:var(--tx); text-decoration:none; font-weight:600; font-size:14px; }
+    .logo { font-family:'Space Grotesk',sans-serif; font-size:18px; display:flex; gap:8px; align-items:center; } .logo i { color:var(--acc); }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 64px; }
+    h1 { font-family:'Space Grotesk',sans-serif; font-size:clamp(28px,4vw,44px); margin:0 0 8px; letter-spacing:-.02em; }
+    h1 span { background:linear-gradient(90deg,var(--acc),var(--acc2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .sub { color:var(--mut); font-size:15px; line-height:1.6; margin:0 0 24px; max-width:700px; }
+    .grid { display:grid; grid-template-columns:1.5fr 1fr; gap:18px; align-items:start; } @media (max-width:860px){ .grid { grid-template-columns:1fr; } }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:20px; }
+    .card h2 { font-size:15px; margin:0 0 12px; display:flex; gap:8px; align-items:center; justify-content:space-between; }
+    .ask { position:relative; }
+    textarea { width:100%; min-height:150px; resize:vertical; background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:14px 14px 52px; color:var(--tx); font:15px/1.55 Inter,sans-serif; }
+    textarea:focus { outline:2px solid var(--acc); border-color:transparent; }
+    @media (max-width:520px){ textarea { min-height:190px; } }
+    .bar { position:absolute; right:10px; bottom:10px; display:flex; gap:8px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:10px 16px; border-radius:11px; border:1px solid var(--line); background:var(--panel2); color:var(--tx); font:600 14px Inter,sans-serif; cursor:pointer; text-decoration:none; }
+    .btn.p { background:var(--acc); border-color:var(--acc); color:#fff; } .btn:disabled { opacity:.55; cursor:wait; }
+    .btn.icon { width:42px; padding:10px 0; } .btn.rec { background:var(--bad); border-color:var(--bad); color:#fff; }
+    .btn.sm { padding:4px 10px; font-size:12px; border-radius:8px; }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; }
+    .chips button { border:1px dashed var(--line); background:transparent; color:var(--mut); border-radius:99px; padding:7px 12px; font:500 12.5px Inter,sans-serif; cursor:pointer; text-align:left; }
+    .chips button:hover { color:var(--tx); border-color:var(--acc); }
+    .reply { margin-top:18px; display:none; } .reply.on { display:block; }
+    .bubble { background:color-mix(in srgb,var(--acc) 10%,var(--panel)); border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line)); border-radius:14px; padding:12px 14px; font-size:14.5px; line-height:1.55; }
+    .res { display:flex; gap:12px; align-items:flex-start; padding:12px 0; border-bottom:1px solid var(--line); font-size:14px; }
+    .res:last-child { border-bottom:0; }
+    .ic { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; flex:0 0 34px; color:#fff; font-size:14px; }
+    .ic.remind { background:#0ea5e9; } .ic.add_medicine, .ic.medicine { background:#10b981; } .ic.track_job, .ic.followup { background:#8b5cf6; } .ic.my_day { background:#f59e0b; } .ic.reminder { background:#0ea5e9; } .ic.bad { background:var(--bad); }
+    .res small { display:block; color:var(--mut); font-size:12.5px; margin-top:2px; } .res a { color:var(--acc); font-size:12.5px; font-weight:600; }
+    .pill { font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; border:1px solid var(--line); color:var(--mut); margin-left:auto; white-space:nowrap; }
+    .pill.due { color:var(--warn); } .pill.taken { color:var(--acc); }
+    .empty { color:var(--mut); font-size:13.5px; line-height:1.6; padding:6px 0; }
+    .err { color:var(--bad); font-size:13.5px; margin-top:12px; display:none; } .err.on { display:block; }
+    .how { margin-top:18px; } .how li { color:var(--mut); font-size:13.5px; line-height:1.7; }
+    .gate { text-align:center; padding:40px 20px; } .gate p { color:var(--mut); }
+    footer { border-top:1px solid var(--line); color:var(--mut); font-size:12.5px; text-align:center; padding:20px; }
+    footer a { color:var(--mut); }
+    @keyframes spin { to { transform:rotate(360deg); } } .spin { animation:spin 1s linear infinite; }
+  </style>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header>
+  <a class="logo" href="/"><i class="fas fa-seedling"></i> Sevenseed</a>
+  <nav aria-label="Main"><a href="/workstations.html">All tools</a><a href="/account/">Account</a></nav>
+</header>
+
+<main class="wrap" id="main-content">
+  <h1>Say it once. <span>It's handled.</span></h1>
+  <p class="sub">Type or speak what's on your mind, as many things as you like. The Assistant turns it into real reminders,
+    medicine schedules and job tracking in your account, and tells you when it's time.</p>
+
+  <section id="gate" class="card gate" hidden>
+    <h2 style="justify-content:center">Sign in to use the Assistant</h2>
+    <p>It works on your own account, so your reminders and data stay yours.</p>
+    <a class="btn p" href="/account/?next=/assistant/"><i class="fas fa-right-to-bracket"></i> Sign in or create a free account</a>
+  </section>
+
+  <div id="app" class="grid" hidden>
+    <section class="card" aria-labelledby="ask-h">
+      <h2 id="ask-h"><span><i class="fas fa-wand-magic-sparkles" style="color:var(--acc)"></i> What do you need?</span></h2>
+      <form id="f" class="ask">
+        <label for="msg" class="skip">Your message</label>
+        <textarea id="msg" maxlength="2000" placeholder="e.g. Remind me to pay the electricity bill tomorrow at 10. I take Metformin 500mg at 8am and 8pm for 30 days. I applied to Infosys for a data analyst role today."></textarea>
+        <div class="bar">
+          <button type="button" class="btn icon" id="mic" title="Speak" aria-label="Speak your message" hidden><i class="fas fa-microphone"></i></button>
+          <button type="submit" class="btn p" id="go"><i class="fas fa-paper-plane"></i> Do it</button>
+        </div>
+      </form>
+      <div class="chips" aria-label="Examples">
+        <button type="button">Remind me to call mom tonight</button>
+        <button type="button">I take Vitamin D 1 tablet every morning</button>
+        <button type="button">I applied to TCS for a Java developer role</button>
+        <button type="button">What's on my plate today?</button>
+      </div>
+      <div class="err" id="err" role="alert"></div>
+      <div class="reply" id="reply" aria-live="polite">
+        <div class="bubble" id="bubble"></div>
+        <div id="results"></div>
+      </div>
+      <ul class="how">
+        <li><b>Reminders</b> arrive in your account notifications (and by email if you turn that on in your account).</li>
+        <li><b>Medicines</b> go to Pharmacy's medicine reminders, with a reminder at every dose.</li>
+        <li><b>Job applications</b> go to Comonk's tracker, which reminds you to follow up.</li>
+      </ul>
+    </section>
+
+    <aside class="card" aria-labelledby="today-h">
+      <h2 id="today-h"><span><i class="fas fa-sun" style="color:var(--warn)"></i> Your plate today</span>
+        <button class="btn sm" id="refresh" aria-label="Refresh"><i class="fas fa-rotate"></i></button></h2>
+      <div id="today"><p class="empty">Loading…</p></div>
+    </aside>
+  </div>
+</main>
+<footer>Sevenseed Assistant uses your own AI key when you've saved one in <a href="/account/">your account</a>. <a href="/">Back to the hub</a></footer>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var TZ = -new Date().getTimezoneOffset();
+  var ICON = { remind:'fa-bell', reminder:'fa-bell', add_medicine:'fa-pills', medicine:'fa-pills', track_job:'fa-briefcase', followup:'fa-reply', my_day:'fa-sun' };
+
+  async function api(method, path, body) {
+    var r = await fetch(path, { method: method, credentials: 'same-origin',
+      headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+    var d = await r.json().catch(function () { return {}; });
+    if (!r.ok) { var e = new Error(typeof d.detail === 'string' ? d.detail : ('Something went wrong (HTTP ' + r.status + ').')); e.status = r.status; throw e; }
+    return d;
+  }
+
+  function item(x, extra) {
+    var ok = x.ok !== false;
+    var link = x.link ? ' <a href="' + esc(x.link) + '">Open</a>' : '';
+    return '<div class="res"><div class="ic ' + (ok ? esc(x.tool || x.kind) : 'bad') + '"><i class="fas ' + (ok ? (ICON[x.tool || x.kind] || 'fa-check') : 'fa-triangle-exclamation') + '"></i></div>' +
+      '<div>' + esc(x.summary || x.text) + (x.when ? '<small>' + esc(x.when) + '</small>' : '') + link + '</div>' + (extra || '') + '</div>';
+  }
+
+  function renderToday(d) {
+    if (!d.items.length) {
+      $('today').innerHTML = '<p class="empty">Nothing waiting. Tell the Assistant what you need, and it will show up here.</p>';
+      return;
+    }
+    $('today').innerHTML = d.items.map(function (x) {
+      var extra = x.kind === 'reminder' ? '<button class="btn sm" data-cancel="' + x.id + '" aria-label="Cancel reminder">Cancel</button>'
+        : x.kind === 'medicine' && x.status !== 'taken' && x.status !== 'skipped'
+          ? '<button class="btn sm" data-take="' + x.schedule_id + '" data-slot="' + esc(x.slot) + '">Taken</button>'
+          : (x.status ? '<span class="pill ' + esc(x.status) + '">' + esc(x.status) + '</span>' : '');
+      return item(x, extra);
+    }).join('') + (d.unread ? '<p class="empty"><a href="/account/" style="color:var(--acc)">' + d.unread + ' unread notification' + (d.unread > 1 ? 's' : '') + '</a></p>' : '');
+  }
+  async function loadToday() {
+    try { renderToday(await api('GET', '/api/assistant/today?tz_offset_min=' + TZ)); }
+    catch (e) { $('today').innerHTML = '<p class="empty">' + esc(e.message) + '</p>'; }
+  }
+  $('today').addEventListener('click', async function (ev) {
+    var t = ev.target.closest('[data-take]');
+    if (t) {
+      t.disabled = true; t.textContent = 'Saving…';
+      try { await api('POST', '/pharmacy/api/meds/' + t.getAttribute('data-take') + '/log', { slot: t.getAttribute('data-slot'), status: 'taken' }); loadToday(); }
+      catch (e) { t.disabled = false; t.textContent = 'Taken'; alertErr(e.message); }
+      return;
+    }
+    var b = ev.target.closest('[data-cancel]'); if (!b) return;
+    b.disabled = true;
+    try { await api('POST', '/api/assistant/reminders/cancel', { id: +b.getAttribute('data-cancel') }); loadToday(); }
+    catch (e) { b.disabled = false; alertErr(e.message); }
+  });
+  $('refresh').onclick = loadToday;
+
+  function alertErr(m) { $('err').textContent = m; $('err').className = 'err on'; }
+
+  $('f').onsubmit = async function (ev) {
+    ev.preventDefault();
+    var msg = $('msg').value.trim(); if (!msg) { $('msg').focus(); return; }
+    var go = $('go'); go.disabled = true; go.innerHTML = '<i class="fas fa-circle-notch spin"></i> Working…';
+    $('err').className = 'err';
+    try {
+      var d = await api('POST', '/api/assistant/run', { message: msg, tz_offset_min: TZ });
+      $('bubble').textContent = d.reply || (d.results.length ? 'Done.' : "I couldn't find a task in that. Try saying what and when.");
+      $('results').innerHTML = d.results.map(function (r) {
+        if (r.tool === 'my_day' && r.ok) { renderToday(r); return item(r); }
+        return item(r);
+      }).join('');
+      $('reply').className = 'reply on';
+      if (d.results.some(function (r) { return r.ok; })) $('msg').value = '';
+      loadToday();
+    } catch (e) {
+      if (e.status === 401) { location.href = '/account/?next=/assistant/'; return; }
+      alertErr(e.message);
+    } finally { go.disabled = false; go.innerHTML = '<i class="fas fa-paper-plane"></i> Do it'; }
+  };
+  $('msg').addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('f').requestSubmit(); });
+  document.querySelectorAll('.chips button').forEach(function (b) { b.onclick = function () { $('msg').value = b.textContent; $('msg').focus(); }; });
+
+  // Voice input where the browser supports it
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    var rec = null, mic = $('mic'); mic.hidden = false;
+    mic.onclick = function () {
+      if (rec) { rec.stop(); return; }
+      rec = new SR(); rec.lang = navigator.language || 'en-IN'; rec.interimResults = true;
+      var base = $('msg').value ? $('msg').value.replace(/\s*$/, ' ') : '';
+      rec.onresult = function (e) { var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; $('msg').value = base + t; };
+      rec.onend = function () { rec = null; mic.classList.remove('rec'); };
+      rec.onerror = function () { alertErr('The microphone could not be used. You can type instead.'); };
+      mic.classList.add('rec'); rec.start();
+    };
+  }
+
+  fetch('/api/auth/session', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
+    if (s && s.signed_in) { $('app').hidden = false; loadToday(); }
+    else $('gate').hidden = false;
+  }).catch(function () { $('gate').hidden = false; });
+})();
+</script>
+</body>
+</html>

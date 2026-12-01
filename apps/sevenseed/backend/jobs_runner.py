@@ -78,6 +78,14 @@ def _notify_email(job: dict) -> dict:
 HUB_HANDLERS = {"notify.email": _notify_email}
 
 
+def _assistant_remind(job: dict) -> dict:
+    from assistant_router import remind_job
+    return remind_job(job)
+
+
+HUB_HANDLERS["assistant.remind"] = _assistant_remind
+
+
 # ── venture jobs ───────────────────────────────────────────────────────────
 async def _call_venture(job: dict) -> dict:
     from child_processes import CHILDREN, _last_used, ensure_child_running
@@ -114,7 +122,10 @@ async def _run_job(job: dict) -> None:
             result = await asyncio.to_thread(handler, job)
             await asyncio.to_thread(jobs.finish, job["id"], result)
             return
-        data = await _call_venture(job)
+        from venture_scans import IN_HUB
+        local = IN_HUB.get((job["app"], job["kind"]))
+        # Read-only scans run here, so they never start (and swap out) a venture process.
+        data = await asyncio.to_thread(local, job) if local else await _call_venture(job)
         if data.get("requeue"):
             rq = data["requeue"]
             await asyncio.to_thread(jobs.requeue, job["id"], rq.get("payload", job["payload"]),

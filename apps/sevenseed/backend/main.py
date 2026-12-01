@@ -493,6 +493,9 @@ app.include_router(_platform_router)
 # Account sync for browser-saved progress (static/sync.js)
 from sync_router import router as _sync_router
 app.include_router(_sync_router)
+# Sevenseed Assistant: plain words -> reminders, medicines, job tracking (assistant_router.py)
+from assistant_router import router as _assistant_router
+app.include_router(_assistant_router)
 
 # ── Child apps: each is its own isolated process (see child_processes.py for
 # why), reached here through a thin reverse proxy.
