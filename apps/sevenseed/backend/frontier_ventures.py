@@ -916,69 +916,8 @@ def generate_safety_report(req: SafetyReportReq):
 # 3. AVP EMART: MULTI-STORE PRICE COMPARISON & DEAL RADAR
 # ==============================================================================
 
-PRICE_COMPARISON_CATALOG = {
-    "iphone 15": {
-        "product_name": "Apple iPhone 15 (128 GB, Black)",
-        "category": "Electronics",
-        "mrp": 79900,
-        "stores": [
-            {"store": "Amazon India", "price": 65999, "delivery": "Tomorrow by 11 AM", "discount": "17% OFF", "card_offer": "Extra ₹4,000 off on HDFC Cards", "in_stock": True, "rating": 4.6},
-            {"store": "Flipkart", "price": 66499, "delivery": "2 Days", "discount": "16% OFF", "card_offer": "5% Cashback on Flipkart Axis Card", "in_stock": True, "rating": 4.5},
-            {"store": "Blinkit", "price": 69999, "delivery": "12 Minutes", "discount": "12% OFF", "card_offer": "Instant 10-minute delivery to doorstep", "in_stock": True, "rating": 4.8},
-            {"store": "JioMart", "price": 67900, "delivery": "3 Days", "discount": "15% OFF", "card_offer": "Reliance One points bonus", "in_stock": True, "rating": 4.3}
-        ],
-        "best_value_store": "Amazon India",
-        "speed_champion": "Blinkit",
-        "ai_verdict": "Amazon India offers the lowest effective price (₹61,999 after HDFC bank offer). If you need it immediately for travel or gifting, Blinkit delivers in 12 minutes."
-    },
-    "sony xm5": {
-        "product_name": "Sony WH-1000XM5 Wireless Noise Cancelling Headphones",
-        "category": "Audio",
-        "mrp": 34990,
-        "stores": [
-            {"store": "Amazon India", "price": 26990, "delivery": "Tomorrow", "discount": "23% OFF", "card_offer": "₹2,500 Instant ICICI Bank Discount", "in_stock": True, "rating": 4.7},
-            {"store": "Flipkart", "price": 27499, "delivery": "3 Days", "discount": "21% OFF", "card_offer": "Special price with supercoins", "in_stock": True, "rating": 4.6},
-            {"store": "Croma / Tata Neu", "price": 28990, "delivery": "Same Day (4 Hours)", "discount": "17% OFF", "card_offer": "NeuCoins 5% reward", "in_stock": True, "rating": 4.5}
-        ],
-        "best_value_store": "Amazon India",
-        "speed_champion": "Croma / Tata Neu",
-        "ai_verdict": "Amazon India has the lowest price of ₹24,490 (with ICICI card discount), saving ₹10,500 off MRP."
-    },
-    "dolo 650": {
-        "product_name": "Dolo 650mg Paracetamol Tablets (Strip of 15)",
-        "category": "Pharmacy & Essentials",
-        "mrp": 34.50,
-        "stores": [
-            {"store": "Jan Aushadhi Kendra (Generic)", "price": 6.80, "delivery": "Walk-in Kendra", "discount": "80% SAVINGS", "card_offer": "PMBJP Government Certified Generic", "in_stock": True, "rating": 4.9},
-            {"store": "Blinkit", "price": 31.00, "delivery": "8 Minutes", "discount": "10% OFF", "card_offer": "Free delivery over ₹199", "in_stock": True, "rating": 4.8},
-            {"store": "Zepto", "price": 30.50, "delivery": "10 Minutes", "discount": "11% OFF", "card_offer": "Zepto Pass eligible", "in_stock": True, "rating": 4.8},
-            {"store": "Tata 1mg", "price": 28.90, "delivery": "Today evening", "discount": "16% OFF", "card_offer": "Care Plan discount", "in_stock": True, "rating": 4.7}
-        ],
-        "best_value_store": "Jan Aushadhi Kendra (Generic)",
-        "speed_champion": "Blinkit",
-        "ai_verdict": "Jan Aushadhi Kendra saves you 80% with identical active therapeutic salt (Paracetamol 650mg at ₹6.80). For emergency fever relief in under 10 minutes, Blinkit or Zepto are optimal."
-    },
-    "macbook air m2": {
-        "product_name": "Apple MacBook Air M2 (8GB RAM, 256GB SSD, Space Grey)",
-        "category": "Laptops",
-        "mrp": 99900,
-        "stores": [
-            {"store": "Amazon India", "price": 79990, "delivery": "Tomorrow", "discount": "20% OFF", "card_offer": "₹5,000 SBI Card Cashback", "in_stock": True, "rating": 4.8},
-            {"store": "Flipkart", "price": 81990, "delivery": "2 Days", "discount": "18% OFF", "card_offer": "Exchange bonus up to ₹15,000", "in_stock": True, "rating": 4.7},
-            {"store": "Reliance Digital", "price": 84900, "delivery": "Store Pickup Today", "discount": "15% OFF", "card_offer": "Extended 2-year warranty bundle", "in_stock": True, "rating": 4.6}
-        ],
-        "best_value_store": "Amazon India",
-        "speed_champion": "Reliance Digital",
-        "ai_verdict": "Amazon India beats all competitors at effective ₹74,990 with bank card offer."
-    }
-}
-
-LIVE_DEAL_RADAR = [
-    {"title": "Samsung Galaxy S24 Ultra 256GB", "store": "Amazon", "was_price": "₹1,29,999", "now_price": "₹99,999", "savings": "23% OFF", "badge": "🔥 FLASH GLITCH", "coupon": "SAMSUNGSAVE"},
-    {"title": "Boat Airdopes 141 ANC", "store": "Flipkart", "was_price": "₹4,490", "now_price": "₹999", "savings": "78% OFF", "badge": "⚡ BESTSELLER", "coupon": "AUTO-APPLIED"},
-    {"title": "Fortune Sunlite Refined Oil 5L", "store": "Blinkit", "was_price": "₹820", "now_price": "₹649", "savings": "21% OFF", "badge": "🛒 GROCERY STEAL", "coupon": "QUICK20"},
-    {"title": "Philips Air Fryer 4.1L Digital", "store": "Amazon", "was_price": "₹9,995", "now_price": "₹5,499", "savings": "45% OFF", "badge": "🍳 KITCHEN DEAL", "coupon": "AIRFRY500"}
-]
+# No deal feed is connected, so no deals are listed. Prices are never invented.
+LIVE_DEAL_RADAR: list = []
 
 
 class EmartCompareReq(BaseModel):
@@ -1038,7 +977,7 @@ def get_deal_radar():
     return {
         "deals": LIVE_DEAL_RADAR,
         "count": len(LIVE_DEAL_RADAR),
-        "status": "CURATED_SAMPLE", "note": "Curated example deals, not a live price feed."
+        "status": "NO_FEED", "note": "No live deal feed is connected. Track prices you see yourself at /avp-emart/price-tracker.html."
     }
 
 
@@ -1067,7 +1006,8 @@ def create_price_alert(req: PriceAlertReq):
         "product": req.product_name,
         "target_price": req.target_price,
         "email": req.email,
-        "message": f"Deal Radar initialized! We'll alert {req.email} the second price dips below ₹{req.target_price:,.2f}."
+        "monitoring": False,
+        "message": f"Saved your target of ₹{req.target_price:,.2f}. Store prices are not checked automatically yet, so no email will be sent; log prices you see in /avp-emart/price-tracker.html to know when it is reached."
     }
 
 

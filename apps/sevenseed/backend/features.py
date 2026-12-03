@@ -4682,13 +4682,8 @@ def fir_get(case_number: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 # --- Wave 11D: Coupon stacking, cashback rates, code self-verify ---
-COUPON_CODES_DB = {"SAVE20": 20.0, "WELCOME10": 10.0, "FIRST50": 50.0, "DEAL15": 15.0}
-BANK_OFFERS_DB = {"HDFC": 5.0, "ICICI": 7.5, "SBI": 3.0, "AXIS": 4.0}
-_CASHBACK_RATES_DB = {
-    "Amazon": {"cashback": 2.0, "portal": "Amazon Pay", "cc": 1.5, "miles": 0.5},
-    "Flipkart": {"cashback": 3.0, "portal": "Flipkart Pay", "cc": 2.0, "miles": 0.0},
-}
-_DEFAULT_CASHBACK = {"cashback": 1.0, "portal": "Generic", "cc": 1.0, "miles": 0.0}
+# No store coupon, bank-offer or cashback feed is connected, so nothing is invented here.
+# The stacker only uses offers the shopper types in from the store page.
 
 
 def _init_wave11d_tables():
@@ -4705,9 +4700,17 @@ _init_wave11d_tables()
 
 
 class CouponStackReq(BaseModel):
-    query: str
-    store: str
+    query: str = ""
+    store: str = ""
     base_price: float
+    coupon_pct: float = 0.0
+    coupon_flat: float = 0.0
+    coupon_cap: float = 0.0
+    bank_pct: float = 0.0
+    bank_cap: float = 0.0
+    bank_min_order: float = 0.0
+    cashback_pct: float = 0.0
+    cashback_cap: float = 0.0
 
 
 class SelfVerifyReq(BaseModel):
@@ -4721,42 +4724,59 @@ class CouponTestReq(BaseModel):
     store: str
 
 
+def _stack_offers(req: "CouponStackReq") -> dict:
+    """Apply shopper-entered offers in checkout order: coupon, then bank offer, then cashback."""
+    base = max(0.0, float(req.base_price or 0))
+    coupon = base * max(0.0, req.coupon_pct) / 100.0 + max(0.0, req.coupon_flat)
+    if req.coupon_cap > 0:
+        coupon = min(coupon, req.coupon_cap)
+    coupon = min(coupon, base)
+    after_coupon = base - coupon
+    bank = 0.0
+    bank_note = ""
+    if req.bank_pct > 0:
+        if after_coupon >= req.bank_min_order:
+            bank = after_coupon * req.bank_pct / 100.0
+            if req.bank_cap > 0:
+                bank = min(bank, req.bank_cap)
+        else:
+            bank_note = f"Bank offer needs a cart of at least {req.bank_min_order:.2f} after the coupon."
+    pay_now = after_coupon - bank
+    cashback = pay_now * max(0.0, req.cashback_pct) / 100.0
+    if req.cashback_cap > 0:
+        cashback = min(cashback, req.cashback_cap)
+    effective = pay_now - cashback
+    return {
+        "coupon_discount": round(coupon, 2), "bank_discount": round(bank, 2), "cashback": round(cashback, 2),
+        "pay_at_checkout": round(pay_now, 2), "final_price": round(effective, 2),
+        "savings_pct": round((base - effective) / base * 100.0, 2) if base else 0.0,
+        "bank_note": bank_note,
+        "note": "Calculated only from the offers you entered. Check each offer's terms on the store page.",
+    }
+
+
 @router.post("/api/coupons/stack")
 def coupons_stack(req: CouponStackReq):
     try:
-        base_price = float(req.base_price or 0)
-        best_coupon = max(COUPON_CODES_DB.values())
-        best_bank = max(BANK_OFFERS_DB.values())
-        rate = _CASHBACK_RATES_DB.get(req.store, _DEFAULT_CASHBACK)
-        cashback_pct = float(rate["cashback"])
-        cashback_amount = base_price * cashback_pct / 100.0
-        final_price = base_price * (1 - best_coupon / 100.0) * (1 - best_bank / 100.0) - cashback_amount
-        savings_pct = (base_price - final_price) / base_price * 100.0 if base_price else 0.0
+        out = _stack_offers(req)
         now = datetime.datetime.utcnow().isoformat()
+        offers = {"coupon_pct": req.coupon_pct, "coupon_flat": req.coupon_flat, "coupon_cap": req.coupon_cap}
+        banks = {"bank_pct": req.bank_pct, "bank_cap": req.bank_cap, "bank_min_order": req.bank_min_order}
         with _c() as c:
             c.execute("CREATE TABLE IF NOT EXISTS coupon_stacks (id INTEGER PRIMARY KEY AUTOINCREMENT, query TEXT, store TEXT, base_price REAL, coupon_codes_json TEXT, bank_offers_json TEXT, cashback_pct REAL, final_price REAL, savings_pct REAL, created_at TEXT)")
             cur = c.execute("INSERT INTO coupon_stacks (query, store, base_price, coupon_codes_json, bank_offers_json, cashback_pct, final_price, savings_pct, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
-                (req.query, req.store, base_price, json.dumps(COUPON_CODES_DB), json.dumps(BANK_OFFERS_DB), cashback_pct, round(final_price, 2), round(savings_pct, 2), now))
-            cid = cur.lastrowid
+                (req.query, req.store, float(req.base_price or 0), json.dumps(offers), json.dumps(banks), req.cashback_pct, out["final_price"], out["savings_pct"], now))
+            out["id"] = cur.lastrowid
             c.commit()
-        return {"id": cid, "coupon_codes": list(COUPON_CODES_DB.keys()), "bank_offers": list(BANK_OFFERS_DB.keys()), "cashback_pct": cashback_pct, "final_price": round(final_price, 2), "savings_pct": round(savings_pct, 2)}
+        return out
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.get("/api/cashback/rates")
 def cashback_rates(store: str = ""):
-    try:
-        rate = _CASHBACK_RATES_DB.get(store, _DEFAULT_CASHBACK)
-        now = datetime.datetime.utcnow().isoformat()
-        with _c() as c:
-            c.execute("CREATE TABLE IF NOT EXISTS cashback_rates (id INTEGER PRIMARY KEY AUTOINCREMENT, store_name TEXT, cashback_pct REAL, reward_portal TEXT, credit_card_pct REAL, travel_miles_pct REAL, updated_at TEXT)")
-            c.execute("INSERT INTO cashback_rates (store_name, cashback_pct, reward_portal, credit_card_pct, travel_miles_pct, updated_at) VALUES (?,?,?,?,?,?)",
-                (store or "default", float(rate["cashback"]), str(rate["portal"]), float(rate["cc"]), float(rate["miles"]), now))
-            c.commit()
-        return {"store": store or "default", "cashback_pct": float(rate["cashback"]), "reward_portal": rate["portal"], "credit_card_pct": float(rate["cc"]), "travel_miles_pct": float(rate["miles"])}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    return {"store": store or "default", "cashback_pct": None, "status": "NO_FEED",
+            "note": "No cashback feed is connected. Enter the cashback shown on the store or card page."}
 
 
 @router.post("/api/code/self-verify")
@@ -4821,18 +4841,9 @@ def code_verify(run_id: int):
 
 @router.post("/api/coupons/test")
 def coupons_test(req: CouponTestReq):
-    try:
-        valid = req.coupon_code in COUPON_CODES_DB
-        discount = float(COUPON_CODES_DB[req.coupon_code]) if valid else 0.0
-        now = datetime.datetime.utcnow().isoformat()
-        with _c() as c:
-            c.execute("CREATE TABLE IF NOT EXISTS coupon_tests (id INTEGER PRIMARY KEY AUTOINCREMENT, coupon_code TEXT, store TEXT, valid INTEGER, discount_pct REAL, tested_at TEXT)")
-            c.execute("INSERT INTO coupon_tests (coupon_code, store, valid, discount_pct, tested_at) VALUES (?,?,?,?,?)",
-                (req.coupon_code, req.store, 1 if valid else 0, discount, now))
-            c.commit()
-        return {"valid": valid, "discount_pct": discount, "tested_at": now}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    now = datetime.datetime.utcnow().isoformat()
+    return {"valid": None, "discount_pct": None, "status": "UNVERIFIED", "tested_at": now,
+            "note": "Coupon codes can only be checked at the store's own checkout. Enter its terms in the stacker to see the final price."}
 
 
 @router.get("/api/coupons/history")

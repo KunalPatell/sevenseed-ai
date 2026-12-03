@@ -180,20 +180,28 @@ class Wave14CRMAndDiscoveryTests(unittest.TestCase):
             self.assertEqual(r.status_code, 200, f"Expected 200 for {p}, got {r.status_code}")
             self.assertGreater(len(r.content), 50)
 
-    def test_08_smartprix_buyhatke_xerve_google_shopping_features(self):
+    def test_08_emart_compare_tools_use_shopper_data(self):
         r_spec = client.get("/avp-emart/spec-compare.html")
-        self.assertIn("slotSelect0", r_spec.text)
+        self.assertIn("slotSelect", r_spec.text)
+        self.assertIn("emart_spec_devices_v1", r_spec.text)
+        self.assertNotIn("Smartprix", r_spec.text)
         self.assertIn("prosConsGrid", r_spec.text)
         self.assertIn("aiVerdictBox", r_spec.text)
 
+        # Offer Stacker: only shopper-entered offers, no invented coupons or cashback wallet.
         r_cp = client.get("/avp-emart/coupon-tester.html")
-        self.assertIn("bankCardSelect", r_cp.text)
-        self.assertIn("upiLedgerList", r_cp.text)
+        self.assertIn("Offer Stacker", r_cp.text)
+        self.assertIn("emart_offer_stacks_v1", r_cp.text)
+        self.assertNotIn("UTR#", r_cp.text)
         self.assertNotIn("alert(", r_cp.text)
 
-        r_deals = client.get("/avp-emart/deals-radar.html")
-        self.assertIn("udmBriefHeadline", r_deals.text)
-        self.assertIn("typical-gauge-box", r_deals.text)
+        # Pages that showed invented store prices now redirect to honest tools.
+        for old_page, target in (("deals-radar", "smart-compare"), ("shopping-discovery", "smart-compare"),
+                                 ("deal-radar", "smart-compare"), ("price-radar", "price-tracker"),
+                                 ("deal-hunter", "deal-scorer")):
+            r_old = client.get(f"/avp-emart/{old_page}.html")
+            self.assertIn(f"/avp-emart/{target}.html", r_old.text)
+            self.assertNotIn("₹", r_old.text)
 
     def test_09_competitor_upgrades_across_trust_pharmacy_breakdown_sevenforce(self):
         r_camps = client.get("/avp-charitable-trust/health-camps.html")

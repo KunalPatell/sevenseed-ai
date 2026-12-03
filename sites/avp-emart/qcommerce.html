@@ -4,66 +4,34 @@
   <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Quick Commerce Multi-Store Cart Optimizer — AVP Emart</title>
-  <meta name="description" content="Compare live cart prices, delivery fees, and platform surcharges across Blinkit, Zepto, Swiggy Instamart, and BB Now in real time.">
+  <title>Quick-Commerce Basket Compare — AVP Emart</title>
+  <meta name="description" content="Type in the item prices and fees each delivery app shows and find the cheapest app, or the cheapest way to split your order.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <style>
-    .qc-container { max-width: 1360px; margin: 0 auto; padding: 100px 24px 60px; }
-    .qc-header { text-align: center; margin-bottom: 32px; }
-    .qc-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 999px; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); color: #fbbf24; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
-    .qc-title { font-size: clamp(28px, 4vw, 44px); font-weight: 800; line-height: 1.2; margin-bottom: 10px; }
-
-    /* Cart Builder Layout */
-    .qc-layout { display: grid; grid-template-columns: 460px 1fr; gap: 28px; }
-    @media(max-width: 1024px) { .qc-layout { grid-template-columns: 1fr; } }
-
-    /* Item Picker */
-    .cart-pane { background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
-    .cart-title { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
-    .item-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; max-height: 520px; overflow-y: auto; padding-right: 4px; }
-    .item-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
-    .item-info { display: flex; align-items: center; gap: 10px; font-weight: 600; color: #fff; }
-    .qty-controls { display: flex; align-items: center; gap: 8px; }
-    .qty-btn { width: 28px; height: 28px; border-radius: 6px; background: var(--bg-1); border: 1px solid var(--border); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 800; }
-    .qty-btn:hover { border-color: #f59e0b; color: #fbbf24; }
-    .qty-num { font-family: 'JetBrains Mono', monospace; font-weight: 700; min-width: 18px; text-align: center; }
-
-    /* Comparison Stores Grid */
-    .stores-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
-    @media(max-width: 720px) { .stores-grid { grid-template-columns: 1fr; } }
-
-    .store-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; justify-content: space-between; position: relative; transition: all 0.2s; box-shadow: var(--shadow); }
-    .store-card.winner { border-color: #10b981; box-shadow: 0 0 24px rgba(16,185,129,0.15); }
-    .store-card.fastest { border-color: #3b82f6; }
-
-    .store-badge { position: absolute; top: -10px; right: 20px; font-size: 11px; font-weight: 800; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; letter-spacing: 0.05em; }
-    .badge-win { background: #10b981; color: #000; }
-    .badge-fast { background: #3b82f6; color: #fff; }
-
-    .store-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-    .brand-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: #fff; }
-    .icon-blinkit { background: #facc15; color: #000; }
-    .icon-zepto { background: #7c3aed; }
-    .icon-instamart { background: #ea580c; }
-    .icon-bigbasket { background: #16a34a; }
-
-    .brand-name { font-size: 17px; font-weight: 700; color: #fff; }
-    .brand-eta { font-size: 12px; color: #38bdf8; font-weight: 600; }
-
-    .cost-breakdown { font-size: 13px; color: var(--text-2); display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; border-top: 1px solid var(--border); padding-top: 14px; }
-    .cost-line { display: flex; justify-content: space-between; }
-
-    .total-line { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 2px solid var(--border); font-size: 15px; font-weight: 800; color: #fff; }
-    .total-amount { font-size: 24px; color: #34d399; font-family: 'JetBrains Mono', monospace; }
+    .care { max-width: 1060px; margin: 0 auto; padding: 100px 20px 60px; }
+    .care h1 { font-size: clamp(26px,4vw,38px); font-weight: 800; margin: 0 0 8px; }
+    .care .lead { color: var(--text-2); max-width: 760px; line-height: 1.65; margin: 0 0 24px; }
+    .care-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 14px; margin-bottom: 26px; }
+    .care-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .care-card h3 { font-size: 15px; margin: 0; display: flex; gap: 8px; align-items: center; }
+    .care-card p { font-size: 13px; color: var(--text-2); line-height: 1.6; margin: 0; flex: 1; }
+    .care-card a.go { font-size: 13px; font-weight: 700; color: #34d399; }
+    .care h2 { font-size: 18px; margin: 26px 0 12px; }
+    .sos { border-color: rgba(248,113,113,.45); }
+    .care label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-2); }
+    .care input, .care select, .care textarea { background: var(--bg-2); border: 1px solid var(--border); color: inherit; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; }
+    .care .row { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 10px; }
+    .care button { cursor: pointer; }
+    .care .note { font-size: 12px; color: var(--text-3); line-height: 1.6; }
+    .care table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .care td, .care th { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
   </style>
 </head>
 <body>
-<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
-
 <nav class="nav" id="mainNav">
   <div class="nav-inner" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
     <a class="nav-brand" href="index.html" style="display:flex; align-items:center; gap:10px;">
@@ -85,289 +53,104 @@
     </div>
   </div>
 </nav>
+<main class="care">
+  <h1><i class="fas fa-basket-shopping" style="color:#34d399"></i> Quick-Commerce Basket Compare</h1>
+  <p class="lead">Open your basket in each delivery app and type in the item prices and fees it shows. This works out the real total for each app, including delivery, handling and late-night or small-cart fees, and whether splitting the order across two apps is cheaper. Your basket is saved on this device so next time you only update the prices.</p>
 
-<div class="qc-container">
-  <div class="qc-header">
-    <div class="qc-badge"><i class="fas fa-bolt"></i> Real-Time Hyperlocal Price Comparator</div>
-    <h1 class="qc-title">Multi-Store Quick Commerce Cart Optimizer</h1>
-    <p style="color:var(--text-2); max-width:760px; margin:0 auto;">Compare your full grocery and tech essentials basket across Blinkit, Zepto, Swiggy Instamart, and BB Now. Uncover hidden platform fees, surge markups, and free delivery thresholds.</p>
+  <h2>1. Apps and their fees</h2>
+  <table><thead><tr><th>App</th><th>Delivery ₹</th><th>Free delivery above ₹</th><th>Handling / platform ₹</th><th>Small-cart fee ₹</th><th>Small cart below ₹</th><th>Other (surge, tip) ₹</th><th>Discount ₹</th></tr></thead><tbody id="apps"></tbody></table>
+
+  <h2>2. Items</h2>
+  <p class="note">Leave a price blank if that app doesn't have the item.</p>
+  <table><thead id="itemHead"></thead><tbody id="items"></tbody></table>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+    <button class="btn btn-secondary" id="addItem" type="button">+ Add item</button>
+    <button class="btn btn-secondary" id="clearPrices" type="button">Clear prices (keep items)</button>
+    <span id="status" class="note" role="status"></span>
   </div>
 
-  <div class="qc-layout">
-    <!-- Item Selector -->
-    <div class="cart-pane">
-      <div class="cart-title">
-        <span>Your Household Basket</span>
-        <span style="font-size:13px; color:#34d399;" id="basketItemCount">5 Items Selected</span>
-      </div>
-
-      <div class="item-list" id="itemListContainer">
-        <!-- Rendered dynamically -->
-      </div>
-
-      <div style="display:flex; gap:10px;">
-        <button class="btn btn-ghost sm" onclick="resetQuantities()" style="flex:1; justify-content:center;">Reset Basket</button>
-        <button class="btn btn-primary sm" onclick="calculateStores()" style="flex:1; justify-content:center;"><i class="fas fa-sync"></i> Re-Calculate</button>
-      </div>
-    </div>
-
-    <!-- Store Comparison Cards -->
-    <div class="stores-grid">
-      <!-- Zepto -->
-      <div class="store-card fastest" id="cardZepto">
-        <span class="store-badge badge-fast">⚡ 9 Mins (Fastest)</span>
-        <div>
-          <div class="store-brand">
-            <div class="brand-icon icon-zepto">Z</div>
-            <div>
-              <div class="brand-name">Zepto</div>
-              <div class="brand-eta"><i class="fas fa-stopwatch"></i> 9 Mins Average ETA</div>
-            </div>
-          </div>
-          <div class="cost-breakdown">
-            <div class="cost-line"><span>Items Subtotal:</span> <span id="zSub" style="font-family:'JetBrains Mono';">₹448</span></div>
-            <div class="cost-line"><span>Delivery Fee:</span> <span id="zDel" style="font-family:'JetBrains Mono'; color:#34d399;">FREE</span></div>
-            <div class="cost-line"><span>Handling / Bag:</span> <span>₹4</span></div>
-            <div class="cost-line"><span>Rain/Night Surge:</span> <span>₹0</span></div>
-          </div>
-        </div>
-        <div>
-          <div class="total-line">
-            <span>Total Payable:</span>
-            <span class="total-amount" id="zTotal">₹452</span>
-          </div>
-          <button class="btn btn-primary sm" style="width:100%; justify-content:center; margin-top:12px;" onclick="orderRedirect('Zepto')">Checkout on Zepto →</button>
-        </div>
-      </div>
-
-      <!-- Blinkit -->
-      <div class="store-card winner" id="cardBlinkit">
-        <span class="store-badge badge-win">🏆 Cheapest Cart</span>
-        <div>
-          <div class="store-brand">
-            <div class="brand-icon icon-blinkit">B</div>
-            <div>
-              <div class="brand-name">Blinkit</div>
-              <div class="brand-eta"><i class="fas fa-stopwatch"></i> 11 Mins Average ETA</div>
-            </div>
-          </div>
-          <div class="cost-breakdown">
-            <div class="cost-line"><span>Items Subtotal:</span> <span id="bSub" style="font-family:'JetBrains Mono';">₹441</span></div>
-            <div class="cost-line"><span>Delivery Fee:</span> <span id="bDel" style="font-family:'JetBrains Mono'; color:#34d399;">FREE</span></div>
-            <div class="cost-line"><span>Handling / Bag:</span> <span>₹4</span></div>
-            <div class="cost-line"><span>Rain/Night Surge:</span> <span>₹0</span></div>
-          </div>
-        </div>
-        <div>
-          <div class="total-line">
-            <span>Total Payable:</span>
-            <span class="total-amount" id="bTotal">₹445</span>
-          </div>
-          <button class="btn btn-primary sm" style="width:100%; justify-content:center; margin-top:12px;" onclick="orderRedirect('Blinkit')">Checkout on Blinkit →</button>
-        </div>
-      </div>
-
-      <!-- Swiggy Instamart -->
-      <div class="store-card" id="cardInstamart">
-        <div>
-          <div class="store-brand">
-            <div class="brand-icon icon-instamart">I</div>
-            <div>
-              <div class="brand-name">Swiggy Instamart</div>
-              <div class="brand-eta"><i class="fas fa-stopwatch"></i> 14 Mins Average ETA</div>
-            </div>
-          </div>
-          <div class="cost-breakdown">
-            <div class="cost-line"><span>Items Subtotal:</span> <span id="iSub" style="font-family:'JetBrains Mono';">₹455</span></div>
-            <div class="cost-line"><span>Delivery Fee:</span> <span id="iDel" style="font-family:'JetBrains Mono';">₹15</span></div>
-            <div class="cost-line"><span>Handling / Bag:</span> <span>₹5</span></div>
-            <div class="cost-line"><span>Rain/Night Surge:</span> <span>₹0</span></div>
-          </div>
-        </div>
-        <div>
-          <div class="total-line">
-            <span>Total Payable:</span>
-            <span class="total-amount" id="iTotal">₹475</span>
-          </div>
-          <button class="btn btn-ghost sm" style="width:100%; justify-content:center; margin-top:12px;" onclick="orderRedirect('Swiggy Instamart')">Checkout on Instamart →</button>
-        </div>
-      </div>
-
-      <!-- BigBasket Now -->
-      <div class="store-card" id="cardBigBasket">
-        <div>
-          <div class="store-brand">
-            <div class="brand-icon icon-bigbasket">BB</div>
-            <div>
-              <div class="brand-name">BB Now (Tata)</div>
-              <div class="brand-eta"><i class="fas fa-stopwatch"></i> 18 Mins Delivery</div>
-            </div>
-          </div>
-          <div class="cost-breakdown">
-            <div class="cost-line"><span>Items Subtotal:</span> <span id="bbSub" style="font-family:'JetBrains Mono';">₹450</span></div>
-            <div class="cost-line"><span>Delivery Fee:</span> <span id="bbDel" style="font-family:'JetBrains Mono'; color:#34d399;">FREE</span></div>
-            <div class="cost-line"><span>Handling / Bag:</span> <span>₹3</span></div>
-            <div class="cost-line"><span>Rain/Night Surge:</span> <span>₹0</span></div>
-          </div>
-        </div>
-        <div>
-          <div class="total-line">
-            <span>Total Payable:</span>
-            <span class="total-amount" id="bbTotal">₹453</span>
-          </div>
-          <button class="btn btn-ghost sm" style="width:100%; justify-content:center; margin-top:12px;" onclick="orderRedirect('BigBasket Now')">Checkout on BB Now →</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
+  <h2>3. Result</h2>
+  <div class="care-grid" id="totals"></div>
+  <div class="care-card" id="best" style="border-color:rgba(52,211,153,.4)"><p>Add an item and its price to see totals.</p></div>
+  <p class="note" style="margin-top:16px">Fees change with time of day, location and membership plans, so check the final bill in the app before paying. Totals here only use what you entered.</p>
+</main>
 <script>
-const CATALOG = [
-  { name: "Amul Taaza Milk (1L)", icon: "🥛", blinkit: 54, zepto: 54, instamart: 55, bb: 54 },
-  { name: "Whole Wheat Bread (400g)", icon: "🍞", blinkit: 45, zepto: 45, instamart: 48, bb: 46 },
-  { name: "Farm Fresh Eggs (Pack of 6)", icon: "🥚", blinkit: 59, zepto: 62, instamart: 62, bb: 60 },
-  { name: "Hass Avocados (2 Pcs)", icon: "🥑", blinkit: 140, zepto: 145, instamart: 148, bb: 139 },
-  { name: "Maggi Masala Noodles (Pack of 4)", icon: "🍜", blinkit: 56, zepto: 56, instamart: 58, bb: 56 },
-  { name: "Coca-Cola Zero Can (300ml)", icon: "🥤", blinkit: 40, zepto: 40, instamart: 40, bb: 40 },
-  { name: "Surf Excel Liquid Detergent (1L)", icon: "🧴", blinkit: 220, zepto: 215, instamart: 225, bb: 218 },
-  { name: "Anker USB-C Fast Cable (1m)", icon: "🔌", blinkit: 399, zepto: 410, instamart: 420, bb: 399 }
-];
-
-let quantities = [1, 1, 1, 1, 1, 0, 0, 0];
-
-function renderItemList() {
-  const container = document.getElementById('itemListContainer');
-  container.innerHTML = CATALOG.map((item, i) => `
-    <div class="item-row">
-      <div class="item-info"><span>${item.icon}</span> <span>${item.name}</span></div>
-      <div class="qty-controls">
-        <span class="qty-btn" onclick="updateQty(${i}, -1)">-</span>
-        <span class="qty-num" id="qty-${i}">${quantities[i]}</span>
-        <span class="qty-btn" onclick="updateQty(${i}, 1)">+</span>
-      </div>
-    </div>
-  `).join('');
-}
-
-function updateQty(idx, delta) {
-  quantities[idx] = Math.max(0, quantities[idx] + delta);
-  document.getElementById(`qty-${idx}`).innerText = quantities[idx];
-  calculateStores();
-}
-
-function resetQuantities() {
-  quantities = [1, 1, 1, 0, 0, 0, 0, 0];
-  renderItemList();
-  calculateStores();
-}
-
-function calculateStores() {
-  let bSub = 0, zSub = 0, iSub = 0, bbSub = 0;
-  quantities.forEach((qty, i) => {
-    bSub += qty * CATALOG[i].blinkit;
-    zSub += qty * CATALOG[i].zepto;
-    iSub += qty * CATALOG[i].instamart;
-    bbSub += qty * CATALOG[i].bb;
+(function(){
+  var KEY='emart_qc_basket_v1', N=4;
+  var $=function(id){return document.getElementById(id);};
+  var num=function(v){v=parseFloat(v);return isFinite(v)&&v>=0?v:null;};
+  var inr=function(v){return '₹'+(Math.round(v*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});};
+  var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  var FEES=['del','free','hand','small','smallBelow','other','disc'];
+  var state;
+  try{state=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  if(!state||!state.apps){state={apps:[],items:[{name:'',qty:1,p:[]}]};for(var i=0;i<N;i++)state.apps.push({name:'App '+(i+1)});}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+  function renderApps(){
+    $('apps').innerHTML=state.apps.map(function(a,i){return '<tr><td><input data-a="'+i+'" data-k="name" value="'+esc(a.name)+'"></td>'+FEES.map(function(k){return '<td><input type="number" min="0" data-a="'+i+'" data-k="'+k+'" value="'+(a[k]!=null?a[k]:'')+'"></td>';}).join('')+'</tr>';}).join('');
+  }
+  function renderItems(){
+    $('itemHead').innerHTML='<tr><th>Item</th><th>Qty</th>'+state.apps.map(function(a){return '<th>'+esc(a.name)+' ₹ each</th>';}).join('')+'<th></th></tr>';
+    $('items').innerHTML=state.items.map(function(it,r){return '<tr><td><input data-r="'+r+'" data-k="name" value="'+esc(it.name)+'" placeholder="e.g. Milk 1L"></td><td><input type="number" min="1" style="width:60px" data-r="'+r+'" data-k="qty" value="'+(it.qty||1)+'"></td>'+
+      state.apps.map(function(a,i){var v=(it.p||[])[i];return '<td><input type="number" min="0" step="0.5" data-r="'+r+'" data-p="'+i+'" value="'+(v!=null?v:'')+'"></td>';}).join('')+
+      '<td><button type="button" class="btn btn-secondary" data-del="'+r+'" aria-label="Remove item">✕</button></td></tr>';}).join('');
+  }
+  function fees(a,sub){
+    var f=0, d=num(a.del)||0, free=num(a.free);
+    if(!(free&&sub>=free)) f+=d;
+    f+=num(a.hand)||0; f+=num(a.other)||0;
+    var sb=num(a.smallBelow); if(sb&&sub<sb) f+=num(a.small)||0;
+    return f-(num(a.disc)||0);
+  }
+  function compute(){
+    var items=state.items.filter(function(it){return it.name.trim()||(it.p||[]).some(function(v){return v!=null&&v!=='';});});
+    if(!items.length){$('totals').innerHTML='';$('best').innerHTML='<p>Add an item and its price to see totals.</p>';return;}
+    var idx=state.apps.map(function(a,i){return i;});
+    var totals=idx.map(function(i){
+      var sub=0, missing=[];
+      items.forEach(function(it){var v=num((it.p||[])[i]); if(v==null) missing.push(it.name||'item'); else sub+=v*(num(it.qty)||1);});
+      var hasAny=items.some(function(it){return num((it.p||[])[i])!=null;});
+      return {i:i,sub:sub,fee:hasAny?fees(state.apps[i],sub):0,missing:missing,hasAny:hasAny};
+    });
+    $('totals').innerHTML=totals.filter(function(t){return t.hasAny;}).map(function(t){
+      return '<div class="care-card"><h3>'+esc(state.apps[t.i].name)+'</h3><p>Items '+inr(t.sub)+' + fees '+inr(t.fee)+'</p><p style="font-size:20px;font-weight:800;color:inherit">'+inr(t.sub+t.fee)+'</p>'+(t.missing.length?'<p class="note">Missing: '+esc(t.missing.join(', '))+'</p>':'<p class="note">Has every item</p>')+'</div>';
+    }).join('');
+    // best plan: try every set of apps, put each item in its cheapest app within the set
+    var best=null;
+    for(var mask=1;mask<(1<<state.apps.length);mask++){
+      var set=idx.filter(function(i){return mask&(1<<i);}), ok=true, assign={}, subs={};
+      set.forEach(function(i){subs[i]=0;assign[i]=[];});
+      items.forEach(function(it){
+        var bi=-1,bv=Infinity; set.forEach(function(i){var v=num((it.p||[])[i]); if(v!=null&&v<bv){bv=v;bi=i;}});
+        if(bi<0){ok=false;return;} subs[bi]+=bv*(num(it.qty)||1); assign[bi].push(it.name||'item');
+      });
+      if(!ok) continue;
+      if(set.some(function(i){return !assign[i].length;})) continue;
+      var total=set.reduce(function(s,i){return s+subs[i]+fees(state.apps[i],subs[i]);},0);
+      if(!best||total<best.total-0.001||(Math.abs(total-best.total)<0.001&&set.length<best.set.length)) best={set:set,total:total,assign:assign,subs:subs};
+    }
+    if(!best){$('best').innerHTML='<p>No app (or mix of apps) has every item. Add the missing prices.</p>';return;}
+    var single=totals.filter(function(t){return t.hasAny&&!t.missing.length;}).sort(function(a,b){return (a.sub+a.fee)-(b.sub+b.fee);})[0];
+    var h='<h3><i class="fas fa-trophy" style="color:#fbbf24"></i> Cheapest: '+inr(best.total)+(best.set.length>1?' by splitting the order':' on '+esc(state.apps[best.set[0]].name))+'</h3>';
+    h+='<table>'+best.set.map(function(i){return '<tr><td><b>'+esc(state.apps[i].name)+'</b></td><td>'+esc(best.assign[i].join(', '))+'</td><td>'+inr(best.subs[i])+' + fees '+inr(fees(state.apps[i],best.subs[i]))+'</td></tr>';}).join('')+'</table>';
+    if(best.set.length>1&&single){var d=(single.sub+single.fee)-best.total;h+='<p>Splitting saves '+inr(d)+' against the cheapest single app ('+esc(state.apps[single.i].name)+', '+inr(single.sub+single.fee)+'). '+(d<30?'That is small, so one order may be easier.':'')+'</p>';}
+    else if(best.set.length>1){h+='<p>No single app has everything, so the order has to be split.</p>';}
+    $('best').innerHTML=h;
+  }
+  document.addEventListener('input',function(e){
+    var t=e.target, d=t.dataset;
+    if(d.a!=null){state.apps[+d.a][d.k]=d.k==='name'?t.value:(t.value===''?null:t.value); if(d.k==='name') renderItemsKeep();}
+    else if(d.r!=null){var it=state.items[+d.r]; if(d.p!=null){it.p=it.p||[];it.p[+d.p]=t.value===''?null:t.value;} else it[d.k]=t.value;}
+    else return;
+    save(); compute();
   });
-
-  // Free delivery threshold: ₹199
-  const bDel = bSub >= 199 || bSub === 0 ? 0 : 25;
-  const zDel = zSub >= 199 || zSub === 0 ? 0 : 25;
-  const iDel = iSub >= 199 || iSub === 0 ? 15 : 35;
-  const bbDel = bbSub >= 199 || bbSub === 0 ? 0 : 20;
-
-  const bTotal = bSub > 0 ? bSub + bDel + 4 : 0;
-  const zTotal = zSub > 0 ? zSub + zDel + 4 : 0;
-  const iTotal = iSub > 0 ? iSub + iDel + 5 : 0;
-  const bbTotal = bbSub > 0 ? bbSub + bbDel + 3 : 0;
-
-  document.getElementById('bSub').innerText = '₹' + bSub;
-  document.getElementById('zSub').innerText = '₹' + zSub;
-  document.getElementById('iSub').innerText = '₹' + iSub;
-  document.getElementById('bbSub').innerText = '₹' + bbSub;
-
-  document.getElementById('bDel').innerText = bDel === 0 ? 'FREE' : '₹' + bDel;
-  document.getElementById('zDel').innerText = zDel === 0 ? 'FREE' : '₹' + zDel;
-  document.getElementById('iDel').innerText = iDel === 0 ? 'FREE' : '₹' + iDel;
-  document.getElementById('bbDel').innerText = bbDel === 0 ? 'FREE' : '₹' + bbDel;
-
-  document.getElementById('bTotal').innerText = '₹' + bTotal;
-  document.getElementById('zTotal').innerText = '₹' + zTotal;
-  document.getElementById('iTotal').innerText = '₹' + iTotal;
-  document.getElementById('bbTotal').innerText = '₹' + bbTotal;
-
-  // Highlight Cheapest Cart
-  const totals = [
-    { id: 'cardBlinkit', val: bTotal },
-    { id: 'cardZepto', val: zTotal },
-    { id: 'cardInstamart', val: iTotal },
-    { id: 'cardBigBasket', val: bbTotal }
-  ].filter(x => x.val > 0);
-
-  if (totals.length > 0) {
-    totals.sort((a, b) => a.val - b.val);
-    document.querySelectorAll('.store-card').forEach(c => c.classList.remove('winner'));
-    document.getElementById(totals[0].id).classList.add('winner');
-  }
-
-  const totalItems = quantities.reduce((a, b) => a + b, 0);
-  document.getElementById('basketItemCount').innerText = `${totalItems} Items Selected`;
-}
-
-function orderRedirect(store) {
-  const count = quantities.reduce((a,b)=>a+b,0);
-  let banner = document.getElementById('qcOrderNotice');
-  if (!banner) {
-    banner = document.createElement('div');
-    banner.id = 'qcOrderNotice';
-    banner.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:9999;max-width:360px;padding:12px 16px;border-radius:10px;background:#0f172a;border:1px solid #10b981;color:#a7f3d0;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,0.45);';
-    document.body.appendChild(banner);
-  }
-  banner.textContent = `Basket summary (${count} item${count===1?'':'s'}) prepared for ${store} — search "${store}" in your app to place the live order.`;
-  setTimeout(() => { if (banner) banner.remove(); }, 6000);
-}
-
-renderItemList();
-calculateStores();
-</script>
-
-<script>
-(function() {
-  var tBtn = document.getElementById('themeToggle');
-  if (tBtn) {
-    function updateIcon(theme) {
-      var ic = tBtn.querySelector('i');
-      if (ic) ic.className = theme === 'light' ? 'fas fa-sun' : 'fas fa-moon';
-    }
-    var cur = document.documentElement.getAttribute('data-theme') || 'dark';
-    updateIcon(cur);
-    tBtn.addEventListener('click', function() {
-      var now = document.documentElement.getAttribute('data-theme') || 'dark';
-      var next = now === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('ss-theme', next);
-      updateIcon(next);
-    });
-  }
-
-  var ring = document.getElementById('cursorRing');
-  if (ring && !window.matchMedia('(pointer: coarse)').matches) {
-    var mouseX = -100, mouseY = -100;
-    var ringX = -100, ringY = -100;
-    window.addEventListener('mousemove', function(e) {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-    });
-    function renderCursor() {
-      ringX += (mouseX - ringX) * 0.2;
-      ringY += (mouseY - ringY) * 0.2;
-      ring.style.transform = 'translate3d(' + (ringX - 18) + 'px, ' + (ringY - 18) + 'px, 0)';
-      requestAnimationFrame(renderCursor);
-    }
-    requestAnimationFrame(renderCursor);
-  }
+  function renderItemsKeep(){var h=$('itemHead');h.innerHTML='<tr><th>Item</th><th>Qty</th>'+state.apps.map(function(a){return '<th>'+esc(a.name)+' ₹ each</th>';}).join('')+'<th></th></tr>';}
+  $('items').addEventListener('click',function(e){var r=e.target.closest('[data-del]'); if(!r) return; state.items.splice(+r.dataset.del,1); if(!state.items.length) state.items.push({name:'',qty:1,p:[]}); save(); renderItems(); compute();});
+  $('addItem').onclick=function(){state.items.push({name:'',qty:1,p:[]});save();renderItems();};
+  $('clearPrices').onclick=function(){state.items.forEach(function(it){it.p=[];});save();renderItems();compute();$('status').textContent='Prices cleared. Items kept.';};
+  renderApps(); renderItems(); compute();
 })();
 </script>
+
 </body>
 </html>

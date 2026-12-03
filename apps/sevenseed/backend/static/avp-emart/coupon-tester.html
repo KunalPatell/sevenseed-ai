@@ -4,76 +4,33 @@
   <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Automated Coupon Tester, Bank Offer Stacker & Cashback Wallet — AVP Emart</title>
-  <meta name="description" content="Auto-test promo coupons in 3 seconds, stack Xerve.in HDFC/ICICI/SBI/Axis bank card discounts, and withdraw instant cashback rewards to UPI.">
+  <title>Offer Stacker: coupons, bank offers and cashback — AVP Emart</title>
+  <meta name="description" content="Enter the coupons, card offers and cashback from the store page and find the combination that gives the lowest price.">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <style>
-    body { position: relative; overflow-x: hidden; }
-    .unicorn-mesh { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-    .unicorn-orb { position: absolute; border-radius: 50%; filter: blur(110px); opacity: 0.2; animation: orbFloat 15s ease-in-out infinite alternate; }
-    .unicorn-orb.o1 { width: 480px; height: 480px; background: radial-gradient(circle, #f59e0b, transparent 70%); top: -100px; left: 10%; }
-    .unicorn-orb.o2 { width: 440px; height: 440px; background: radial-gradient(circle, #10b981, transparent 70%); bottom: -80px; right: 10%; animation-delay: -7s; }
-    @keyframes orbFloat { 0% { transform: translate(0,0); } 100% { transform: translate(30px,-25px); } }
-
-    .cp-container { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 100px 24px 70px; }
-    .cp-header { text-align: center; margin-bottom: 28px; }
-    .cp-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 999px; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); color: #fbbf24; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
-    .cp-title { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: clamp(28px, 4vw, 44px); font-weight: 800; line-height: 1.15; margin-bottom: 10px; }
-
-    /* Store & Product Selector Bar */
-    .product-picker-bar { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 26px; }
-    .picker-chip { padding: 9px 16px; border-radius: 999px; background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.1); color: #cbd5e1; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
-    .picker-chip:hover, .picker-chip.active { background: rgba(245,158,11,0.16); border-color: #f59e0b; color: #fbbf24; transform: translateY(-1px); }
-
-    /* Layout */
-    .cp-grid { display: grid; grid-template-columns: 1fr 400px; gap: 26px; }
-    @media(max-width: 960px) { .cp-grid { grid-template-columns: 1fr; } }
-
-    /* Auto Tester Card */
-    .tester-card { background: rgba(13,18,32,0.88); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
-    .cart-summary { background: rgba(2,6,23,0.65); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 20px; margin-bottom: 22px; }
-    .cart-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; font-size: 13.5px; color: var(--text-2); }
-    .cart-row.final { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 0; }
-
-    /* Xerve Bank Card Selector */
-    .bank-stack-box { background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.28); border-radius: 12px; padding: 14px 16px; margin-bottom: 20px; }
-    .bank-select { width: 100%; padding: 10px 12px; background: #090d16; border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; color: #fff; font-size: 13px; font-family: inherit; margin-top: 8px; outline: none; }
-
-    /* Progress & Coupon List */
-    .tester-progress-box { display: none; margin-bottom: 20px; }
-    .progress-bar-bg { width: 100%; height: 10px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
-    .progress-bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #f59e0b, #10b981); transition: width 0.3s; }
-
-    .coupons-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
-    .cp-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(15,23,42,0.8); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; font-size: 13px; transition: border-color 0.2s, transform 0.2s; }
-    .cp-item.winner-cp { border-color: #10b981; background: rgba(16,185,129,0.1); box-shadow: 0 0 20px rgba(16,185,129,0.15); }
-    .cp-code { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #fbbf24; background: rgba(245,158,11,0.12); padding: 3px 8px; border-radius: 6px; margin-right: 6px; }
-    .cp-status { font-weight: 700; font-size: 12px; }
-
-    /* Wallet Card */
-    .wallet-card { background: rgba(13,18,32,0.88); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
-    .wallet-header { display: flex; align-items: center; justify-content: space-between; font-size: 17px; font-weight: 800; margin-bottom: 18px; color: #fff; }
-    .wallet-balance-box { background: linear-gradient(135deg, rgba(16,185,129,0.18), rgba(6,182,212,0.1)); border: 1px solid #10b981; border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 18px; box-shadow: 0 0 30px rgba(16,185,129,0.15); }
-    .bal-lbl { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: #cbd5e1; margin-bottom: 4px; font-weight: 700; }
-    .bal-amt { font-size: 36px; font-weight: 900; color: #34d399; font-family: 'JetBrains Mono', monospace; }
-
-    .upi-input { width: 100%; padding: 12px 14px; background: #090d16; border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; color: #fff; font-size: 13.5px; outline: none; margin-bottom: 12px; font-family: 'JetBrains Mono', monospace; }
-    .upi-input:focus { border-color: #10b981; }
-
-    .ledger-box { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
-    .ledger-item { display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding: 8px 10px; border-radius: 8px; background: rgba(2,6,23,0.55); margin-bottom: 6px; font-family: 'JetBrains Mono', monospace; }
+    .care { max-width: 1060px; margin: 0 auto; padding: 100px 20px 60px; }
+    .care h1 { font-size: clamp(26px,4vw,38px); font-weight: 800; margin: 0 0 8px; }
+    .care .lead { color: var(--text-2); max-width: 760px; line-height: 1.65; margin: 0 0 24px; }
+    .care-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 14px; margin-bottom: 26px; }
+    .care-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .care-card h3 { font-size: 15px; margin: 0; display: flex; gap: 8px; align-items: center; }
+    .care-card p { font-size: 13px; color: var(--text-2); line-height: 1.6; margin: 0; flex: 1; }
+    .care-card a.go { font-size: 13px; font-weight: 700; color: #34d399; }
+    .care h2 { font-size: 18px; margin: 26px 0 12px; }
+    .sos { border-color: rgba(248,113,113,.45); }
+    .care label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-2); }
+    .care input, .care select, .care textarea { background: var(--bg-2); border: 1px solid var(--border); color: inherit; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; }
+    .care .row { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 10px; }
+    .care button { cursor: pointer; }
+    .care .note { font-size: 12px; color: var(--text-3); line-height: 1.6; }
+    .care table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .care td, .care th { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
   </style>
 </head>
 <body>
-<div class="unicorn-mesh" aria-hidden="true">
-  <div class="unicorn-orb o1"></div>
-  <div class="unicorn-orb o2"></div>
-</div>
-<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
-
 <nav class="nav" id="mainNav">
   <div class="nav-inner" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
     <a class="nav-brand" href="index.html" style="display:flex; align-items:center; gap:10px;">
@@ -96,451 +53,118 @@
     </div>
   </div>
 </nav>
+<main class="care">
+  <h1><i class="fas fa-ticket" style="color:#fbbf24"></i> Offer Stacker</h1>
+  <p class="lead">Type in the coupons, bank offers and cashback you see on the store page. It works out which coupon and which card give the lowest price, in the order stores apply them: coupon first, then the bank offer, then cashback. Nothing here is invented: every number comes from you.</p>
 
-<div class="cp-container">
-  <div class="cp-header">
-    <div class="cp-badge"><i class="fas fa-tags"></i> Inspired by BuyHatke &amp; Xerve.in Coupon + Bank Offer Engine</div>
-    <h1 class="cp-title">Automated Coupon Stacker, Bank Card Calculator &amp; UPI Cashback</h1>
-    <p style="color:var(--text-2); max-width:760px; margin:0 auto;">Stop hunting for dead discount codes. Stress-test 5 store promo codes in 3 seconds, stack HDFC/ICICI/SBI/Axis bank card offers, and withdraw 5% Xerve cashback straight to your UPI ID.</p>
-  </div>
-
-  <!-- Product & Store Selector -->
-  <div class="product-picker-bar">
-    <button class="picker-chip active" onclick="selectCartItem('sony', this)"><i class="fab fa-amazon"></i> Sony WH-1000XM5 (Amazon · ₹26,990)</button>
-    <button class="picker-chip" onclick="selectCartItem('ipad', this)"><i class="fas fa-tablet-screen-button"></i> iPad Air M2 (Croma · ₹59,900)</button>
-    <button class="picker-chip" onclick="selectCartItem('dyson', this)"><i class="fas fa-bolt"></i> Dyson V12 Detect (Flipkart · ₹44,900)</button>
-    <button class="picker-chip" onclick="selectCartItem('nike', this)"><i class="fas fa-shoe-prints"></i> Nike Pegasus 41 (Myntra · ₹11,895)</button>
-  </div>
-
-  <div class="cp-grid">
-    <!-- Auto Tester & Bank Offer Stacker -->
-    <div class="tester-card border-beam-card">
-      <div class="cart-summary">
-        <div class="cart-row">
-          <span id="cartItemLabel">Checkout Subtotal (Sony WH-1000XM5 · Amazon):</span>
-          <span id="cartSubtotalText" style="color:#fff; font-weight:700; font-family:'JetBrains Mono';">₹26,990</span>
-        </div>
-        <div class="cart-row">
-          <span>Applied Store Promo Coupon:</span>
-          <span id="couponSavingsText" style="color:#34d399; font-weight:700; font-family:'JetBrains Mono';">None Applied</span>
-        </div>
-        <div class="cart-row">
-          <span>Xerve Bank Card Instant Discount:</span>
-          <span id="bankSavingsText" style="color:#a5b4fc; font-weight:700; font-family:'JetBrains Mono';">-₹1,500 (HDFC 10%)</span>
-        </div>
-        <div class="cart-row">
-          <span>Extra 5% Xerve UPI Cashback Credited:</span>
-          <span id="xerveCashbackPreview" style="color:#fbbf24; font-weight:700; font-family:'JetBrains Mono';">+₹1,275</span>
-        </div>
-        <div class="cart-row final">
-          <span>True Net Effective Price:</span>
-          <span id="finalPriceText" style="color:#fbbf24; font-family:'JetBrains Mono';">₹25,490</span>
-        </div>
-      </div>
-
-      <!-- Xerve.in Bank Card Selector -->
-      <div class="bank-stack-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; font-weight:700; color:#c7d2fe;">
-          <span><i class="fas fa-credit-card"></i> Xerve.in Bank Card &amp; EMI Offer Stacker</span>
-          <span style="color:#34d399;">Auto-Stacks with Promo Code</span>
-        </div>
-        <select id="bankCardSelect" class="bank-select" aria-label="Select Bank Card Offer" onchange="recalculateTotals()">
-          <option value="hdfc1500" data-disc="1500">HDFC Infinia / Millennia Credit Card — Flat ₹1,500 Instant Off</option>
-          <option value="icici5pct" data-pct="5">ICICI Amazon Pay Credit Card — 5% Unlimited Instant Cashback</option>
-          <option value="sbi5pct" data-pct="5">SBI Cashback Credit Card — 5% Online Merchant Rebate</option>
-          <option value="axis2000" data-disc="2000">Axis Magnus / Flipkart Axis — ₹2,000 Off on Electronics</option>
-          <option value="upi250" data-disc="250">BHIM / GPay UPI Instant Discount — Flat ₹250 Off</option>
-          <option value="none" data-disc="0">No Bank Card Selected (Promo Coupon Only)</option>
-        </select>
-      </div>
-
-      <div class="tester-progress-box" id="progressBox">
-        <div class="progress-bar-bg">
-          <div class="progress-bar-fill" id="progressFill"></div>
-        </div>
-        <div style="font-size:13px; color:var(--text-2); display:flex; justify-content:space-between;">
-          <span id="testingStatus">Testing coupon 1 of 5...</span>
-          <span id="bestSavingsText" style="color:#34d399; font-weight:700;"></span>
-        </div>
-      </div>
-
-      <div class="coupons-list" id="couponList">
-        <div class="cp-item" id="cp-0">
-          <div><span class="cp-code">SAVE500</span> Flat ₹500 Instant Discount</div>
-          <span class="cp-status" style="color:var(--text-3);"><i class="far fa-clock"></i> Untested</span>
-        </div>
-        <div class="cp-item" id="cp-1">
-          <div><span class="cp-code">AXISBANK1000</span> ₹1,000 Partner Voucher</div>
-          <span class="cp-status" style="color:var(--text-3);"><i class="far fa-clock"></i> Untested</span>
-        </div>
-        <div class="cp-item" id="cp-2">
-          <div><span class="cp-code">EXPIRED20</span> Flash Summer Deal</div>
-          <span class="cp-status" style="color:var(--text-3);"><i class="far fa-clock"></i> Untested</span>
-        </div>
-        <div class="cp-item" id="cp-3">
-          <div><span class="cp-code">AVPEXCLUSIVE</span> Flat ₹1,500 Off AVPU Community</div>
-          <span class="cp-status" style="color:var(--text-3);"><i class="far fa-clock"></i> Untested</span>
-        </div>
-        <div class="cp-item" id="cp-4">
-          <div><span class="cp-code">FESTIVE300</span> ₹300 Off Sitewide</div>
-          <span class="cp-status" style="color:var(--text-3);"><i class="far fa-clock"></i> Untested</span>
-        </div>
-      </div>
-
-      <button class="btn btn-primary" id="runTesterBtn" style="width:100%; justify-content:center; padding:14px;" onclick="startCouponTest()">
-        <i class="fas fa-wand-magic-sparkles"></i> Auto-Test All 5 Coupons &amp; Stack Bank Offer
-      </button>
-
-      <!-- True Landed Price & EMI Calculator (/api/emart/landed-price) -->
-      <div style="margin-top:18px; padding:16px; border-radius:12px; background:rgba(15,23,42,0.7); border:1px solid rgba(56,189,248,0.28);">
-        <div style="font-size:13.5px; font-weight:800; color:#38bdf8; margin-bottom:10px;"><i class="fas fa-calculator"></i> True Landed Price &amp; EMI Cost Check (<code>/api/emart/landed-price</code>)</div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; margin-bottom:10px;">
-          <div><label style="font-size:11px;color:#94a3b8;">Shipping (₹)</label><input id="lpShip" type="number" value="0" min="0" style="width:100%;padding:7px;border-radius:7px;background:#020617;border:1px solid #1e293b;color:#fff;font-size:12.5px;"></div>
-          <div><label style="font-size:11px;color:#94a3b8;">Bank Offer %</label><input id="lpBankPct" type="number" value="10" min="0" max="50" style="width:100%;padding:7px;border-radius:7px;background:#020617;border:1px solid #1e293b;color:#fff;font-size:12.5px;"></div>
-          <div><label style="font-size:11px;color:#94a3b8;">Bank Cap (₹)</label><input id="lpBankCap" type="number" value="2000" min="0" style="width:100%;padding:7px;border-radius:7px;background:#020617;border:1px solid #1e293b;color:#fff;font-size:12.5px;"></div>
-          <div><label style="font-size:11px;color:#94a3b8;">EMI Months (0=Full)</label><input id="lpEmiMonths" type="number" value="0" min="0" max="36" style="width:100%;padding:7px;border-radius:7px;background:#020617;border:1px solid #1e293b;color:#fff;font-size:12.5px;"></div>
-          <div><label style="font-size:11px;color:#94a3b8;">Cashback %</label><input id="lpCashPct" type="number" value="5" min="0" max="30" style="width:100%;padding:7px;border-radius:7px;background:#020617;border:1px solid #1e293b;color:#fff;font-size:12.5px;"></div>
-        </div>
-        <button class="btn btn-ghost sm" type="button" onclick="computeTrueLandedPrice()" style="width:100%; justify-content:center; border-color:rgba(56,189,248,0.4); color:#38bdf8;"><i class="fas fa-scale-balanced"></i> Compute Exact True Landed Price</button>
-        <div id="landedPriceOut" style="margin-top:10px; font-size:12.5px; color:#cbd5e1; line-height:1.5;"></div>
-      </div>
-    </div>
-
-    <!-- Virtual Cashback Wallet -->
-    <div class="wallet-card">
-      <div>
-        <div class="wallet-header">
-          <span><i class="fas fa-wallet" style="color:#10b981; margin-right:8px;"></i> Xerve Instant Cashback</span>
-          <span style="font-size:11px; color:#34d399; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); padding:3px 8px; border-radius:99px;">NPCI UPI 2.0</span>
-        </div>
-
-        <div class="wallet-balance-box">
-          <div class="bal-lbl">Available Cashback Balance</div>
-          <div class="bal-amt" id="walletBalance">₹450</div>
-        </div>
-
-        <div style="font-size:13px; color:var(--text-2); line-height:1.6; margin-bottom:14px;">
-          Xerve &amp; BuyHatke partner commission is shared directly with you. Withdraw verified cashback straight to Google Pay, PhonePe, or Paytm UPI with zero fees.
-        </div>
-
-        <label for="upiId" style="font-size:11.5px; font-weight:700; color:#94a3b8; text-transform:uppercase; display:block; margin-bottom:6px;">Destination UPI VPA</label>
-        <input type="text" id="upiId" class="upi-input" placeholder="e.g. yourname@oksbi" value="kunal@okaxis">
-
-        <button class="btn btn-ghost sm" style="width:100%; justify-content:center; border-color:#10b981; color:#34d399; padding:11px;" onclick="withdrawCashback()">
-          <i class="fas fa-paper-plane" style="color:#10b981;"></i> Withdraw Instant Cashback to UPI
-        </button>
-
-        <div id="walletToastMsg" style="display:none; margin-top:12px; padding:10px 12px; border-radius:10px; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35); color:#86efac; font-size:12.5px; line-height:1.45;"></div>
-      </div>
-
-      <div class="ledger-box">
-        <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; color:#94a3b8; margin-bottom:8px;"><i class="fas fa-receipt"></i> Recent UPI Cashback Payouts</div>
-        <div id="upiLedgerList">
-          <div class="ledger-item">
-            <span style="color:#cbd5e1;">UTR#429108841 · kunal@okaxis</span>
-            <span style="color:#34d399;font-weight:700;">+₹620</span>
-          </div>
-          <div class="ledger-item">
-            <span style="color:#cbd5e1;">UTR#428991204 · kunal@okaxis</span>
-            <span style="color:#34d399;font-weight:700;">+₹340</span>
-          </div>
-        </div>
-      </div>
+  <div class="care-card">
+    <div class="row">
+      <label>Product <input id="prod" placeholder="e.g. 55-inch TV"></label>
+      <label>Store <input id="store" placeholder="Where you are buying"></label>
+      <label>Cart price (₹) <input id="price" type="number" min="0" step="1"></label>
+      <label>Delivery / other charges (₹) <input id="ship" type="number" min="0" step="1" value="0"></label>
+      <label>Exchange value (₹) <input id="exch" type="number" min="0" step="1" value="0"></label>
     </div>
   </div>
-</div>
 
+  <h2>Coupons <span class="note">(stores usually allow one)</span></h2>
+  <table><thead><tr><th>Code or name</th><th>% off</th><th>Flat ₹ off</th><th>Max ₹ (cap)</th><th>Min cart ₹</th><th></th></tr></thead><tbody id="coupons"></tbody></table>
+  <button class="btn btn-secondary" id="addCoupon" type="button" style="margin-top:8px">+ Add coupon</button>
+
+  <h2>Bank / card offers <span class="note">(you pay with one card)</span></h2>
+  <table><thead><tr><th>Card</th><th>% off</th><th>Flat ₹ off</th><th>Max ₹ (cap)</th><th>Min order ₹</th><th></th></tr></thead><tbody id="banks"></tbody></table>
+  <button class="btn btn-secondary" id="addBank" type="button" style="margin-top:8px">+ Add card offer</button>
+
+  <h2>Cashback <span class="note">(paid back later, e.g. to a wallet or card statement)</span></h2>
+  <div class="row">
+    <label>Cashback % <input id="cbPct" type="number" min="0" step="0.1" value="0"></label>
+    <label>Cashback cap ₹ <input id="cbCap" type="number" min="0" step="1" value="0"></label>
+  </div>
+
+  <div class="care-card" id="result" style="margin-top:22px;border-color:rgba(52,211,153,.4)"><p>Enter a cart price to see the best combination.</p></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <button class="btn btn-primary" id="saveBtn" type="button"><i class="fas fa-floppy-disk"></i> Save this calculation</button>
+    <a class="btn btn-secondary" href="buy-decision.html">Compare stores in Buy Decision →</a>
+    <span id="status" class="note" role="status"></span>
+  </div>
+
+  <h2>All combinations</h2>
+  <table><thead><tr><th>Coupon</th><th>Card</th><th>Pay at checkout</th><th>After cashback</th><th>Why</th></tr></thead><tbody id="combos"></tbody></table>
+
+  <h2>Saved calculations</h2>
+  <table><thead><tr><th>Date</th><th>Product</th><th>Store</th><th>Cart</th><th>Best price</th><th></th></tr></thead><tbody id="saved"></tbody></table>
+  <p class="note" style="margin-top:16px">Coupon codes can only be confirmed at the store's own checkout. Bank offers often exclude EMI, gift cards or some brands, and the cap may apply per card per month. Read the offer terms before you pay.</p>
+</main>
 <script>
-const CART_PRESETS = {
-  sony: {
-    label: 'Checkout Subtotal (Sony WH-1000XM5 · Amazon):',
-    store: 'amazon',
-    price: 26990,
-    coupons: [
-      { code: 'SAVE500', desc: 'Flat ₹500 Instant Discount', discount: 500, valid: true },
-      { code: 'AXISBANK1000', desc: '₹1,000 Partner Voucher', discount: 1000, valid: true },
-      { code: 'EXPIRED20', desc: 'Flash Summer Deal', discount: 0, valid: false },
-      { code: 'AVPEXCLUSIVE', desc: 'Flat ₹1,500 Off AVPU Community', discount: 1500, valid: true },
-      { code: 'FESTIVE300', desc: '₹300 Off Sitewide', discount: 300, valid: true }
-    ]
-  },
-  ipad: {
-    label: 'Checkout Subtotal (Apple iPad Air M2 · Croma):',
-    store: 'croma',
-    price: 59900,
-    coupons: [
-      { code: 'CRMAAPPLE3K', desc: '₹3,000 Croma Apple Instant Promo', discount: 3000, valid: true },
-      { code: 'STUDENT1500', desc: '₹1,500 Back to Campus Code', discount: 1500, valid: true },
-      { code: 'OLDIPAD10', desc: 'Expired Launch Offer', discount: 0, valid: false },
-      { code: 'TATANEW1000', desc: '₹1,000 Tata NeuPass Bonus', discount: 1000, valid: true },
-      { code: 'WELCOME500', desc: '₹500 New User Code', discount: 500, valid: true }
-    ]
-  },
-  dyson: {
-    label: 'Checkout Subtotal (Dyson V12 Detect · Flipkart):',
-    store: 'flipkart',
-    price: 44900,
-    coupons: [
-      { code: 'HOMECARE2500', desc: '₹2,500 SuperCoin + Appliance Code', discount: 2500, valid: true },
-      { code: 'FKPLUS1000', desc: '₹1,000 Flipkart Plus Member', discount: 1000, valid: true },
-      { code: 'MONSOON50', desc: 'Expired Seasonal Promo', discount: 0, valid: false },
-      { code: 'DYSONVIP3200', desc: '₹3,200 Brand Co-Funded Deal', discount: 3200, valid: true },
-      { code: 'SAVE750', desc: '₹750 Appliances Coupon', discount: 750, valid: true }
-    ]
-  },
-  nike: {
-    label: 'Checkout Subtotal (Nike Pegasus 41 · Myntra):',
-    store: 'myntra',
-    price: 11895,
-    coupons: [
-      { code: 'MYNTRA400', desc: '₹400 Off Sports Footwear', discount: 400, valid: true },
-      { code: 'INSIDER800', desc: '₹800 Myntra Insider Elite', discount: 800, valid: true },
-      { code: 'RUN2025', desc: 'Expired Marathon Promo', discount: 0, valid: false },
-      { code: 'NIKEPRO1400', desc: '₹1,400 Brand Club Voucher', discount: 1400, valid: true },
-      { code: 'FIT300', desc: '₹300 Activewear Code', discount: 300, valid: true }
-    ]
+(function(){
+  var KEY='emart_offer_stacks_v1';
+  var $=function(id){return document.getElementById(id);};
+  var num=function(v){v=parseFloat(v);return isFinite(v)&&v>0?v:0;};
+  var inr=function(v){return '₹'+(Math.round(v*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});};
+  var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  function addRow(tb,vals){
+    vals=vals||{};
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td><input class="n" placeholder="name"></td><td><input class="p" type="number" min="0" step="0.1"></td><td><input class="f" type="number" min="0"></td><td><input class="c" type="number" min="0"></td><td><input class="m" type="number" min="0"></td><td><button type="button" class="btn btn-secondary rm" aria-label="Remove">✕</button></td>';
+    tr.querySelector('.n').value=vals.n||''; tr.querySelector('.p').value=vals.p||''; tr.querySelector('.f').value=vals.f||''; tr.querySelector('.c').value=vals.c||''; tr.querySelector('.m').value=vals.m||'';
+    tr.querySelector('.rm').onclick=function(){tr.remove();calc();};
+    tr.addEventListener('input',calc);
+    tb.appendChild(tr);
   }
-};
-
-let activeCartKey = 'sony';
-let currentBasePrice = 26990;
-let appliedCouponSavings = 0;
-let appliedCouponCode = null;
-let walletAmt = 450;
-
-function notifyBanner(msg) {
-  const box = document.getElementById('walletToastMsg');
-  if (box) {
-    box.style.display = 'block';
-    box.textContent = msg;
+  function rows(tb){
+    return Array.prototype.map.call(tb.querySelectorAll('tr'),function(tr,i){
+      return {n:tr.querySelector('.n').value.trim()||('#'+(i+1)),p:num(tr.querySelector('.p').value),f:num(tr.querySelector('.f').value),c:num(tr.querySelector('.c').value),m:num(tr.querySelector('.m').value)};
+    }).filter(function(o){return o.p||o.f;});
   }
-  if (typeof window.showToast === 'function') {
-    window.showToast(msg, 'success', 4000);
+  function offer(o,amount){
+    if(!o) return {amt:0,why:''};
+    if(amount<o.m) return {amt:0,why:o.n+' needs '+inr(o.m)+' (cart is '+inr(amount)+')'};
+    var a=amount*o.p/100+o.f; if(o.c) a=Math.min(a,o.c); a=Math.min(a,amount);
+    return {amt:a,why:''};
   }
-}
-
-function selectCartItem(key, btnEl) {
-  document.querySelectorAll('.picker-chip').forEach(b => b.classList.remove('active'));
-  if (btnEl) btnEl.classList.add('active');
-  activeCartKey = key;
-  const item = CART_PRESETS[key] || CART_PRESETS.sony;
-  currentBasePrice = item.price;
-  appliedCouponSavings = 0;
-  appliedCouponCode = null;
-
-  document.getElementById('cartItemLabel').textContent = item.label;
-  document.getElementById('cartSubtotalText').textContent = '₹' + item.price.toLocaleString();
-  document.getElementById('couponSavingsText').textContent = 'None Applied';
-  document.getElementById('progressBox').style.display = 'none';
-
-  const btn = document.getElementById('runTesterBtn');
-  btn.disabled = false;
-  btn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i> Auto-Test All 5 Coupons & Stack Bank Offer';
-  btn.style.background = '';
-
-  // Render coupon items
-  item.coupons.forEach((c, idx) => {
-    const el = document.getElementById('cp-' + idx);
-    if (el) {
-      el.classList.remove('winner-cp');
-      el.innerHTML = `
-        <div><span class="cp-code">${c.code}</span> ${c.desc}</div>
-        <span class="cp-status" style="color:var(--text-3);"><i class="far fa-clock"></i> Untested</span>
-      `;
-    }
-  });
-
-  recalculateTotals();
-}
-
-function getBankDiscount(priceAfterCoupon) {
-  const sel = document.getElementById('bankCardSelect');
-  if (!sel) return { disc: 0, label: '₹0' };
-  const opt = sel.options[sel.selectedIndex];
-  const fixed = parseInt(opt.getAttribute('data-disc') || '0', 10);
-  const pct = parseFloat(opt.getAttribute('data-pct') || '0');
-  if (pct > 0) {
-    const d = Math.round((priceAfterCoupon * pct) / 100);
-    return { disc: d, label: `-₹${d.toLocaleString()} (${pct}% Card)` };
+  function stack(price,cp,bk,cb){
+    var c=offer(cp,price), after=price-c.amt, b=offer(bk,after), pay=after-b.amt;
+    var ship=num($('ship').value), ex=num($('exch').value);
+    pay=Math.max(0,pay-ex)+ship;
+    var cash=pay*cb.p/100; if(cb.c) cash=Math.min(cash,cb.c);
+    return {coupon:cp?cp.n:'None',card:bk?bk.n:'None',c:c.amt,b:b.amt,cash:cash,pay:pay,final:pay-cash,why:[c.why,b.why].filter(Boolean).join('; ')};
   }
-  return { disc: fixed, label: fixed > 0 ? `-₹${fixed.toLocaleString()}` : '₹0' };
-}
-
-function recalculateTotals() {
-  const afterCoupon = Math.max(0, currentBasePrice - appliedCouponSavings);
-  const bank = getBankDiscount(afterCoupon);
-  const payable = Math.max(0, afterCoupon - bank.disc);
-  const xerveCashback = Math.round(payable * 0.05);
-
-  document.getElementById('bankSavingsText').textContent = bank.label;
-  document.getElementById('xerveCashbackPreview').textContent = `+₹${xerveCashback.toLocaleString()}`;
-  document.getElementById('finalPriceText').textContent = `₹${(payable - appliedCouponSavings === currentBasePrice ? afterCoupon : payable).toLocaleString()}`;
-}
-
-function startCouponTest() {
-  const item = CART_PRESETS[activeCartKey] || CART_PRESETS.sony;
-  const coupons = item.coupons;
-  const btn = document.getElementById('runTesterBtn');
-  btn.disabled = true;
-  btn.innerText = 'Testing Coupons in Progress...';
-
-  const progressBox = document.getElementById('progressBox');
-  progressBox.style.display = 'block';
-
-  // Also query live backend /api/coupons/stack asynchronously
-  fetch('/api/coupons/stack', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query: item.label || activeCartKey, store: item.store, base_price: item.price })
-  }).catch(() => {});
-
-  let currentIdx = 0;
-  let bestSavings = 0;
-  let bestCoupon = null;
-  let bestIdx = -1;
-
-  function testNext() {
-    if (currentIdx < coupons.length) {
-      const c = coupons[currentIdx];
-      const itemEl = document.getElementById(`cp-${currentIdx}`);
-      const statusEl = itemEl.querySelector('.cp-status');
-
-      document.getElementById('testingStatus').innerText = `Testing ${c.code} (${currentIdx + 1}/5)...`;
-      document.getElementById('progressFill').style.width = `${((currentIdx + 1) / 5) * 100}%`;
-
-      setTimeout(() => {
-        if (c.valid) {
-          statusEl.innerHTML = `<span style="color:#34d399;">✔ Valid (-₹${c.discount.toLocaleString()})</span>`;
-          if (c.discount > bestSavings) {
-            bestSavings = c.discount;
-            bestCoupon = c.code;
-            bestIdx = currentIdx;
-            document.getElementById('bestSavingsText').innerText = `Best: ₹${bestSavings.toLocaleString()} Off`;
-          }
-        } else {
-          statusEl.innerHTML = `<span style="color:#f87171;">✖ Expired / Invalid</span>`;
-        }
-        currentIdx++;
-        testNext();
-      }, 320);
-    } else {
-      appliedCouponSavings = bestSavings;
-      appliedCouponCode = bestCoupon;
-      if (bestIdx >= 0) {
-        const winEl = document.getElementById(`cp-${bestIdx}`);
-        if (winEl) winEl.classList.add('winner-cp');
-      }
-      document.getElementById('testingStatus').innerHTML = `🎉 Optimal code <strong>${bestCoupon}</strong> stacked with Bank Offer!`;
-      document.getElementById('couponSavingsText').innerText = `-₹${bestSavings.toLocaleString()} (${bestCoupon})`;
-      recalculateTotals();
-
-      const afterCoupon = Math.max(0, currentBasePrice - bestSavings);
-      const bank = getBankDiscount(afterCoupon);
-      const netPayable = Math.max(0, afterCoupon - bank.disc);
-      document.getElementById('finalPriceText').innerText = `₹${netPayable.toLocaleString()}`;
-
-      btn.innerText = 'Best Coupon + Bank Offer Applied!';
-      btn.style.background = '#10b981';
-
-      const cashbackEarned = Math.round(netPayable * 0.05);
-      walletAmt += cashbackEarned;
-      document.getElementById('walletBalance').innerText = `₹${walletAmt.toLocaleString()}`;
-      notifyBanner(`🎉 Code ${bestCoupon} (-₹${bestSavings.toLocaleString()}) + Bank Offer (-₹${bank.disc.toLocaleString()}) applied! Earned +₹${cashbackEarned.toLocaleString()} UPI cashback.`);
-    }
+  var last=null;
+  function calc(){
+    var price=num($('price').value);
+    if(!price){$('result').innerHTML='<p>Enter a cart price to see the best combination.</p>';$('combos').innerHTML='';last=null;return;}
+    var cps=[null].concat(rows($('coupons'))), bks=[null].concat(rows($('banks'))), cb={p:num($('cbPct').value),c:num($('cbCap').value)};
+    var all=[]; cps.forEach(function(c){bks.forEach(function(b){all.push(stack(price,c,b,cb));});});
+    all.sort(function(a,b){return a.final-b.final;});
+    var best=all[0]; last={best:best,price:price};
+    var save=price+num($('ship').value)-best.final;
+    $('result').innerHTML='<h3><i class="fas fa-trophy" style="color:#fbbf24"></i> Best: '+esc(best.coupon)+' + '+esc(best.card)+'</h3>'+
+      '<table><tr><td>Cart price</td><td>'+inr(price)+'</td></tr><tr><td>Coupon</td><td>− '+inr(best.c)+'</td></tr><tr><td>Bank offer</td><td>− '+inr(best.b)+'</td></tr>'+
+      (num($('exch').value)?'<tr><td>Exchange</td><td>− '+inr(num($('exch').value))+'</td></tr>':'')+
+      (num($('ship').value)?'<tr><td>Delivery / charges</td><td>+ '+inr(num($('ship').value))+'</td></tr>':'')+
+      '<tr><th>You pay at checkout</th><th>'+inr(best.pay)+'</th></tr><tr><td>Cashback later</td><td>− '+inr(best.cash)+'</td></tr><tr><th>Effective price</th><th>'+inr(best.final)+'</th></tr></table>'+
+      '<p>You save '+inr(save)+' ('+(price?(save/price*100).toFixed(1):0)+'%).'+(best.cash?' Cashback arrives later, so you need '+inr(best.pay)+' on the day.':'')+'</p>';
+    $('combos').innerHTML=all.slice(0,30).map(function(r,i){return '<tr'+(i===0?' style="font-weight:700"':'')+'><td>'+esc(r.coupon)+'</td><td>'+esc(r.card)+'</td><td>'+inr(r.pay)+'</td><td>'+inr(r.final)+'</td><td class="note">'+esc(r.why)+'</td></tr>';}).join('');
   }
-
-  testNext();
-}
-
-function withdrawCashback() {
-  const upi = document.getElementById('upiId').value.trim();
-  if (!upi || upi.indexOf('@') === -1) {
-    notifyBanner('⚠️ Please enter a valid UPI VPA (e.g. yourname@okaxis).');
-    return;
+  function load(){try{return JSON.parse(localStorage.getItem(KEY))||[];}catch(e){return [];}}
+  function renderSaved(){
+    var list=load();
+    $('saved').innerHTML=list.length?list.map(function(s,i){return '<tr><td>'+esc(s.date)+'</td><td>'+esc(s.prod)+'</td><td>'+esc(s.store)+'</td><td>'+inr(s.price)+'</td><td>'+inr(s.final)+' <span class="note">('+esc(s.coupon)+' + '+esc(s.card)+')</span></td><td><button type="button" class="btn btn-secondary" data-i="'+i+'">Delete</button></td></tr>';}).join(''):'<tr><td colspan="6" class="note">Nothing saved yet.</td></tr>';
+    Array.prototype.forEach.call($('saved').querySelectorAll('button[data-i]'),function(b){b.onclick=function(){var l=load();l.splice(+b.dataset.i,1);localStorage.setItem(KEY,JSON.stringify(l));renderSaved();};});
   }
-  if (walletAmt <= 0) {
-    notifyBanner('ℹ️ Your cashback wallet balance is currently ₹0. Run the coupon stacker to earn cashback!');
-    return;
-  }
-  const payout = walletAmt;
-  const utr = 'UTR#' + Math.floor(430000000 + Math.random() * 69999999);
-  const ledger = document.getElementById('upiLedgerList');
-  if (ledger) {
-    const row = document.createElement('div');
-    row.className = 'ledger-item';
-    row.innerHTML = `<span style="color:#cbd5e1;">${utr} · ${upi}</span><span style="color:#34d399;font-weight:700;">+₹${payout.toLocaleString()}</span>`;
-    ledger.insertBefore(row, ledger.firstChild);
-  }
-  walletAmt = 0;
-  document.getElementById('walletBalance').innerText = '₹0';
-  notifyBanner(`💸 ₹${payout.toLocaleString()} transferred to ${upi} via NPCI IMPS/UPI (${utr})!`);
-}
-
-async function computeTrueLandedPrice() {
-  const out = document.getElementById('landedPriceOut');
-  out.textContent = 'Calculating exact landed cost via /api/emart/landed-price...';
-  const payload = {
-    base_price_inr: currentBasePrice || 26990,
-    coupon_discount_inr: appliedCouponSavings || 0,
-    bank_discount_pct: parseFloat(document.getElementById('lpBankPct').value) || 0,
-    bank_discount_cap_inr: parseFloat(document.getElementById('lpBankCap').value) || 0,
-    bank_min_order_inr: 5000,
-    cashback_pct: parseFloat(document.getElementById('lpCashPct').value) || 0,
-    shipping_inr: parseFloat(document.getElementById('lpShip').value) || 0,
-    emi_months: parseInt(document.getElementById('lpEmiMonths').value || '0', 10),
-    emi_interest_pct: 15.0
+  $('saveBtn').onclick=function(){
+    if(!last){$('status').textContent='Enter a cart price first.';return;}
+    var l=load(); l.unshift({date:new Date().toISOString().slice(0,10),prod:$('prod').value.trim()||'Untitled',store:$('store').value.trim(),price:last.price,final:last.best.final,coupon:last.best.coupon,card:last.best.card});
+    localStorage.setItem(KEY,JSON.stringify(l.slice(0,50))); renderSaved(); $('status').textContent='Saved on this device.';
+    try{fetch('/api/coupons/stack',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:$('prod').value,store:$('store').value,base_price:last.price})});}catch(e){}
   };
-  try {
-    const res = await fetch('/api/emart/landed-price', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const d = await res.json();
-    if (!res.ok) throw new Error(d.detail || ('HTTP ' + res.status));
-    out.innerHTML =
-      `<div>Checkout Payable: <strong>₹${d.checkout_payable_inr.toLocaleString('en-IN')}</strong> · Bank Discount: <strong style="color:#34d399;">-₹${d.bank_discount_applied_inr.toLocaleString('en-IN')}</strong> · Cashback: <strong style="color:#fbbf24;">₹${d.cashback_reward_inr.toLocaleString('en-IN')}</strong></div>` +
-      (d.emi_months > 0 ? `<div>EMI (${d.emi_months} mo @ 15%): ₹${d.monthly_emi_inr.toLocaleString('en-IN')}/mo (Total interest cost: ₹${d.emi_interest_cost_inr.toLocaleString('en-IN')})</div>` : '') +
-      `<div style="margin-top:4px; color:#38bdf8; font-weight:800;">True Effective Landed Price: ₹${d.true_landed_price_inr.toLocaleString('en-IN')} (${d.effective_discount_pct}% effective off sticker)</div>`;
-    document.getElementById('finalPriceText').innerText = `₹${Math.round(d.checkout_payable_inr).toLocaleString('en-IN')}`;
-  } catch (err) {
-    out.textContent = 'Landed price check failed: ' + err.message;
-  }
-}
-</script>
-
-<script>
-(function() {
-  var tBtn = document.getElementById('themeToggle');
-  if (tBtn) {
-    function updateIcon(theme) {
-      var ic = tBtn.querySelector('i');
-      if (ic) ic.className = theme === 'light' ? 'fas fa-sun' : 'fas fa-moon';
-    }
-    var cur = document.documentElement.getAttribute('data-theme') || 'dark';
-    updateIcon(cur);
-    tBtn.addEventListener('click', function() {
-      var now = document.documentElement.getAttribute('data-theme') || 'dark';
-      var next = now === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('ss-theme', next);
-      updateIcon(next);
-    });
-  }
-
-  var ring = document.getElementById('cursorRing');
-  if (ring && !window.matchMedia('(pointer: coarse)').matches) {
-    var mouseX = -100, mouseY = -100, ringX = -100, ringY = -100;
-    window.addEventListener('mousemove', function(e) { mouseX = e.clientX; mouseY = e.clientY; });
-    function renderCursor() {
-      ringX += (mouseX - ringX) * 0.2;
-      ringY += (mouseY - ringY) * 0.2;
-      ring.style.transform = 'translate3d(' + (ringX - 18) + 'px, ' + (ringY - 18) + 'px, 0)';
-      requestAnimationFrame(renderCursor);
-    }
-    requestAnimationFrame(renderCursor);
-  }
+  $('addCoupon').onclick=function(){addRow($('coupons'));};
+  $('addBank').onclick=function(){addRow($('banks'));};
+  ['price','ship','exch','cbPct','cbCap'].forEach(function(id){$(id).addEventListener('input',calc);});
+  addRow($('coupons')); addRow($('banks'));
+  renderSaved(); calc();
 })();
 </script>
+
 </body>
 </html>

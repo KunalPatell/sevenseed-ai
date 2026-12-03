@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Smart Price Comparator — AVP Emart</title>
   <meta name="description"
-    content="Compare live prices across Amazon, Flipkart, Reliance Digital, and Snapdeal. ML-powered best-value scoring, 30-day price trend charts, and AI shopping assistant.">
+    content="Compare live prices across Amazon, Flipkart, Reliance Digital, and Snapdeal. best-value scoring from live listings, and an AI assistant that answers only from those listings.">
   <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🛒%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -777,20 +777,10 @@
         <div class="wishlist-grid" id="wishlistGrid"></div>
       </div>
 
-      <!-- Price trend -->
+      <!-- Price history -->
       <div class="trend-section">
-        <h3><i class="fas fa-chart-line" style="color:#a855f7"></i> 30-Day Price Trend</h3>
-        <div class="trend-chart-wrap">
-          <svg class="trend-svg" id="trendSvg" viewBox="0 0 800 200" preserveAspectRatio="none"></svg>
-        </div>
-        <div style="display:flex;gap:20px;margin-top:12px;flex-wrap:wrap">
-          <span style="display:flex;align-items:center;gap:6px;font-size:12px"><span
-              style="width:20px;height:3px;background:#ff9900;display:inline-block"></span> Amazon</span>
-          <span style="display:flex;align-items:center;gap:6px;font-size:12px"><span
-              style="width:20px;height:3px;background:#2574ff;display:inline-block"></span> Flipkart</span>
-          <span style="display:flex;align-items:center;gap=6px;font-size:12px"><span
-              style="width:20px;height:3px;background:#00c853;display:inline-block"></span> Reliance Digital</span>
-        </div>
+        <h3><i class="fas fa-chart-line" style="color:#a855f7"></i> Price history</h3>
+        <p style="font-size:13px;color:#94a3b8;margin:6px 0 0">We don't have stored price history for this product, so no trend is drawn. Save the prices you see in the <a href="price-tracker.html" style="color:#c084fc">Price Watchlist</a> and it will chart your own history over time.</p>
       </div>
 
       <!-- AI assistant -->
@@ -831,102 +821,9 @@
     </div>
   </footer>
 
+  <script src="/vertex_client.js"></script>
   <script src="app.js"></script>
   <script>
-    // ── Simulated product data ──
-    function generateProductData(query) {
-      const q = query.toLowerCase();
-      const isPhone = q.includes('iphone') || q.includes('samsung') || q.includes('oneplus') || q.includes('pixel');
-      const isTV = q.includes('tv') || q.includes('oled') || q.includes('qled');
-      const isAudio = q.includes('headphone') || q.includes('earphone') || q.includes('wh-') || q.includes('airpods') || q.includes('buds');
-      const isLaptop = q.includes('macbook') || q.includes('laptop') || q.includes('thinkpad') || q.includes('asus');
-
-      const basePrices = isPhone ? [78999, 79499, 82000, 75500]
-        : isTV ? [68999, 67499, 72000, 64999]
-          : isAudio ? [24999, 25999, 27500, 22499]
-            : isLaptop ? [94999, 96999, 99000, 91500]
-              : [34999, 35999, 37000, 32999];
-
-      const stores = [
-        { name: 'Amazon', sub: 'Prime delivery', logo: 'amazon', cls: 'amazon', icon: 'fab fa-amazon', delivery: 'Free · 1-2 days', deliveryCls: 'del-fast', return: '10 days', rating: 4.3, reviews: '12,847' },
-        { name: 'Flipkart', sub: 'SuperCoin offers', logo: 'flipkart', cls: 'flipkart', icon: 'fas fa-f', delivery: 'Free · 2-3 days', deliveryCls: 'del-std', return: '7 days', rating: 4.1, reviews: '8,203' },
-        { name: 'Reliance Digital', sub: 'RevolutionPlus', logo: 'reliance', cls: 'reliance', icon: 'fas fa-bolt', delivery: 'Same day (select cities)', deliveryCls: 'del-fast', return: '15 days', rating: 4.4, reviews: '3,421' },
-        { name: 'Snapdeal', sub: 'Value deals', logo: 'snapdeal', cls: 'snapdeal', icon: 'fas fa-tag', delivery: 'Free · 4-6 days', deliveryCls: 'del-std', return: '7 days', rating: 3.8, reviews: '5,670' },
-      ];
-
-      const discounts = [12, 10, 8, 18];
-      return stores.map((s, i) => {
-        const orig = Math.round(basePrices[i] * 1.18 / 100) * 100;
-        const price = basePrices[i];
-        const mlScore = [88, 82, 85, 75][i];
-        return { ...s, price, orig, discount: discounts[i], mlScore };
-      });
-    }
-
-    function generateTrend(basePrice) {
-      const pts = [];
-      let p = basePrice * 1.05;
-      for (let i = 0; i < 30; i++) {
-        p = p + (Math.random() - 0.52) * (basePrice * 0.02);
-        pts.push(Math.max(basePrice * 0.88, Math.min(basePrice * 1.12, p)));
-      }
-      return pts;
-    }
-
-    function renderTrend(stores) {
-      const svg = document.getElementById('trendSvg');
-      const W = 800, H = 200, PAD = 20;
-      const datasets = [
-        { prices: generateTrend(stores[0].price), color: '#ff9900' },
-        { prices: generateTrend(stores[1].price), color: '#2574ff' },
-        { prices: generateTrend(stores[2].price), color: '#00c853' },
-      ];
-      const allPrices = datasets.flatMap(d => d.prices);
-      const minP = Math.min(...allPrices), maxP = Math.max(...allPrices);
-
-      const x = i => PAD + (i / 29) * (W - PAD * 2);
-      const y = p => H - PAD - ((p - minP) / (maxP - minP)) * (H - PAD * 2);
-
-      svg.innerHTML = '';
-
-      // Grid lines
-      for (let i = 0; i <= 4; i++) {
-        const yy = PAD + (i / 4) * (H - PAD * 2);
-        const price = maxP - (i / 4) * (maxP - minP);
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        Object.assign(line, {}); line.setAttribute('x1', PAD); line.setAttribute('x2', W - PAD); line.setAttribute('y1', yy); line.setAttribute('y2', yy); line.setAttribute('stroke', 'rgba(255,255,255,0.05)'); line.setAttribute('stroke-width', '1');
-        svg.appendChild(line);
-        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        text.setAttribute('x', '2'); text.setAttribute('y', yy + 4); text.setAttribute('fill', '#475569'); text.setAttribute('font-size', '9'); text.textContent = '₹' + Math.round(price / 100) * 100;
-        svg.appendChild(text);
-      }
-
-      // Lines + gradient areas
-      datasets.forEach((ds, dsIndex) => {
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        const pts = ds.prices.map((p, i) => `${x(i)},${y(p)}`).join(' L ');
-        path.setAttribute('d', `M ${pts}`);
-        path.setAttribute('stroke', ds.color); path.setAttribute('stroke-width', '2'); path.setAttribute('fill', 'none');
-        svg.appendChild(path);
-        // Animate the path drawing (stroke-dashoffset reveal)
-        try {
-          const pathLen = path.getTotalLength ? path.getTotalLength() : 800;
-          path.style.strokeDasharray = pathLen;
-          path.style.strokeDashoffset = pathLen;
-          path.style.transition = 'stroke-dashoffset 1.2s ease ' + (dsIndex * 0.15) + 's';
-          requestAnimationFrame(function () {
-            requestAnimationFrame(function () { path.style.strokeDashoffset = '0'; });
-          });
-        } catch (e) { /* SVG path length not available — skip animation */ }
-        // Dots at start/end
-        [0, ds.prices.length - 1].forEach(idx => {
-          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          c.setAttribute('cx', x(idx)); c.setAttribute('cy', y(ds.prices[idx])); c.setAttribute('r', '4'); c.setAttribute('fill', ds.color);
-          svg.appendChild(c);
-        });
-      });
-    }
-
     let currentStores = [];
     let currentProduct = '';
 
@@ -1058,7 +955,6 @@
         matrix.appendChild(row);
       });
 
-      renderTrend(stores);
       loadAlerts();
       document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
 
@@ -1066,13 +962,10 @@
       document.getElementById('chatLog').innerHTML = `<div class="msg msg-ai">I've found ${stores.length} listings for <strong>${q}</strong>. The best value is <strong>${best.name}</strong> at ₹${best.price.toLocaleString('en-IN')} (ML score: ${best.mlScore}/100). What would you like to know?</div>`;
     }
 
-    // ── AI Chat ──
-    const AI_RESPONSES = {
-      buy: name => `Based on the 30-day trend, prices for **${name}** are near a local low — this is a reasonable time to buy. Amazon and Reliance Digital have historically had the best post-purchase support in India.`,
-      warranty: () => `For electronics in India: Reliance Digital typically offers extended warranty bundles at checkout. Amazon's "Amazon Fulfilled" listings are most reliable for claims. Flipkart's extended plans via Protect+ are decent for mobiles.`,
-      compare: name => `vs alternatives: This product offers solid value in its tier. For slightly less budget, the previous-gen model is ~18% cheaper. If you need professional features, step up to the Pro variant — the price gap narrows significantly at Reliance Digital.`,
-      default: name => `Great question! Based on my analysis of the **${name}** listings: the ML best-value score factors in price (40%), delivery speed (20%), ratings (25%), and return policy (15%). Reliance Digital scores highest on the post-purchase experience index.`,
-    };
+    // ── AI Chat: answers only from the listings shown on this page ──
+    function listingContext() {
+      return currentStores.map(s => `${s.name}: ₹${s.price}${s.orig && s.orig !== s.price ? ' (MRP ₹' + s.orig + ')' : ''}, delivery ${s.delivery}, rating ${s.rating}`).join('\n');
+    }
 
     async function sendChat() {
       const input = document.getElementById('chatInput');
@@ -1084,25 +977,31 @@
       userMsg.className = 'msg msg-user';
       userMsg.textContent = q;
       log.appendChild(userMsg);
+      const aiMsg = document.createElement('div');
+      aiMsg.className = 'msg msg-ai';
+      aiMsg.textContent = 'Thinking…';
+      log.appendChild(aiMsg);
       log.scrollTop = log.scrollHeight;
-
       const send = document.getElementById('chatSend');
       send.disabled = true;
-      setTimeout(() => {
-        const ql = q.toLowerCase();
-        let response;
-        if (ql.includes('buy') || ql.includes('time') || ql.includes('now')) response = AI_RESPONSES.buy(currentProduct);
-        else if (ql.includes('warrant')) response = AI_RESPONSES.warranty();
-        else if (ql.includes('compar') || ql.includes('alternativ') || ql.includes('vs')) response = AI_RESPONSES.compare(currentProduct);
-        else response = AI_RESPONSES.default(currentProduct);
-
-        const aiMsg = document.createElement('div');
-        aiMsg.className = 'msg msg-ai';
-        aiMsg.innerHTML = response.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-        log.appendChild(aiMsg);
-        log.scrollTop = log.scrollHeight;
-        send.disabled = false;
-      }, 900);
+      let out = '';
+      try {
+        if (!currentStores.length) {
+          out = 'Search for a product first. I only answer from the listings shown on this page.';
+        } else if (typeof Vertex === 'undefined') {
+          out = 'The AI service is not loaded on this page. The listings above are the facts I would use.';
+        } else {
+          const prompt = 'You are a careful shopping assistant in India. Product: ' + currentProduct + '.\nListings found (the only facts you may use about price and delivery):\n' + listingContext() +
+            '\n\nQuestion: ' + q + '\nAnswer in under 120 words. Do not invent prices, offers, warranty terms or price history. If the listings do not answer it, say what the buyer should check on the store page.';
+          out = await Vertex.ask(prompt, { temperature: 0.2 });
+          if (!out || /^AI is not available/i.test(out)) out = 'AI is not available right now. Compare the listings above directly: lowest price, delivery time and rating are all shown.';
+        }
+      } catch (e) {
+        out = 'AI is not available right now. Compare the listings above directly.';
+      }
+      aiMsg.textContent = out;
+      log.scrollTop = log.scrollHeight;
+      send.disabled = false;
     }
 
     // ── Wishlist ──

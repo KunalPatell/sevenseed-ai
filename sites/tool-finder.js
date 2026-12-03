@@ -48,7 +48,7 @@
       ['Spec Comparison', '/avp-emart/spec-compare.html', 'Compare product specifications side by side.', 'versus laptop phone shopping'],
       ['Price Comparator', '/price-comparator.html', 'Compare prices from different listings.', 'shopping offers retailers'],
       ['Barcode Scanner', '/avp-emart/barcode-scanner.html', 'Scan or enter a barcode to look up a product.', 'shopping ean upc'],
-      ['Deal Radar', '/avp-emart/deal-radar.html', 'Compare deal scenarios across stores.', 'coupon arbitrage shopping offers'],
+      ['Smart Compare', '/avp-emart/smart-compare.html', 'Live listings across stores, or store search links when no live data.', 'compare prices stores deal radar shopping'],
       ['Pricing Intelligence Lab', '/avp-emart/pricing-intelligence.html', 'Model price and demand scenarios.', 'elasticity dynamic retail'],
       ['Buy Decision', '/avp-emart/buy-decision.html', 'Compare offers by their real total after discounts, card offers and EMI.', 'compare offers emi shortlist landed price'],
     ] },
