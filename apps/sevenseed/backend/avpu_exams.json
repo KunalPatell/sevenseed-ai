@@ -1,0 +1,230 @@
+{
+ "ai": [
+  {
+   "q": "What is the primary technical purpose of Reciprocal Rank Fusion (RRF) in modern RAG systems?",
+   "opts": [
+    "To combine and rank results from dense vector search and BM25 sparse keyword search",
+    "To compress the context window length by 50% without loss of token embeddings",
+    "To fine-tune attention weights inside Transformer decoder layers",
+    "To quantize 16-bit floating point weights into 4-bit integer representations"
+   ],
+   "correct": 0,
+   "expl": "RRF merges ranked retrieval lists from disparate retrieval methods (like vector embeddings and BM25) into a unified scoring mechanism."
+  },
+  {
+   "q": "When designing high-precision prompt engineering pipelines, what does 'Few-Shot CoT' provide over zero-shot prompting?",
+   "opts": [
+    "It caches system prompts to reduce TTFT (Time To First Token) to zero",
+    "It provides step-by-step reasoning exemplars that guide the LLM's latent intermediate tokens",
+    "It bypasses token rate limits via speculative decoding",
+    "It eliminates the need for vector databases entirely"
+   ],
+   "correct": 1,
+   "expl": "Few-Shot Chain of Thought (CoT) equips the model with concrete demonstrations of intermediate rationales, dramatically reducing hallucinations in multi-step deduction."
+  },
+  {
+   "q": "Which vector distance metric is invariant to the absolute magnitude of embedding vectors and focuses purely on orientation?",
+   "opts": [
+    "Euclidean Distance (L2 norm)",
+    "Manhattan Distance (L1 norm)",
+    "Cosine Similarity",
+    "Minkowski Distance"
+   ],
+   "correct": 2,
+   "expl": "Cosine similarity calculates the cosine of the angle between two multi-dimensional vectors, normalizing for magnitude."
+  },
+  {
+   "q": "In LangGraph multi-agent choreography, what represents the shared state passed between supervisor and worker nodes?",
+   "opts": [
+    "Typed StateDict / Messages State",
+    "Raw stdout buffer strings",
+    "Unserialized binary blobs",
+    "Browser cookies"
+   ],
+   "correct": 0,
+   "expl": "LangGraph relies on a strongly typed State dictionary (such as MessagesState) that nodes receive, update, and return via reducers."
+  },
+  {
+   "q": "What happens during 'Lost in the Middle' phenomena in long-context LLMs (e.g. 128k+ tokens)?",
+   "opts": [
+    "Tokens in the middle of long contexts suffer from decreased attention retrieval accuracy compared to the beginning and end",
+    "The model automatically terminates generation with a context error",
+    "The embedding dimensions drop to zero midway through generation",
+    "The temperature parameter increases exponentially"
+   ],
+   "correct": 0,
+   "expl": "Research shows LLMs are most effective at utilizing information placed at the absolute start or end of the input context, often ignoring facts in the middle."
+  }
+ ],
+ "web": [
+  {
+   "q": "In modern browser rendering pipelines, which CSS properties avoid both Layout and Paint and trigger only Compositing?",
+   "opts": [
+    "transform and opacity",
+    "top, left, and margin",
+    "width, height, and display",
+    "background-color and border-radius"
+   ],
+   "correct": 0,
+   "expl": "transform and opacity can be handled entirely by the GPU compositor thread without triggering expensive reflow (layout) or repaint."
+  },
+  {
+   "q": "What is the primary benefit of React Server Components (RSC) compared to traditional client-side hydration?",
+   "opts": [
+    "Zero bundle impact on the client for server-only dependencies and direct database access during render",
+    "Instant elimination of CSS and JavaScript on mobile browsers",
+    "Automatic conversion of all JavaScript code into WebAssembly",
+    "Full backward compatibility with Internet Explorer 8"
+   ],
+   "correct": 0,
+   "expl": "RSC components render exclusively on the server, sending pre-rendered virtual DOM trees without shipping their underlying npm libraries to client bundles."
+  },
+  {
+   "q": "Which Web API enables non-blocking background data processing without freezing the 60fps main UI thread?",
+   "opts": [
+    "Web Workers API",
+    "localStorage synchronous API",
+    "document.write()",
+    "alert() prompt loop"
+   ],
+   "correct": 0,
+   "expl": "Web Workers execute heavy computations in isolated OS threads, leaving the main UI thread free to handle scrolling and animations at 60/120fps."
+  },
+  {
+   "q": "When using HTML5 Canvas for real-time 3D or particle simulations, what API ensures frames sync with the monitor's refresh rate?",
+   "opts": [
+    "requestAnimationFrame()",
+    "setInterval(fn, 16)",
+    "setTimeout(fn, 0)",
+    "while(true) loop"
+   ],
+   "correct": 0,
+   "expl": "requestAnimationFrame() pauses when the tab is backgrounded and syncs precisely with VSYNC for maximum battery and frame smoothness."
+  },
+  {
+   "q": "In modern CSS, what does the 'content-visibility: auto' property achieve?",
+   "opts": [
+    "Skips rendering of off-screen elements until they approach the viewport, boosting initial page load speed",
+    "Hides text from screen readers",
+    "Automatically translates HTML content into regional languages",
+    "Encrypts DOM elements with AES-256"
+   ],
+   "correct": 0,
+   "expl": "content-visibility: auto allows the browser to skip layout and painting for elements that aren't currently visible on screen."
+  }
+ ],
+ "ux": [
+  {
+   "q": "According to Fitts's Law, what two factors dictate the time required to rapidly move to a target area?",
+   "opts": [
+    "Distance to the target and the target's width/size",
+    "Color contrast ratio and font weight",
+    "Screen brightness and device RAM",
+    "Number of clicks required in the purchase funnel"
+   ],
+   "correct": 0,
+   "expl": "Fitts's Law models movement time as a function of the distance (amplitude) to target and the target's bounding width."
+  },
+  {
+   "q": "Hick's Law states that decision time increases logarithmically with:",
+   "opts": [
+    "The number and complexity of choices presented to the user",
+    "The speed of the user's internet connection",
+    "The physical weight of the smartphone",
+    "The length of the terms of service document"
+   ],
+   "correct": 0,
+   "expl": "Hick's Law proves that cognitive processing time increases as users are faced with more options, underscoring the need for progressive disclosure."
+  },
+  {
+   "q": "What is Miller's Law regarding short-term working memory capacity?",
+   "opts": [
+    "The average person can hold roughly 7 (plus or minus 2) chunks of information in working memory",
+    "Users only read 20% of words on a web page",
+    "Images are remembered 60,000 times faster than text",
+    "Users make aesthetic judgements in under 50 milliseconds"
+   ],
+   "correct": 0,
+   "expl": "George Miller's landmark 1956 research demonstrated human working memory capacity limits to 7 ± 2 chunks."
+  },
+  {
+   "q": "What is the Peak-End Rule in psychological UX evaluation?",
+   "opts": [
+    "Users judge an experience largely based on how they felt at its peak (most intense point) and at its end, rather than the total sum",
+    "Users always remember the very first page they landed on",
+    "Checkout funnels must always conclude with confetti",
+    "Mobile websites should peak in data usage during nighttime"
+   ],
+   "correct": 0,
+   "expl": "The Peak-End Rule (Kahneman) shows users recall the emotional apex and the conclusion of an experience above all else."
+  },
+  {
+   "q": "In Gestalt psychology, what does the Law of Common Region state?",
+   "opts": [
+    "Elements tend to be perceived into groups if they share an area with a clearly defined boundary",
+    "All buttons must be rectangular with 8px radius",
+    "Users in the same geographical region share identical taste",
+    "Text and icons must always be vertically aligned"
+   ],
+   "correct": 0,
+   "expl": "Common Region demonstrates that placing related items within a card container or background fill instantly communicates their functional grouping."
+  }
+ ],
+ "growth": [
+  {
+   "q": "What is the standard formula for viral coefficient (k-factor)?",
+   "opts": [
+    "k = (Number of invitations sent per active user) × (Conversion rate of each invitation)",
+    "k = Total Revenue ÷ Total Advertising Spend",
+    "k = Monthly Active Users ÷ Daily Active Users",
+    "k = Churn Rate × Average Contract Value"
+   ],
+   "correct": 0,
+   "expl": "Viral K-factor measures how many new users each existing user brings in through referral mechanics. When k > 1, growth is self-sustaining."
+  },
+  {
+   "q": "Why is Cohort Retention Analysis superior to aggregate overall churn metrics?",
+   "opts": [
+    "It isolates users by onboarding date, revealing whether product improvements are actually making newer users stickier over time",
+    "It is required by the Reserve Bank of India",
+    "It eliminates the need for customer support",
+    "It guarantees 100% renewal on annual software contracts"
+   ],
+   "correct": 0,
+   "expl": "Aggregate churn can mask bleeding cohorts with top-of-funnel acquisition spikes; cohort grids reveal the true long-term retention curve."
+  },
+  {
+   "q": "What defines an effective 'North Star Metric' (NSM) for a technology venture?",
+   "opts": [
+    "The single metric that best captures the core value your product delivers to customers while driving sustainable business revenue",
+    "Total gross funding raised in Seed and Series A rounds",
+    "Number of registered accounts created regardless of activity",
+    "Number of pull requests merged per week"
+   ],
+   "correct": 0,
+   "expl": "A true North Star metric reflects genuine customer value realized (e.g. Spotify: time spent listening, Airbnb: nights booked)."
+  },
+  {
+   "q": "If a SaaS company spends ₹6,000 to acquire a customer who pays ₹1,000 monthly margin, what is the CAC Payback Period?",
+   "opts": [
+    "6 Months",
+    "12 Months",
+    "18 Months",
+    "3 Months"
+   ],
+   "correct": 0,
+   "expl": "CAC Payback Period = CAC / Monthly Gross Profit = ₹6,000 / ₹1,000 = 6 months."
+  },
+  {
+   "q": "In modern Product-Led Growth (PLG), what is the 'Time to Value' (TTV)?",
+   "opts": [
+    "The duration between a user first signing up and experiencing their primary 'Aha!' moment of utility",
+    "The time it takes for an enterprise sales rep to reply to an email",
+    "The depreciation schedule of company server hardware",
+    "The time taken to close a venture capital investment round"
+   ],
+   "correct": 0,
+   "expl": "TTV measures how fast a user experiences core product value; reducing TTV is the single highest leverage lever for activation rates."
+  }
+ ]
+}

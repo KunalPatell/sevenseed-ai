@@ -225,7 +225,7 @@ class Wave14CRMAndDiscoveryTests(unittest.TestCase):
         r_ver = client.get("/avpu/verify.html")
         self.assertEqual(r_ver.status_code, 200)
         self.assertIn("fingerprintForm", r_ver.text)
-        self.assertIn("Public issuer lookup is unavailable", r_ver.text)
+        self.assertIn("lookupForm", r_ver.text)
         self.assertNotIn("Authentic Credential Verified", r_ver.text)
 
         r_sch = client.get("/avpu/scholarships.html")

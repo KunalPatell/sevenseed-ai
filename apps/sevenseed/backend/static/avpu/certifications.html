@@ -519,7 +519,7 @@
   <section class="cert-hero">
     <div class="hero-badge"><i class="fas fa-certificate"></i> AVPU practice assessments</div>
     <h1>Free Practice Assessments</h1>
-    <p>Practice AI, full-stack architecture, UX and growth engineering. Save a personal completion record after an assessment.</p>
+    <p>Practice AI, full-stack architecture, UX and growth engineering. Answers are graded on the server. Signed-in learners who score 80% or more get a record with an ID that anyone can check on the <a href="/avpu/verify.html" style="color:#818cf8;">record check page</a>. These are self-paced practice assessments, not proctored exams.</p>
     
     <div class="hero-metrics">
       <div class="metric-pill"><i class="fas fa-shield-halved"></i> <span><strong>100% Free</strong> Forever</span></div>
@@ -545,7 +545,7 @@
       </div>
       <div class="track-footer">
         <button class="btn-track btn-exam" onclick="startExam('ai')"><i class="fas fa-pen-nib"></i> Take Assessment</button>
-        <button class="btn-preview" title="Preview Certificate" onclick="loadTrackPreview('AI Systems & Prompt Engineering', 'AVPU-AIE-9402')"><i class="fas fa-eye"></i></button>
+        <button class="btn-preview" title="Preview Certificate" onclick="loadTrackPreview('AI Systems & Prompt Engineering', 'PREVIEW')"><i class="fas fa-eye"></i></button>
       </div>
     </div>
 
@@ -561,7 +561,7 @@
       </div>
       <div class="track-footer">
         <button class="btn-track btn-exam" style="background:linear-gradient(135deg,#10b981,#059669);" onclick="startExam('web')"><i class="fas fa-pen-nib"></i> Take Assessment</button>
-        <button class="btn-preview" title="Preview Certificate" onclick="loadTrackPreview('Full-Stack Web Architecture & UI', 'AVPU-FSD-4819')"><i class="fas fa-eye"></i></button>
+        <button class="btn-preview" title="Preview Certificate" onclick="loadTrackPreview('Full-Stack Web Architecture & UI', 'PREVIEW')"><i class="fas fa-eye"></i></button>
       </div>
     </div>
 
@@ -577,7 +577,7 @@
       </div>
       <div class="track-footer">
         <button class="btn-track btn-exam" style="background:linear-gradient(135deg,#a855f7,#7c3aed);" onclick="startExam('ux')"><i class="fas fa-pen-nib"></i> Take Assessment</button>
-        <button class="btn-preview" title="Preview Certificate" onclick="loadTrackPreview('UX Architecture & Cognitive Heuristics', 'AVPU-UXD-3182')"><i class="fas fa-eye"></i></button>
+        <button class="btn-preview" title="Preview Certificate" onclick="loadTrackPreview('UX Architecture & Cognitive Heuristics', 'PREVIEW')"><i class="fas fa-eye"></i></button>
       </div>
     </div>
 
@@ -593,30 +593,35 @@
       </div>
       <div class="track-footer">
         <button class="btn-track btn-exam" style="background:linear-gradient(135deg,#f59e0b,#d97706);" onclick="startExam('growth')"><i class="fas fa-pen-nib"></i> Take Assessment</button>
-        <button class="btn-preview" title="Preview Certificate" onclick="loadTrackPreview('Growth Engineering & Metrics', 'AVPU-GEM-8910')"><i class="fas fa-eye"></i></button>
+        <button class="btn-preview" title="Preview Certificate" onclick="loadTrackPreview('Growth Engineering & Metrics', 'PREVIEW')"><i class="fas fa-eye"></i></button>
       </div>
     </div>
   </div>
 
   <!-- Certificate Canvas Studio -->
+  <section class="studio-section" id="myRecordsSection" style="margin-bottom:24px;">
+    <div class="studio-head"><h2><i class="fas fa-list-check"></i> My records</h2></div>
+    <div id="myRecords"><p style="color:#9aa0b8;font-size:13px;">Loading…</p></div>
+  </section>
+
   <section class="studio-section" id="certStudio">
     <div class="studio-head">
-      <h2><i class="fas fa-award" style="color:var(--gold);"></i> Local Completion Record</h2>
+      <h2><i class="fas fa-award" style="color:var(--gold);"></i> Completion Record</h2>
       <div style="font-size:13px; color:#9aa0b8;">Rendered with high-resolution HTML5 Canvas &bull; 1200 &times; 800 HD</div>
     </div>
 
     <div class="studio-controls">
       <div class="control-group">
         <label>Recipient Full Name</label>
-        <input type="text" id="certName" class="control-input" placeholder="Your name" oninput="renderCertificate()">
+        <input type="text" id="certName" class="control-input" placeholder="Your name" oninput="issuedRecord = null; document.getElementById('certId').value = 'PREVIEW'; renderCertificate()">
       </div>
       <div class="control-group">
         <label>Certification Track</label>
         <select id="certTrackSelect" class="control-input" onchange="onTrackSelectChange()">
-          <option value="AI Systems & Prompt Engineering" data-id="AVPU-AIE-9402">AI Systems & Prompt Engineering</option>
-          <option value="Full-Stack Web Architecture & UI" data-id="AVPU-FSD-4819">Full-Stack Web Architecture & UI</option>
-          <option value="UX Architecture & Cognitive Heuristics" data-id="AVPU-UXD-3182">UX Architecture & Cognitive Heuristics</option>
-          <option value="Growth Engineering & Metrics" data-id="AVPU-GEM-8910">Growth Engineering & Metrics</option>
+          <option value="AI Systems & Prompt Engineering" data-id="PREVIEW">AI Systems & Prompt Engineering</option>
+          <option value="Full-Stack Web Architecture & UI" data-id="PREVIEW">Full-Stack Web Architecture & UI</option>
+          <option value="UX Architecture & Cognitive Heuristics" data-id="PREVIEW">UX Architecture & Cognitive Heuristics</option>
+          <option value="Growth Engineering & Metrics" data-id="PREVIEW">Growth Engineering & Metrics</option>
         </select>
       </div>
       <div class="control-group">
@@ -624,8 +629,8 @@
         <input type="text" id="certDate" class="control-input" placeholder="Assessment date" oninput="renderCertificate()">
       </div>
       <div class="control-group">
-        <label>Local record ID</label>
-        <input type="text" id="certId" class="control-input" value="AVPU-AIE-9402" readonly style="color:#6ee7b7; font-family:'JetBrains Mono',monospace;">
+        <label>Record ID</label>
+        <input type="text" id="certId" class="control-input" value="PREVIEW" readonly style="color:#6ee7b7; font-family:'JetBrains Mono',monospace;">
       </div>
     </div>
 
@@ -664,258 +669,41 @@
 <div class="toast" id="toastBox"><i class="fas fa-check-circle"></i> <span id="toastMsg">Action completed!</span></div>
 
 <script>
-// Assessment Questions Database
-const EXAM_BANKS = {
-  ai: [
-    {
-      q: "What is the primary technical purpose of Reciprocal Rank Fusion (RRF) in modern RAG systems?",
-      opts: [
-        "To combine and rank results from dense vector search and BM25 sparse keyword search",
-        "To compress the context window length by 50% without loss of token embeddings",
-        "To fine-tune attention weights inside Transformer decoder layers",
-        "To quantize 16-bit floating point weights into 4-bit integer representations"
-      ],
-      correct: 0,
-      expl: "RRF merges ranked retrieval lists from disparate retrieval methods (like vector embeddings and BM25) into a unified scoring mechanism."
-    },
-    {
-      q: "When designing high-precision prompt engineering pipelines, what does 'Few-Shot CoT' provide over zero-shot prompting?",
-      opts: [
-        "It caches system prompts to reduce TTFT (Time To First Token) to zero",
-        "It provides step-by-step reasoning exemplars that guide the LLM's latent intermediate tokens",
-        "It bypasses token rate limits via speculative decoding",
-        "It eliminates the need for vector databases entirely"
-      ],
-      correct: 1,
-      expl: "Few-Shot Chain of Thought (CoT) equips the model with concrete demonstrations of intermediate rationales, dramatically reducing hallucinations in multi-step deduction."
-    },
-    {
-      q: "Which vector distance metric is invariant to the absolute magnitude of embedding vectors and focuses purely on orientation?",
-      opts: [
-        "Euclidean Distance (L2 norm)",
-        "Manhattan Distance (L1 norm)",
-        "Cosine Similarity",
-        "Minkowski Distance"
-      ],
-      correct: 2,
-      expl: "Cosine similarity calculates the cosine of the angle between two multi-dimensional vectors, normalizing for magnitude."
-    },
-    {
-      q: "In LangGraph multi-agent choreography, what represents the shared state passed between supervisor and worker nodes?",
-      opts: [
-        "Typed StateDict / Messages State",
-        "Raw stdout buffer strings",
-        "Unserialized binary blobs",
-        "Browser cookies"
-      ],
-      correct: 0,
-      expl: "LangGraph relies on a strongly typed State dictionary (such as MessagesState) that nodes receive, update, and return via reducers."
-    },
-    {
-      q: "What happens during 'Lost in the Middle' phenomena in long-context LLMs (e.g. 128k+ tokens)?",
-      opts: [
-        "Tokens in the middle of long contexts suffer from decreased attention retrieval accuracy compared to the beginning and end",
-        "The model automatically terminates generation with a context error",
-        "The embedding dimensions drop to zero midway through generation",
-        "The temperature parameter increases exponentially"
-      ],
-      correct: 0,
-      expl: "Research shows LLMs are most effective at utilizing information placed at the absolute start or end of the input context, often ignoring facts in the middle."
-    }
-  ],
-  web: [
-    {
-      q: "In modern browser rendering pipelines, which CSS properties avoid both Layout and Paint and trigger only Compositing?",
-      opts: [
-        "transform and opacity",
-        "top, left, and margin",
-        "width, height, and display",
-        "background-color and border-radius"
-      ],
-      correct: 0,
-      expl: "transform and opacity can be handled entirely by the GPU compositor thread without triggering expensive reflow (layout) or repaint."
-    },
-    {
-      q: "What is the primary benefit of React Server Components (RSC) compared to traditional client-side hydration?",
-      opts: [
-        "Zero bundle impact on the client for server-only dependencies and direct database access during render",
-        "Instant elimination of CSS and JavaScript on mobile browsers",
-        "Automatic conversion of all JavaScript code into WebAssembly",
-        "Full backward compatibility with Internet Explorer 8"
-      ],
-      correct: 0,
-      expl: "RSC components render exclusively on the server, sending pre-rendered virtual DOM trees without shipping their underlying npm libraries to client bundles."
-    },
-    {
-      q: "Which Web API enables non-blocking background data processing without freezing the 60fps main UI thread?",
-      opts: [
-        "Web Workers API",
-        "localStorage synchronous API",
-        "document.write()",
-        "alert() prompt loop"
-      ],
-      correct: 0,
-      expl: "Web Workers execute heavy computations in isolated OS threads, leaving the main UI thread free to handle scrolling and animations at 60/120fps."
-    },
-    {
-      q: "When using HTML5 Canvas for real-time 3D or particle simulations, what API ensures frames sync with the monitor's refresh rate?",
-      opts: [
-        "requestAnimationFrame()",
-        "setInterval(fn, 16)",
-        "setTimeout(fn, 0)",
-        "while(true) loop"
-      ],
-      correct: 0,
-      expl: "requestAnimationFrame() pauses when the tab is backgrounded and syncs precisely with VSYNC for maximum battery and frame smoothness."
-    },
-    {
-      q: "In modern CSS, what does the 'content-visibility: auto' property achieve?",
-      opts: [
-        "Skips rendering of off-screen elements until they approach the viewport, boosting initial page load speed",
-        "Hides text from screen readers",
-        "Automatically translates HTML content into regional languages",
-        "Encrypts DOM elements with AES-256"
-      ],
-      correct: 0,
-      expl: "content-visibility: auto allows the browser to skip layout and painting for elements that aren't currently visible on screen."
-    }
-  ],
-  ux: [
-    {
-      q: "According to Fitts's Law, what two factors dictate the time required to rapidly move to a target area?",
-      opts: [
-        "Distance to the target and the target's width/size",
-        "Color contrast ratio and font weight",
-        "Screen brightness and device RAM",
-        "Number of clicks required in the purchase funnel"
-      ],
-      correct: 0,
-      expl: "Fitts's Law models movement time as a function of the distance (amplitude) to target and the target's bounding width."
-    },
-    {
-      q: "Hick's Law states that decision time increases logarithmically with:",
-      opts: [
-        "The number and complexity of choices presented to the user",
-        "The speed of the user's internet connection",
-        "The physical weight of the smartphone",
-        "The length of the terms of service document"
-      ],
-      correct: 0,
-      expl: "Hick's Law proves that cognitive processing time increases as users are faced with more options, underscoring the need for progressive disclosure."
-    },
-    {
-      q: "What is Miller's Law regarding short-term working memory capacity?",
-      opts: [
-        "The average person can hold roughly 7 (plus or minus 2) chunks of information in working memory",
-        "Users only read 20% of words on a web page",
-        "Images are remembered 60,000 times faster than text",
-        "Users make aesthetic judgements in under 50 milliseconds"
-      ],
-      correct: 0,
-      expl: "George Miller's landmark 1956 research demonstrated human working memory capacity limits to 7 ± 2 chunks."
-    },
-    {
-      q: "What is the Peak-End Rule in psychological UX evaluation?",
-      opts: [
-        "Users judge an experience largely based on how they felt at its peak (most intense point) and at its end, rather than the total sum",
-        "Users always remember the very first page they landed on",
-        "Checkout funnels must always conclude with confetti",
-        "Mobile websites should peak in data usage during nighttime"
-      ],
-      correct: 0,
-      expl: "The Peak-End Rule (Kahneman) shows users recall the emotional apex and the conclusion of an experience above all else."
-    },
-    {
-      q: "In Gestalt psychology, what does the Law of Common Region state?",
-      opts: [
-        "Elements tend to be perceived into groups if they share an area with a clearly defined boundary",
-        "All buttons must be rectangular with 8px radius",
-        "Users in the same geographical region share identical taste",
-        "Text and icons must always be vertically aligned"
-      ],
-      correct: 0,
-      expl: "Common Region demonstrates that placing related items within a card container or background fill instantly communicates their functional grouping."
-    }
-  ],
-  growth: [
-    {
-      q: "What is the standard formula for viral coefficient (k-factor)?",
-      opts: [
-        "k = (Number of invitations sent per active user) × (Conversion rate of each invitation)",
-        "k = Total Revenue ÷ Total Advertising Spend",
-        "k = Monthly Active Users ÷ Daily Active Users",
-        "k = Churn Rate × Average Contract Value"
-      ],
-      correct: 0,
-      expl: "Viral K-factor measures how many new users each existing user brings in through referral mechanics. When k > 1, growth is self-sustaining."
-    },
-    {
-      q: "Why is Cohort Retention Analysis superior to aggregate overall churn metrics?",
-      opts: [
-        "It isolates users by onboarding date, revealing whether product improvements are actually making newer users stickier over time",
-        "It is required by the Reserve Bank of India",
-        "It eliminates the need for customer support",
-        "It guarantees 100% renewal on annual software contracts"
-      ],
-      correct: 0,
-      expl: "Aggregate churn can mask bleeding cohorts with top-of-funnel acquisition spikes; cohort grids reveal the true long-term retention curve."
-    },
-    {
-      q: "What defines an effective 'North Star Metric' (NSM) for a technology venture?",
-      opts: [
-        "The single metric that best captures the core value your product delivers to customers while driving sustainable business revenue",
-        "Total gross funding raised in Seed and Series A rounds",
-        "Number of registered accounts created regardless of activity",
-        "Number of pull requests merged per week"
-      ],
-      correct: 0,
-      expl: "A true North Star metric reflects genuine customer value realized (e.g. Spotify: time spent listening, Airbnb: nights booked)."
-    },
-    {
-      q: "If a SaaS company spends ₹6,000 to acquire a customer who pays ₹1,000 monthly margin, what is the CAC Payback Period?",
-      opts: [
-        "6 Months",
-        "12 Months",
-        "18 Months",
-        "3 Months"
-      ],
-      correct: 0,
-      expl: "CAC Payback Period = CAC / Monthly Gross Profit = ₹6,000 / ₹1,000 = 6 months."
-    },
-    {
-      q: "In modern Product-Led Growth (PLG), what is the 'Time to Value' (TTV)?",
-      opts: [
-        "The duration between a user first signing up and experiencing their primary 'Aha!' moment of utility",
-        "The time it takes for an enterprise sales rep to reply to an email",
-        "The depreciation schedule of company server hardware",
-        "The time taken to close a venture capital investment round"
-      ],
-      correct: 0,
-      expl: "TTV measures how fast a user experiences core product value; reducing TTV is the single highest leverage lever for activation rates."
-    }
-  ]
-};
-
+// Questions and the answer key live on the server (avpu_cert_router.py); the browser only sees shuffled options.
+let examData = null;
+let issuedRecord = null;
 let currentTrack = 'ai';
 let currentQIdx = 0;
 let userAnswers = [];
 let examActive = false;
 
-function startExam(track) {
+async function startExam(track) {
   currentTrack = track;
   currentQIdx = 0;
   userAnswers = [];
   examActive = true;
-
+  examData = null;
   const titles = {
-    ai: '<i class="fas fa-brain"></i> AI Systems & Prompt Engineering Exam',
-    web: '<i class="fas fa-code"></i> Full-Stack Web Architecture Exam',
-    ux: '<i class="fas fa-layer-group"></i> UX Architecture & Cognitive Design Exam',
-    growth: '<i class="fas fa-chart-line"></i> Growth Engineering & Metrics Exam'
+    ai: '<i class="fas fa-brain"></i> AI Systems & Prompt Engineering',
+    web: '<i class="fas fa-code"></i> Full-Stack Web Architecture',
+    ux: '<i class="fas fa-layer-group"></i> UX Architecture & Cognitive Design',
+    growth: '<i class="fas fa-chart-line"></i> Growth Engineering & Metrics'
   };
-  document.getElementById('modalExamTitle').innerHTML = titles[track] || 'Professional Assessment';
+  document.getElementById('modalExamTitle').innerHTML = titles[track] || 'Practice assessment';
+  document.getElementById('qCounter').textContent = '';
+  document.getElementById('qPrompt').textContent = 'Loading questions…';
+  document.getElementById('optionsBox').innerHTML = '';
+  document.getElementById('btnNextQ').style.display = 'none';
   document.getElementById('examModal').classList.add('open');
-  renderQuestion();
+  try {
+    const r = await fetch('/api/certificates/exam/' + encodeURIComponent(track), { credentials: 'same-origin' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    examData = await r.json();
+    document.getElementById('btnNextQ').style.display = '';
+    renderQuestion();
+  } catch (e) {
+    document.getElementById('qPrompt').textContent = 'The assessment could not be loaded. Check your connection and try again.';
+  }
 }
 
 function closeExam() {
@@ -924,51 +712,45 @@ function closeExam() {
 }
 
 function renderQuestion() {
-  const bank = EXAM_BANKS[currentTrack];
+  const bank = examData.questions;
   const qData = bank[currentQIdx];
   document.getElementById('qCounter').textContent = `Question ${currentQIdx + 1} of ${bank.length}`;
   document.getElementById('qPrompt').textContent = qData.q;
-  
-  const pct = ((currentQIdx) / bank.length) * 100;
-  document.getElementById('examProgress').style.width = pct + '%';
-
+  document.getElementById('examProgress').style.width = (currentQIdx / bank.length * 100) + '%';
   const box = document.getElementById('optionsBox');
   box.innerHTML = '';
-
   qData.opts.forEach((opt, idx) => {
     const label = document.createElement('label');
     label.className = 'opt-label';
-    label.innerHTML = `
-      <input type="radio" name="optRadio" value="${idx}" style="accent-color:#6366f1;">
-      <span>${opt}</span>
-    `;
+    label.innerHTML = '<input type="radio" name="optRadio" value="' + idx + '" style="accent-color:#6366f1;"> <span></span>';
+    label.querySelector('span').textContent = opt;
     label.onclick = function() {
       document.querySelectorAll('.opt-label').forEach(l => l.classList.remove('selected'));
       label.classList.add('selected');
-      const r = label.querySelector('input');
-      r.checked = true;
+      label.querySelector('input').checked = true;
     };
     box.appendChild(label);
   });
-
-  const nextBtn = document.getElementById('btnNextQ');
-  if (currentQIdx === bank.length - 1) {
-    nextBtn.innerHTML = 'Submit & Grade Exam <i class="fas fa-check"></i>';
-  } else {
-    nextBtn.innerHTML = 'Next Question &rarr;';
+  const last = currentQIdx === bank.length - 1;
+  if (last) {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'margin-top:14px;font-size:13px;color:#9aa0b8;';
+    wrap.innerHTML = '<label for="examName">Name to print on your record (if you pass)</label><input id="examName" class="control-input" maxlength="80" style="margin-top:6px;width:100%;" placeholder="Your full name">';
+    box.appendChild(wrap);
+    wrap.querySelector('input').value = document.getElementById('certName').value || '';
   }
+  document.getElementById('btnNextQ').innerHTML = last ? 'Submit for grading <i class="fas fa-check"></i>' : 'Next Question &rarr;';
 }
 
 function nextQuestion() {
+  if (!examData) return;
   const selected = document.querySelector('input[name="optRadio"]:checked');
   if (!selected) {
     showToast('Please select an answer to continue');
     return;
   }
   userAnswers.push(parseInt(selected.value));
-
-  const bank = EXAM_BANKS[currentTrack];
-  if (currentQIdx < bank.length - 1) {
+  if (currentQIdx < examData.questions.length - 1) {
     currentQIdx++;
     renderQuestion();
   } else {
@@ -976,63 +758,112 @@ function nextQuestion() {
   }
 }
 
-function gradeExam() {
-  const bank = EXAM_BANKS[currentTrack];
-  let correctCount = 0;
-  userAnswers.forEach((ans, idx) => {
-    if (ans === bank[idx].correct) correctCount++;
+async function gradeExam() {
+  const nameEl = document.getElementById('examName');
+  const name = nameEl ? nameEl.value.trim() : '';
+  const btn = document.getElementById('btnNextQ');
+  btn.disabled = true;
+  btn.textContent = 'Grading…';
+  let res;
+  try {
+    const r = await fetch('/api/certificates/submit', {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: examData.token, answers: userAnswers, name: name })
+    });
+    res = await r.json();
+    if (!r.ok) throw new Error(res.detail || 'HTTP ' + r.status);
+  } catch (e) {
+    btn.disabled = false;
+    btn.innerHTML = 'Submit for grading <i class="fas fa-check"></i>';
+    showToast(e.message || 'Grading failed. Try again.');
+    return;
+  }
+  btn.disabled = false;
+  btn.style.display = 'none';
+  document.getElementById('examProgress').style.width = '100%';
+  document.getElementById('qCounter').textContent = `Score: ${res.correct} of ${res.total} (${res.score}%)`;
+  let head;
+  if (res.record) head = 'Passed. Your record ' + res.record.id + ' is issued and anyone can check it.';
+  else if (res.passed) head = 'Passed. ' + (res.note || '');
+  else head = `Not passed yet: ${res.score}%. ${examData.pass_pct}% is needed. Review the explanations below and try again.`;
+  document.getElementById('qPrompt').textContent = head;
+  const box = document.getElementById('optionsBox');
+  box.innerHTML = '';
+  res.review.forEach((it, i) => {
+    const d = document.createElement('div');
+    d.style.cssText = 'padding:10px 12px;margin-bottom:8px;border-radius:8px;font-size:13px;line-height:1.5;border:1px solid ' + (it.correct ? 'rgba(16,185,129,.4)' : 'rgba(245,158,11,.4)');
+    const q = document.createElement('strong'); q.textContent = (i + 1) + '. ' + it.q;
+    const a = document.createElement('div'); a.textContent = (it.correct ? '✓ ' : '✗ You chose: ' + it.your_answer + ' · Answer: ') + it.answer;
+    const w = document.createElement('div'); w.style.color = '#9aa0b8'; w.textContent = it.why;
+    d.append(q, a, w);
+    box.appendChild(d);
   });
-  const scorePct = Math.round((correctCount / bank.length) * 100);
-
-  if (scorePct >= 80) {
-    closeExam();
-    showToast(`Passed! Score: ${scorePct}%. You can export a local completion record.`);
-
-    // Map track name
-    const trackNames = {
-      ai: 'AI Systems & Prompt Engineering',
-      web: 'Full-Stack Web Architecture & UI',
-      ux: 'UX Architecture & Cognitive Heuristics',
-      growth: 'Growth Engineering & Metrics'
-    };
-    const trackIds = {
-      ai: 'AVPU-AIE-' + Math.floor(1000 + Math.random() * 9000),
-      web: 'AVPU-FSD-' + Math.floor(1000 + Math.random() * 9000),
-      ux: 'AVPU-UXD-' + Math.floor(1000 + Math.random() * 9000),
-      growth: 'AVPU-GEM-' + Math.floor(1000 + Math.random() * 9000)
-    };
-
+  if (res.record) {
+    issuedRecord = res.record;
+    document.getElementById('certName').value = res.record.name;
     const sel = document.getElementById('certTrackSelect');
-    for (let i = 0; i < sel.options.length; i++) {
-      if (sel.options[i].value === trackNames[currentTrack]) {
-        sel.selectedIndex = i;
-        break;
-      }
-    }
-    document.getElementById('certId').value = trackIds[currentTrack];
+    for (let i = 0; i < sel.options.length; i++) if (sel.options[i].value === res.record.title) sel.selectedIndex = i;
+    document.getElementById('certId').value = res.record.id;
+    document.getElementById('certDate').value = res.record.issued;
     renderCertificate();
-    
-    // Smooth scroll to studio
-    document.getElementById('certStudio').scrollIntoView({ behavior: 'smooth' });
-    document.getElementById('certStudio').scrollIntoView({ behavior: 'smooth' });
-  } else {
-    closeExam();
-    const cs = document.getElementById('certStudio') || document.body;
-    let banner = document.getElementById('certFailNotice');
-    if (!banner && cs.parentElement) {
-      banner = document.createElement('div');
-      banner.id = 'certFailNotice';
-      banner.style.cssText = 'margin:16px auto;max-width:720px;padding:12px 16px;border-radius:10px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.4);color:#fde68a;font-size:13.5px;';
-      cs.parentElement.insertBefore(banner, cs);
-    }
-    if (banner) banner.textContent = `Assessment Score: ${scorePct}%. An 80% score is required — review the study modules and retake.`;
+    loadMyRecords();
+    const go = document.createElement('button');
+    go.className = 'btn-track btn-exam';
+    go.style.cssText = 'margin-top:8px;';
+    go.textContent = 'Open my record';
+    go.onclick = () => { closeExam(); document.getElementById('certStudio').scrollIntoView({ behavior: 'smooth' }); };
+    box.appendChild(go);
   }
 }
 
+async function loadMyRecords() {
+  const el = document.getElementById('myRecords');
+  if (!el) return;
+  let data;
+  try {
+    const r = await fetch('/api/certificates/mine', { credentials: 'same-origin' });
+    if (r.status === 401) { el.innerHTML = '<p style="color:#9aa0b8;font-size:13px;">Sign in before an assessment to receive records that others can check. <a href="/account/?next=/avpu/certifications.html" style="color:#818cf8;">Sign in</a></p>'; return; }
+    data = await r.json();
+  } catch (e) { return; }
+  if (!data.records.length) { el.innerHTML = '<p style="color:#9aa0b8;font-size:13px;">No records yet. Pass an assessment with 80% or more to receive one.</p>'; return; }
+  el.innerHTML = '';
+  data.records.forEach(rec => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;';
+    const t = document.createElement('span'); t.style.flex = '1';
+    t.textContent = rec.id + ' · ' + rec.title + ' · ' + rec.score + '% · ' + rec.issued + (rec.status !== 'valid' ? ' · ' + rec.status : '');
+    const link = document.createElement('a'); link.href = '/avpu/verify.html?id=' + encodeURIComponent(rec.id); link.textContent = 'Check page'; link.style.color = '#818cf8';
+    row.append(t, link);
+    if (rec.status === 'valid') {
+      const show = document.createElement('button'); show.className = 'btn-act btn-act-ghost'; show.textContent = 'Show';
+      show.onclick = () => {
+        issuedRecord = rec;
+        document.getElementById('certName').value = rec.name;
+        const sel = document.getElementById('certTrackSelect');
+        for (let i = 0; i < sel.options.length; i++) if (sel.options[i].value === rec.title) sel.selectedIndex = i;
+        document.getElementById('certId').value = rec.id;
+        document.getElementById('certDate').value = rec.issued;
+        renderCertificate();
+      };
+      const wd = document.createElement('button'); wd.className = 'btn-act btn-act-ghost'; wd.textContent = 'Withdraw';
+      wd.onclick = async () => {
+        if (!confirm('Withdraw ' + rec.id + '? Its check page will then say it was withdrawn. This cannot be undone.')) return;
+        const r = await fetch('/api/certificates/withdraw', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: rec.id }) });
+        showToast(r.ok ? 'Record withdrawn' : 'Could not withdraw the record');
+        loadMyRecords();
+      };
+      row.append(show, wd);
+    }
+    el.appendChild(row);
+  });
+}
+loadMyRecords();
+
 function onTrackSelectChange() {
+  issuedRecord = null;
   const sel = document.getElementById('certTrackSelect');
   const opt = sel.options[sel.selectedIndex];
-  document.getElementById('certId').value = opt.getAttribute('data-id') || 'AVPU-CERT-0001';
+  document.getElementById('certId').value = opt.getAttribute('data-id') || 'PREVIEW';
   renderCertificate();
 }
 
@@ -1060,8 +891,9 @@ function renderCertificate() {
 
   const name = document.getElementById('certName').value.trim() || 'AVPU Learner';
   const track = document.getElementById('certTrackSelect').value;
-  const date = document.getElementById('certDate').value.trim() || 'September 23, 2026';
-  const certId = document.getElementById('certId').value.trim() || 'AVPU-AIE-9402';
+  const date = document.getElementById('certDate').value.trim() || new Date().toISOString().slice(0, 10);
+  const certId = document.getElementById('certId').value.trim() || 'PREVIEW';
+  const issued = !!(issuedRecord && issuedRecord.id === certId);
 
   // 1. Background
   const bgGrad = ctx.createLinearGradient(0, 0, W, H);
@@ -1214,7 +1046,7 @@ function renderCertificate() {
   ctx.fillText(`DATE: ${date}`, W - 120, 650);
   ctx.font = '11px Inter';
   ctx.fillStyle = '#9aa0b8';
-  ctx.fillText('Local record only', W - 120, 668);
+  ctx.fillText(issued ? 'Check at ' + location.host + '/avpu/verify.html?id=' + certId : 'Preview only, not an issued record', W - 120, 668);
 
   // Center: Gold Seal Stamp
   const sealX = W / 2;
@@ -1239,14 +1071,12 @@ function renderCertificate() {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffffff';
   ctx.font = '900 11px Inter';
-  ctx.fillText('LOCAL', sealX, sealY - 10);
+  ctx.fillText(issued ? 'AVPU' : 'PREVIEW', sealX, sealY - 10);
   ctx.font = 'bold 14px Inter';
-  ctx.fillText('★ 2026 ★', sealX, sealY + 6);
+  ctx.fillText('★ ' + date.slice(0, 4) + ' ★', sealX, sealY + 6);
   ctx.font = '800 9px Inter';
-  ctx.fillText('EXCELLENCE', sealX, sealY + 20);
+  ctx.fillText('PRACTICE', sealX, sealY + 20);
 
-  // Simulated QR Code in corner
-  drawSimulatedQR(ctx, W - 100, 100, 52);
   ctx.restore();
 }
 

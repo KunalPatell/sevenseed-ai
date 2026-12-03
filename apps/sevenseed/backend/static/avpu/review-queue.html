@@ -198,6 +198,8 @@
       <button class="mini-btn" id="toggleCustomBtn" title="Create your own SM-2 flashcard"><i class="fas fa-plus"></i> Add Card</button>
       <button class="mini-btn" id="exportDeckBtn" title="Export SM-2 state & custom cards as JSON"><i class="fas fa-download"></i> Export</button>
       <label class="mini-btn" style="margin:0; cursor:pointer;" title="Import SM-2 JSON backup"><i class="fas fa-upload"></i> Import<input type="file" id="importDeckFile" accept="application/json,.json" style="display:none;"></label>
+      <label class="mini-btn" style="margin:0; cursor:pointer;" title="Import cards from a CSV, TSV or Anki plain-text export"><i class="fas fa-file-import"></i> Import CSV / Anki<input type="file" id="csvImportFile" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" style="display:none;"></label>
+      <button class="mini-btn" id="csvExportBtn" title="Download your own cards as CSV (opens in Excel, Sheets and Anki)"><i class="fas fa-file-csv"></i> Export CSV</button>
       <button class="mini-btn" id="cramBtn" title="Review everything regardless of due date"><i class="fas fa-bolt"></i> Cram mode</button>
       <button class="mini-btn" id="resetBtn" title="Erase all scheduling progress"><i class="fas fa-rotate-left"></i> Reset</button>
     </div>
@@ -225,6 +227,36 @@
       <span id="ccStatus" style="font-size:12px; color:#94a3b8;"></span>
     </div>
   </div>
+
+  <!-- CSV / Anki import preview -->
+  <div id="csvDrawer" style="display:none; background:var(--bg-1); border:1px solid rgba(56,189,248,0.35); border-radius:var(--radius); padding:18px 20px; margin-bottom:20px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="font-size:14px;"><i class="fas fa-file-import" style="color:#38bdf8;"></i> Import cards: <span id="csvFileName"></span></strong>
+      <button type="button" id="csvCloseBtn" style="background:none;border:none;color:var(--text-3);cursor:pointer;font-size:16px;" aria-label="Close">&times;</button>
+    </div>
+    <p id="csvInfo" style="font-size:12px; color:var(--text-3); margin:0 0 10px;"></p>
+    <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; font-size:12px;">
+      <label>Front column <select id="csvFront" class="csv-sel"></select></label>
+      <label>Back column <select id="csvBack" class="csv-sel"></select></label>
+      <label>Deck <select id="csvDeck" class="csv-sel">
+        <option value="custom">Custom Deck</option><option value="ai">AI Engineering</option><option value="ux">Laws of UX</option>
+        <option value="models">Mental Models</option><option value="finance">Varsity Finance</option><option value="video">Video Courses</option>
+      </select></label>
+      <label><input type="checkbox" id="csvHeader"> First row is a header</label>
+      <label>Duplicates <select id="csvDup" class="csv-sel">
+        <option value="skip">Skip cards already in the deck</option><option value="update">Update their answer</option><option value="keep">Add them anyway</option>
+      </select></label>
+    </div>
+    <div style="overflow:auto; max-height:260px; border:1px solid var(--border-hi); border-radius:8px;">
+      <table id="csvPreview" style="width:100%; border-collapse:collapse; font-size:12px;"></table>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-primary sm" id="csvImportBtn"><i class="fas fa-check"></i> Import</button>
+      <span id="csvStatus" style="font-size:12px; color:var(--text-3);"></span>
+    </div>
+    <p style="font-size:11px; color:var(--text-3); margin:10px 0 0;">New cards are due today and then follow the normal SM-2 schedule. Review history from other apps is not imported. Anki: File &rarr; Export &rarr; &ldquo;Notes in Plain Text&rdquo;.</p>
+  </div>
+  <style>.csv-sel{padding:6px 8px;background:var(--bg-2);border:1px solid var(--border-hi);border-radius:6px;color:var(--text);font-size:12px;margin-left:4px}#csvPreview td,#csvPreview th{padding:6px 8px;border-bottom:1px solid var(--border-hi);text-align:left;vertical-align:top;max-width:360px;overflow:hidden;text-overflow:ellipsis}#csvPreview tr.dup td{opacity:.55}#csvPreview th{position:sticky;top:0;background:var(--bg-2)}</style>
 
   <!-- Workspace -->
   <div class="srs-workspace">
@@ -808,6 +840,150 @@ document.getElementById('importDeckFile').addEventListener('change', (evt) => {
     }
   };
   r.readAsText(file);
+});
+
+/* ---------- CSV / TSV / Anki plain-text import & CSV export ---------- */
+let csvRows = [];
+function parseDelimited(text) {
+  text = text.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+  let sep = null, htmlMode = false;
+  // Anki "Notes in Plain Text" writes #key:value header lines.
+  const lines = text.split('\n');
+  let start = 0;
+  while (start < lines.length && lines[start].startsWith('#')) {
+    const m = lines[start].match(/^#(\w+):(.*)$/);
+    if (m && m[1] === 'separator') sep = { tab: '\t', comma: ',', semicolon: ';', pipe: '|', space: ' ' }[m[2].trim().toLowerCase()] || m[2];
+    if (m && m[1] === 'html') htmlMode = m[2].trim() === 'true';
+    start++;
+  }
+  const body = lines.slice(start).join('\n');
+  if (!sep) {
+    const first = body.split('\n').find(l => l.trim()) || '';
+    const counts = { '\t': (first.match(/\t/g) || []).length, ',': (first.match(/,/g) || []).length, ';': (first.match(/;/g) || []).length };
+    sep = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+    if (!counts[sep]) sep = '\t';
+  }
+  const rows = []; let row = [], field = '', q = false;
+  for (let i = 0; i < body.length; i++) {
+    const ch = body[i];
+    if (q) {
+      if (ch === '"') { if (body[i + 1] === '"') { field += '"'; i++; } else q = false; }
+      else field += ch;
+    } else if (ch === '"' && field === '') q = true;
+    else if (ch === sep) { row.push(field); field = ''; }
+    else if (ch === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+    else field += ch;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  const clean = v => {
+    v = String(v || '');
+    if (htmlMode || /<(br|div|p|b|i|span)\b/i.test(v)) {
+      const d = new DOMParser().parseFromString(v.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(div|p)>/gi, '\n'), 'text/html');
+      v = d.body.textContent || '';
+    }
+    return v.trim();
+  };
+  return { rows: rows.map(r => r.map(clean)).filter(r => r.some(x => x)), sep, htmlMode };
+}
+function cardKey(t) { return String(t || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+function existingFronts(deck) {
+  const all = allCards();
+  const map = new Map();
+  all.forEach(c => { if (c.deck === deck) map.set(cardKey(c.front), c); });
+  return map;
+}
+function csvEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function renderCsvPreview() {
+  const fi = +document.getElementById('csvFront').value, bi = +document.getElementById('csvBack').value;
+  const deck = document.getElementById('csvDeck').value;
+  const hasHeader = document.getElementById('csvHeader').checked;
+  const data = hasHeader ? csvRows.slice(1) : csvRows;
+  const seen = existingFronts(deck);
+  const valid = data.filter(r => (r[fi] || '').trim() && (r[bi] || '').trim());
+  const dups = valid.filter(r => seen.has(cardKey(r[fi]))).length;
+  const t = document.getElementById('csvPreview');
+  t.innerHTML = '<tr><th>#</th><th>Front</th><th>Back</th><th></th></tr>' + data.slice(0, 50).map((r, i) => {
+    const ok = (r[fi] || '').trim() && (r[bi] || '').trim();
+    const dup = ok && seen.has(cardKey(r[fi]));
+    return '<tr class="' + (dup ? 'dup' : '') + '"><td>' + (i + 1) + '</td><td>' + csvEsc((r[fi] || '').slice(0, 160)) + '</td><td>' + csvEsc((r[bi] || '').slice(0, 160)) + '</td><td>' + (!ok ? 'empty, skipped' : dup ? 'already in deck' : 'new') + '</td></tr>';
+  }).join('') + (data.length > 50 ? '<tr><td colspan="4">… and ' + (data.length - 50) + ' more rows</td></tr>' : '');
+  document.getElementById('csvStatus').textContent = valid.length + ' card(s) ready' + (dups ? ', ' + dups + ' already in this deck' : '') + (data.length - valid.length ? ', ' + (data.length - valid.length) + ' row(s) with an empty side will be skipped' : '') + '.';
+}
+document.getElementById('csvImportFile').addEventListener('change', (evt) => {
+  const file = evt.target.files && evt.target.files[0];
+  evt.target.value = '';
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { toast('That file is over 5 MB. Split it and import in parts.'); return; }
+  const r = new FileReader();
+  r.onload = () => {
+    const parsed = parseDelimited(String(r.result || ''));
+    csvRows = parsed.rows.slice(0, 5000);
+    if (!csvRows.length) { toast('No rows found in that file.'); return; }
+    const cols = Math.max(...csvRows.map(x => x.length));
+    if (cols < 2) { toast('Each row needs at least two columns: front and back.'); return; }
+    const head = csvRows[0].map(x => x.toLowerCase());
+    const looksHeader = head.some(h => /^(front|back|question|answer|term|definition|prompt)$/.test(h));
+    const opts = Array.from({ length: cols }, (_, i) => '<option value="' + i + '">' + (looksHeader && csvRows[0][i] ? csvEsc(csvRows[0][i]) : 'Column ' + (i + 1)) + '</option>').join('');
+    document.getElementById('csvFront').innerHTML = opts;
+    document.getElementById('csvBack').innerHTML = opts;
+    const fIdx = looksHeader ? Math.max(0, head.findIndex(h => /^(front|question|term|prompt)$/.test(h))) : 0;
+    let bIdx = looksHeader ? head.findIndex(h => /^(back|answer|definition)$/.test(h)) : 1;
+    if (bIdx < 0 || bIdx === fIdx) bIdx = fIdx === 0 ? 1 : 0;
+    document.getElementById('csvFront').value = fIdx;
+    document.getElementById('csvBack').value = bIdx;
+    document.getElementById('csvHeader').checked = looksHeader;
+    document.getElementById('csvFileName').textContent = file.name;
+    document.getElementById('csvInfo').textContent = csvRows.length + ' row(s), ' + cols + ' column(s), separated by ' + ({ '\t': 'tabs', ',': 'commas', ';': 'semicolons', '|': 'pipes', ' ': 'spaces' }[parsed.sep] || JSON.stringify(parsed.sep)) + (parsed.htmlMode ? ', HTML converted to plain text' : '') + '. Check the columns below before importing.';
+    document.getElementById('csvDrawer').style.display = 'block';
+    renderCsvPreview();
+  };
+  r.readAsText(file);
+});
+['csvFront', 'csvBack', 'csvDeck', 'csvHeader'].forEach(id => document.getElementById(id).addEventListener('change', renderCsvPreview));
+document.getElementById('csvCloseBtn').addEventListener('click', () => { document.getElementById('csvDrawer').style.display = 'none'; csvRows = []; });
+document.getElementById('csvImportBtn').addEventListener('click', () => {
+  const fi = +document.getElementById('csvFront').value, bi = +document.getElementById('csvBack').value;
+  if (fi === bi) { document.getElementById('csvStatus').textContent = 'Front and back must be different columns.'; return; }
+  const deck = document.getElementById('csvDeck').value, dupMode = document.getElementById('csvDup').value;
+  const data = document.getElementById('csvHeader').checked ? csvRows.slice(1) : csvRows;
+  if (!Array.isArray(state.customCards)) state.customCards = [];
+  const seen = existingFronts(deck);
+  let added = 0, updated = 0, skipped = 0;
+  const stamp = Date.now();
+  data.forEach((r, i) => {
+    const front = (r[fi] || '').trim().slice(0, 1000), back = (r[bi] || '').trim().slice(0, 4000);
+    if (!front || !back) { skipped++; return; }
+    const prev = seen.get(cardKey(front));
+    if (prev && dupMode === 'skip') { skipped++; return; }
+    if (prev && dupMode === 'update') {
+      if (String(prev.id).startsWith('custom_') || String(prev.id).startsWith('csv_') || (state.customCards || []).includes(prev)) { prev.back = back; updated++; }
+      else skipped++; // built-in AVPU cards are not edited
+      return;
+    }
+    const card = { id: 'csv_' + stamp + '_' + i, deck: deck, front: front, back: back, src: 'csv-import' };
+    state.customCards.push(card);
+    seen.set(cardKey(front), card);
+    added++;
+  });
+  saveState();
+  rebuildQueue(); renderCard(); renderStats();
+  document.getElementById('csvDrawer').style.display = 'none';
+  csvRows = [];
+  toast('Imported ' + added + ' new card(s)' + (updated ? ', updated ' + updated : '') + (skipped ? ', skipped ' + skipped : ''));
+});
+document.getElementById('csvExportBtn').addEventListener('click', () => {
+  const mine = state.customCards || [];
+  if (!mine.length) { toast('You have no cards of your own to export yet. Add or import some first.'); return; }
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const lines = ['front,back,deck,due,interval_days,ease,reviews'].concat(mine.map(c => {
+    const s = schedOf(c.id);
+    return [c.front, c.back, c.deck, s.due || '', s.interval || 0, (s.ef || 2.5).toFixed(2), s.reps || 0].map(q).join(',');
+  }));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'avpu-cards-' + todayKey() + '.csv';
+  a.click();
+  toast('Exported ' + mine.length + ' card(s) as CSV');
 });
 
 document.getElementById('resetBtn').addEventListener('click', () => {

@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Completion Record Check - AVPU by Sevenseed</title>
-  <meta name="description" content="Check a local completion file against a SHA-256 fingerprint.">
+  <meta name="description" content="Check an AVPU completion record by its ID: who it was issued to, for which practice assessment, the score and whether it is still valid.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -34,7 +34,16 @@
 
 <main class="verify-container">
   <h1>Completion record check</h1>
-  <p id="verifyStatusMsg" role="status">Public issuer lookup is unavailable. You can compare a file with a SHA-256 fingerprint you already have.</p>
+  <p>Enter the record ID printed on an AVPU completion record (for example AVPU-AIE-3F9A1C02B7) to see what Sevenseed issued.</p>
+
+  <section class="verify-card" aria-labelledby="lookupTitle">
+    <h2 id="lookupTitle">Look up a record</h2>
+    <form id="lookupForm">
+      <label>Record ID <input id="lookupId" required maxlength="40" spellcheck="false" autocomplete="off" placeholder="AVPU-..."></label>
+      <button class="btn btn-primary" type="submit">Check record</button>
+    </form>
+    <div id="verifyStatusMsg" role="status" style="margin-top:14px;"></div>
+  </section>
 
   <section class="verify-card" aria-labelledby="fingerprintTitle">
     <h2 id="fingerprintTitle">Compare a file fingerprint</h2>
@@ -51,9 +60,44 @@
 <script>
 const query = new URLSearchParams(location.search);
 const recordId = (query.get('id') || query.get('cert') || '').slice(0, 140);
-if (recordId) {
-  document.getElementById('verifyStatusMsg').textContent = 'No issuer lookup is available for record ' + recordId + '.';
+async function lookup(id) {
+  const box = document.getElementById('verifyStatusMsg');
+  box.textContent = 'Checking…';
+  try {
+    const r = await fetch('/api/certificates/verify/' + encodeURIComponent(id.trim()));
+    const d = await r.json();
+    box.innerHTML = '';
+    const h = document.createElement('p');
+    h.style.cssText = 'font-weight:700;font-size:16px;margin:0 0 8px;';
+    const msg = {
+      valid: ['#10b981', '✓ Valid record issued by Sevenseed AVPU'],
+      withdrawn: ['#f59e0b', 'This record was withdrawn by its holder'],
+      altered: ['#ef4444', 'This record does not match what was issued'],
+      not_found: ['#ef4444', 'No record with this ID was issued']
+    }[d.status] || ['#ef4444', 'This record could not be checked'];
+    h.style.color = msg[0]; h.textContent = msg[1];
+    box.appendChild(h);
+    if (d.status === 'valid' || d.status === 'withdrawn') {
+      const dl = document.createElement('dl');
+      dl.style.cssText = 'display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px;';
+      [['Record ID', d.id], ['Name', d.name + ' (as entered by the learner)'], ['Assessment', d.title],
+       ['Score', d.score + '% (' + d.correct + ' of ' + d.total + ' correct)'], ['Issued', d.issued]].forEach(([k, v]) => {
+        const dt = document.createElement('dt'); dt.style.color = 'var(--text-3, #9aa0b8)'; dt.textContent = k;
+        const dd = document.createElement('dd'); dd.style.margin = '0'; dd.textContent = v;
+        dl.append(dt, dd);
+      });
+      box.appendChild(dl);
+      const n = document.createElement('p');
+      n.style.cssText = 'font-size:12px;color:var(--text-3, #9aa0b8);margin:12px 0 0;';
+      n.textContent = 'This was a self-paced online practice assessment graded by Sevenseed. It was not proctored, and the name was not checked against an ID document.';
+      box.appendChild(n);
+    }
+  } catch (e) {
+    box.textContent = 'The check service could not be reached. Try again in a moment.';
+  }
 }
+document.getElementById('lookupForm').addEventListener('submit', e => { e.preventDefault(); lookup(document.getElementById('lookupId').value); });
+if (recordId) { document.getElementById('lookupId').value = recordId; lookup(recordId); }
 
 document.getElementById('fingerprintForm').addEventListener('submit', async event => {
   event.preventDefault();
