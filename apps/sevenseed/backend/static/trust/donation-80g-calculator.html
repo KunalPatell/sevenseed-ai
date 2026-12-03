@@ -311,13 +311,15 @@
           <ul class="nt-list" id="why"></ul>
         </div>
         <div class="nt-card" id="form10beCard">
-          <h2><i class="fa-solid fa-stamp"></i> Form 10BE Certificate Preview</h2>
-          <div style="font-size:12px;color:var(--text-2);line-height:1.7;font-family:'JetBrains Mono',monospace;background:rgba(255,255,255,.03);padding:14px;border-radius:10px;border:1px solid var(--border)">
-            <div><strong>Trust URN:</strong> <span id="certUrn">AABTA1234F22XN01</span></div>
-            <div><strong>80G Approval:</strong> CIT(E)/BLR/80G/2021-22/A/10042</div>
-            <div><strong>Certificate Serial:</strong> <span id="certSerial" style="color:var(--primary)">Generating...</span></div>
-            <div><strong>Filing Status:</strong> <span class="nt-pill nt-good" id="certStatus">Eligible for 80G Filing</span></div>
-          </div>
+          <h2><i class="fa-solid fa-stamp"></i> Getting your Form 10BE</h2>
+          <p style="font-size:13px;color:var(--text-2);line-height:1.7;margin:0 0 8px">Status: <span class="nt-pill nt-good" id="certStatus">Eligible for 80G</span></p>
+          <ol class="nt-list" style="font-size:13px;line-height:1.7">
+            <li>Give to a trust with a valid 80G registration. Ask for its PAN and 80G URN, and check the registration on the <a href="https://eportal.incometax.gov.in/" target="_blank" rel="noopener">income-tax portal</a>.</li>
+            <li>Share your PAN with the trust and keep the receipt. Cash above ₹2,000 does not qualify.</li>
+            <li>The trust files Form 10BD by 31 May after the financial year. The portal then generates your Form 10BE, which the trust sends you.</li>
+            <li>Check that the amount shows in your AIS / pre-filled return before you file.</li>
+          </ol>
+          <p class="nt-note" id="trustReg" hidden></p>
         </div>
       </section>
     </div>
@@ -349,11 +351,10 @@
       if($('reg').value==='new'||elig<=0){
         $('certStatus').className='nt-pill nt-bad';
         $('certStatus').textContent='Ineligible under Section 80G';
-        $('certSerial').textContent='N/A (Non-deductible)';
+        
       } else {
         $('certStatus').className='nt-pill nt-good';
-        $('certStatus').textContent='Eligible for Form 10BE Filing';
-        $('certSerial').textContent='10BE-2024-'+Math.random().toString(36).substring(2,10).toUpperCase();
+        $('certStatus').textContent='Eligible for 80G';
       }
 
       // Live Backend Validation
@@ -380,9 +381,9 @@
               $('oSave').textContent = inr(data.tax_saved);
               $('oNet').textContent = inr(data.net_cost_of_giving);
               if(data.form_10be_compliance){
-                $('certUrn').textContent = data.form_10be_compliance.trust_urn;
-                $('certSerial').textContent = data.form_10be_compliance.certificate_serial;
-                $('certStatus').textContent = data.form_10be_compliance.eligible ? 'Verified 10BE Ready' : 'Ineligible';
+                if (data.form_10be_compliance.registration_on_file) { $('trustReg').hidden = false; $('trustReg').textContent = 'AVP Charitable Trust 80G URN: ' + data.form_10be_compliance.trust_urn + ' (approval ' + data.form_10be_compliance.approval_ref + ')'; }
+                
+                $('certStatus').textContent = data.form_10be_compliance.eligible ? 'Eligible for 80G' : 'Ineligible';
                 $('certStatus').className = 'nt-pill ' + (data.form_10be_compliance.eligible ? 'nt-good' : 'nt-bad');
               }
             }

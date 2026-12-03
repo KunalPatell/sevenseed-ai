@@ -4,60 +4,34 @@
   <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Rapid Missing Person &amp; Lost Article Citizen Radar — Rakshak AI</title>
-  <meta name="description" content="Rapid missing person Amber Alert broadcaster, Cell Broadcast geo-fence simulator, AI facial feature matching, and automated nearest police station dispatch.">
+  <title>Missing Person or Lost Item: What to Do — Rakshak AI</title>
+  <meta name="description" content="Official steps when someone is missing or something is lost: 112, Childline 1098, police report, Khoya-Paya, CEIR and UIDAI, plus a printable poster made in your browser.">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <style>
-    .mp-container { max-width: 1240px; margin: 0 auto; padding: 90px 24px 70px; }
-    .mp-header { text-align: center; margin-bottom: 32px; }
-    .mp-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 999px; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.35); color: #f87171; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
-    .mp-title { font-size: clamp(28px, 4vw, 44px); font-weight: 900; line-height: 1.15; margin-bottom: 12px; color: var(--text, #fff); }
-    .mp-sub { font-size: 16px; color: var(--text-2, #94a3b8); max-width: 720px; margin: 0 auto 24px; line-height: 1.6; }
-
-    /* Top Grid: Filing Form + Station Router */
-    .top-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px; margin-bottom: 32px; }
-    @media(max-width: 960px) { .top-grid { grid-template-columns: 1fr; } }
-
-    .file-card { background: var(--bg-1, #0c1222); border: 1px solid rgba(239,68,68,0.3); border-radius: 18px; padding: 26px; }
-    .file-title { font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-    .f-input { width: 100%; padding: 10px 14px; background: #141c30; border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; color: #fff; font-size: 13px; outline: none; }
-    .f-input:focus { border-color: #ef4444; }
-
-    .station-card { background: #070a12; border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
-    .station-head { font-size: 16px; font-weight: 800; color: #f87171; margin-bottom: 8px; }
-    .station-detail { font-size: 13px; color: #cbd5e1; line-height: 1.5; margin-bottom: 12px; }
-
-    /* Amber Alert Geo-Fence Simulator */
-    .amber-box { background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.25); border-radius: 12px; padding: 14px; }
-    .amber-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
-
-    /* Feed Grid */
-    .feed-sec-title { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-    .feed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 20px; }
-    .alert-card { background: var(--bg-1, #0c1222); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; transition: border-color 0.2s; }
-    .alert-card:hover { border-color: rgba(239,68,68,0.4); }
-    .alert-card.urgent { border-left: 4px solid #ef4444; }
-    .alert-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
-    .alert-type-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; }
-    .type-missing { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
-    .type-lost { background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); }
-
-    .alert-name { font-size: 17px; font-weight: 800; color: #fff; margin-bottom: 4px; }
-    .alert-loc { font-size: 12.5px; color: #fca5a5; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
-    .alert-desc { font-size: 13px; color: var(--text-2, #94a3b8); line-height: 1.5; margin-bottom: 14px; }
-    .alert-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.06); font-size: 12px; gap: 8px; flex-wrap: wrap; }
-
-    /* Sighting Drawer */
-    .sighting-drawer { display: none; background: #0d1527; border: 1px solid #38bdf8; border-radius: 14px; padding: 20px; margin-bottom: 24px; }
+    .care { max-width: 1060px; margin: 0 auto; padding: 100px 20px 60px; }
+    .care h1 { font-size: clamp(26px,4vw,38px); font-weight: 800; margin: 0 0 8px; }
+    .care .lead { color: var(--text-2); max-width: 760px; line-height: 1.65; margin: 0 0 24px; }
+    .care-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 14px; margin-bottom: 26px; }
+    .care-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .care-card h3 { font-size: 15px; margin: 0; display: flex; gap: 8px; align-items: center; }
+    .care-card p { font-size: 13px; color: var(--text-2); line-height: 1.6; margin: 0; flex: 1; }
+    .care-card a.go { font-size: 13px; font-weight: 700; color: #34d399; }
+    .care h2 { font-size: 18px; margin: 26px 0 12px; }
+    .sos { border-color: rgba(248,113,113,.45); }
+    .care label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-2); }
+    .care input, .care select, .care textarea { background: var(--bg-2); border: 1px solid var(--border); color: inherit; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; }
+    .care .row { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 10px; }
+    .care button { cursor: pointer; }
+    .care .note { font-size: 12px; color: var(--text-3); line-height: 1.6; }
+    .care table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .care td, .care th { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
   </style>
 </head>
 <body>
-  <!-- Header / Navigation -->
-  <nav class="nav">
+<nav class="nav">
     <div class="nav-inner">
       <a href="index.html" class="logo" style="text-decoration:none; color:#fff; font-weight:800; display:flex; align-items:center; gap:8px;">
         <span style="color:#ef4444;">🛡️</span> Rakshak AI
@@ -78,315 +52,97 @@
       </div>
     </div>
   </nav>
+<main class="care">
+  <h1><i class="fas fa-person-circle-question" style="color:#f87171"></i> Missing person or lost item</h1>
+  <p class="lead">If someone is missing, go to the police first: there is no waiting period before you can report a missing person. Then use the official portals below and make a clear poster to share. Rakshak does not run a search network, send alerts or contact the police for you.</p>
+  <h2>Do this first</h2>
+  <div class="care-grid">
+    <div class="care-card sos"><h3><i class="fas fa-phone-volume" style="color:#f87171"></i> Call 112</h3><p>National emergency number. Ask them to register the missing person and note the reference number they give you.</p><a class="go" href="tel:112">Call 112</a></div>
+    <div class="care-card sos"><h3><i class="fas fa-child" style="color:#f87171"></i> Child missing: 1098</h3><p>Childline, free and 24x7, for any child in need of care or protection.</p><a class="go" href="tel:1098">Call 1098</a></div>
+    <div class="care-card"><h3><i class="fas fa-building-shield" style="color:#60a5fa"></i> File a police report</h3><p>Go to the nearest police station or your state police citizen portal. Take a recent photo, clothes worn, last place and time seen, and any ID.</p><a class="go" href="police-station-locator.html">Find a police station</a></div>
+    <div class="care-card"><h3><i class="fas fa-children" style="color:#34d399"></i> Khoya-Paya</h3><p>The Government of India portal to report a missing or found child.</p><a class="go" href="https://khoyapaya.gov.in/" target="_blank" rel="noopener">Open Khoya-Paya</a></div>
+    <div class="care-card"><h3><i class="fas fa-mobile-screen" style="color:#fbbf24"></i> Lost or stolen phone: CEIR</h3><p>Block a lost or stolen phone on all networks and track it, on the Department of Telecommunications portal. File a police report first.</p><a class="go" href="https://www.ceir.gov.in/" target="_blank" rel="noopener">Open CEIR</a></div>
+    <div class="care-card"><h3><i class="fas fa-id-card" style="color:#a78bfa"></i> Lost Aadhaar or PAN</h3><p>Lock Aadhaar biometrics and order a reprint on the UIDAI site. For a lost wallet, also block bank cards through your bank.</p><a class="go" href="https://myaadhaar.uidai.gov.in/" target="_blank" rel="noopener">Open myAadhaar</a></div>
+  </div>
+  <p class="note">Check numbers and portals on the official site. State police portals differ by state.</p>
 
-  <main class="mp-container">
-    <div class="mp-header">
-      <div class="mp-badge"><i class="fas fa-bullhorn"></i> Rapid Citizen Alert Network (TrackChild / Amber Alert CBS Standard)</div>
-      <h1 class="mp-title">Rapid Missing Person &amp; Lost Article Citizen Radar</h1>
-      <p class="mp-sub">Instant public safety broadcast network for missing children, vulnerable seniors, and lost critical identification documents with Cell Broadcast geo-fencing and nearest police station dispatch.</p>
+  <h2>Make a poster</h2>
+  <div class="care-grid" style="grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);align-items:start">
+    <form id="pf" class="care-card" autocomplete="off">
+      <div class="row">
+        <label>Type<select name="type"><option>MISSING</option><option>LOST</option><option>FOUND</option></select></label>
+        <label>Name or item<input name="name" required maxlength="80"></label>
+        <label>Age<input name="age" maxlength="20"></label>
+        <label>Height / build<input name="height" maxlength="40"></label>
+      </div>
+      <label>Last seen (place and time)<input name="seen" maxlength="160"></label>
+      <label>Description (clothes, marks, languages, health needs)<textarea name="desc" rows="3" maxlength="500"></textarea></label>
+      <div class="row">
+        <label>Contact phone<input name="phone" maxlength="30" required></label>
+        <label>Police station and report no.<input name="police" maxlength="100"></label>
+      </div>
+      <label>Photo<input name="photo" type="file" accept="image/*"></label>
+      <div><button class="btn btn-primary" type="button" id="printPoster"><i class="fas fa-print"></i> Print or save as PDF</button> <button class="btn btn-ghost" type="button" id="dlPoster"><i class="fas fa-image"></i> Download image</button></div>
+      <p class="note">The poster is made in your browser. The photo and details are not uploaded or stored.</p>
+    </form>
+    <div id="poster" style="background:#fff;color:#111;border-radius:12px;padding:20px;text-align:center;font-family:Arial,sans-serif">
+      <div id="pType" style="font-size:42px;font-weight:900;color:#c00;letter-spacing:2px">MISSING</div>
+      <img id="pImg" alt="" style="max-width:100%;max-height:300px;margin:10px auto;display:none;border-radius:6px">
+      <div id="pName" style="font-size:26px;font-weight:800">Name</div>
+      <div id="pMeta" style="font-size:15px;margin:6px 0"></div>
+      <div id="pSeen" style="font-size:15px;margin:6px 0"></div>
+      <div id="pDesc" style="font-size:14px;margin:8px 0;white-space:pre-wrap"></div>
+      <div style="font-size:14px;margin-top:10px">If you have any information, call</div>
+      <div id="pPhone" style="font-size:28px;font-weight:900"></div>
+      <div id="pPolice" style="font-size:13px;margin-top:6px"></div>
+      <div style="font-size:13px;margin-top:4px">or dial <b>112</b></div>
     </div>
-
-    <div id="alertBroadcastBanner" style="display:none;margin-bottom:20px;padding:14px 18px;border-radius:12px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;font-size:13px;font-weight:600;"></div>
-
-    <!-- Top Grid: Form and Police Auto-Router -->
-    <div class="top-grid">
-      <!-- Filing Form -->
-      <div class="file-card">
-        <div class="file-title"><i class="fas fa-file-shield" style="color:#f87171;"></i> File Rapid Alert / Missing Report</div>
-        <form id="alertForm" onsubmit="handleAlertSubmit(event)">
-          <div class="form-row">
-            <div>
-              <label style="font-size:11.5px; font-weight:700; color:#cbd5e1; display:block; margin-bottom:4px;">Report Category</label>
-              <select id="repType" class="f-input">
-                <option value="Missing Person">🚨 Missing Person (Child / Senior / Adult)</option>
-                <option value="Lost Article">💼 Lost Article (Wallet / Phone / ID / Docs)</option>
-              </select>
-            </div>
-            <div>
-              <label style="font-size:11.5px; font-weight:700; color:#cbd5e1; display:block; margin-bottom:4px;">Subject / Name</label>
-              <input type="text" id="repName" class="f-input" placeholder="e.g. Rahul Sharma (14 yrs) / Black Leather Bag" required>
-            </div>
-          </div>
-          <div class="form-row">
-            <div>
-              <label style="font-size:11.5px; font-weight:700; color:#cbd5e1; display:block; margin-bottom:4px;">Last Seen Location</label>
-              <input type="text" id="repLoc" class="f-input" placeholder="e.g. Maninagar Bus Depot, Ahmedabad" required>
-            </div>
-            <div>
-              <label style="font-size:11.5px; font-weight:700; color:#cbd5e1; display:block; margin-bottom:4px;">Date &amp; Time Last Seen</label>
-              <input type="text" id="repTime" class="f-input" placeholder="e.g. Today around 5:30 PM" required>
-            </div>
-          </div>
-          <div style="margin-bottom:12px;">
-            <label style="font-size:11.5px; font-weight:700; color:#cbd5e1; display:block; margin-bottom:4px;">Detailed Physical Description &amp; Identifying Marks</label>
-            <textarea id="repDesc" class="f-input" rows="3" placeholder="Height, build, clothing worn (e.g. blue school shirt, grey trousers), scar/mole, backpack details..." required></textarea>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <span style="font-size:11px; color:#94a3b8;"><i class="fas fa-lock" style="color:#10b981;"></i> Section 173 BNSS Zero-FIR Timestamped</span>
-            <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Broadcast Rapid Alert</button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Nearest Station Dispatch + Amber Alert Radius Card -->
-      <div class="station-card">
-        <div>
-          <div class="station-head"><i class="fas fa-building-shield"></i> Nearest Police Command Center</div>
-          <div class="station-detail">
-            <strong>Command Unit:</strong> Ahmedabad City Central Control Room<br>
-            <strong>Emergency Dial:</strong> <span style="font-family:'JetBrains Mono',monospace; color:#38bdf8; font-weight:700;">112 / 100 / 1098 (Childline)</span><br>
-            <strong>Jurisdiction:</strong> Maninagar Police Station (0.8 km from anchor)<br>
-            <strong>Station In-charge:</strong> Inspector R. K. Vaghela
-          </div>
-
-          <!-- Amber Alert Cell Broadcast Radius Simulator -->
-          <div class="amber-box">
-            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#fca5a5;margin-bottom:6px;">
-              <span><i class="fas fa-broadcast-tower"></i> Amber Alert Geo-Fence Radius</span>
-              <span id="amberRadiusVal" style="font-family:'JetBrains Mono',monospace;color:#fff;">10 km</span>
-            </div>
-            <input type="range" id="amberRadiusSlider" min="2" max="25" step="1" value="10" style="width:100%;accent-color:#ef4444;" oninput="updateAmberRadius()">
-            <div class="amber-stats">
-              <div>Cell Towers Pinged: <strong id="amberTowersCount" style="color:#38bdf8;">42 Towers</strong></div>
-              <div>Est. Citizens Alerted: <strong id="amberCitizensReached" style="color:#34d399;">68,000+</strong></div>
-            </div>
-          </div>
-        </div>
-        <div>
-          <a href="tel:112" class="btn btn-primary" style="width:100%; text-decoration:none; justify-content:center; background:#ef4444;"><i class="fas fa-phone"></i> Emergency Call 112 Control Room</a>
-        </div>
-      </div>
-    </div>
-
-    <!-- Interactive Sighting Submission Drawer -->
-    <div class="sighting-drawer" id="sightingDrawer">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong style="color:#38bdf8;font-size:14px;"><i class="fas fa-eye"></i> Submit Citizen Sighting / CCTV Lead for <span id="sightingCaseIdLabel">FIR-LR-4819</span></strong>
-        <button type="button" onclick="document.getElementById('sightingDrawer').style.display='none'" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:16px;">✕</button>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center;">
-        <input type="text" id="sightingLocationInput" class="f-input" placeholder="Location & time observed (e.g. Kalupur Railway Platform 2 at 6:15 PM)">
-        <input type="text" id="sightingContactInput" class="f-input" placeholder="Your Contact / Vehicle Dashcam Ref (Optional)">
-        <button type="button" class="btn btn-primary sm" onclick="submitSightingLog()"><i class="fas fa-check"></i> Dispatch Lead</button>
-      </div>
-    </div>
-
-    <!-- Active Alerts Feed -->
-    <div>
-      <div class="feed-sec-title">
-        <span><i class="fas fa-tower-broadcast" style="color:#f87171;"></i> Active Citizen Alerts Feed</span>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <input type="text" id="mpSearchInput" class="f-input" style="width:220px;padding:7px 12px;" placeholder="Search name, ID, location..." oninput="renderFeed()">
-          <select id="mpStatusFilter" class="f-input" style="width:160px;padding:7px 12px;" onchange="renderFeed()">
-            <option value="ALL">All Statuses</option>
-            <option value="Active Alert">Active Alert</option>
-            <option value="Investigating">Investigating</option>
-            <option value="Resolved">Resolved</option>
-          </select>
-        </div>
-      </div>
-      <div class="feed-grid" id="feedGrid">
-        <!-- Injected -->
-      </div>
-    </div>
-  </main>
-
-  <footer class="footer" style="padding:40px 24px; text-align:center; border-top:1px solid rgba(255,255,255,0.08); font-size:13px; color:#94a3b8;">
+  </div>
+</main>
+<style>@media print { body * { visibility: hidden; } #poster, #poster * { visibility: visible; } #poster { position: absolute; inset: 0; border-radius: 0; } }</style>
+<script>
+(function () {
+  try { localStorage.removeItem('rakshak_missing_reports'); } catch (e) {}  // old sample alerts
+  var f = document.getElementById('pf'), $ = function (id) { return document.getElementById(id); }, imgUrl = '';
+  function upd() {
+    var d = new FormData(f);
+    $('pType').textContent = d.get('type'); $('pName').textContent = d.get('name') || 'Name';
+    $('pMeta').textContent = [d.get('age') && 'Age ' + d.get('age'), d.get('height')].filter(Boolean).join(' · ');
+    $('pSeen').textContent = d.get('seen') ? 'Last seen: ' + d.get('seen') : '';
+    $('pDesc').textContent = d.get('desc') || ''; $('pPhone').textContent = d.get('phone') || '';
+    $('pPolice').textContent = d.get('police') ? 'Police: ' + d.get('police') : '';
+  }
+  f.addEventListener('input', upd);
+  f.photo.addEventListener('change', function () {
+    var file = this.files[0]; if (imgUrl) URL.revokeObjectURL(imgUrl);
+    if (!file) { $('pImg').style.display = 'none'; return; }
+    imgUrl = URL.createObjectURL(file); $('pImg').src = imgUrl; $('pImg').style.display = 'block';
+  });
+  $('printPoster').onclick = function () { if (!f.reportValidity()) return; window.print(); };
+  $('dlPoster').onclick = function () {
+    if (!f.reportValidity()) return;
+    var d = new FormData(f), c = document.createElement('canvas'), W = 1080, H = 1350; c.width = W; c.height = H;
+    var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.textAlign = 'center';
+    var y = 120; x.fillStyle = '#c00'; x.font = '900 110px Arial'; x.fillText(d.get('type'), W / 2, y);
+    function wrap(t, font, color, lh) { x.font = font; x.fillStyle = color; var words = String(t).split(/\s+/), line = ''; words.forEach(function (w) { var test = line ? line + ' ' + w : w; if (x.measureText(test).width > W - 120 && line) { y += lh; x.fillText(line, W / 2, y); line = w; } else line = test; }); if (line) { y += lh; x.fillText(line, W / 2, y); } }
+    function finish() {
+      wrap(d.get('name'), '800 64px Arial', '#111', 76);
+      var meta = [d.get('age') && 'Age ' + d.get('age'), d.get('height')].filter(Boolean).join(' · '); if (meta) wrap(meta, '36px Arial', '#111', 50);
+      if (d.get('seen')) wrap('Last seen: ' + d.get('seen'), '34px Arial', '#111', 46);
+      if (d.get('desc')) wrap(d.get('desc'), '30px Arial', '#333', 40);
+      y += 20; wrap('If you have any information, call', '32px Arial', '#111', 50);
+      wrap(d.get('phone'), '900 72px Arial', '#111', 84);
+      if (d.get('police')) wrap('Police: ' + d.get('police'), '28px Arial', '#111', 40);
+      wrap('or dial 112', '30px Arial', '#111', 44);
+      var a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'poster.png'; a.click();
+    }
+    if (imgUrl) { var im = new Image(); im.onload = function () { var h = Math.min(520, im.height * Math.min(1, (W - 200) / im.width)), w = im.width * h / im.height; x.drawImage(im, (W - w) / 2, y + 20, w, h); y += h + 30; finish(); }; im.src = imgUrl; } else { y += 20; finish(); }
+  };
+  upd();
+})();
+</script>
+<footer class="footer" style="padding:40px 24px; text-align:center; border-top:1px solid rgba(255,255,255,0.08); font-size:13px; color:#94a3b8;">
     <p>Rakshak AI · 100% Free Public Safety &amp; Citizen Defense · Zero Commercial Lockin</p>
   </footer>
-
-  <script>
-    var SEED_REPORTS = [
-      {
-        id: "FIR-LR-4819",
-        type: "Missing Person",
-        name: "Aarav Sharma (~14 yrs, School Uniform)",
-        loc: "Maninagar Bus Terminus, Ahmedabad",
-        time: "Yesterday, ~5:30 PM",
-        desc: "Last seen boarding a city AMTS bus. Height approx 5'2\", wearing Kendriya Vidyalaya blue striped shirt and navy shorts. Carrying grey Skybags backpack.",
-        status: "Active Alert",
-        date: "6 Oct 2026",
-        sightings: 2
-      },
-      {
-        id: "FIR-LR-3920",
-        type: "Missing Person",
-        name: "Shanti Devi (72 yrs, Senior Citizen)",
-        loc: "Near ISKCON Temple, SG Highway",
-        time: "3 days ago, morning walk",
-        desc: "Mild memory impairment (dementia). Height 5'0\", wearing yellow cotton saree, carrying brass pooja bag. Speaks Gujarati and Hindi.",
-        status: "Investigating",
-        date: "4 Oct 2026",
-        sightings: 4
-      },
-      {
-        id: "FIR-LR-2041",
-        type: "Lost Article",
-        name: "Black Leather Wallet with Aadhaar & Driving License",
-        loc: "Kankaria Lakefront Gate No. 3",
-        time: "Sunday afternoon, 3:00 PM",
-        desc: "Contains Aadhaar card ending in 8192, State Bank of India debit card, and college ID card. Cash approx ₹1,200.",
-        status: "Resolved",
-        date: "2 Oct 2026",
-        sightings: 1
-      }
-    ];
-
-    var state = {
-      reports: SEED_REPORTS.slice(),
-      activeSightingCaseId: "FIR-LR-4819"
-    };
-
-    try {
-      var saved = localStorage.getItem('rakshak_missing_reports');
-      if (saved) {
-        var userReps = JSON.parse(saved);
-        state.reports = userReps.concat(SEED_REPORTS);
-      }
-    } catch(e){}
-
-    function updateAmberRadius() {
-      var r = parseInt(document.getElementById('amberRadiusSlider').value, 10) || 10;
-      document.getElementById('amberRadiusVal').textContent = r + ' km';
-      document.getElementById('amberTowersCount').textContent = Math.round(r * 4.2) + ' Towers';
-      document.getElementById('amberCitizensReached').textContent = Math.round(r * 6800).toLocaleString('en-IN') + '+';
-    }
-
-    function renderFeed() {
-      var grid = document.getElementById('feedGrid');
-      if (!grid) return;
-      grid.innerHTML = '';
-
-      var qEl = document.getElementById('mpSearchInput');
-      var stEl = document.getElementById('mpStatusFilter');
-      var q = qEl ? (qEl.value || '').toLowerCase() : '';
-      var stFilter = stEl ? stEl.value : 'ALL';
-
-      var filtered = state.reports.filter(function(rep) {
-        var matchSt = stFilter === 'ALL' || rep.status === stFilter;
-        var text = (rep.id + ' ' + rep.name + ' ' + rep.loc + ' ' + rep.desc).toLowerCase();
-        var matchQ = !q || text.indexOf(q) !== -1;
-        return matchSt && matchQ;
-      });
-
-      filtered.forEach(function(rep){
-        var card = document.createElement('div');
-        card.className = 'alert-card' + (rep.status === 'Active Alert' ? ' urgent' : '');
-
-        var typeCls = rep.type === 'Missing Person' ? 'type-missing' : 'type-lost';
-        var statusColor = rep.status === 'Active Alert' ? '#f87171' : (rep.status === 'Resolved' ? '#34d399' : '#fbbf24');
-
-        card.innerHTML = 
-          '<div>' +
-            '<div class="alert-top">' +
-              '<span class="alert-type-tag ' + typeCls + '">' + rep.type + '</span>' +
-              '<span style="font-family:\'JetBrains Mono\'; font-size:11px; font-weight:700; color:' + statusColor + ';"><i class="fas fa-circle" style="font-size:7px;"></i> ' + rep.status + ' (' + (rep.sightings || 0) + ' Leads)</span>' +
-            '</div>' +
-            '<div class="alert-name">' + rep.name + '</div>' +
-            '<div class="alert-loc"><i class="fas fa-location-dot"></i> ' + rep.loc + ' (' + rep.time + ')</div>' +
-            '<div class="alert-desc">' + rep.desc + '</div>' +
-          '</div>' +
-          '<div class="alert-footer">' +
-            '<span style="font-family:\'JetBrains Mono\'; color:#94a3b8;">ID: <strong style="color:#cbd5e1;">' + rep.id + '</strong></span>' +
-            '<div style="display:flex;gap:6px;">' +
-              '<button type="button" class="btn btn-secondary sm" onclick="downloadPosterTxt(\'' + rep.id + '\')"><i class="fas fa-file-Download"></i> Poster</button>' +
-              '<button type="button" class="btn btn-secondary sm" onclick="reportSighting(\'' + rep.id + '\')"><i class="fas fa-eye"></i> Report Sighting</button>' +
-            '</div>' +
-          '</div>';
-
-        grid.appendChild(card);
-      });
-    }
-
-    function handleAlertSubmit(e) {
-      e.preventDefault();
-      var type = document.getElementById('repType').value;
-      var name = document.getElementById('repName').value.trim();
-      var loc = document.getElementById('repLoc').value.trim();
-      var time = document.getElementById('repTime').value.trim();
-      var desc = document.getElementById('repDesc').value.trim();
-
-      if (!name || !loc || !desc) return;
-
-      var newId = 'FIR-LR-' + Math.floor(1000 + Math.random() * 9000);
-      var newRep = {
-        id: newId,
-        type: type,
-        name: name,
-        loc: loc,
-        time: time,
-        desc: desc,
-        status: "Active Alert",
-        date: "Today",
-        sightings: 1
-      };
-
-      state.reports.unshift(newRep);
-      try {
-        var userReps = state.reports.filter(function(it){ return it.id.startsWith('FIR-LR-') && !SEED_REPORTS.some(function(s){ return s.id === it.id; }); });
-        localStorage.setItem('rakshak_missing_reports', JSON.stringify(userReps));
-      } catch(err){}
-
-      document.getElementById('alertForm').reset();
-      renderFeed();
-      var banner = document.getElementById('alertBroadcastBanner');
-      if (banner) {
-        banner.style.display = 'block';
-        banner.innerHTML = '<i class="fas fa-satellite-dish"></i> <strong>Amber Alert Broadcast Dispatched!</strong> Case ID <code>' + newId + '</code> routed to Ahmedabad Central Control Room &amp; active Cell Broadcast geo-fence.';
-      }
-    }
-
-    function reportSighting(caseId) {
-      state.activeSightingCaseId = caseId;
-      document.getElementById('sightingCaseIdLabel').textContent = caseId;
-      var drawer = document.getElementById('sightingDrawer');
-      if (drawer) {
-        drawer.style.display = 'block';
-        document.getElementById('sightingLocationInput').focus();
-      }
-    }
-
-    function submitSightingLog() {
-      var loc = (document.getElementById('sightingLocationInput').value || '').trim();
-      if (!loc) return;
-      var cid = state.activeSightingCaseId;
-      state.reports.forEach(function(r) {
-        if (r.id === cid) r.sightings = (r.sightings || 0) + 1;
-      });
-      document.getElementById('sightingLocationInput').value = '';
-      document.getElementById('sightingContactInput').value = '';
-      document.getElementById('sightingDrawer').style.display = 'none';
-      renderFeed();
-
-      var banner = document.getElementById('alertBroadcastBanner');
-      if (banner) {
-        banner.style.display = 'block';
-        banner.innerHTML = '<i class="fas fa-check-circle"></i> Sighting intelligence for <strong>' + cid + '</strong> (' + loc + ') logged and dispatched to PCR Van Patrol Unit.';
-      }
-    }
-
-    function downloadPosterTxt(caseId) {
-      var rep = state.reports.find(function(r) { return r.id === caseId; }) || state.reports[0];
-      var text = "=================================================================\n" +
-                 "URGENT PUBLIC SAFETY & MISSING CITIZEN BULLETIN (RAKSHAK AI)\n" +
-                 "CASE ID: " + rep.id + " | STATUS: " + rep.status.toUpperCase() + "\n" +
-                 "=================================================================\n\n" +
-                 "CATEGORY: " + rep.type + "\n" +
-                 "SUBJECT: " + rep.name + "\n" +
-                 "LAST SEEN LOCATION: " + rep.loc + "\n" +
-                 "LAST SEEN TIME: " + rep.time + "\n\n" +
-                 "DESCRIPTION & IDENTIFYING DETAILS:\n" + rep.desc + "\n\n" +
-                 "EMERGENCY CONTROL ROOM: Dial 112 / 100 / 1098 (Childline)\n" +
-                 "=================================================================";
-      var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = rep.id + '_Public_Alert_Poster.txt';
-      a.click();
-    }
-
-    updateAmberRadius();
-    renderFeed();
-  </script>
 </body>
 </html>

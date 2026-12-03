@@ -5,14 +5,16 @@ Enterprise Section 80G Tax Optimization, Form 10BE Compliance, SROI & UN SDG Ana
 """
 from __future__ import annotations
 import math
+import os
 import hashlib
 import datetime
 from typing import Dict, Any, List, Optional
 
 # AVP Charitable Trust Institutional Registrations
-TRUST_URN = "AABTA1234F22XN01"
-TRUST_PAN = "AABTA1234F"
-SECTION_80G_APPROVAL = "CIT(E)/BLR/80G/2021-22/A/10042"
+# Real registration details come from the environment; nothing is shown until they are set.
+TRUST_URN = os.environ.get("TRUST_80G_URN", "").strip()
+TRUST_PAN = os.environ.get("TRUST_PAN", "").strip()
+SECTION_80G_APPROVAL = os.environ.get("TRUST_80G_APPROVAL", "").strip()
 DEFAULT_UNIT_COSTS = {
     "education_child_year": 6000.0,   # School kit, tuition support, uniform
     "health_patient_screening": 150.0, # Comprehensive diagnostic vitals + doctor consultation
@@ -152,10 +154,6 @@ def calculate_80g_deduction(
     net_giving_cost = max(0.0, donation_amount - tax_saved)
     effective_discount_pct = round((tax_saved / donation_amount * 100.0), 1) if donation_amount > 0 else 0.0
 
-    # Cryptographic certificate token for Form 10BE
-    cert_hash = hashlib.sha256(
-        f"{TRUST_URN}:{donation_amount}:{payment_mode}:{tax_saved}".encode("utf-8")
-    ).hexdigest()[:16].upper()
 
     return {
         "status": "success",
@@ -172,7 +170,8 @@ def calculate_80g_deduction(
             "trust_urn": TRUST_URN,
             "trust_pan": TRUST_PAN,
             "approval_ref": SECTION_80G_APPROVAL,
-            "certificate_serial": f"10BE-{datetime.date.today().year}-{cert_hash}"
+            "registration_on_file": bool(TRUST_URN and SECTION_80G_APPROVAL),
+            "how_issued": "The trust files Form 10BD on the income-tax portal by 31 May after the financial year; the portal then generates Form 10BE, which the trust gives you. Your deduction is pre-filled from it in your return."
         },
         "explanations": explanations
     }

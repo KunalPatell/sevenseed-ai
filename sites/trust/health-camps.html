@@ -4,66 +4,34 @@
   <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Free Health Camps, Haqdarshak Scheme Matcher & GPS Clinic Telemetry — AVP Trust</title>
-  <meta name="description" content="Find upcoming free rural health camps in Gujarat, register as a doctor or volunteer, check Ayushman Bharat & Maa Amrutam eligibility, and track mobile clinic GPS telemetry.">
+  <title>Health Camps &amp; Free Care — AVP Charitable Trust</title>
+  <meta name="description" content="Confirmed AVP Charitable Trust health camps, official free care services (108, 104, eSanjeevani, Ayushman Bharat, Jan Aushadhi, e-RaktKosh, Tele-MANAS) and a form to hear about new camps.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <style>
-    body { position: relative; overflow-x: hidden; }
-    .unicorn-mesh { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-    .unicorn-orb { position: absolute; border-radius: 50%; filter: blur(110px); opacity: 0.22; animation: orbFloat 15s ease-in-out infinite alternate; }
-    .unicorn-orb.o1 { width: 500px; height: 500px; background: radial-gradient(circle, #10b981, transparent 70%); top: -100px; left: 10%; }
-    .unicorn-orb.o2 { width: 460px; height: 460px; background: radial-gradient(circle, #6366f1, transparent 70%); bottom: -80px; right: 8%; animation-delay: -6s; }
-    @keyframes orbFloat { 0% { transform: translate(0,0); } 100% { transform: translate(30px,-25px); } }
-
-    .sub-hero { position: relative; z-index: 1; padding: 115px 24px 36px; text-align: center; background: radial-gradient(circle at 50% 0%, rgba(16,185,129,0.16), transparent 70%); }
-    .sub-hero-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 999px; background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: #34d399; font-size: 13px; font-weight: 700; margin-bottom: 14px; }
-    .sub-hero-title { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: clamp(30px, 4.5vw, 50px); font-weight: 800; line-height: 1.15; margin-bottom: 14px; }
-    .sub-hero-sub { font-size: 16.5px; color: #94a3b8; max-width: 740px; margin: 0 auto 24px; line-height: 1.6; }
-
-    .camp-wrap { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; padding: 0 24px 70px; }
-
-    /* Telemetry KPI Strip (Charity:Water Inspired) */
-    .telemetry-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 28px; }
-    .tel-card { background: rgba(15,23,42,0.82); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.09); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; }
-    .tel-val { font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 900; color: #34d399; }
-    .tel-lbl { font-size: 12px; color: #94a3b8; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em; }
-
-    /* Filter Bar */
-    .filter-bar { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 14px 20px; margin-bottom: 24px; }
-    .spec-pills { display: flex; gap: 8px; flex-wrap: wrap; }
-    .spec-pill { padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #cbd5e1; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
-    .spec-pill.active, .spec-pill:hover { background: #10b981; border-color: #10b981; color: #022c22; font-weight: 700; }
-
-    /* Camps Grid */
-    .camps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 22px; margin-bottom: 36px; }
-    .tool-box { background: rgba(15,23,42,0.85); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s; position: relative; }
-    .tool-box:hover { transform: translateY(-4px); border-color: rgba(16,185,129,0.45); box-shadow: 0 20px 44px rgba(0,0,0,0.45); }
-    .camp-gps { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #38bdf8; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.25); padding: 3px 9px; border-radius: 99px; display: inline-flex; align-items: center; gap: 5px; }
-
-    /* Two-Column Interactive Workbench: Volunteer Registration + Haqdarshak Scheme Matcher */
-    .workbench-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
-    @media(max-width: 960px) { .workbench-grid { grid-template-columns: 1fr; } }
-    .interactive-card { background: rgba(15,23,42,0.86); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 28px; backdrop-filter: blur(18px); box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
-    .form-group { margin-bottom: 16px; text-align: left; }
-    .form-group label { display: block; font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; color: #cbd5e1; }
-    .form-control { width: 100%; padding: 11px 14px; background: rgba(2,6,23,0.75); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; color: #fff; font-family: inherit; font-size: 13.5px; outline: none; }
-    .form-control:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
-
-    .pass-card { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(15,23,42,0.95)); border: 1px solid #10b981; border-radius: 14px; padding: 18px; margin-top: 16px; display: none; }
-    .scheme-item { background: rgba(2,6,23,0.65); border: 1px solid rgba(255,255,255,0.08); border-left: 3px solid #10b981; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; font-size: 13px; }
+    .care { max-width: 1060px; margin: 0 auto; padding: 100px 20px 60px; }
+    .care h1 { font-size: clamp(26px,4vw,38px); font-weight: 800; margin: 0 0 8px; }
+    .care .lead { color: var(--text-2); max-width: 760px; line-height: 1.65; margin: 0 0 24px; }
+    .care-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 14px; margin-bottom: 26px; }
+    .care-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .care-card h3 { font-size: 15px; margin: 0; display: flex; gap: 8px; align-items: center; }
+    .care-card p { font-size: 13px; color: var(--text-2); line-height: 1.6; margin: 0; flex: 1; }
+    .care-card a.go { font-size: 13px; font-weight: 700; color: #34d399; }
+    .care h2 { font-size: 18px; margin: 26px 0 12px; }
+    .sos { border-color: rgba(248,113,113,.45); }
+    .care label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-2); }
+    .care input, .care select, .care textarea { background: var(--bg-2); border: 1px solid var(--border); color: inherit; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; }
+    .care .row { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 10px; }
+    .care button { cursor: pointer; }
+    .care .note { font-size: 12px; color: var(--text-3); line-height: 1.6; }
+    .care table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .care td, .care th { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
   </style>
 </head>
 <body>
-<div class="unicorn-mesh" aria-hidden="true">
-  <div class="unicorn-orb o1"></div>
-  <div class="unicorn-orb o2"></div>
-</div>
-<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
-
 <nav class="nav" id="mainNav">
   <div class="nav-inner">
     <a class="nav-brand" href="index.html">
@@ -85,219 +53,50 @@
     </div>
   </div>
 </nav>
-
-<header class="sub-hero">
-  <div class="sub-hero-pill"><i class="fas fa-satellite-dish"></i> Inspired by Charity:Water GPS Telemetry &amp; Haqdarshak Welfare Matcher</div>
-  <h1 class="sub-hero-title">Free Rural Health Camps &amp; Citizen Welfare Matcher</h1>
-  <p class="sub-hero-sub">Track GPS-verified mobile medical vans across Gujarat, register as a volunteer doctor or paramedic, and match low-income families with ₹5 Lakh free government healthcare schemes.</p>
-</header>
-
-<main class="camp-wrap">
-  <!-- Charity:Water GPS Impact Telemetry Strip -->
-  <div class="telemetry-strip">
-    <div class="tel-card">
-      <span class="tel-lbl"><i class="fas fa-truck-medical" style="color:#10b981;"></i> Active Mobile Clinics</span>
-      <span class="tel-val">6 Vans Live</span>
-      <span style="font-size:12px; color:#cbd5e1;">GPS-Tracked Across Gujarat</span>
-    </div>
-    <div class="tel-card">
-      <span class="tel-lbl"><i class="fas fa-user-Check" style="color:#38bdf8;"></i> Citizens Screened (YTD)</span>
-      <span class="tel-val" id="totalScreenedCounter">18,420</span>
-      <span style="font-size:12px; color:#cbd5e1;">100% Free Diagnostics &amp; Rx</span>
-    </div>
-    <div class="tel-card">
-      <span class="tel-lbl"><i class="fas fa-eye" style="color:#fbbf24;"></i> Free Cataract Surgeries</span>
-      <span class="tel-val">1,290</span>
-      <span style="font-size:12px; color:#cbd5e1;">Zero Out-of-Pocket Cost</span>
-    </div>
-    <div class="tel-card">
-      <span class="tel-lbl"><i class="fas fa-user-doctor" style="color:#a5b4fc;"></i> Registered Volunteers</span>
-      <span class="tel-val" id="volunteerCountStat">342</span>
-      <span style="font-size:12px; color:#cbd5e1;">Doctors, Nurses &amp; Coordinators</span>
-    </div>
+<main class="care">
+  <h1><i class="fas fa-kit-medical" style="color:#10b981"></i> Health camps and free care</h1>
+  <p class="lead">AVP Charitable Trust lists a camp here only once it has a confirmed date, venue and organiser. None are confirmed right now. Below are the official free services you can use today, and a form to hear about camps when they are announced.</p>
+  <div class="care-card" style="margin-bottom:10px"><h3><i class="fas fa-calendar-check" style="color:#34d399"></i> Confirmed camps</h3><p id="campsNone">No camps are confirmed at the moment. When one is, it will appear here with its date, venue, organiser and the date it was last confirmed.</p></div>
+  <h2>Official free care and help</h2>
+  <div class="care-grid">
+    <div class="care-card sos"><h3><i class="fas fa-truck-medical" style="color:#f87171"></i> Emergency: 108 / 112</h3><p>108 is the free emergency ambulance in most states. 112 is the national emergency number for police, fire and ambulance.</p><a class="go" href="tel:108">Call 108</a></div>
+    <div class="care-card"><h3><i class="fas fa-phone" style="color:#60a5fa"></i> Health helpline: 104</h3><p>Free medical advice line run by most state health departments.</p><a class="go" href="tel:104">Call 104</a></div>
+    <div class="care-card"><h3><i class="fas fa-user-doctor" style="color:#34d399"></i> eSanjeevani</h3><p>The Government of India's free online doctor consultation (OPD), by video, from a phone or computer.</p><a class="go" href="https://esanjeevani.mohfw.gov.in/" target="_blank" rel="noopener">Open eSanjeevani</a></div>
+    <div class="care-card"><h3><i class="fas fa-id-card" style="color:#fbbf24"></i> Ayushman Bharat (PM-JAY)</h3><p>Hospital cover of up to ₹5 lakh per family per year for eligible families, and for every citizen aged 70 or more. Check eligibility and get the card officially.</p><a class="go" href="https://beneficiary.nha.gov.in/" target="_blank" rel="noopener">Check eligibility</a></div>
+    <div class="care-card"><h3><i class="fas fa-hospital" style="color:#a78bfa"></i> PM-JAY hospitals</h3><p>Find hospitals where the Ayushman card is accepted.</p><a class="go" href="https://hospitals.pmjay.gov.in/" target="_blank" rel="noopener">Find a hospital</a></div>
+    <div class="care-card"><h3><i class="fas fa-prescription-bottle-medical" style="color:#f472b6"></i> Jan Aushadhi Kendra</h3><p>Government generic medicine stores. Find the nearest Kendra on the official site.</p><a class="go" href="https://janaushadhi.gov.in/" target="_blank" rel="noopener">Find a Kendra</a></div>
+    <div class="care-card"><h3><i class="fas fa-droplet" style="color:#ef4444"></i> Blood: e-RaktKosh</h3><p>Check blood stock at blood banks and find donation camps on the national blood bank network.</p><a class="go" href="https://eraktkosh.mohfw.gov.in/" target="_blank" rel="noopener">Open e-RaktKosh</a></div>
+    <div class="care-card"><h3><i class="fas fa-brain" style="color:#22d3ee"></i> Tele-MANAS: 14416</h3><p>Free 24x7 mental health support from the Government of India, in many languages.</p><a class="go" href="tel:14416">Call 14416</a></div>
   </div>
+  <p class="note">These are official services. Sevenseed is not part of them and cannot book or confirm anything on them. Numbers and websites can change, so check them on the official site.</p>
 
-  <!-- Filter Bar -->
-  <div class="filter-bar">
-    <div class="spec-pills">
-      <button class="spec-pill active" onclick="filterCamps('all', this)">All Upcoming Camps (6)</button>
-      <button class="spec-pill" onclick="filterCamps('eye', this)">Eye &amp; Cataract</button>
-      <button class="spec-pill" onclick="filterCamps('pediatric', this)">Pediatric &amp; Nutrition</button>
-      <button class="spec-pill" onclick="filterCamps('cardiac', this)">Diabetes &amp; Cardiac</button>
-      <button class="spec-pill" onclick="filterCamps('maternal', this)">Maternal &amp; Jan Aushadhi</button>
+  <h2>Hear about camps or offer to help</h2>
+  <form id="interestForm" class="care-card" autocomplete="on">
+    <div class="row">
+      <label>Your name<input name="name" required maxlength="80"></label>
+      <label>Email<input name="email" type="email" required maxlength="120"></label>
+      <label>Town or district<input name="place" maxlength="80"></label>
+      <label>I am<select name="role"><option>Someone who wants to attend</option><option>Doctor</option><option>Nurse or health worker</option><option>Volunteer</option><option>Organisation that can host a camp</option></select></label>
     </div>
-    <div style="font-size:12.5px; color:#34d399; font-family:'JetBrains Mono';">
-      <i class="fas fa-circle-dot"></i> LIVE GPS TELEMETRY FEED ACTIVE
-    </div>
-  </div>
-
-  <!-- 6 Interactive Health Camp Cards -->
-  <div class="camps-grid" id="campsGrid">
-    <div class="tool-box" data-spec="eye">
-      <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span class="camp-gps"><i class="fas fa-location-crosshairs"></i> 22.7281° N, 72.4419° E</span>
-          <span style="font-size:11.5px; font-weight:700; color:#34d399;">38 / 50 Slots Open</span>
-        </div>
-        <h4 style="font-size:18px; font-weight:800; color:#fff; margin-bottom:6px;">📍 Dholka Rural Health Camp</h4>
-        <p style="color:#94a3b8; font-size:13px; line-height:1.5; margin-bottom:14px;">August 24, 2026 · Free slit-lamp eye checkup, cataract lens screening &amp; HbA1c diabetes testing at Panchayat Ground.</p>
-      </div>
-      <button class="btn btn-primary sm" style="width:100%; justify-content:center;" onclick="selectCampForRegistration('Dholka Rural Health Camp (Aug 24)')">
-        <i class="fas fa-hand-holding-medical"></i> Volunteer or Register Patient
-      </button>
-    </div>
-
-    <div class="tool-box" data-spec="pediatric">
-      <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span class="camp-gps"><i class="fas fa-location-crosshairs"></i> 22.9922° N, 72.3816° E</span>
-          <span style="font-size:11.5px; font-weight:700; color:#34d399;">24 / 40 Slots Open</span>
-        </div>
-        <h4 style="font-size:18px; font-weight:800; color:#fff; margin-bottom:6px;">📍 Sanand Mobile Pediatric Clinic</h4>
-        <p style="color:#94a3b8; font-size:13px; line-height:1.5; margin-bottom:14px;">August 28, 2026 · Free immunization boosters, iron-folic syrup distribution &amp; WHO growth percentile screening.</p>
-      </div>
-      <button class="btn btn-primary sm" style="width:100%; justify-content:center;" onclick="selectCampForRegistration('Sanand Mobile Pediatric Clinic (Aug 28)')">
-        <i class="fas fa-hand-holding-medical"></i> Volunteer or Register Patient
-      </button>
-    </div>
-
-    <div class="tool-box" data-spec="cardiac">
-      <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span class="camp-gps"><i class="fas fa-location-crosshairs"></i> 22.8364° N, 72.3629° E</span>
-          <span style="font-size:11.5px; font-weight:700; color:#fbbf24;">19 / 45 Slots Open</span>
-        </div>
-        <h4 style="font-size:18px; font-weight:800; color:#fff; margin-bottom:6px;">📍 Bavla 12-Lead ECG &amp; Cardiac Camp</h4>
-        <p style="color:#94a3b8; font-size:13px; line-height:1.5; margin-bottom:14px;">September 2, 2026 · Portable 12-lead ECG triage, hypertension management, and 30-day free statin/beta-blocker packs.</p>
-      </div>
-      <button class="btn btn-primary sm" style="width:100%; justify-content:center;" onclick="selectCampForRegistration('Bavla 12-Lead ECG & Cardiac Camp (Sep 2)')">
-        <i class="fas fa-hand-holding-medical"></i> Volunteer or Register Patient
-      </button>
-    </div>
-
-    <div class="tool-box" data-spec="maternal">
-      <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span class="camp-gps"><i class="fas fa-location-crosshairs"></i> 23.1246° N, 72.0493° E</span>
-          <span style="font-size:11.5px; font-weight:700; color:#34d399;">41 / 60 Slots Open</span>
-        </div>
-        <h4 style="font-size:18px; font-weight:800; color:#fff; margin-bottom:6px;">📍 Viramgam Maternal &amp; Anemia Drive</h4>
-        <p style="color:#94a3b8; font-size:13px; line-height:1.5; margin-bottom:14px;">September 7, 2026 · Prenatal ultrasound screening, hemoglobin point-of-care test, and PMMVY maternity benefit enrollment.</p>
-      </div>
-      <button class="btn btn-primary sm" style="width:100%; justify-content:center;" onclick="selectCampForRegistration('Viramgam Maternal & Anemia Drive (Sep 7)')">
-        <i class="fas fa-hand-holding-medical"></i> Volunteer or Register Patient
-      </button>
-    </div>
-
-    <div class="tool-box" data-spec="eye">
-      <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span class="camp-gps"><i class="fas fa-location-crosshairs"></i> 22.6916° N, 72.8634° E</span>
-          <span style="font-size:11.5px; font-weight:700; color:#34d399;">32 / 50 Slots Open</span>
-        </div>
-        <h4 style="font-size:18px; font-weight:800; color:#fff; margin-bottom:6px;">📍 Nadiad Vision &amp; Spectacles Camp</h4>
-        <p style="color:#94a3b8; font-size:13px; line-height:1.5; margin-bottom:14px;">September 14, 2026 · Automated refractometry and on-the-spot prescription eyeglasses dispensing for rural artisans.</p>
-      </div>
-      <button class="btn btn-primary sm" style="width:100%; justify-content:center;" onclick="selectCampForRegistration('Nadiad Vision & Spectacles Camp (Sep 14)')">
-        <i class="fas fa-hand-holding-medical"></i> Volunteer or Register Patient
-      </button>
-    </div>
-
-    <div class="tool-box" data-spec="cardiac">
-      <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span class="camp-gps"><i class="fas fa-location-crosshairs"></i> 22.5645° N, 72.9289° E</span>
-          <span style="font-size:11.5px; font-weight:700; color:#34d399;">45 / 60 Slots Open</span>
-        </div>
-        <h4 style="font-size:18px; font-weight:800; color:#fff; margin-bottom:6px;">📍 Anand Jan Aushadhi &amp; Renal Screening</h4>
-        <p style="color:#94a3b8; font-size:13px; line-height:1.5; margin-bottom:14px;">September 20, 2026 · Serum creatinine &amp; lipid profile tests plus 100% free NLEM generic chronic care medication kits.</p>
-      </div>
-      <button class="btn btn-primary sm" style="width:100%; justify-content:center;" onclick="selectCampForRegistration('Anand Jan Aushadhi & Renal Screening (Sep 20)')">
-        <i class="fas fa-hand-holding-medical"></i> Volunteer or Register Patient
-      </button>
-    </div>
-  </div>
-
-  <!-- Interactive Workbench: Volunteer Registration + Haqdarshak Welfare Scheme Matcher -->
-  <div class="workbench-grid" id="registrationWorkbench">
-    <!-- Left: Volunteer & Doctor Registration -->
-    <div class="interactive-card border-beam-card">
-      <h3 style="font-size:20px; font-weight:800; color:#fff; margin-bottom:6px;"><i class="fas fa-id-card-clip" style="color:#10b981;"></i> Volunteer &amp; Medical Corps Registration</h3>
-      <p style="font-size:13px; color:#94a3b8; margin-bottom:18px;">Register as an MBBS/MD Physician, Paramedic, Pharmacist, or Field Coordinator and generate your verifiable AVP Trust Field Pass.</p>
-
-      <div class="form-group">
-        <label for="volCampSelect">Assigned Rural Health Camp</label>
-        <select id="volCampSelect" class="form-control">
-          <option value="Dholka Rural Health Camp (Aug 24)">Dholka Rural Health Camp (Aug 24)</option>
-          <option value="Sanand Mobile Pediatric Clinic (Aug 28)">Sanand Mobile Pediatric Clinic (Aug 28)</option>
-          <option value="Bavla 12-Lead ECG & Cardiac Camp (Sep 2)">Bavla 12-Lead ECG &amp; Cardiac Camp (Sep 2)</option>
-          <option value="Viramgam Maternal & Anemia Drive (Sep 7)">Viramgam Maternal &amp; Anemia Drive (Sep 7)</option>
-          <option value="Nadiad Vision & Spectacles Camp (Sep 14)">Nadiad Vision &amp; Spectacles Camp (Sep 14)</option>
-          <option value="Anand Jan Aushadhi & Renal Screening (Sep 20)">Anand Jan Aushadhi &amp; Renal Screening (Sep 20)</option>
-        </select>
-      </div>
-
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-        <div class="form-group">
-          <label for="volNameInput">Full Name</label>
-          <input type="text" id="volNameInput" class="form-control" placeholder="Dr. / Citizen Name" value="Dr. Aarav Mehta">
-        </div>
-        <div class="form-group">
-          <label for="volRoleSelect">Volunteer Role</label>
-          <select id="volRoleSelect" class="form-control">
-            <option value="Visiting Physician (MBBS/MD)">Visiting Physician (MBBS/MD)</option>
-            <option value="Optometrist / Ophthalmic Asst">Optometrist / Ophthalmic Asst</option>
-            <option value="Registered Nurse / Paramedic">Registered Nurse / Paramedic</option>
-            <option value="Jan Aushadhi Pharmacist">Jan Aushadhi Pharmacist</option>
-            <option value="Patient Logistics Coordinator">Patient Logistics Coordinator</option>
-          </select>
-        </div>
-      </div>
-
-      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="registerVolunteerPass()">
-        <i class="fas fa-certificate"></i> Issue Verified Volunteer Field Pass
-      </button>
-
-      <div class="pass-card" id="volunteerPassCard">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span style="font-size:11px; font-weight:800; color:#34d399; text-transform:uppercase; letter-spacing:0.06em;"><i class="fas fa-shield-check"></i> AVP TRUST VERIFIED CORPS PASS</span>
-          <span id="passBadgeId" style="font-family:'JetBrains Mono'; font-size:12px; color:#fbbf24; font-weight:700;">#AVP-MED-9042</span>
-        </div>
-        <div id="passDetailsText" style="font-size:13.5px; color:#f8fafc; line-height:1.55;"></div>
-      </div>
-    </div>
-
-    <!-- Right: Haqdarshak Citizen Welfare Scheme Matcher -->
-    <div class="interactive-card">
-      <h3 style="font-size:20px; font-weight:800; color:#fff; margin-bottom:6px;"><i class="fas fa-landmark-dome" style="color:#6366f1;"></i> Haqdarshak Welfare &amp; Health Scheme Matcher</h3>
-      <p style="font-size:13px; color:#94a3b8; margin-bottom:18px;">Check instant family eligibility for Central &amp; Gujarat State free healthcare schemes (up to ₹10 Lakh surgical coverage).</p>
-
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-        <div class="form-group">
-          <label for="schemeIncome">Annual Household Income (₹)</label>
-          <select id="schemeIncome" class="form-control" onchange="matchWelfareSchemes()">
-            <option value="180000" selected>Below ₹2,50,000 / Year (BPL / Antyodaya)</option>
-            <option value="350000">₹2,50,000 – ₹4,00,000 / Year (Middle Rural)</option>
-            <option value="650000">Above ₹5,00,000 / Year (Senior / General)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="schemeCategory">Patient Profile</label>
-          <select id="schemeCategory" class="form-control" onchange="matchWelfareSchemes()">
-            <option value="family" selected>Rural Family / General Citizen</option>
-            <option value="senior">Senior Citizen (Age 70+ Years)</option>
-            <option value="maternal">Pregnant / Lactating Mother</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="matchedSchemesList">
-        <!-- Populated dynamically -->
-      </div>
-    </div>
-  </div>
+    <label>Anything else<textarea name="note" rows="2" maxlength="500"></textarea></label>
+    <div><button class="btn btn-primary" type="submit">Send</button> <span class="note" id="intMsg" role="status" aria-live="polite"></span></div>
+    <p class="note">This is sent to the trust as a contact message. It is only used to reply to you about camps.</p>
+  </form>
 </main>
-
+<script>
+document.getElementById('interestForm').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  var f = new FormData(this), m = document.getElementById('intMsg');
+  var body = { name: f.get('name'), email: f.get('email'), subject: 'Health camp interest: ' + f.get('role'),
+               message: 'Role: ' + f.get('role') + '\nPlace: ' + (f.get('place') || '-') + '\n' + (f.get('note') || '') };
+  m.textContent = 'Sending...';
+  try {
+    var r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error(r.status);
+    m.textContent = 'Sent. Thank you.'; this.reset();
+  } catch (err) { m.textContent = 'Could not send right now. Please try again later.'; }
+});
+</script>
 <footer class="footer">
   <div class="foot-inner">
     <div class="foot-col">
@@ -315,138 +114,6 @@
     </div>
   </div>
 </footer>
-
 <script src="app.js"></script>
-<script>
-let volunteerTotal = 342;
-
-function filterCamps(spec, btnEl) {
-  document.querySelectorAll('.spec-pill').forEach(b => b.classList.remove('active'));
-  if (btnEl) btnEl.classList.add('active');
-  document.querySelectorAll('#campsGrid .tool-box').forEach(card => {
-    if (spec === 'all' || card.getAttribute('data-spec') === spec) {
-      card.style.display = 'flex';
-    } else {
-      card.style.display = 'none';
-    }
-  });
-}
-
-function selectCampForRegistration(campName) {
-  const sel = document.getElementById('volCampSelect');
-  if (sel) sel.value = campName;
-  const wb = document.getElementById('registrationWorkbench');
-  if (wb && wb.scrollIntoView) wb.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  registerVolunteerPass();
-}
-
-function registerVolunteerPass() {
-  const camp = document.getElementById('volCampSelect').value;
-  const name = document.getElementById('volNameInput').value.trim() || 'Citizen Volunteer';
-  const role = document.getElementById('volRoleSelect').value;
-  const badgeId = '#AVP-MED-' + Math.floor(1000 + Math.random() * 8999);
-
-  volunteerTotal++;
-  const statEl = document.getElementById('volunteerCountStat');
-  if (statEl) statEl.textContent = String(volunteerTotal);
-
-  const passCard = document.getElementById('volunteerPassCard');
-  const badgeEl = document.getElementById('passBadgeId');
-  const detailsEl = document.getElementById('passDetailsText');
-
-  if (badgeEl) badgeEl.textContent = badgeId;
-  if (detailsEl) {
-    detailsEl.innerHTML = `
-      <strong>Volunteer:</strong> ${name} (${role})<br>
-      <strong>Deployment:</strong> ${camp}<br>
-      <span style="color:#86efac;font-size:12px;">✔ Registered in AVP Trust Field Roster · Medical Kit &amp; ID Lanyard reserved at Camp Desk.</span>
-    `;
-  }
-  if (passCard) passCard.style.display = 'block';
-}
-
-function matchWelfareSchemes() {
-  const inc = parseInt(document.getElementById('schemeIncome').value, 10);
-  const cat = document.getElementById('schemeCategory').value;
-  const listEl = document.getElementById('matchedSchemesList');
-  if (!listEl) return;
-
-  const schemes = [];
-  if (inc <= 400000 || cat === 'senior') {
-    schemes.push({
-      name: 'Ayushman Bharat PM-JAY + Mukhyamantri Amrutam (MA Vatsalya)',
-      benefit: '₹10,00,000 / Year Cashless Hospitalization',
-      docs: 'Aadhaar Card + Ration Card / Income Certificate (Empaneled across 2,400+ Gujarat hospitals)'
-    });
-  }
-  if (cat === 'senior') {
-    schemes.push({
-      name: 'Ayushman Vay Vandana Card (70+ Senior Universal Cover)',
-      benefit: '₹5,00,000 Top-Up Cover (No Income Cap)',
-      docs: 'Only Aadhaar e-KYC required for any citizen aged 70+ years'
-    });
-  }
-  if (cat === 'maternal') {
-    schemes.push({
-      name: 'Pradhan Mantri Matru Vandana Yojana (PMMVY) + Kasturba Poshan Sahay',
-      benefit: '₹5,000 – ₹6,000 Direct Bank Transfer (DBT)',
-      docs: 'MCP Card + Aadhaar-linked Bank Account for nutrition & prenatal checkups'
-    });
-  }
-  schemes.push({
-    name: 'PM Bhartiya Janaushadhi Pariyojana (PMBJP) & Free Camp Formulary',
-    benefit: '50% to 90% Savings on NLEM Generic Medicines',
-    docs: 'Universal eligibility for all income brackets at any AVP Trust camp or Jan Aushadhi Kendra'
-  });
-
-  listEl.innerHTML = schemes.map(s => `
-    <div class="scheme-item">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
-        <strong style="color:#fff;">${s.name}</strong>
-        <span style="font-size:11.5px;font-weight:800;color:#34d399;font-family:'JetBrains Mono';">${s.benefit}</span>
-      </div>
-      <div style="font-size:12px;color:#94a3b8;">Required: ${s.docs}</div>
-    </div>
-  `).join('');
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  matchWelfareSchemes();
-});
-</script>
-
-<script>
-(function() {
-  var tBtn = document.getElementById('themeToggle');
-  if (tBtn) {
-    function updateIcon(theme) {
-      var ic = tBtn.querySelector('i');
-      if (ic) ic.className = theme === 'light' ? 'fas fa-sun' : 'fas fa-moon';
-    }
-    var cur = document.documentElement.getAttribute('data-theme') || 'dark';
-    updateIcon(cur);
-    tBtn.addEventListener('click', function() {
-      var now = document.documentElement.getAttribute('data-theme') || 'dark';
-      var next = now === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('ss-theme', next);
-      updateIcon(next);
-    });
-  }
-
-  var ring = document.getElementById('cursorRing');
-  if (ring && !window.matchMedia('(pointer: coarse)').matches) {
-    var mouseX = -100, mouseY = -100, ringX = -100, ringY = -100;
-    window.addEventListener('mousemove', function(e) { mouseX = e.clientX; mouseY = e.clientY; });
-    function renderCursor() {
-      ringX += (mouseX - ringX) * 0.2;
-      ringY += (mouseY - ringY) * 0.2;
-      ring.style.transform = 'translate3d(' + (ringX - 18) + 'px, ' + (ringY - 18) + 'px, 0)';
-      requestAnimationFrame(renderCursor);
-    }
-    requestAnimationFrame(renderCursor);
-  }
-})();
-</script>
 </body>
 </html>

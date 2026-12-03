@@ -33,8 +33,9 @@ def test_80g_deduction_digital_old_regime():
     assert res["tax_saved"] == 7800.0
     assert res["net_cost_of_giving"] == 42200.0
     assert res["form_10be_compliance"]["eligible"] is True
-    assert res["form_10be_compliance"]["trust_urn"] == "AABTA1234F22XN01"
-    assert "10BE-" in res["form_10be_compliance"]["certificate_serial"]
+    assert res["form_10be_compliance"]["trust_urn"] == ""  # no invented registration
+    assert "certificate_serial" not in res["form_10be_compliance"]
+    assert "10BD" in res["form_10be_compliance"]["how_issued"]
 
 
 def test_80g_cash_restriction():

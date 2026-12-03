@@ -197,8 +197,10 @@ class Wave14CRMAndDiscoveryTests(unittest.TestCase):
 
     def test_09_competitor_upgrades_across_trust_pharmacy_breakdown_sevenforce(self):
         r_camps = client.get("/avp-charitable-trust/health-camps.html")
-        self.assertIn("matchedSchemesList", r_camps.text)
-        self.assertIn("volunteerPassCard", r_camps.text)
+        # No invented camps or volunteer counts: official services plus an interest form.
+        self.assertIn("esanjeevani.mohfw.gov.in", r_camps.text)
+        self.assertIn("interestForm", r_camps.text)
+        self.assertNotIn("18,420", r_camps.text)
         self.assertNotIn("alert(", r_camps.text)
 
         r_pharm = client.get("/decode-forest-pharmacy/drug-interaction.html")
@@ -270,8 +272,10 @@ class Wave14CRMAndDiscoveryTests(unittest.TestCase):
         # 6. Rakshak AI Missing Person Amber Radar & BNS 2023 FIR Crosswalk
         r_mp = client.get("/rakshak-ai/missing-person.html")
         self.assertEqual(r_mp.status_code, 200)
-        self.assertIn("amberRadiusSlider", r_mp.text)
-        self.assertIn("sightingDrawer", r_mp.text)
+        # No sample "active alerts" about invented people: official steps plus a poster maker.
+        self.assertIn("khoyapaya.gov.in", r_mp.text)
+        self.assertIn("dlPoster", r_mp.text)
+        self.assertNotIn("FIR-LR-", r_mp.text)
         self.assertNotIn("alert(", r_mp.text)
 
         r_fir = client.get("/rakshak-ai/fir-generator.html")
@@ -282,8 +286,10 @@ class Wave14CRMAndDiscoveryTests(unittest.TestCase):
         # 7. AVP Emart Wishlist & Product Copywriter A9 LQS Grader
         r_wl = client.get("/avp-emart/wishlist.html")
         self.assertEqual(r_wl.status_code, 200)
-        self.assertIn("webhookChannelSelect", r_wl.text)
-        self.assertIn("exportWishlistJson", r_wl.text)
+        # Prices are the user's own; no simulated scrape.
+        self.assertIn("importFile", r_wl.text)
+        self.assertIn("exportBtn", r_wl.text)
+        self.assertNotIn("simulateScrape", r_wl.text)
         self.assertNotIn("alert(", r_wl.text)
 
         r_pw = client.get("/avp-emart/product-writer.html")
