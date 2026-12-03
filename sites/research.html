@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Research Assistant — Sevenseed</title>
+  <meta name="description" content="Ask a question and get an answer built only from real sources (Wikipedia, or the web with your own search key), with every claim cited.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/sevenseed/style.css">
+  <style>
+    .rs-top { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg-1); border-bottom: 1px solid var(--border); }
+    .rs-top a { color: var(--text); text-decoration: none; font-weight: 700; }
+    .rs-wrap { max-width: 900px; margin: 0 auto; padding: 90px 16px 60px; }
+    .rs-wrap h1 { font-size: clamp(26px, 4vw, 38px); margin: 0 0 6px; }
+    .rs-lead { color: var(--text-2); margin: 0 0 16px; }
+    .rs-box { display: flex; gap: 8px; }
+    .rs-box input { flex: 1; background: var(--bg-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font: inherit; font-size: 15px; }
+    .rs-btn { padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-2); color: var(--text); font-weight: 700; cursor: pointer; }
+    .rs-btn.p { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .rs-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 16px; }
+    .rs-ans { line-height: 1.75; font-size: 15px; white-space: pre-wrap; }
+    .rs-ans sup a { color: var(--primary); text-decoration: none; font-weight: 700; }
+    .rs-src { display: grid; grid-template-columns: 28px 1fr; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+    .rs-src b { color: var(--primary); } .rs-src a { color: var(--text); font-weight: 600; }
+    .rs-src small { display: block; color: var(--text-3); margin-top: 3px; }
+    .rs-src.cited { background: rgba(99,102,241,.06); }
+    .rs-note { font-size: 12.5px; color: var(--text-3); }
+    .rs-hist button { background: none; border: none; color: var(--primary); cursor: pointer; padding: 2px 0; font: inherit; font-size: 13px; text-align: left; }
+    details input { background: var(--bg-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px; width: 100%; box-sizing: border-box; margin: 4px 0 8px; }
+  </style>
+</head>
+<body>
+<header class="rs-top"><a href="/"><i class="fas fa-seedling"></i> Sevenseed</a><a href="/byok.html" style="font-weight:500;font-size:14px">AI keys</a></header>
+<main class="rs-wrap">
+  <h1>Research Assistant</h1>
+  <p class="rs-lead">Ask a question. The assistant finds real sources, reads them, and writes an answer that uses only what those sources say, citing each point. If the sources don't cover your question, it tells you.</p>
+  <form class="rs-box" id="f"><input id="q" maxlength="300" placeholder="e.g. How does the Calvin cycle fix carbon?" aria-label="Question" required><button class="rs-btn p" type="submit" id="go">Research</button></form>
+  <details style="margin-top:10px;font-size:13px;">
+    <summary style="cursor:pointer;color:var(--text-2)">Search the whole web (optional: your own search key)</summary>
+    <p class="rs-note">Without a key, sources come from Wikipedia. With your own Brave Search or Tavily key the assistant searches the web and reads the top pages. Keys stay in this browser and are sent only with your searches; Sevenseed does not store them.</p>
+    <label>Brave Search API key<input id="kBrave" type="password" autocomplete="off"></label>
+    <label>Tavily API key<input id="kTavily" type="password" autocomplete="off"></label>
+    <button class="rs-btn" type="button" id="saveK">Save keys</button> <span id="kMsg" class="rs-note"></span>
+  </details>
+  <div id="out"></div>
+  <div class="rs-card rs-hist" id="histCard" style="display:none"><strong style="font-size:13px">Recent questions</strong><div id="hist"></div></div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var LS = window.localStorage;
+  $('kBrave').value = LS.getItem('ss_research_brave') || ''; $('kTavily').value = LS.getItem('ss_research_tavily') || '';
+  $('saveK').onclick = function () { LS.setItem('ss_research_brave', $('kBrave').value.trim()); LS.setItem('ss_research_tavily', $('kTavily').value.trim()); $('kMsg').textContent = 'Saved in this browser.'; };
+  function hist() { try { return JSON.parse(LS.getItem('ss_research_history') || '[]'); } catch (e) { return []; } }
+  function showHist() {
+    var h = hist(); $('histCard').style.display = h.length ? '' : 'none';
+    $('hist').innerHTML = h.map(function (q) { return '<div><button type="button" data-q="' + esc(q) + '">' + esc(q) + '</button></div>'; }).join('');
+  }
+  $('hist').onclick = function (e) { var b = e.target.closest('button'); if (b) { $('q').value = b.dataset.q; run(); } };
+  function byokHeaders() {
+    var h = (typeof Vertex !== 'undefined' && Vertex.byokHeaders) ? Vertex.byokHeaders() : {};
+    h['Content-Type'] = 'application/json';
+    if (LS.getItem('ss_research_brave')) h['X-Brave-Key'] = LS.getItem('ss_research_brave');
+    else if (LS.getItem('ss_research_tavily')) h['X-Tavily-Key'] = LS.getItem('ss_research_tavily');
+    return h;
+  }
+  async function run() {
+    var q = $('q').value.trim(); if (!q) return;
+    $('go').disabled = true; $('out').innerHTML = '<div class="rs-card rs-note">Finding and reading sources…</div>';
+    try {
+      var r = await fetch('/api/research', { method: 'POST', headers: byokHeaders(), credentials: 'same-origin', body: JSON.stringify({ query: q }) });
+      var d = await r.json();
+      if (!r.ok) throw new Error(d.detail || 'HTTP ' + r.status);
+      if (d.status !== 'ok') throw new Error(d.message || 'Search failed');
+      var cited = d.cited || [];
+      var ans = d.answer ? esc(d.answer).replace(/\[(\d+)\]/g, function (m, n) { return '<sup><a href="#src' + n + '">[' + n + ']</a></sup>'; }) : '';
+      $('out').innerHTML = (ans ? '<div class="rs-card"><div class="rs-ans">' + ans + '</div><p class="rs-note" style="margin-top:10px">Written by AI (' + esc(d.ai) + ') from the sources below only. Check the sources before relying on it.</p></div>' : '<div class="rs-card rs-note">' + esc(d.message || '') + '</div>')
+        + (d.sources.length ? '<div class="rs-card"><strong>Sources</strong> <span class="rs-note">from ' + esc(d.engine) + '</span>' + d.sources.map(function (s) {
+          return '<div class="rs-src' + (cited.indexOf(s.n) >= 0 ? ' cited' : '') + '" id="src' + s.n + '"><b>[' + s.n + ']</b><div><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title) + '</a><small>' + esc(s.url) + '</small><small>' + esc(s.snippet) + '…</small></div></div>';
+        }).join('') + '</div>' : '');
+      var h = hist().filter(function (x) { return x !== q; }); h.unshift(q); LS.setItem('ss_research_history', JSON.stringify(h.slice(0, 12))); showHist();
+    } catch (e) { $('out').innerHTML = '<div class="rs-card rs-note">Research failed: ' + esc(e.message) + '</div>'; }
+    finally { $('go').disabled = false; }
+  }
+  $('f').onsubmit = function (e) { e.preventDefault(); run(); };
+  var pq = new URLSearchParams(location.search).get('q'); if (pq) { $('q').value = pq; run(); }
+  showHist();
+})();
+</script>
+<script src="/vertex_client.js"></script>
+</body>
+</html>

@@ -508,6 +508,9 @@ app.include_router(_drug_sources_router)
 # Rakshak URL reputation with the visitor's own VirusTotal / Safe Browsing key
 from rakshak_reputation_router import router as _rakshak_rep_router
 app.include_router(_rakshak_rep_router)
+# Research assistant: real sources (Wikipedia, or the visitor's Brave/Tavily key) + cited answers
+from research_router import router as _research_router
+app.include_router(_research_router)
 
 # ── Child apps: each is its own isolated process (see child_processes.py for
 # why), reached here through a thin reverse proxy.

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Diagram Studio — Sevenseed</title>
+  <meta name="description" content="Write or describe a diagram (flowchart, sequence, ER, Gantt, state) and see it drawn live. Export SVG or PNG and share a link.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/sevenseed/style.css">
+  <style>
+    .dg-top { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg-1); border-bottom: 1px solid var(--border); }
+    .dg-top a { color: var(--text); text-decoration: none; font-weight: 700; }
+    .dg-wrap { max-width: 1400px; margin: 0 auto; padding: 84px 16px 40px; }
+    .dg-wrap h1 { font-size: clamp(24px, 3.5vw, 34px); margin: 0 0 4px; }
+    .dg-lead { color: var(--text-2); margin: 0 0 12px; }
+    .dg-grid { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 14px; }
+    @media (max-width: 900px) { .dg-grid { grid-template-columns: minmax(0, 1fr); } }
+    .dg-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .dg-ta { width: 100%; box-sizing: border-box; min-height: 340px; background: var(--bg-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font: 13px/1.55 'JetBrains Mono', monospace; resize: vertical; }
+    .dg-in { width: 100%; box-sizing: border-box; background: var(--bg-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font: inherit; font-size: 13.5px; }
+    .dg-btn { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-2); color: var(--text); font-weight: 600; font-size: 12.5px; cursor: pointer; }
+    .dg-btn.p { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .dg-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+    #view { min-height: 420px; display: flex; align-items: center; justify-content: center; overflow: auto; background: #fff; border-radius: 8px; padding: 16px; }
+    #view svg { max-width: 100%; height: auto; }
+    .dg-err { color: #f87171; font: 12px 'JetBrains Mono', monospace; white-space: pre-wrap; }
+    .dg-note { font-size: 12px; color: var(--text-3); }
+    .dg-saved button { background: none; border: none; color: var(--primary); cursor: pointer; font: inherit; font-size: 13px; padding: 2px 0; }
+  </style>
+</head>
+<body>
+<header class="dg-top"><a href="/"><i class="fas fa-seedling"></i> Sevenseed</a><a href="/research.html" style="font-weight:500;font-size:14px">Research</a></header>
+<main class="dg-wrap">
+  <h1>Diagram Studio</h1>
+  <p class="dg-lead">Write diagram code on the left, or describe what you want and let AI draft it. The diagram redraws as you type. Export it as SVG or PNG, or copy a link that opens this exact diagram.</p>
+  <div class="dg-grid">
+    <section class="dg-card">
+      <label for="desc" class="dg-note">Describe a diagram (uses AI)</label>
+      <div class="dg-row" style="margin-top:4px"><input class="dg-in" id="desc" maxlength="600" placeholder="e.g. Order flow: customer pays, payment fails or succeeds, then shipping" style="flex:1"><button class="dg-btn p" type="button" id="genBtn">Draft</button></div>
+      <div class="dg-row"><span class="dg-note">Start from:</span>
+        <button class="dg-btn" data-tpl="flow">Flowchart</button><button class="dg-btn" data-tpl="seq">Sequence</button><button class="dg-btn" data-tpl="er">Database (ER)</button><button class="dg-btn" data-tpl="gantt">Timeline</button><button class="dg-btn" data-tpl="state">States</button>
+      </div>
+      <textarea class="dg-ta" id="code" spellcheck="false" aria-label="Diagram code"></textarea>
+      <div id="err" class="dg-err"></div>
+      <div class="dg-row"><input class="dg-in" id="name" maxlength="80" placeholder="Name to save as" style="flex:1"><button class="dg-btn" type="button" id="saveBtn">Save</button></div>
+      <div class="dg-saved" id="saved"></div>
+      <p class="dg-note">Diagrams use the open Mermaid syntax, so the code also works in GitHub, GitLab and many note apps.</p>
+    </section>
+    <section class="dg-card">
+      <div class="dg-row" style="margin-top:0"><button class="dg-btn" type="button" id="svgBtn">Download SVG</button><button class="dg-btn" type="button" id="pngBtn">Download PNG</button><button class="dg-btn" type="button" id="linkBtn">Copy share link</button><span id="msg" class="dg-note"></span></div>
+      <div id="view"><span class="dg-note">Loading the diagram engine…</span></div>
+    </section>
+  </div>
+</main>
+<script src="/vertex_client.js"></script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'default' });
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const TPL = {
+  flow: 'flowchart TD\n  A[Customer places order] --> B{Payment OK?}\n  B -- Yes --> C[Pack and ship]\n  B -- No --> D[Ask customer to retry]\n  D --> B\n  C --> E[Delivered]',
+  seq: 'sequenceDiagram\n  participant U as User\n  participant A as App\n  participant S as Server\n  U->>A: Sign in\n  A->>S: Check password\n  S-->>A: Token\n  A-->>U: Welcome screen',
+  er: 'erDiagram\n  CUSTOMER ||--o{ ORDER : places\n  ORDER ||--|{ ORDER_ITEM : contains\n  PRODUCT ||--o{ ORDER_ITEM : "is in"\n  CUSTOMER {\n    string name\n    string email\n  }',
+  gantt: 'gantt\n  title Launch plan\n  dateFormat YYYY-MM-DD\n  section Build\n  Design      :a1, 2026-12-07, 7d\n  Develop     :a2, after a1, 14d\n  section Launch\n  Beta test   :after a2, 7d',
+  state: 'stateDiagram-v2\n  [*] --> Draft\n  Draft --> Review : submit\n  Review --> Approved : approve\n  Review --> Draft : request changes\n  Approved --> [*]'
+};
+const KEY = 'ss_diagrams_v1';
+let seq = 0, timer = null, lastSvg = '';
+async function draw() {
+  const code = $('code').value.trim(), my = ++seq;
+  if (!code) { $('view').innerHTML = '<span class="dg-note">Nothing to draw yet.</span>'; return; }
+  try {
+    await mermaid.parse(code);
+    const { svg } = await mermaid.render('dg' + my, code);
+    if (my !== seq) return;
+    lastSvg = svg; $('view').innerHTML = svg; $('err').textContent = '';
+  } catch (e) {
+    if (my !== seq) return;
+    $('err').textContent = 'Not drawn yet: ' + String(e && (e.message || e.str) || e).split('\n').slice(0, 4).join('\n');
+    document.querySelectorAll('[id^="ddg"]').forEach(n => n.remove());
+  }
+}
+const schedule = () => { clearTimeout(timer); timer = setTimeout(draw, 350); };
+$('code').addEventListener('input', schedule);
+document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { $('code').value = TPL[b.dataset.tpl]; draw(); });
+$('genBtn').onclick = async () => {
+  const d = $('desc').value.trim(); if (!d) { $('msg').textContent = 'Describe the diagram first.'; return; }
+  $('genBtn').disabled = true; $('msg').textContent = 'Drafting…';
+  try {
+    const out = await Vertex.ask('Diagram request: ' + d + (($('code').value.trim()) ? '\n\nCurrent diagram to change (keep what still applies):\n' + $('code').value : ''), {
+      system: 'You write Mermaid diagram code. Reply with ONLY valid Mermaid code, no explanation and no code fences. Pick the best type (flowchart, sequenceDiagram, erDiagram, gantt, stateDiagram-v2, classDiagram, mindmap). Keep labels short; put labels containing punctuation in double quotes.',
+      temperature: 0.2, maxTokens: 900 });
+    const code = String(out || '').replace(/^```(?:mermaid)?\s*/i, '').replace(/```\s*$/, '').trim();
+    if (/^AI is not available/.test(code)) { $('msg').textContent = code; return; }
+    $('code').value = code; await draw(); $('msg').textContent = $('err').textContent ? 'The draft has an error; fix it on the left or try again.' : 'Drafted by AI. Check it before you use it.';
+  } finally { $('genBtn').disabled = false; }
+};
+function download(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); }
+const fname = ext => (($('name').value.trim() || 'diagram').replace(/[^\w\- ]+/g, '') || 'diagram') + '.' + ext;
+$('svgBtn').onclick = () => { if (!lastSvg) return; download(fname('svg'), new Blob([lastSvg], { type: 'image/svg+xml' })); };
+$('pngBtn').onclick = () => {
+  const svgEl = $('view').querySelector('svg'); if (!svgEl) return;
+  const r = svgEl.getBoundingClientRect(), scale = 2, img = new Image();
+  const xml = new XMLSerializer().serializeToString(svgEl);
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = Math.ceil(r.width * scale); c.height = Math.ceil(r.height * scale);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(b => download(fname('png'), b), 'image/png');
+  };
+  img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(xml)));
+};
+$('linkBtn').onclick = async () => {
+  const enc = btoa(unescape(encodeURIComponent($('code').value)));
+  const url = location.origin + location.pathname + '#code=' + encodeURIComponent(enc);
+  if (url.length > 8000) { $('msg').textContent = 'This diagram is too long for a link. Download it instead.'; return; }
+  try { await navigator.clipboard.writeText(url); $('msg').textContent = 'Link copied.'; } catch (e) { prompt('Copy this link', url); }
+};
+function list() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+function showSaved() {
+  const l = list();
+  $('saved').innerHTML = l.length ? '<span class="dg-note">Saved in this browser:</span> ' + l.map((d, i) => '<button data-i="' + i + '">' + esc(d.name) + '</button> <button data-del="' + i + '" title="Delete" style="color:var(--text-3)">×</button>').join(' · ') : '';
+}
+$('saveBtn').onclick = () => {
+  const name = $('name').value.trim() || 'Diagram ' + new Date().toLocaleString();
+  const l = list().filter(d => d.name !== name); l.unshift({ name, code: $('code').value, t: Date.now() });
+  localStorage.setItem(KEY, JSON.stringify(l.slice(0, 50))); $('name').value = name; showSaved(); $('msg').textContent = 'Saved.';
+};
+$('saved').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const l = list();
+  if (b.dataset.del) { l.splice(+b.dataset.del, 1); localStorage.setItem(KEY, JSON.stringify(l)); showSaved(); return; }
+  const d = l[+b.dataset.i]; if (d) { $('code').value = d.code; $('name').value = d.name; draw(); }
+};
+const m = location.hash.match(/code=([^&]+)/);
+try { $('code').value = m ? decodeURIComponent(escape(atob(decodeURIComponent(m[1])))) : TPL.flow; } catch (e) { $('code').value = TPL.flow; }
+showSaved(); draw();
+</script>
+</body>
+</html>

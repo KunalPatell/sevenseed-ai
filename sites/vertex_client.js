@@ -184,7 +184,9 @@ SEVENSEED HYBRID AI ENGINE — EXECUTIVE ANALYSIS
     } catch (_) {
       /* Network or offline — fall through to hybrid synthesizer */
     }
-    return synthesizeDomainFallback(body.prompt || '', body.system || '', body.messages || []);
+    // No canned text pretending to be AI: say plainly that no AI answered.
+    // (synthesizeDomainFallback is kept only for pages that call it explicitly as a labelled template.)
+    return 'AI is not available right now, so no answer was generated. Add your own AI key on the AI keys page (/byok.html) or try again in a few minutes.';
   }
 
   /** Health check — true when cloud provider or hybrid edge synthesizer is active. */
