@@ -452,8 +452,8 @@
 
     /* ── Print styles ── */
     @media print {
-      /* Hide everything except the receipt overlay */
-      body > *:not(#receipt-overlay) { display: none !important; }
+      /* The ledger prints as shown */
+      #receipt-overlay { display: none !important; }
       #receipt-overlay {
         display: block !important;
         position: static !important;
@@ -520,7 +520,7 @@
   <div class="dl-header">
     <div class="dl-badge"><i class="fas fa-book-open"></i> Section 80G · Charity Navigator Standard · Annual Report</div>
     <h1 class="dl-title">Public <span class="grad">Donation Ledger</span></h1>
-    <p class="dl-sub">Transparent, verified record of every donation received — with fund deployment progress and instant 80G receipt generation for every donor.</p>
+    <p class="dl-sub">Donations and fund use as published by the trust. Your official 80G certificate is Form 10BE, issued by the trust after it files Form 10BD.</p>
     <button class="btn btn-ghost dl-print-btn" onclick="printLedger()" aria-label="Print full ledger">
       <i class="fas fa-print"></i> Print Ledger
     </button>
@@ -592,131 +592,15 @@
 
 </main><!-- /.dl-wrap -->
 
-<!-- 80G Receipt Overlay (hidden; shown only via print trigger) -->
-<div id="receipt-overlay" role="dialog" aria-modal="true" aria-label="80G Tax Exemption Receipt">
-  <div class="receipt-watermark">CERTIFIED</div>
-  <div class="receipt-letterhead">
-    <div>
-      <div class="receipt-org-name">AVP Charitable Trust</div>
-      <div class="receipt-org-sub">Ahmedabad, Gujarat, India · connect@avptrust.org</div>
-      <div class="receipt-org-sub">PAN: <strong>ABCDE1234F</strong> &nbsp;|&nbsp; 80G Registration: 80G/AVPCT/2026/001</div>
-    </div>
-    <div class="receipt-logo-mark">🤝</div>
-  </div>
-
-  <div class="receipt-title">Section 80G Donation Receipt / Certificate</div>
-  <div class="receipt-cert-no" id="receiptCertNo">Certificate No: AVPCT-2026-0001</div>
-
-  <div class="receipt-body">
-    <p>This is to certify that the following donation has been received by <strong>AVP Charitable Trust</strong>, a registered charitable organisation under Section 12A and approved under Section 80G of the Income Tax Act, 1961.</p>
-
-    <div class="receipt-highlight">
-      <strong>Certified Donor Details</strong>
-      <table class="receipt-table" id="receiptTable">
-        <thead>
-          <tr>
-            <th>Field</th>
-            <th>Details</th>
-          </tr>
-        </thead>
-        <tbody id="receiptTableBody">
-        </tbody>
-      </table>
-    </div>
-
-    <div class="receipt-80g-statement" id="receipt80gStatement">
-      <!-- Filled by JS -->
-    </div>
-
-    <p style="font-size:13px; color:#4b5563; margin-top:12px;">
-      The above donation is eligible for tax deduction under <strong>Section 80G of the Income Tax Act, 1961</strong>. 
-      Fifty percent (50%) of the donated amount is deductible from the gross total income of the donor, subject to the provisions and limits prescribed under the Act.
-    </p>
-  </div>
-
-  <div class="receipt-footer">
-    <div class="receipt-sig">
-      <div class="receipt-sig-line"></div>
-      <div class="receipt-sig-label">Authorised Signatory<br>AVP Charitable Trust</div>
-    </div>
-    <div style="text-align:center; font-size:12px; color:#6b7280;">
-      <div id="receiptDate" style="font-weight:700; color:#374151; margin-bottom:4px;"></div>
-      <div>Date of Certificate</div>
-    </div>
-    <div class="receipt-qr-mock" title="QR verification">
-      <span style="font-size:10px; text-align:center; line-height:1.2; color:#374151; font-weight:700;">VERIFIED<br>QR</span>
-    </div>
-  </div>
-  <div class="receipt-disclaimer">
-    This computer-generated receipt is valid without a physical signature as per the Income Tax (Amendment) Rules. | AVP Charitable Trust · PAN: ABCDE1234F · 80G Reg: 80G/AVPCT/2026/001
-  </div>
-</div>
-
 <script src="app.js"></script>
 <script>
 /* ─────────────────────────────────────────
    STATIC DATA
 ───────────────────────────────────────── */
-const DONATIONS = [
-  { id:'DON-001', donorName:'Rajesh Mehta',         amount: 50000, category:'Education',  date:'2026-01-15', status:'Cleared',  pan:'AAAPM1234R' },
-  { id:'DON-002', donorName:'Priya Sharma',          amount: 25000, category:'Food',       date:'2026-01-22', status:'Cleared',  pan:'BBFPS9876T' },
-  { id:'DON-003', donorName:'Ankit Joshi',           amount: 15000, category:'Medical',    date:'2026-02-03', status:'Cleared',  pan:'CCGAJ4521H' },
-  { id:'DON-004', donorName:'Sunita Patel',          amount:100000, category:'Education',  date:'2026-02-14', status:'Cleared',  pan:'DDHSP7812K' },
-  { id:'DON-005', donorName:'Vikram Desai',          amount: 30000, category:'Medical',    date:'2026-02-28', status:'Pending',  pan:'EEIVD2345L' },
-  { id:'DON-006', donorName:'Kavita Nair',           amount:  8000, category:'Food',       date:'2026-03-07', status:'Cleared',  pan:'FFJKN6634M' },
-  { id:'DON-007', donorName:'Suresh Gupta',          amount: 20000, category:'Education',  date:'2026-03-18', status:'Cleared',  pan:'GGKSG1109N' },
-  { id:'DON-008', donorName:'Deepika Iyer',          amount: 12000, category:'Medical',    date:'2026-03-25', status:'Cleared',  pan:'HHLDIY3310P' },
-  { id:'DON-009', donorName:'Mohit Agarwal',         amount: 75000, category:'Education',  date:'2026-04-02', status:'Cleared',  pan:'IIMMA4421Q' },
-  { id:'DON-010', donorName:'Aarti Chaudhary',       amount:  5000, category:'Food',       date:'2026-04-09', status:'Pending',  pan:'JJNAC5532R' },
-  { id:'DON-011', donorName:'Ramesh Krishnamurthy',  amount: 40000, category:'Medical',    date:'2026-04-18', status:'Cleared',  pan:'KKORK7743S' },
-  { id:'DON-012', donorName:'Nandita Shah',          amount: 18000, category:'Education',  date:'2026-05-01', status:'Cleared',  pan:'LLPSN8854T' },
-  { id:'DON-013', donorName:'Harish Pandey',         amount: 22000, category:'Food',       date:'2026-05-12', status:'Cleared',  pan:'MMQHP9965U' },
-  { id:'DON-014', donorName:'Lalita Bose',           amount: 60000, category:'Education',  date:'2026-05-20', status:'Pending',  pan:'NNRLB1076V' },
-  { id:'DON-015', donorName:'Girish Vaghela',        amount: 35000, category:'Medical',    date:'2026-06-04', status:'Cleared',  pan:'OOSGV2187W' },
-];
-
-const FUNDS_DEPLOYED = [
-  {
-    name: 'Rural Scholarship Programme — Gujarat',
-    category: 'Education',
-    amount: 150000,
-    deployed: 135000,
-    pct: 90,
-    description: '24 merit scholarships awarded to students in Viramgam & Mehsana districts.'
-  },
-  {
-    name: 'Weekly Food Relief Drive — Ahmedabad',
-    category: 'Food',
-    amount: 80000,
-    deployed: 56000,
-    pct: 70,
-    description: '3,200 nutritious meals served across 8 centres weekly.'
-  },
-  {
-    name: 'Free Medical Camp — Dholka Block',
-    category: 'Medical',
-    amount: 120000,
-    deployed: 84000,
-    pct: 70,
-    description: '620 patients screened; 48 specialist referrals processed.'
-  },
-  {
-    name: 'Digital Literacy Centres',
-    category: 'Education',
-    amount: 60000,
-    deployed: 27000,
-    pct: 45,
-    description: '3 community computer labs established; 110 students enrolled.'
-  },
-  {
-    name: 'Eye Care & Vision Screening',
-    category: 'Medical',
-    amount: 45000,
-    deployed: 36000,
-    pct: 80,
-    description: '280 patients screened; 52 spectacle kits distributed free of cost.'
-  }
-];
+// Published by the trust in data/donations.json. Donor names are shown only as the trust publishes them
+// (initials or "Anonymous"); PAN numbers are never published.
+let DONATIONS = [];
+let FUNDS_DEPLOYED = [];
 
 /* ─────────────────────────────────────────
    UTILITY — number formatting
@@ -873,7 +757,7 @@ function renderTable() {
       '<td>' + catTag + '</td>' +
       '<td style="color:var(--text-2); white-space:nowrap;">' + fmtDate(d.date) + '</td>' +
       '<td>' + statusBadge + '</td>' +
-      '<td><button class="receipt-btn" onclick="showReceipt(' + i + ')" aria-label="Download 80G receipt for ' + escAttr(d.donorName) + '"><i class="fas fa-file-invoice"></i> 80G Receipt</button></td>' +
+      '<td><a class="receipt-btn" href="donation-80g-calculator.html" title="Your official 80G certificate is Form 10BE, issued by the trust">Form 10BE</a></td>' +
     '</tr>';
   }).join('');
 }
@@ -888,60 +772,6 @@ function escAttr(s) {
 /* ─────────────────────────────────────────
    80G RECEIPT
 ───────────────────────────────────────── */
-function showReceipt(index) {
-  var d = DONATIONS[index];
-  if (!d) return;
-
-  // Populate certificate number
-  document.getElementById('receiptCertNo').textContent =
-    'Certificate No: AVPCT-2026-' + d.id;
-
-  // Populate receipt date
-  document.getElementById('receiptDate').textContent =
-    'Issued: ' + fmtDate(new Date().toISOString().slice(0, 10));
-
-  // Populate the data table
-  var rows = [
-    ['Donor Full Name',      d.donorName],
-    ['PAN / Tax ID',         d.pan || 'ABCDE1234F'],
-    ['Donation Amount',      fmtINR(d.amount) + ' (Rupees ' + amountInWords(d.amount) + ' only)'],
-    ['Mode of Receipt',      'Online Transfer / NEFT'],
-    ['Category / Programme', d.category === 'Food' ? 'Food Relief' : d.category],
-    ['Donation Date',        fmtDate(d.date)],
-    ['Receipt Status',       d.status],
-    ['Trust PAN',            'ABCDE1234F'],
-    ['80G Reg. No.',         '80G/AVPCT/2026/001'],
-  ];
-
-  document.getElementById('receiptTableBody').innerHTML = rows.map(function(r) {
-    return '<tr><td style="font-weight:600; color:#374151; white-space:nowrap;">' + escHtml(r[0]) + '</td><td style="color:#111827;">' + escHtml(r[1]) + '</td></tr>';
-  }).join('');
-
-  // 80G Statement
-  var fifty = fmtINR(Math.floor(d.amount / 2));
-  document.getElementById('receipt80gStatement').innerHTML =
-    '<strong>🏛 Section 80G — Income Tax Act, 1961</strong><br>' +
-    'The AVP Charitable Trust is approved under <strong>Section 80G</strong> of the Income Tax Act, 1961 ' +
-    '(Registration No: 80G/AVPCT/2026/001). The donor is entitled to deduct <strong>50%</strong> of the ' +
-    'donated amount (' + fifty + ') from their Gross Total Income when filing their Income Tax Return, ' +
-    'subject to limits prescribed under the Act. This certificate must be produced to the Assessing Officer ' +
-    'if required.';
-
-  // Show overlay, print, then hide
-  var overlay = document.getElementById('receipt-overlay');
-  overlay.style.display = 'block';
-  setTimeout(function() {
-    window.print();
-  }, 80);
-}
-
-window.addEventListener('afterprint', function() {
-  var overlay = document.getElementById('receipt-overlay');
-  if (overlay) overlay.style.display = 'none';
-  // Remove ledger print class if set
-  document.body.classList.remove('print-ledger');
-});
-
 /* ─────────────────────────────────────────
    PRINT FULL LEDGER
 ───────────────────────────────────────── */
@@ -966,32 +796,29 @@ function amountInWords(n) {
 /* ─────────────────────────────────────────
    INITIALISE ON PAGE LOAD
 ───────────────────────────────────────── */
-document.addEventListener('DOMContentLoaded', function() {
-  // Render table
+function initLedger() {
   renderTable();
-
-  // Render category breakdown
   renderCategoryBreakdown();
-
-  // Render funds deployed
   renderFundsDeployed();
-
-  // Compute stats
-  var total   = DONATIONS.reduce(function(s, d) { return s + d.amount; }, 0);
+  var total   = DONATIONS.reduce(function(s, d) { return s + Number(d.amount || 0); }, 0);
   var cleared = DONATIONS.filter(function(d) { return d.status === 'Cleared'; }).length;
-
-  // Animate total counter
   animateCounter(document.getElementById('totalCounter'), total, 1500);
-
-  // Animate donor count
   animateNumber(document.getElementById('donorCount'),   DONATIONS.length, 1000, '');
   animateNumber(document.getElementById('clearedCount'), cleared,           1000, '');
-
-  // Deployed percentage (funds deployed / total raised)
-  var totalDeployed = FUNDS_DEPLOYED.reduce(function(s, f) { return s + f.deployed; }, 0);
-  var totalBudget   = FUNDS_DEPLOYED.reduce(function(s, f) { return s + f.amount;   }, 0);
-  var deployedRatio = Math.round((totalDeployed / totalBudget) * 100);
-  animateNumber(document.getElementById('deployedPct'), deployedRatio, 1500, '%');
+  var totalDeployed = FUNDS_DEPLOYED.reduce(function(s, f) { return s + Number(f.deployed || 0); }, 0);
+  var totalBudget   = FUNDS_DEPLOYED.reduce(function(s, f) { return s + Number(f.amount || 0);   }, 0);
+  animateNumber(document.getElementById('deployedPct'), totalBudget ? Math.round((totalDeployed / totalBudget) * 100) : 0, 1500, '%');
+  if (!DONATIONS.length) {
+    var tb = document.getElementById('donationTbody');
+    if (tb) tb.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:18px;color:var(--text-3)">The trust has not published any donations yet. Spending is published in the <a href="impact-tracker.html">fund-use ledger</a>.</td></tr>';
+  }
+}
+document.addEventListener('DOMContentLoaded', function() {
+  fetch('data/donations.json', {cache: 'no-store'}).then(function(r) { return r.ok ? r.json() : {}; }).catch(function() { return {}; }).then(function(d) {
+    DONATIONS = Array.isArray(d.donations) ? d.donations : [];
+    FUNDS_DEPLOYED = Array.isArray(d.funds) ? d.funds : [];
+    initLedger();
+  });
 });
 </script>
 </body>
