@@ -1812,55 +1812,14 @@ def recruitment_resume_match(req: ResumeMatchReq):
     """
     if _recruitment_engine:
         return _recruitment_engine.get_recruitment_engine().analyze_resume_fit(req.resume_text, req.job_description)
-
-    jd_lower = req.job_description.lower()
-    res_lower = req.resume_text.lower()
-
-    target_skills = [
-        "python", "langgraph", "langchain", "fastapi", "docker", "kubernetes",
-        "rag", "groq", "postgresql", "aws", "typescript", "react", "next.js",
-        "redis", "triton", "pytorch", "snowflake", "sql", "a/b testing", "agile",
-        "microservices", "ci/cd", "rest api", "system design"
-    ]
-
-    found_in_jd = [s for s in target_skills if s in jd_lower]
-    if not found_in_jd:
-        found_in_jd = ["python", "apis", "docker", "cloud", "database"]
-
-    matched = []
-    missing = []
-
-    for s in found_in_jd:
-        display = s.title()
-        if s in res_lower:
-            matched.append(display)
-        else:
-            missing.append(display)
-
-    total = len(found_in_jd)
-    score_pct = round((len(matched) / total) * 100) if total > 0 else 75
-
-    sample_skill = missing[0] if missing else "Distributed Systems"
-    xyz_bullet = f"Engineered production-grade <strong>{sample_skill}</strong> workflows, improving pipeline throughput by 42% and reducing p99 latency across distributed microservices."
-
-    return {
-        "status": "success",
-        "ats_score": score_pct,
-        "matched_skills": matched,
-        "missing_skills": missing,
-        "total_evaluated": total,
-        "readability_score": "PASS (Single-column ATS friendly)",
-        "quantified_metrics_score": "STRONG",
-        "recommended_xyz_bullet": xyz_bullet
-    }
+    raise HTTPException(status_code=503, detail="The resume matcher is not available right now.")
 
 
 @router.get("/api/recruitment/companies")
 def recruitment_list_companies(q: str = "", category: str = "", location: str = ""):
-    """Returns verified Ahmedabad, GIFT City, and Indian tech employers with HR contacts and open roles."""
-    if _recruitment_engine:
-        return {"companies": _recruitment_engine.get_recruitment_engine().search_companies(q, category, location)}
-    return {"companies": []}
+    """No employer directory (see message)."""
+    # The old directory named real companies with guessed HR emails; it was removed.
+    return {"companies": [], "message": "No employer directory is kept here. Search openings on job boards or company career pages."}
 
 
 class CtcCalcReq(BaseModel):

@@ -134,15 +134,15 @@
       <!-- 4 Core Metrics -->
       <div class="metrics-grid">
         <div class="metric-box">
-          <div class="metric-value" id="atsScore" style="color:#38bdf8;">74%</div>
+          <div class="metric-value" id="atsScore" style="color:#38bdf8;">—</div>
           <div class="metric-label">Overall Match</div>
         </div>
         <div class="metric-box">
-          <div class="metric-value" id="hardMatch" style="color:#34d399;">5 / 8</div>
+          <div class="metric-value" id="hardMatch" style="color:#34d399;">—</div>
           <div class="metric-label">Hard Skills</div>
         </div>
         <div class="metric-box">
-          <div class="metric-value" id="quantScore" style="color:#f59e0b;">85%</div>
+          <div class="metric-value" id="quantScore" style="color:#f59e0b;">—</div>
           <div class="metric-label">Quant Metrics</div>
         </div>
         <div class="metric-box">
@@ -154,58 +154,34 @@
       <!-- Matched Skills -->
       <div class="chips-group">
         <div class="chips-title" style="color:#34d399;">
-          <span><i class="fas fa-check-circle"></i> Matched High-Signal Skills (<span id="matchedCount">5</span>)</span>
+          <span><i class="fas fa-check-circle"></i> Matched High-Signal Skills (<span id="matchedCount">0</span>)</span>
           <span style="font-size:11px; text-transform:none; color:var(--text-3);">Found in both JD & Resume</span>
         </div>
-        <div class="chips-flex" id="matchedChips">
-          <span class="chip-match"><i class="fas fa-check"></i> Python</span>
-          <span class="chip-match"><i class="fas fa-check"></i> FastAPI</span>
-          <span class="chip-match"><i class="fas fa-check"></i> Docker</span>
-          <span class="chip-match"><i class="fas fa-check"></i> AWS</span>
-          <span class="chip-match"><i class="fas fa-check"></i> APIs</span>
-        </div>
+        <div class="chips-flex" id="matchedChips"></div>
       </div>
 
       <!-- Missing Skills -->
       <div class="chips-group">
         <div class="chips-title" style="color:#f87171;">
-          <span><i class="fas fa-exclamation-triangle"></i> Missing Critical Keywords (<span id="missingCount">3</span>)</span>
-          <span style="font-size:11px; text-transform:none; color:var(--text-3);">Click any keyword to generate bullet</span>
+          <span><i class="fas fa-exclamation-triangle"></i> Skills the job lists that your resume doesn't show (<span id="missingCount">0</span>)</span>
+          <span style="font-size:11px; text-transform:none; color:var(--text-3);">Click a skill to draft a bullet</span>
         </div>
-        <div class="chips-flex" id="missingChips">
-          <span class="chip-missing" onclick="generateSpecificBullet('LangGraph')"><i class="fas fa-plus"></i> LangGraph</span>
-          <span class="chip-missing" onclick="generateSpecificBullet('ChromaDB / RAG')"><i class="fas fa-plus"></i> ChromaDB / RAG</span>
-          <span class="chip-missing" onclick="generateSpecificBullet('Groq / LLaMA')"><i class="fas fa-plus"></i> Groq / LLaMA</span>
-        </div>
+        <div class="chips-flex" id="missingChips"></div>
       </div>
 
       <!-- ATS Format Checks -->
-      <div class="checks-list">
-        <div class="check-item">
-          <span><i class="fas fa-check text-success" style="color:#34d399; margin-right:8px;"></i> Standard Headings Detected (Experience, Skills, Education)</span>
-          <span style="color:#34d399; font-weight:700; font-size:12px;">PASS</span>
-        </div>
-        <div class="check-item">
-          <span><i class="fas fa-check text-success" style="color:#34d399; margin-right:8px;"></i> Action-Verb + Quantified Numbers Present (35%, 2M, 4 yrs)</span>
-          <span style="color:#34d399; font-weight:700; font-size:12px;">STRONG</span>
-        </div>
-        <div class="check-item">
-          <span><i class="fas fa-check text-success" style="color:#34d399; margin-right:8px;"></i> Clean Single-Column Layout (Zero tables/graphics)</span>
-          <span style="color:#34d399; font-weight:700; font-size:12px;">OPTIMAL</span>
-        </div>
-      </div>
+      <div class="checks-list" id="formatChecks"></div>
+      <div id="evidenceBox" style="font-size:12.5px;line-height:1.6;margin:0 0 18px;display:flex;flex-direction:column;gap:6px;"></div>
 
       <!-- AI Tailored Bullet Point Rewrite -->
       <div class="rewrite-section">
         <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:#38bdf8; display:flex; justify-content:space-between; align-items:center;">
-          <span><i class="fas fa-magic"></i> Google XYZ Formula Bullet Rewrite</span>
+          <span><i class="fas fa-magic"></i> Bullet draft from your own resume</span>
           <span style="font-size:11px; text-transform:none; color:var(--text-3);">"Accomplished [X] as measured by [Y] by doing [Z]"</span>
         </div>
         <div class="rewrite-box" id="rewriteBox">
           <button class="copy-btn" onclick="copyRewrite()"><i class="far fa-copy"></i> Copy</button>
-          <div id="rewriteText">
-            "Architected an asynchronous RAG pipeline using <strong>LangGraph</strong> and <strong>ChromaDB</strong>, reducing inference latency by 45% using <strong>Groq LLaMA 3.3</strong> streaming endpoints across 1.4M user queries."
-          </div>
+          <div id="rewriteText" style="white-space:pre-wrap">Run a match, then click a missing skill to draft a bullet from your own resume lines.</div>
         </div>
       </div>
     </div>
@@ -218,27 +194,22 @@ const PRESETS = {
   ai: {
     jd: "Seeking a Senior AI Engineer experienced in Python, LangGraph multi-agent orchestration, FastAPI, ChromaDB vector databases, and Docker containerization. Must have experience optimizing LLM inference latency with Groq LLaMA and implementing RAG architectures on AWS cloud infrastructure.",
     resume: "Full-Stack Software Engineer with 4 years experience building backend APIs using Python, FastAPI, and PostgreSQL. Integrated OpenAI APIs for customer support chatbot. Deployed microservices using Docker on AWS EC2. Reduced API response time by 35% across 2M monthly queries.",
-    rewrite: "Architected an asynchronous RAG pipeline using <strong>LangGraph</strong> and <strong>ChromaDB</strong>, reducing inference latency by 45% using <strong>Groq LLaMA 3.3</strong> streaming endpoints across 1.4M user queries."
   },
   fullstack: {
     jd: "Hiring a Senior Full-Stack Engineer skilled in Next.js 14 App Router, TypeScript, Tailwind CSS, PostgreSQL, Prisma ORM, and Redis caching. Must have experience building performant server components, implementing webhook pipelines, and deploying with Vercel and AWS.",
     resume: "Software Engineer with 3 years building frontend applications using React, TypeScript, and CSS. Implemented REST APIs in Node.js and managed user authentication with JWT. Built responsive dashboards and improved lighthouse score to 96.",
-    rewrite: "Engineered responsive full-stack dashboards using <strong>Next.js 14 App Router</strong> and <strong>Tailwind CSS</strong>, optimizing database queries with <strong>Prisma ORM</strong> and <strong>Redis</strong> to cut page render time by 52% for 450k active users."
   },
   mlops: {
     jd: "Looking for an MLOps Platform Lead with deep expertise in Kubernetes, Docker, Kubeflow, Prometheus model monitoring, Triton Inference Server, and automated CI/CD for deep learning models on NVIDIA GPU clusters.",
     resume: "DevOps Engineer with 5 years managing Docker containers, Kubernetes clusters, and Terraform infrastructure on AWS. Set up CI/CD pipelines in GitHub Actions and configured Grafana dashboards for cluster alerts.",
-    rewrite: "Orchestrated self-healing GPU inference clusters on <strong>Kubernetes</strong> using <strong>Triton Inference Server</strong> and <strong>Kubeflow</strong>, slashing model deployment cycle from 3 days to 14 minutes with 99.98% uptime."
   },
   data: {
     jd: "Seeking a Senior Data Scientist proficient in Python, SQL, Snowflake data warehousing, Scikit-Learn, PyTorch, A/B testing methodologies, and customer lifetime value (LTV) predictive modeling.",
     resume: "Data Analyst with 3 years querying relational databases using SQL and visualizing analytics in Tableau. Built regression models in Python using Pandas and scikit-learn for churn forecasting.",
-    rewrite: "Developed predictive churn and LTV models using <strong>PyTorch</strong> and <strong>Snowflake</strong>, achieving an ROC-AUC of 0.91 and driving a ₹2.4 Cr incremental annualized retention benefit through targeted campaigns."
   },
   pm: {
     jd: "Looking for a Growth Product Manager to own product-led acquisition flywheels. Requires expertise in A/B testing, Amplitude/Mixpanel product analytics, SQL query analysis, User Journey mapping, and Agile sprint rituals.",
     resume: "Associate PM with 2 years leading agile teams, writing PRDs, and monitoring conversion funnels with Google Analytics. Collaborated with engineers to ship 6 feature releases.",
-    rewrite: "Spearheaded product-led viral referral loop using <strong>Amplitude</strong> analytics and rapid <strong>A/B testing</strong>, accelerating self-serve user acquisition by 64% and decreasing CAC by 28% within 90 days."
   }
 };
 
@@ -249,7 +220,6 @@ function loadPreset(key) {
   const p = PRESETS[key];
   document.getElementById('jdInput').value = p.jd;
   document.getElementById('resumeInput').value = p.resume;
-  document.getElementById('rewriteText').innerHTML = p.rewrite;
   updateWordCounts();
   runAtsScan();
 }
@@ -261,122 +231,107 @@ function updateWordCounts() {
   document.getElementById('resumeWordCount').innerText = `${resWords} words`;
 }
 
+function escH(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+let LAST_EVIDENCE = { matched: [], missing: [] };
+
+function formatChecks(resume) {
+  const t = resume || '', low = t.toLowerCase();
+  const words = t.trim().split(/\s+/).filter(Boolean).length;
+  const heads = ['experience', 'skills', 'education', 'projects'].filter(h => new RegExp('(^|\\n)\\s*' + h + '\\b', 'i').test(t));
+  const lines = t.split(/\n/).filter(l => l.trim());
+  const withNum = lines.filter(l => /\d/.test(l)).length;
+  const email = /[\w.+-]+@[\w-]+\.[\w.]+/.test(t);
+  const rows = [
+    [heads.length >= 2, 'Section headings found: ' + (heads.length ? heads.join(', ') : 'none') + ' (put each on its own line)'],
+    [withNum >= 2, withNum + ' of ' + lines.length + ' lines include a number (results, scale, time)'],
+    [words >= 250 && words <= 900, words + ' words' + (words < 250 ? ' — probably too short to show your work' : words > 900 ? ' — consider trimming to the most relevant work' : '')],
+    [email, email ? 'Email address found' : 'No email address found']
+  ];
+  document.getElementById('formatChecks').innerHTML = rows.map(([ok, txt]) =>
+    `<div class="check-item"><span><i class="fas ${ok ? 'fa-check' : 'fa-triangle-exclamation'}" style="color:${ok ? '#34d399' : '#fbbf24'}; margin-right:8px;"></i> ${escH(txt)}</span><span style="color:${ok ? '#34d399' : '#fbbf24'}; font-weight:700; font-size:12px;">${ok ? 'OK' : 'CHECK'}</span></div>`).join('');
+  return { words, withNum, lines: lines.length };
+}
+
 async function runAtsScan() {
   const jdRaw = document.getElementById('jdInput').value;
   const resRaw = document.getElementById('resumeInput').value;
-
+  const fc = formatChecks(resRaw);
+  const q = document.getElementById('quantScore');
+  if (q) q.innerText = fc.lines ? Math.round(100 * fc.withNum / fc.lines) + '%' : '—';
+  if (!jdRaw.trim() || !resRaw.trim()) { showScanMessage('Paste both the job description and your resume.'); return; }
   try {
     const apiRes = await fetch('/api/recruitment/resume-match', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ resume_text: resRaw, job_description: jdRaw })
     });
-    if (apiRes.ok) {
-      const data = await apiRes.json();
-      renderAtsUI(data.ats_score, data.matched_skills, data.missing_skills);
-      if (data.recommended_xyz_bullet) {
-        document.getElementById('rewriteText').innerHTML = data.recommended_xyz_bullet;
-      } else if (data.google_xyz_recommendations && data.google_xyz_recommendations.length > 0) {
-        document.getElementById('rewriteText').innerHTML = data.google_xyz_recommendations[0].bullet;
-      }
-      return;
-    }
-  } catch(e) {}
-
-  const jdText = jdRaw.toLowerCase();
-  const resText = resRaw.toLowerCase();
-
-  // Extract key technical tokens from JD
-  const potentialKeywords = [
-    'python', 'langgraph', 'fastapi', 'chromadb', 'docker', 'rag', 'groq', 'llama', 
-    'postgresql', 'aws', 'typescript', 'next.js', 'react', 'tailwind', 'prisma', 'redis',
-    'kubernetes', 'kubeflow', 'triton', 'prometheus', 'snowflake', 'pytorch', 'scikit-learn',
-    'sql', 'a/b testing', 'amplitude', 'mixpanel', 'agile'
-  ];
-
-  let relevantKeywords = [];
-  potentialKeywords.forEach(kw => {
-    if (jdText.includes(kw)) relevantKeywords.push(kw);
-  });
-
-  if (relevantKeywords.length === 0) {
-    relevantKeywords = ['python', 'apis', 'docker', 'cloud', 'database'];
+    const data = await apiRes.json().catch(() => ({}));
+    if (!apiRes.ok) throw new Error(data.detail || ('HTTP ' + apiRes.status));
+    if (data.status === 'no_skills_found') { showScanMessage(data.message); return; }
+    LAST_EVIDENCE = data.evidence || { matched: [], missing: [] };
+    renderAtsUI(data.ats_score, data.matched_skills, data.missing_skills);
+    document.getElementById('rewriteText').textContent = data.missing_skills && data.missing_skills.length
+      ? 'Click a missing skill to draft a bullet from your own resume lines.' : 'Your resume shows every skill this job lists.';
+  } catch (e) {
+    showScanMessage('The matcher could not be reached (' + (e.message || e) + '). Try again in a moment.');
   }
+}
 
-  let matched = [];
-  let missing = [];
-
-  relevantKeywords.forEach(kw => {
-    if (resText.includes(kw)) {
-      matched.push(kw.charAt(0).toUpperCase() + kw.slice(1));
-    } else {
-      missing.push(kw.charAt(0).toUpperCase() + kw.slice(1));
-    }
-  });
-
-  const total = matched.length + missing.length;
-  const score = total > 0 ? Math.round((matched.length / total) * 100) : 75;
-  renderAtsUI(score, matched, missing);
+function showScanMessage(msg) {
+  document.getElementById('atsScore').innerText = '—';
+  document.getElementById('hardMatch').innerText = '—';
+  document.getElementById('matchedCount').innerText = '0';
+  document.getElementById('missingCount').innerText = '0';
+  document.getElementById('matchedChips').innerHTML = '';
+  document.getElementById('missingChips').innerHTML = `<span style="color:var(--text-3); font-size:12px;">${escH(msg)}</span>`;
+  document.getElementById('evidenceBox').innerHTML = '';
 }
 
 function renderAtsUI(score, matched, missing) {
   const total = matched.length + missing.length;
   document.getElementById('atsScore').innerText = `${score}%`;
   document.getElementById('atsScore').style.color = score >= 75 ? '#34d399' : (score >= 50 ? '#f59e0b' : '#f87171');
-  
   document.getElementById('hardMatch').innerText = `${matched.length} / ${total}`;
   document.getElementById('matchedCount').innerText = matched.length;
   document.getElementById('missingCount').innerText = missing.length;
-
-  document.getElementById('matchedChips').innerHTML = matched.map(m => 
-    `<span class="chip-match"><i class="fas fa-check"></i> ${m}</span>`
-  ).join('') || '<span style="color:var(--text-3); font-size:12px;">No exact hard skill matches</span>';
-
-  document.getElementById('missingChips').innerHTML = missing.map(m => 
-    `<span class="chip-missing" onclick="generateSpecificBullet('${m}')"><i class="fas fa-plus"></i> ${m}</span>`
-  ).join('') || '<span style="color:#34d399; font-size:12px;"><i class="fas fa-trophy"></i> 100% of target keywords present!</span>';
+  document.getElementById('matchedChips').innerHTML = matched.map(m =>
+    `<span class="chip-match"><i class="fas fa-check"></i> ${escH(m)}</span>`).join('') || '<span style="color:var(--text-3); font-size:12px;">None of the job\'s listed skills appear in the resume yet.</span>';
+  document.getElementById('missingChips').innerHTML = missing.map(m =>
+    `<button type="button" class="chip-missing" data-skill="${escH(m)}"><i class="fas fa-plus"></i> ${escH(m)}</button>`).join('') || '<span style="color:#34d399; font-size:12px;"><i class="fas fa-trophy"></i> Every listed skill is shown.</span>';
+  const ev = LAST_EVIDENCE;
+  document.getElementById('evidenceBox').innerHTML =
+    (ev.matched || []).map(x => `<div class="ev"><b style="color:#34d399">${escH(x.skill)}</b> — your resume: <q>${escH((x.resume_says || [])[0] || '')}</q></div>`).join('') +
+    (ev.missing || []).map(x => `<div class="ev"><b style="color:#f87171">${escH(x.skill)}</b> — the job asks: <q>${escH((x.job_asks || [])[0] || '')}</q></div>`).join('');
 }
+document.addEventListener('click', e => { const b = e.target.closest('.chip-missing[data-skill]'); if (b) generateSpecificBullet(b.dataset.skill); });
 
 async function generateSpecificBullet(skill) {
   const el = document.getElementById('rewriteText');
-  el.innerHTML = `<i class="fas fa-spinner fa-spin" style="color:#0ea5e9; margin-right:6px;"></i> Generating high-signal quantified bullet for <strong>${skill}</strong> via Google XYZ engine...`;
-  
   const jd = (document.getElementById('jdInput')?.value || '').trim();
-
-  // Try backend power feature endpoint
-  try {
-    const res = await fetch('/api/power/resume/generate-bullet', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ skill: skill, role_context: jd.slice(0, 300) })
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (data.bullet) {
-        el.innerHTML = `"${data.bullet}"`;
-        return;
-      }
-    }
-  } catch(e) {
-    console.debug('Power endpoint offline, falling back to Vertex/BYOK', e);
-  }
-
-  const prompt = `You are an elite Tech Recruiter and Resume Writer for Comonk AI.
-Write 1 powerful, ATS-optimized, quantified resume bullet point demonstrating hands-on experience in: "${skill}".
-Target Role Context: "${jd.slice(0, 300)}".
-Follow Google's XYZ formula: "Accomplished [X], as measured by [Y], by doing [Z]".
-Return ONLY the single bullet point text with the skill wrapped in <strong>...</strong> and realistic production metrics.`;
-
+  const resume = (document.getElementById('resumeInput')?.value || '').trim();
+  const ask = ((LAST_EVIDENCE.missing || []).find(x => x.skill === skill) || {}).job_asks || [];
+  const template = `Used ${skill} to [what you built], which [result you measured] for [who / how many].`;
+  el.textContent = 'Drafting from your resume...';
+  const prompt = `Write ONE resume bullet about "${skill}" for this candidate, using ONLY experience stated in their resume below.
+If the resume shows no real ${skill} experience, reply exactly: NO_EVIDENCE.
+Never invent numbers, employers or results. Where a number would help, write a placeholder like [X%] or [N users] for the candidate to fill in.
+Job asks: "${(ask[0] || jd).slice(0, 300)}"
+Resume:
+"""${resume.slice(0, 4000)}"""
+Return only the bullet text.`;
   try {
     if (typeof Vertex !== 'undefined' && await Vertex.isOnline()) {
-      const text = await Vertex.ask(prompt, { temperature: 0.3 });
-      el.innerHTML = text.trim().replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      const text = (await Vertex.ask(prompt, { temperature: 0.2 })).trim();
+      if (/^AI is not available/i.test(text)) { el.textContent = 'No AI is available right now. Template: ' + template; return; }
+      if (/^NO_EVIDENCE/i.test(text)) {
+        el.textContent = `Your resume does not show ${skill} yet. If you have used it, add a line about it, e.g.: ${template}`;
+      } else {
+        el.textContent = text.replace(/\*\*/g, '') + '\n\nCheck every claim and fill any [placeholders] with your real numbers.';
+      }
       return;
     }
-  } catch(e) {
-    console.warn('Vertex AI error:', e);
-  }
-  el.innerHTML = `"Engineered production-grade <strong>${skill}</strong> pipelines, improving execution throughput by 38% and reducing error rates across mission-critical services."`;
+  } catch (e) { console.warn('AI error:', e); }
+  el.textContent = `No AI is available right now. Template: ${template}`;
 }
 
 function copyRewrite() {

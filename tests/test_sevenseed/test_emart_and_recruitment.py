@@ -63,18 +63,22 @@ def test_recruitment_canonical_skills():
     assert len(analysis["google_xyz_recommendations"]) > 0
 
 
-def test_recruitment_company_search():
+def test_recruitment_company_directory_removed():
+    # The old list named real companies with guessed HR emails; nothing is invented now.
     engine = recruitment_engine.get_recruitment_engine()
-    ahmedabad_companies = engine.search_companies(city="Ahmedabad")
-    assert len(ahmedabad_companies) >= 5
+    assert engine.search_companies(city="Ahmedabad") == []
 
-    simform = [c for c in ahmedabad_companies if "Simform" in c["name"]]
-    assert len(simform) == 1
-    assert "careers@simform.com" in simform[0]["hr_email"]
 
-    infosys = engine.search_companies(query="Infosys")
-    assert len(infosys) == 1
-    assert "GIFT City" in infosys[0]["location"]
+def test_resume_fit_quotes_evidence_and_never_assumes_skills():
+    engine = recruitment_engine.get_recruitment_engine()
+    res = engine.analyze_resume_fit("Built APIs in Python. Deployed with Docker.", "We need Python, Docker and Kubernetes.")
+    py = [m for m in res["evidence"]["matched"] if m["skill"] == "Python"][0]
+    assert py["resume_says"] == ["Built APIs in Python."]
+    k8s = [m for m in res["evidence"]["missing"] if m["skill"] == "Kubernetes"][0]
+    assert "Kubernetes" in k8s["job_asks"][0]
+    assert all("%" not in b["bullet"] or "[" in b["bullet"] for b in res["google_xyz_recommendations"])
+    empty = engine.analyze_resume_fit("anything", "a vague role with no listed skills")
+    assert empty["status"] == "no_skills_found" and empty["ats_score"] is None
 
 
 def test_recruitment_ctc_salary_breakdown():
@@ -104,7 +108,7 @@ def test_api_endpoints_emart_and_recruitment(client):
     # Recruitment companies endpoint
     resp = client.get("/api/recruitment/companies?location=Ahmedabad")
     assert resp.status_code == 200
-    assert len(resp.json()["companies"]) >= 5
+    assert resp.json()["companies"] == []
 
     # Recruitment ATS match endpoint
     resp = client.post("/api/recruitment/resume-match", json={

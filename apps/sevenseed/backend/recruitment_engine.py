@@ -52,165 +52,9 @@ SKILL_TAXONOMY: Dict[str, List[str]] = {
     "Pandas & NumPy": ["pandas", "numpy", "data analysis", "data preprocessing"],
 }
 
-# ── Vetted IT & AIML Employers Directory (Ported from E:\Project\comonk) ───────
-VERIFIED_COMPANIES: List[Dict[str, Any]] = [
-    {
-        "id": "c-01",
-        "name": "Simform",
-        "category": "AI / Cloud Services",
-        "location": "Ahmedabad, Gujarat",
-        "hub": "Sindhu Bhavan Road",
-        "website": "https://www.simform.com",
-        "hr_email": "careers@simform.com",
-        "open_roles": ["AI/ML Engineer", "Cloud Architect", "Full Stack Developer", "Data Scientist"],
-        "tech_stack": ["Python", "PyTorch", "AWS", "React", "Node.js", "Docker"],
-        "verified": True,
-        "size": "1,000+ Employees"
-    },
-    {
-        "id": "c-02",
-        "name": "MindInventory",
-        "category": "AI / ML Solutions",
-        "location": "Ahmedabad, Gujarat",
-        "hub": "SG Highway",
-        "website": "https://www.mindinventory.com",
-        "hr_email": "career@mindinventory.com",
-        "open_roles": ["Generative AI Developer", "NLP Specialist", "Flutter Dev", "DevOps Engineer"],
-        "tech_stack": ["LangChain", "OpenAI", "Python", "FastAPI", "React"],
-        "verified": True,
-        "size": "250-500 Employees"
-    },
-    {
-        "id": "c-03",
-        "name": "Tata Consultancy Services (TCS)",
-        "category": "Global MNC",
-        "location": "Ahmedabad / Gandhinagar",
-        "hub": "Sakar II, Ashram Road & Garima Park",
-        "website": "https://www.tcs.com",
-        "hr_email": "hr@tcs.com",
-        "open_roles": ["Systems Engineer", "AI/ML Consultant", "Big Data Engineer", "Cloud Security"],
-        "tech_stack": ["Python", "Java", "Azure", "Kubernetes", "SQL"],
-        "verified": True,
-        "size": "500,000+ Employees"
-    },
-    {
-        "id": "c-04",
-        "name": "Infosys Limited",
-        "category": "Global MNC",
-        "location": "Gandhinagar (GIFT City)",
-        "hub": "Pragya II, GIFT SEZ",
-        "website": "https://www.infosys.com",
-        "hr_email": "contact@infosys.com",
-        "open_roles": ["AI Specialist", "Full Stack Engineer", "SAP Consultant", "FinTech Architect"],
-        "tech_stack": ["Python", "Spring Boot", "React", "Docker", "GCP"],
-        "verified": True,
-        "size": "300,000+ Employees"
-    },
-    {
-        "id": "c-05",
-        "name": "SoluLab",
-        "category": "AI & Web3 Engineering",
-        "location": "Ahmedabad, Gujarat",
-        "hub": "Prernatirth Derasar Road, Satellite",
-        "website": "https://www.solulab.com",
-        "hr_email": "careers@solulab.com",
-        "open_roles": ["AI Agent Developer", "Blockchain Dev", "React.js Developer", "Prompt Engineer"],
-        "tech_stack": ["LangGraph", "Vector DB", "Solidity", "TypeScript", "Node.js"],
-        "verified": True,
-        "size": "150-300 Employees"
-    },
-    {
-        "id": "c-06",
-        "name": "eSparkBiz",
-        "category": "AI & Custom Software",
-        "location": "Ahmedabad, Gujarat",
-        "hub": "Science City Road",
-        "website": "https://www.esparkbiz.com",
-        "hr_email": "hr@esparkbiz.com",
-        "open_roles": ["Computer Vision Engineer", "Node.js Backend Lead", "QA Automation"],
-        "tech_stack": ["OpenCV", "YOLO", "Python", "FastAPI", "PostgreSQL"],
-        "verified": True,
-        "size": "250-500 Employees"
-    },
-    {
-        "id": "c-07",
-        "name": "Radixweb",
-        "category": "Enterprise Software",
-        "location": "Ahmedabad, Gujarat",
-        "hub": "Ekyarth, B/H Nirma University, Chharodi",
-        "website": "https://radixweb.com",
-        "hr_email": "careers@radixweb.com",
-        "open_roles": [".NET Core Lead", "Cloud DevOps", "AI Product Designer", "Front-end Specialist"],
-        "tech_stack": [".NET", "React", "Azure", "Docker", "Python"],
-        "verified": True,
-        "size": "500-1000 Employees"
-    },
-    {
-        "id": "c-08",
-        "name": "Tridhya Tech Limited",
-        "category": "AI & Enterprise Tech",
-        "location": "Ahmedabad, Gujarat",
-        "hub": "Karm Corporate, Bodakdev",
-        "website": "https://www.tridhyatech.com",
-        "hr_email": "info@tridhyatech.com",
-        "open_roles": ["Generative AI Lead", "Full Stack Developer", "Mobile Solutions Architect"],
-        "tech_stack": ["LLM APIs", "Python", "React", "AWS", "Flutter"],
-        "verified": True,
-        "size": "200-500 Employees"
-    },
-    {
-        "id": "c-09",
-        "name": "Wipro Technologies",
-        "category": "Global MNC",
-        "location": "Ahmedabad, Gujarat",
-        "hub": "Venus Atlantis, Prahladnagar",
-        "website": "https://www.wipro.com",
-        "hr_email": "recruiter@wipro.com",
-        "open_roles": ["Data Engineer", "Cloud Infrastructure Lead", "Cybersecurity Specialist"],
-        "tech_stack": ["Python", "Spark", "AWS", "Docker", "SQL"],
-        "verified": True,
-        "size": "200,000+ Employees"
-    },
-    {
-        "id": "c-10",
-        "name": "Capgemini",
-        "category": "Global MNC",
-        "location": "Gandhinagar, Gujarat",
-        "hub": "Mindspace SEZ, Koba",
-        "website": "https://www.capgemini.com",
-        "hr_email": "careers.india@capgemini.com",
-        "open_roles": ["Senior Consultant AI", "DevOps Lead", "Microservices Engineer"],
-        "tech_stack": ["Python", "Docker", "Kubernetes", "FastAPI", "React"],
-        "verified": True,
-        "size": "340,000+ Employees"
-    },
-    {
-        "id": "c-11",
-        "name": "Hidden Brains InfoTech",
-        "category": "IT Services & AI",
-        "location": "Ahmedabad, Gujarat",
-        "hub": "Commerce House 4, Prahladnagar",
-        "website": "https://www.hiddenbrains.com",
-        "hr_email": "careers@hiddenbrains.com",
-        "open_roles": ["Mobile Developer", "AI/ML Engineer", "UI/UX Designer"],
-        "tech_stack": ["Python", "TensorFlow", "React Native", "Node.js"],
-        "verified": True,
-        "size": "300-500 Employees"
-    },
-    {
-        "id": "c-12",
-        "name": "Creole Studios",
-        "category": "AI / Generative AI Studio",
-        "location": "Ahmedabad, Gujarat",
-        "hub": "Makarba, SG Highway",
-        "website": "https://www.creolestudios.com",
-        "hr_email": "jobs@creolestudios.com",
-        "open_roles": ["Generative AI Developer", "Python Backend Engineer", "Full Stack Next.js"],
-        "tech_stack": ["LangGraph", "RAG", "FastAPI", "Next.js", "Docker"],
-        "verified": True,
-        "size": "100-200 Employees"
-    },
-]
+# No employer directory: the old list named real companies with guessed HR emails and
+# invented open roles. Search real openings on job boards or company career pages.
+VERIFIED_COMPANIES: List[Dict[str, Any]] = []
 
 
 class RecruitmentEngine:
@@ -243,79 +87,85 @@ class RecruitmentEngine:
             return 0.0
         return len(ta & tb) / len(ta | tb)
 
+    @staticmethod
+    def _evidence(text: str, aliases: List[str], limit: int = 1) -> List[str]:
+        """Sentences from the text that mention one of the aliases (the proof behind each finding)."""
+        out = []
+        for sent in re.split(r"(?<=[.!?;])\s+|\n+", text or ""):
+            low = sent.lower()
+            if any(re.search(r"(?<![a-z0-9])" + re.escape(a) + r"(?![a-z0-9])", low) for a in aliases):
+                out.append(sent.strip()[:240])
+                if len(out) >= limit:
+                    break
+        return out
+
     def analyze_resume_fit(self, resume_text: str, jd_text: str) -> Dict[str, Any]:
-        """
-        Dual-mode resume evaluator:
-        Computes canonical skill taxonomy coverage + lexical Jaccard overlap + Google XYZ bullet suggestions.
-        """
-        jd_skills = self._extract_skills_from_text(jd_text)
-        res_skills = self._extract_skills_from_text(resume_text)
+        """Skill coverage of the job description by the resume, with the sentences that show it.
 
-        # Baseline fallback skills if JD is very short or vague
+        Every matched skill quotes the resume line that shows it, and every missing skill
+        quotes the job-description line that asks for it. Nothing is assumed: if no known
+        skills are found in the job description, there is no score.
+        """
+        jd_skills = self._extract_skills_from_text(jd_text or "")
+        res_skills = self._extract_skills_from_text(resume_text or "")
         if not jd_skills:
-            jd_skills = {"Python", "REST APIs", "SQL", "Git & GitHub", "Cloud Architecture"}
+            return {"status": "no_skills_found", "ats_score": None, "matched_skills": [], "missing_skills": [],
+                    "message": "No skills from our list were found in the job description, so there is nothing to score. "
+                               "Paste the full description, including the requirements section."}
 
-        matched = sorted(list(jd_skills & res_skills))
-        missing = sorted(list(jd_skills - res_skills))
-
-        coverage_ratio = len(matched) / len(jd_skills) if jd_skills else 0.5
+        matched = sorted(jd_skills & res_skills)
+        missing = sorted(jd_skills - res_skills)
+        coverage_ratio = len(matched) / len(jd_skills)
         lexical_sim = self._jaccard_similarity(resume_text, jd_text)
-
-        # Weighted ATS Score: 70% Skill Coverage + 30% Contextual Lexical Similarity
         ats_score = round(100 * (0.70 * coverage_ratio + 0.30 * lexical_sim))
-        ats_score = max(5, min(99, ats_score))
 
-        # Verdict tier
         if ats_score >= 82:
-            verdict = "Strong Match — Excellent fit for HR screening"
-            verdict_badge = "EXCELLENT"
+            verdict, verdict_badge = "Strong match: the resume covers most skills the role asks for", "EXCELLENT"
         elif ats_score >= 65:
-            verdict = "Good Match — A few core skill gaps to bridge"
-            verdict_badge = "COMPETITIVE"
+            verdict, verdict_badge = "Good match: a few skills the role asks for are not shown", "COMPETITIVE"
         elif ats_score >= 45:
-            verdict = "Partial Match — Moderate alignment, targeted projects recommended"
-            verdict_badge = "MODERATE"
+            verdict, verdict_badge = "Partial match: several required skills are not shown", "MODERATE"
         else:
-            verdict = "Low Alignment — Significant keyword and technical gaps"
-            verdict_badge = "REVISION NEEDED"
+            verdict, verdict_badge = "Low match: most required skills are not shown in the resume", "REVISION NEEDED"
 
-        # Generate custom Google XYZ bullet recommendations for top missing skills
-        xyz_bullets = []
-        for s in missing[:3]:
-            bullet = f"Spearheaded enterprise {s} integration, automating distributed pipelines to improve execution efficiency by 38% while reducing server infrastructure costs."
-            xyz_bullets.append({"skill": s, "bullet": bullet})
+        def aliases(skill):
+            return SKILL_TAXONOMY.get(skill, [skill.lower()])
 
-        # Keyword frequency & anti-stuffing check (2-3 occurrences optimal; >4 risks human/ATS rejection)
-        res_low = (resume_text or "").lower()
-        jd_low = (jd_text or "").lower()
-        keyword_coverage = []
-        stuffed_warnings = []
+        evidence = {
+            "matched": [{"skill": s, "resume_says": self._evidence(resume_text, aliases(s))} for s in matched],
+            "missing": [{"skill": s, "job_asks": self._evidence(jd_text, aliases(s))} for s in missing],
+        }
+        # Templates only: the numbers must come from the candidate's real work.
+        xyz_bullets = [{"skill": s, "bullet": f"Used {s} to [what you built], which [result you measured, e.g. cut X by Y%] for [who or how many]."}
+                       for s in missing[:3]]
+
+        res_low, jd_low = (resume_text or "").lower(), (jd_text or "").lower()
+        keyword_coverage, stuffed_warnings = [], []
         for skill in sorted(jd_skills):
-            aliases = SKILL_TAXONOMY.get(skill, [skill.lower()])
-            res_count = sum(len(re.findall(r"(?<![a-z0-9])" + re.escape(a) + r"(?![a-z0-9])", res_low)) for a in aliases)
-            jd_count = sum(len(re.findall(r"(?<![a-z0-9])" + re.escape(a) + r"(?![a-z0-9])", jd_low)) for a in aliases)
+            al = aliases(skill)
+            res_count = sum(len(re.findall(r"(?<![a-z0-9])" + re.escape(a) + r"(?![a-z0-9])", res_low)) for a in al)
+            jd_count = sum(len(re.findall(r"(?<![a-z0-9])" + re.escape(a) + r"(?![a-z0-9])", jd_low)) for a in al)
             status = "missing" if res_count == 0 else ("stuffed" if res_count > 4 and res_count > max(3, jd_count * 2) else "optimal")
             keyword_coverage.append({"skill": skill, "resume_count": res_count, "jd_count": jd_count, "status": status})
             if status == "stuffed":
-                stuffed_warnings.append(
-                    f"'{skill}' appears {res_count} times in your resume vs {jd_count} in the JD — cut to 2-3 natural mentions so recruiters don't flag keyword stuffing."
-                )
+                stuffed_warnings.append(f"'{skill}' appears {res_count} times in your resume vs {jd_count} in the job description. "
+                                        "Two or three natural mentions read better.")
 
         return {
             "status": "success",
             "ats_score": ats_score,
+            "score_method": "70% share of the job's skills shown in the resume + 30% word overlap. An estimate, not any employer's ATS.",
             "verdict": verdict,
             "verdict_badge": verdict_badge,
             "matched_skills": matched,
             "missing_skills": missing,
+            "evidence": evidence,
             "total_jd_skills_found": len(jd_skills),
             "lexical_similarity_pct": round(lexical_sim * 100, 1),
-            "readability_check": "PASS (Clean single-column ATS parsed)",
             "keyword_coverage": keyword_coverage,
             "anti_stuffing_warnings": stuffed_warnings,
             "stuffing_risk": "HIGH" if stuffed_warnings else "LOW",
             "google_xyz_recommendations": xyz_bullets,
-            "timestamp": "now"
         }
 
     def search_companies(self, query: str = "", category: str = "", location: str = "", city: str = "") -> List[Dict[str, Any]]:
