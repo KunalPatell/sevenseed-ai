@@ -2145,42 +2145,34 @@ class FreeMedicineReq(BaseModel):
 
 @router.post("/api/pharmacy/free-medicine-request")
 def apply_free_medicines(req: FreeMedicineReq):
-    """
-    100% Free Generic Medicine dispensary request funded by AVP Charitable Trust.
-    Validates application and issues an instant Jan Aushadhi pickup / courier token.
-    """
+    """Records a request for help with medicines. It is not an approval and issues no pickup token."""
     if not req.citizen_name.strip() or not req.phone.strip():
         raise HTTPException(status_code=400, detail="Name and mobile phone are required.")
-
-    token = f"MED-{int(time.time()) % 1000000:06d}"
+    ref = f"REQ-{int(time.time()) % 1000000:06d}"
     now_iso = datetime.datetime.utcnow().isoformat()
-
     try:
         with _get_db() as c:
             c.execute("""
                 INSERT INTO medicine_requests (created_at, citizen_name, phone, city, prescription_details, income_tier, token, status)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                now_iso,
-                req.citizen_name.strip(),
-                req.phone.strip(),
-                req.city.strip(),
-                req.prescription_details.strip(),
-                req.income_tier.strip(),
-                token,
-                "APPROVED"
-            ))
+            """, (now_iso, req.citizen_name.strip(), req.phone.strip(), req.city.strip(),
+                  req.prescription_details.strip(), req.income_tier.strip(), ref, "RECEIVED"))
     except Exception as e:
         print(f"[pharmacy] DB error: {e}")
-
     return {
-        "status": "success",
-        "token": token,
+        "status": "received",
+        "reference": ref,
+        "token": ref,
         "citizen_name": req.citizen_name,
         "city": req.city,
-        "approved_grant": "100% Free Generic Prescription Supplies (Jan Aushadhi Partnered)",
-        "dispensary_instructions": f"Present token {token} at your nearest PMBJP Jan Aushadhi Kendra or affiliated Decode Pharmacy center.",
-        "funded_by": "AVP Charitable Trust Welfare Foundation"
+        "message": (f"Request {ref} received. This is not an approval and cannot be used at a pharmacy. "
+                    "The trust will contact you only if it can help."),
+        "meanwhile": [
+            "Government hospitals and many state schemes give essential medicines free of charge.",
+            "Jan Aushadhi Kendras sell generic medicines at low prices: janaushadhi.gov.in",
+            "Check Ayushman Bharat (PM-JAY) eligibility: beneficiary.nha.gov.in",
+        ],
+        "warning": "No fee is ever charged for this. Do not pay anyone who asks for money to speed it up.",
     }
 
 
@@ -2220,40 +2212,31 @@ def apply_charitable_grant(req: TrustGrantReq):
         print(f"[trust] DB error: {e}")
 
     return {
-        "status": "success",
+        "status": "received",
         "token": token,
         "applicant_name": req.applicant_name,
         "grant_type": req.grant_type,
         "amount_requested_inr": f"₹{req.amount_requested:,.2f}",
-        "status": "APPLICATION_REGISTERED",
-        "message": f"Grant application {token} received. Our verification team will contact you within 24 hours.",
-        "trust_policy": "Zero overhead deductions. 100% of corporate CSR donations go straight to verified beneficiaries."
+        "message": (f"Application {token} received. The trust reviews applications as funds allow and will contact you "
+                    "if it can help; a response time cannot be promised."),
+        "trust_policy": "No fee is ever charged to apply. Do not pay anyone who asks for money to approve a grant.",
     }
 
 @router.get("/api/trust/transparency-ledger")
 def get_trust_transparency_ledger():
-    """
-    Live public transparency ledger demonstrating 100% free services across all 7 ventures.
-    """
+    """Summary of the trust's published, hash-chained fund-use ledger (static/trust/data/impact_metrics.json)."""
+    entries = []
+    try:
+        p = Path(__file__).resolve().parent / "static" / "trust" / "data" / "impact_metrics.json"
+        entries = json.loads(p.read_text(encoding="utf-8")).get("entries") or []
+    except Exception:
+        entries = []
     return {
         "status": "success",
-        "total_beneficiaries_assisted": 14280,
-        "free_medicine_dispensed_inr": 1845000,
-        "free_camps_conducted": 42,
-        "education_scholarships_granted": 310,
-        "zero_charge_guarantee": "100% Free Forever for End Users",
-        "csr_corporate_partners": [
-            "Patel Foundation CSR",
-            "Gujarat Tech Healthcare Collective",
-            "OpenSource India Medical Initiative"
-        ],
-        "ventures_supported": [
-            "Decode Forest Pharmacy (Free Medicine & Emergency SOS)",
-            "AVPU (100% Free AI University & Curriculum)",
-            "Sevenforce (Autonomous Software Workforce for NGOs)",
-            "Comonk (Free Career Intelligence for Students)",
-            "Breakdown Factor (Free Structural Safety Audits for Public Schools)"
-        ]
+        "published_entries": len(entries),
+        "total_spent_inr": sum(float(x.get("amount_inr") or 0) for x in entries),
+        "projects": sorted({x.get("project", "") for x in entries if x.get("project")}),
+        "ledger_page": "/trust/impact-tracker.html",
+        "note": "Only published spending with receipt references is counted. Nothing here is estimated.",
     }
-
 

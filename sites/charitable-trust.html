@@ -57,20 +57,20 @@
 
   <div class="stat-badge-grid">
     <div class="stat-badge-box">
-      <h5>Beneficiaries Assisted</h5>
-      <div class="val" id="ledgerBeneficiaries" style="color:#10b981;">14,280 Citizens</div>
+      <h5>Published Payments</h5>
+      <div class="val" id="ledgerBeneficiaries" style="color:#10b981;">—</div>
     </div>
     <div class="stat-badge-box">
-      <h5>Free Generic Medicine</h5>
-      <div class="val" id="ledgerMedicine" style="color:#38bdf8;">₹18.45 Lakhs</div>
+      <h5>Total Spent (with receipts)</h5>
+      <div class="val" id="ledgerMedicine" style="color:#38bdf8;">—</div>
     </div>
     <div class="stat-badge-box">
-      <h5>Health Camps Held</h5>
-      <div class="val" style="color:#f59e0b;">42 Statewide Drives</div>
+      <h5>Verify the Ledger</h5>
+      <div class="val" style="color:#f59e0b;"><a href="/trust/impact-tracker.html" style="color:inherit">Open ledger →</a></div>
     </div>
     <div class="stat-badge-box">
       <h5>Platform User Charges</h5>
-      <div class="val" style="color:#fb7185;">₹0 (100% Free)</div>
+      <div class="val" style="color:#fb7185;">₹0 (Free)</div>
     </div>
   </div>
 
@@ -109,7 +109,7 @@
       <div class="ledger-item">
         <div>
           <strong style="color:#fff; font-size:14px;">Breakdown Factor Construction Safety</strong>
-          <p style="color:#94a3b8; font-size:12px; margin-top:2px;">Free YOLOv8 computer vision structural audits for public schools, rural clinics, and civic infrastructure.</p>
+          <p style="color:#94a3b8; font-size:12px; margin-top:2px;">Free site punch lists, RCC estimators and plan take-off tools for builders and civic engineers.</p>
         </div>
         <span style="font-size:11px; font-weight:700; color:#10b981; background:rgba(16,185,129,0.12); padding:4px 10px; border-radius:6px;">100% FREE</span>
       </div>
@@ -117,7 +117,7 @@
       <div class="ledger-item">
         <div>
           <strong style="color:#fff; font-size:14px;">Sevenforce Autonomous Workforce</strong>
-          <p style="color:#94a3b8; font-size:12px; margin-top:2px;">Autonomous 7-agent enterprise software stack donated to registered non-profits & NGOs.</p>
+          <p style="color:#94a3b8; font-size:12px; margin-top:2px;">Free WhatsApp workspace, automations and outreach tools for small teams and NGOs.</p>
         </div>
         <span style="font-size:11px; font-weight:700; color:#10b981; background:rgba(16,185,129,0.12); padding:4px 10px; border-radius:6px;">100% FREE</span>
       </div>
@@ -127,7 +127,7 @@
     <div class="card-panel">
       <h3 style="font-size:16px; font-weight:700; color:#fff; margin-bottom:8px;"><i class="fas fa-hand-holding-medical" style="color:#fb7185;"></i> Emergency Relief Grant Application</h3>
       <p style="font-size:12.5px; color:#94a3b8; margin-bottom:16px;">
-        100% direct relief grants for urgent medical procedures or critical educational tuition. Zero overhead deductions.
+        Apply for help with urgent medical costs or education fees. Applications are reviewed as funds allow; applying is free and no one from the trust will ask you for money.
       </p>
 
       <form onsubmit="submitGrantApp(event)">
@@ -179,16 +179,26 @@ async function submitGrantApp(e) {
     const box = document.getElementById('grantResult');
     box.style.display = 'block';
     box.innerHTML = `
-      <div style="font-size:14px; font-weight:800; color:#10b981;">✓ APPLICATION REGISTERED</div>
+      <div style="font-size:14px; font-weight:800; color:#10b981;">Application received</div>
       <div style="font-size:24px; font-weight:900; color:#fff; font-family:'JetBrains Mono',monospace; margin:8px 0;">${d.token}</div>
       <p style="font-size:12px; color:#94a3b8;">${d.message}</p>
       <small style="color:#fb7185; font-size:11px; display:block; margin-top:6px;">${d.trust_policy}</small>
     `;
   } catch (err) {
-    alert(err.message);
+    const box = document.getElementById('grantResult');
+    box.style.display = 'block';
+    box.textContent = 'Could not send the application: ' + err.message;
   }
 }
 </script>
 <script src="ws-shell.js"></script>
+<script>
+fetch('/trust/data/impact_metrics.json',{cache:'no-store'}).then(r=>r.ok?r.json():{entries:[]}).catch(()=>({entries:[]})).then(d=>{
+  const e=Array.isArray(d.entries)?d.entries:[];
+  document.getElementById('ledgerBeneficiaries').textContent=e.length?String(e.length):'None yet';
+  const t=e.reduce((s,x)=>s+Number(x.amount_inr||0),0);
+  document.getElementById('ledgerMedicine').textContent=e.length?('₹'+t.toLocaleString('en-IN')):'—';
+});
+</script>
 </body>
 </html>

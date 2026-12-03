@@ -123,11 +123,11 @@ r_med = client.post("/api/pharmacy/free-medicine-request", json={
     "income_tier": "BPL / Low Income (Under ₹2.5L/yr)"
 })
 j_med = r_med.json()
-log("POST /api/pharmacy/free-medicine-request", r_med.status_code == 200 and j_med.get("status") == "success", f"Token: {j_med.get('token')}")
+log("POST /api/pharmacy/free-medicine-request", r_med.status_code == 200 and j_med.get("status") == "received", f"Reference: {j_med.get('reference')} (request, not an approval)")
 
 r_tr = client.get("/api/trust/transparency-ledger")
 j_tr = r_tr.json()
-log("GET /api/trust/transparency-ledger", r_tr.status_code == 200 and j_tr.get("total_beneficiaries_assisted") > 0, f"Beneficiaries: {j_tr.get('total_beneficiaries_assisted'):,}, Free Meds: ₹{j_tr.get('free_medicine_dispensed_inr'):,}")
+log("GET /api/trust/transparency-ledger", r_tr.status_code == 200 and "published_entries" in j_tr, f"Published entries: {j_tr.get('published_entries')}")
 
 r_gr = client.post("/api/trust/apply-grant", json={
     "applicant_name": "Sita Devi",

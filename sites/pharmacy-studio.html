@@ -72,7 +72,7 @@
     <button class="pharm-tab-btn" onclick="switchPharmTab('triage')"><i class="fas fa-stethoscope"></i> 24/7 AI Clinical Triage & Advice</button>
     <button class="pharm-tab-btn" onclick="switchPharmTab('schemes')"><i class="fas fa-shield-heart"></i> Free Treatment & Ayushman Schemes</button>
     <button class="pharm-tab-btn" onclick="switchPharmTab('camps')"><i class="fas fa-tent"></i> Free Health & Blood Camps</button>
-    <button class="pharm-tab-btn" onclick="switchPharmTab('medicine')"><i class="fas fa-hand-holding-medical"></i> Free Jan Aushadhi Medicines</button>
+    <button class="pharm-tab-btn" onclick="switchPharmTab('medicine')"><i class="fas fa-hand-holding-medical"></i> Help With Medicines</button>
   </div>
 
   <!-- TAB 1: 24/7 HOSPITALS -->
@@ -256,9 +256,9 @@
   <!-- TAB 4: FREE MEDICINES -->
   <div id="tab-medicine" class="tab-content">
     <div class="card-panel" style="max-width:750px; margin:0 auto;">
-      <h3 style="font-size:18px; font-weight:800; color:#fff; margin-bottom:8px;"><i class="fas fa-prescription" style="color:#10b981;"></i> 100% Free Jan Aushadhi Generic Medicine Grant</h3>
+      <h3 style="font-size:18px; font-weight:800; color:#fff; margin-bottom:8px;"><i class="fas fa-prescription" style="color:#10b981;"></i> Request Help With Medicines</h3>
       <p style="font-size:13px; color:#94a3b8; margin-bottom:20px;">
-        Funded by AVP Charitable Trust. Low-income citizens and families can request essential generic prescription supplies with zero out-of-pocket expenses.
+        Low-income families can ask AVP Charitable Trust for help with essential medicines. This sends a request; it is not an approval. Government hospitals often give essential medicines free, and <a href="https://janaushadhi.gov.in/" target="_blank" rel="noopener" style="color:#34d399">Jan Aushadhi Kendras</a> sell generics at low prices.
       </p>
 
       <form onsubmit="submitMedicineRequest(event)">
@@ -390,7 +390,9 @@ async function runInteractionCheck() {
       </div>
     `;
   } catch (err) {
-    alert(err.message);
+    const resBox = document.getElementById('medResult');
+    resBox.style.display = 'block';
+    resBox.textContent = 'Could not send the request: ' + err.message;
   }
 }
 
@@ -468,10 +470,11 @@ async function submitMedicineRequest(e) {
     const resBox = document.getElementById('medResult');
     resBox.style.display = 'block';
     resBox.innerHTML = `
-      <div style="font-size:14px; font-weight:800; color:#10b981;">✓ APPLICATION APPROVED (100% FREE)</div>
-      <div style="font-size:24px; font-weight:900; color:#fff; font-family:'JetBrains Mono',monospace; margin:8px 0;">${d.token}</div>
-      <p style="font-size:12px; color:#94a3b8;">${d.dispensary_instructions}</p>
-      <span style="font-size:11px; color:#38bdf8; display:block; margin-top:6px;">Funded by: ${d.funded_by}</span>
+      <div style="font-size:14px; font-weight:800; color:#fbbf24;">Request received (not an approval)</div>
+      <div style="font-size:20px; font-weight:900; color:#fff; font-family:'JetBrains Mono',monospace; margin:8px 0;">${d.reference || d.token || ''}</div>
+      <p style="font-size:12px; color:#94a3b8;">${d.message || ''}</p>
+      <ul style="font-size:12px; color:#94a3b8; margin:6px 0 0 16px;">${(d.meanwhile || []).map(x => '<li>' + x + '</li>').join('')}</ul>
+      <p style="font-size:12px; color:#f87171; margin-top:6px;">${d.warning || ''}</p>
     `;
   } catch (err) {
     alert(err.message);
