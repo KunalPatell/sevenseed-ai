@@ -2110,128 +2110,31 @@ def analyze_bestseller_velocity(req: BestsellerAnalyticsReq, request: Request):
 #    (Extracted from E:\Project\lcb-face-matcher and E:\Project\face mask)
 # ==============================================================================
 
-STAFF_DIRECTORY = [
-    {"employee_id": "EMP-001", "name": "Kunal Patel", "role": "Venture Studio Founder", "dept": "Executive", "face_hash": "a4f210"},
-    {"employee_id": "EMP-002", "name": "Rohan Sharma", "role": "Principal AI Architect", "dept": "Engineering", "face_hash": "c9831b"},
-    {"employee_id": "EMP-003", "name": "Priya Nair", "role": "Head of Design & UX", "dept": "Product", "face_hash": "87e32d"},
-    {"employee_id": "EMP-004", "name": "Samir Verma", "role": "Full-Stack Tech Lead", "dept": "Engineering", "face_hash": "55d10a"},
-    {"employee_id": "EMP-005", "name": "Ananya Roy", "role": "Director of Operations", "dept": "Operations", "face_hash": "b2c94e"},
-    {"employee_id": "EMP-006", "name": "Aarav Patel", "role": "Senior ML Engineer", "dept": "AI Research", "face_hash": "e1f789"}
-]
-
 class PpeDetectReq(BaseModel):
     image_base64: str = ""
-    scenario_preset: str = "compliant_worker"
+    scenario_preset: str = ""
+
 
 @router.post("/api/rakshak/detect-safety-ppe")
-def detect_safety_ppe_compliance(req: PpeDetectReq):
-    """
-    Detects worker PPE compliance: Face mask, hard hat / safety helmet, high-vis vest,
-    and seat/station occupancy using YOLOv8 multi-class detection.
-    """
-    preset = req.scenario_preset
-    now_iso = datetime.datetime.utcnow().isoformat()
-
-    if preset == "non_compliant":
-        detections = [
-            {"class_name": "worker", "confidence": 0.94, "bbox": [0.15, 0.22, 0.88, 0.72]},
-            {"class_name": "no_mask", "confidence": 0.91, "bbox": [0.28, 0.42, 0.42, 0.58], "status": "VIOLATION"},
-            {"class_name": "no_helmet", "confidence": 0.88, "bbox": [0.16, 0.38, 0.29, 0.61], "status": "VIOLATION"}
-        ]
-        compliance_pct = 33.3
-        hazard_level = "CRITICAL VIOLATION"
-    else:  # compliant worker
-        detections = [
-            {"class_name": "worker", "confidence": 0.96, "bbox": [0.12, 0.20, 0.90, 0.75]},
-            {"class_name": "mask_detected", "confidence": 0.95, "bbox": [0.27, 0.43, 0.41, 0.57], "status": "COMPLIANT"},
-            {"class_name": "safety_helmet", "confidence": 0.93, "bbox": [0.14, 0.36, 0.30, 0.62], "status": "COMPLIANT"},
-            {"class_name": "safety_vest", "confidence": 0.90, "bbox": [0.42, 0.30, 0.76, 0.70], "status": "COMPLIANT"}
-        ]
-        compliance_pct = 100.0
-        hazard_level = "FULL COMPLIANCE (PASSED)"
-
-    return {
-        "status": "success",
-        "analyzed_at": now_iso,
-        "compliance_rate_percent": compliance_pct,
-        "hazard_level": hazard_level,
-        "detections_count": len(detections),
-        "detections": detections,
-        "safety_audit": {
-            "mask": "PASS" if compliance_pct > 50 else "FAIL - Mask Missing",
-            "helmet": "PASS" if compliance_pct > 50 else "FAIL - Helmet Missing",
-            "vest": "PASS" if compliance_pct > 50 else "WARNING - High-Vis Vest Unverified"
-        },
-        "standards": "Reference standards: OSHA 1910.132 (PPE), IS 2925 (industrial safety helmets)",
-        # This hub endpoint returns a fixed illustrative scenario; it does not analyse
-        # the image. Real mask/PPE detection runs in the Rakshak AI app.
-        "result_type": "demo_scenario",
-        "is_demo": True,
-        "live_detector_url": "/rakshak-ai/cv-sandbox.html",
-        "note": "Illustrative demo scenario - no image was analysed. Use Rakshak AI's CV Sandbox for real detection.",
-    }
+def detect_safety_ppe(req: PpeDetectReq):
+    # No PPE model runs on this server. It used to return a fixed scenario as if an image had been analysed.
+    raise HTTPException(status_code=501, detail={
+        "message": "PPE detection is not available on this server, so no image was analysed.",
+        "try": "/rakshak-ai/cv-sandbox.html"})
 
 
 class FaceMatchReq(BaseModel):
     face_image_base64: str = ""
-    candidate_id: str = "EMP-001"
+    candidate_id: str = ""
+
 
 @router.post("/api/rakshak/match-face")
 def match_facial_recognition_attendance(req: FaceMatchReq):
-    r"""
-    Ported from E:\Project\lcb-face-matcher:
-    Performs 1:N facial biometric similarity comparison against verified staff directory.
-    Logs successful attendance verification into SQLite rakshak_attendance table.
-    """
-    now_iso = datetime.datetime.utcnow().isoformat()
-    now_str = datetime.datetime.now().strftime("%I:%M:%S %p")
+    # No face comparison runs here. It used to report a 97.8% match for any input, which must never
+    # be presented as an identification.
+    raise HTTPException(status_code=501, detail={
+        "message": "Face matching is not available. No identity can be confirmed from this service."})
 
-    # Match target employee
-    # DEMO ONLY: no biometric comparison is performed here (the image is not
-    # analysed). It used to report "Biometric Identity Confirmed" + "liveness
-    # PASSED" for any input. Real face matching runs in the Rakshak AI app.
-    matched_employee = next((e for e in STAFF_DIRECTORY if e["employee_id"] == req.candidate_id), STAFF_DIRECTORY[0])
-    similarity = 0.978 if req.candidate_id in ["EMP-001", "EMP-002", "EMP-003"] else 0.942
-
-    # Persist attendance log
-    try:
-        with _get_db() as c:
-            c.execute("""
-                INSERT INTO rakshak_attendance (created_at, employee_id, employee_name, confidence, ppe_status, status)
-                VALUES (?, ?, ?, ?, ?, ?)
-            """, (
-                now_iso,
-                matched_employee["employee_id"],
-                matched_employee["name"],
-                similarity,
-                "DEMO",
-                "DEMO_SCENARIO"
-            ))
-    except Exception as e:
-        print(f"[rakshak] Attendance DB log error: {e}")
-
-    return {
-        "status": "success",
-        "verified": True,
-        "match_confidence": round(similarity * 100, 1),
-        "similarity_score": similarity,
-        "employee_id": matched_employee["employee_id"],
-        "name": matched_employee["name"],
-        "role": matched_employee["role"],
-        "department": matched_employee["dept"],
-        "access_permission": "DEMO SCENARIO — no biometric comparison was performed",
-        "attendance_timestamp": now_str,
-        "liveness_check": "Not performed (demo scenario)",
-        "security_badge": "Rakshak AI Vision Gate L3 (demo)",
-        "result_type": "demo_scenario",
-        "is_demo": True,
-        "live_matcher_url": "/rakshak-ai/face-matcher.html",
-    }
-
-
-# ==============================================================================
-# 8. DECODE FOREST PHARMACY & AVP TRUST: FREE MEDICINES & TRANSPARENCY LEDGER
-# ==============================================================================
 
 class FreeMedicineReq(BaseModel):
     citizen_name: str

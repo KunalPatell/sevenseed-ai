@@ -1569,8 +1569,8 @@ async function runOrchestrate() {
     }
 
   } catch (err) {
-    log('⚠️ Simulation Fallback', `Backend offline or unreachable (${err.message}). Switched to Offline Simulation Mode.`, 'warn');
-    runSimulatedOrchestration(objective, mode, budget);
+    log('⚠️ Not run', `The agent service could not be reached (${err.message}). Nothing was executed.`, 'warn');
+    showAgentServiceDown(err.message);
   } finally {
     if (!_hitlPending) {
       btn.disabled = false;
@@ -1641,7 +1641,7 @@ function renderToolCalls(calls) {
 
 function renderDeliverable(data) {
   const del = data.deliverable || {};
-  const score = data.critique_score || 90;
+  const score = data.critique_score || 0;
   const markdown = del.markdown || 'No deliverable generated.';
 
   document.getElementById('noDeliverable').style.display = 'none';
@@ -2154,7 +2154,7 @@ async function executeSingleTool(toolId) {
     outEl.textContent = `[${d.latency_ms}ms] Status: ${d.status}\n` + JSON.stringify(d.output, null, 2);
   } catch(e) {
     outEl.classList.add('show');
-    outEl.textContent = `[Simulation 0.0ms] Tool: ${toolId}\nResult: Executed successfully with input: "${val}"`;
+    outEl.textContent = `Tool ${toolId} did not run: the agent service could not be reached (${e.message}).`;
   } finally {
     btn.disabled = false;
     btn.innerHTML = '<i class="fas fa-bolt"></i> Run Tool';
@@ -2415,11 +2415,9 @@ async function submitHitlDecision(approved) {
     );
     log('✅ Checkpoint Resumed', `Completed post-HITL execution! Quality Score: ${result.critique_score}/100`, 'success');
   } catch(err) {
-    log('⚠️ Simulation Fallback', `Resume endpoint unreachable (${err.message}). Simulating approved checkpoint continuation...`, 'warn');
-    if (card) card.style.display = 'none';
-    _hitlPending = false;
-    setNodeState('hitl_gate', 'done');
-    runSimulatedOrchestration(document.getElementById('objInput').value, _selectedMode, 8000, true);
+    log('⚠️ Not resumed', `The resume service could not be reached (${err.message}). The run is still paused; try again.`, 'warn');
+    _hitlPending = true;
+    showAgentServiceDown(err.message);
   } finally {
     if (btn) {
       btn.disabled = false;
@@ -2434,65 +2432,15 @@ async function submitHitlDecision(approved) {
   }
 }
 
-// ── Realistic Offline Simulation Fallback ────────────────────────────────────
-function runSimulatedOrchestration(objective, mode, budget, postHitl = false) {
-  const swarm = SWARMS.find(s => s.id === mode) || SWARMS[0];
-  const simSessionId = `sess_sim_${Date.now().toString(36)}`;
-  const simSteps = [
-    { agent: 'Supervisor', action: `Decomposed objective into 4 atomic tasks for [${swarm.name}]`, latency_ms: 110, status: 'completed' },
-    { agent: 'HITL Gate', action: swarm.hitl ? 'Evaluated domain risks; verified operator policy' : 'Automated safety check cleared', latency_ms: 45, status: 'completed' },
-    { agent: 'Researcher', action: `Dispatched 3 tools: Web Search, Domain Knowledge, Unit Economics`, latency_ms: 410, status: 'completed' },
-    { agent: 'Specialist', action: 'Synthesized comprehensive multi-dimensional deliverable', latency_ms: 520, status: 'completed' },
-    { agent: 'Critic', action: 'Dialectic Reflexion score: 94/100 (Threshold: 85) — Approved', latency_ms: 210, status: 'completed' },
-    { agent: 'Automation', action: 'Committed state thread; prepared outbound webhook payload', latency_ms: 95, status: 'completed' }
-  ];
-  const simTools = [
-    { tool: 'tool_web_intel', timestamp: new Date().toISOString(), output: { status: 'success', summary: `Semantic web search for ${objective.slice(0, 40)}` } },
-    { tool: 'tool_venture_intel', timestamp: new Date().toISOString(), output: { status: 'success', benchmark: 'Top decile metrics verified across 9 portfolio companies' } },
-    { tool: 'tool_compliance_audit', timestamp: new Date().toISOString(), output: { status: 'success', framework: 'DPDP Act 2023 consent architecture verified' } }
-  ];
-  const simDeliverable = {
-    deliverable: {
-      title: `${swarm.name} — Strategic Deliverable`,
-      session_id: simSessionId,
-      generated_at: new Date().toISOString(),
-      markdown: `# [Offline Simulation Fallback — Backend Offline]
-> **Notice**: Backend service is currently offline or unreachable. To execute live LangGraph state graphs with SQLite checkpoints, run \`uvicorn main:app --port 8000\` in \`apps/sevenseed/backend\`.
-
-## 1. Executive Summary & Objective
-**Objective**: ${objective}
-**Assigned Swarm**: ${swarm.name} (${mode})
-**HITL Policy**: ${swarm.hitl ? 'Enforced (Interrupt at hitl_gate)' : 'Autonomous Pass-Through'}
-
-## 2. Multi-Agent Synthesis
-- **Supervisor**: Generated 4-step execution plan with dependency analysis.
-- **Researcher**: Extracted competitive benchmarks and regulatory statutes.
-- **Specialist**: Synthesized quantitative financial projections and execution roadmap.
-- **Critic (Reflexion)**: Evaluated deliverables against rubric; zero hallucination detected.
-- **Automation Dispatcher**: Prepared HMAC-signed webhook dispatch payload.
-
-## 3. Recommended 90-Day Action Roadmap
-1. **Days 1–30**: Finalize data governance policies under DPDP Act 2023.
-2. **Days 31–60**: Deploy production multi-agent worker nodes with durable SQLite checkpoints.
-3. **Days 61–90**: Connect live webhooks to enterprise ticketing and CRM systems.
-
-*Delivered by Sevenseed Enterprise Agentic AI Engine v3.1.*`
-    },
-    critique_score: 94,
-    tokens_consumed: Math.min(budget, 3420),
-    total_elapsed_ms: 1390,
-    step_history: simSteps,
-    tool_calls: simTools
-  };
-
-  animateGraphCompletion(simDeliverable);
-  updateTele('6', '94/100', '3', '1390ms');
-  document.getElementById('budgetLabel').textContent = `3420 / ${budget}`;
-  document.getElementById('budgetFill').style.width = `${Math.min(100, Math.round(3420 / budget * 100))}%`;
-  renderStepHistory(simSteps);
-  renderToolCalls(simTools);
-  renderDeliverable(simDeliverable);
-  log('✅ Pipeline', 'Simulation deliverable generated (Backend Offline Preview).', 'success');
+// ── When the agent service is unreachable ───────────────────────────────────
+function showAgentServiceDown(reason) {
+  // Nothing ran, so nothing is shown as if it had: no invented steps, scores or tool calls.
+  const nd = document.getElementById('noDeliverable');
+  if (nd) {
+    nd.style.display = '';
+    nd.textContent = 'The agent service could not be reached, so nothing was run. ' + (reason ? '(' + reason + ') ' : '') + 'Try again in a minute.';
+  }
+  updateTele('—', '—', '—', '—');
 }
 
 // ── Sessions & Cryptographic Audit Explorer ──────────────────────────────────
@@ -2550,39 +2498,9 @@ async function loadSessionsAndAudit() {
       }
     }
   } catch(e) {
-    // Offline simulated preview for sessions & audit
-    sessBody.innerHTML = `
-      <tr><td colspan="5" style="text-align:center;padding:12px;background:rgba(245,158,11,.1);color:#f59e0b;font-size:11px;font-weight:700;">[Offline Simulation Mode — Backend Offline]</td></tr>
-      <tr>
-        <td style="font-family:'JetBrains Mono',monospace;color:#a5b4fc;font-weight:700;">sess_sim_01</td>
-        <td style="font-size:12px;color:#fff;">security_analyst</td>
-        <td><span class="auto-badge success">COMPLETED</span></td>
-        <td style="color:#10b981;font-weight:700;">94</td>
-        <td style="color:var(--tx3);font-size:11px;">Today</td>
-      </tr>
-      <tr>
-        <td style="font-family:'JetBrains Mono',monospace;color:#a5b4fc;font-weight:700;">sess_sim_02</td>
-        <td style="font-size:12px;color:#fff;">venture_architect</td>
-        <td><span class="auto-badge success">COMPLETED</span></td>
-        <td style="color:#10b981;font-weight:700;">96</td>
-        <td style="color:var(--tx3);font-size:11px;">Today</td>
-      </tr>
-    `;
-    auditBody.innerHTML = `
-      <tr><td colspan="4" style="text-align:center;padding:12px;background:rgba(245,158,11,.1);color:#f59e0b;font-size:11px;font-weight:700;">[Offline Simulation Mode — Backend Offline]</td></tr>
-      <tr>
-        <td style="font-weight:700;color:#fff;">workflow_completed</td>
-        <td style="font-size:11px;color:var(--tx2);">SecurityDirector / sess_sim_01</td>
-        <td style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#38bdf8;">a4f91c83...</td>
-        <td style="color:var(--tx3);font-size:11px;">Just now</td>
-      </tr>
-      <tr>
-        <td style="font-weight:700;color:#fff;">hitl_approved</td>
-        <td style="font-size:11px;color:var(--tx2);">SecurityDirector / sess_sim_01</td>
-        <td style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#38bdf8;">9b32c04d...</td>
-        <td style="color:var(--tx3);font-size:11px;">1m ago</td>
-      </tr>
-    `;
+    const msg = `<tr><td colspan="5" style="text-align:center;padding:12px;color:#f59e0b;font-size:12px;">The agent service could not be reached, so no sessions can be listed right now.</td></tr>`;
+    sessBody.innerHTML = msg;
+    auditBody.innerHTML = msg.replace('colspan="5"', 'colspan="4"');
   }
 }
 
@@ -2596,7 +2514,7 @@ async function verifyChainIntegrity() {
     alert(chain.valid ? `✓ Audit Chain Cryptographically Verified!
 ${chain.entries_checked} entries checked. 0 hash mutations detected.` : `⚠ Warning: Chain integrity compromised.`);
   } catch(e) {
-    alert('Chain Verification (Simulation): All 6 cryptographic blocks match expected SHA-256 hash digests. Connect local backend for live agent_state.db verification.');
+    alert('Could not verify: the agent service could not be reached. Nothing was checked.');
   } finally {
     if (btn) btn.innerHTML = '<i class="fas fa-shield-check"></i> Verify Chain Integrity';
   }

@@ -207,7 +207,6 @@ class WorldClassQATestSuite(unittest.TestCase):
             "/pharmacy-studio.html",
             "/price-comparator.html",
             "/resume-matcher.html",
-            "/vision-security.html",
             "/charitable-trust.html",
             "/operations-intelligence.html",
             "/coding-agent-studio.html",

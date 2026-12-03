@@ -106,13 +106,12 @@ log("POST /api/power/resume/generate-bullet", r_bul.status_code == 200 and "Goog
 
 # 5. BREAKDOWN FACTOR & RAKSHAK AI (YOLOv8 & Biometric Security)
 print("\n[5/7] Breakdown Factor & Rakshak AI", flush=True)
-r_ppe = client.post("/api/rakshak/detect-safety-ppe", json={"image_base64": "dummy", "scenario_preset": "compliant_worker"})
-j_ppe = r_ppe.json()
-log("POST /api/rakshak/detect-safety-ppe", r_ppe.status_code == 200 and "compliance_rate_percent" in j_ppe, f"Compliance: {j_ppe.get('compliance_rate_percent')}%, Hazard: {j_ppe.get('hazard_level')}")
+# No CV model runs on the hub: these must refuse rather than return a canned "match".
+r_ppe = client.post("/api/rakshak/detect-safety-ppe", json={"image_base64": "dummy"})
+log("POST /api/rakshak/detect-safety-ppe", r_ppe.status_code == 501, "Refuses instead of inventing a result")
 
-r_face = client.post("/api/rakshak/match-face", json={"face_image_base64": "dummy", "candidate_id": "EMP-001"})
-j_face = r_face.json()
-log("POST /api/rakshak/match-face", r_face.status_code == 200 and j_face.get("verified"), f"Matched: {j_face.get('name')} ({j_face.get('employee_id')}), Match: {j_face.get('match_confidence')}%")
+r_face = client.post("/api/rakshak/match-face", json={"face_image_base64": "dummy"})
+log("POST /api/rakshak/match-face", r_face.status_code == 501, "Refuses instead of inventing a match")
 
 # 6. DECODE FOREST PHARMACY & AVP TRUST
 print("\n[6/7] Decode Forest Pharmacy & AVP Trust", flush=True)

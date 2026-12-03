@@ -76,7 +76,7 @@
       ['URL Risk Scanner', '/rakshak-ai/url-risk-scanner.html', 'Check a URL for common risk signals.', 'website phishing suspicious link'],
       ['Legal Rights', '/rakshak-ai/legal-rights.html', 'Find information about rights and reporting options.', 'law safety police'],
       ['Threat Radar', '/rakshak-ai/threat-radar.html', 'Open the incident review workspace.', 'sentinel cctv incident command'],
-      ['Face Matcher', '/rakshak-ai/face-matcher.html', 'Open the image comparison workspace.', 'biometric comparison forensics'],
+      ['Motion Detection Sandbox', '/rakshak-ai/cv-sandbox.html', 'Detect movement from your webcam in the browser.', 'camera motion cctv intrusion'],
       ['DPDP Privacy Auditor', '/rakshak-ai/dpdp-auditor.html', 'Review data privacy practices against a checklist.', 'dpdp compliance pii'],
       ['Scam Message Checker', '/rakshak-ai/scam-message-checker.html', 'Paste an SMS or WhatsApp message to spot scam tricks and report it.', 'sms whatsapp fraud otp kyc digital arrest chakshu 1930'],
     ] },
