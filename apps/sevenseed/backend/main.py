@@ -505,6 +505,9 @@ app.include_router(_punchlist_router)
 # Decode Pharmacy: FDA label text, label-based interaction mentions and recalls (drug_sources_router.py)
 from drug_sources_router import router as _drug_sources_router
 app.include_router(_drug_sources_router)
+# Rakshak URL reputation with the visitor's own VirusTotal / Safe Browsing key
+from rakshak_reputation_router import router as _rakshak_rep_router
+app.include_router(_rakshak_rep_router)
 
 # ── Child apps: each is its own isolated process (see child_processes.py for
 # why), reached here through a thin reverse proxy.

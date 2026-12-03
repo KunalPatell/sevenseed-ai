@@ -290,7 +290,15 @@
         <div class="nt-f"><label for="u">URL</label><textarea id="u" rows="3" spellcheck="false" placeholder="https://..." oninput="calc()"></textarea></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px;">
           <button class="nt-btn pri" type="button" id="serverAuditBtn" onclick="runServerUrlAudit()"><i class="fa-solid fa-server"></i> Deep DNS &amp; Punycode Audit</button>
+          <button class="nt-btn" type="button" id="repBtn" onclick="runReputation(false)"><i class="fa-solid fa-shield-virus"></i> Reputation check (your key)</button>
         </div>
+        <details style="margin:0 0 12px;font-size:13px;">
+          <summary style="cursor:pointer;color:var(--text-2)">Reputation keys (optional, stay in this browser)</summary>
+          <p class="nt-note" style="margin:8px 0">Add your own free key from VirusTotal and/or Google Safe Browsing to see whether a link is already listed as dangerous. Keys are kept only in this browser and sent with each check; Sevenseed does not store them. A check tells that service which link you looked up.</p>
+          <div class="nt-f"><label for="vtKey">VirusTotal API key</label><input id="vtKey" type="password" autocomplete="off" spellcheck="false"></div>
+          <div class="nt-f"><label for="gsbKey">Google Safe Browsing API key</label><input id="gsbKey" type="password" autocomplete="off" spellcheck="false"></div>
+          <button class="nt-btn" type="button" onclick="saveRepKeys()">Save keys</button> <button class="nt-btn" type="button" onclick="clearRepKeys()">Remove keys</button> <span id="repKeyMsg" class="nt-note"></span>
+        </details>
         <p style="font-size:12.5px;color:var(--text-3);margin-bottom:8px">Try an example:</p>
         <div class="nt-chips">
           <button class="nt-chip" type="button" onclick="ex(0)">Fake bank KYC</button>
@@ -313,6 +321,10 @@
         <div class="nt-card">
           <h2><i class="fa-solid fa-circle-info"></i> Parsed address</h2>
           <div class="nt-mono" id="parsed" style="font-size:13px;line-height:1.8;word-break:break-all;color:var(--text-2)">—</div>
+        </div>
+        <div class="nt-card" id="repCard" style="display:none;">
+          <h2><i class="fa-solid fa-shield-virus"></i> Reputation services</h2>
+          <div id="repBody" style="font-size:13px;line-height:1.7;color:var(--text-2);"></div>
         </div>
         <div class="nt-card" id="serverAuditCard" style="display:none;">
           <h2><i class="fa-solid fa-network-wired"></i> Server DNS &amp; Homograph Inspection</h2>
@@ -487,6 +499,47 @@
       btn.disabled = false;
     }
   }
+  </script>
+  <script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    function keys() { try { return { vt: localStorage.getItem('rakshak_vt_key') || '', gsb: localStorage.getItem('rakshak_gsb_key') || '' }; } catch (e) { return { vt: '', gsb: '' }; } }
+    var k = keys(); $('vtKey').value = k.vt; $('gsbKey').value = k.gsb;
+    window.saveRepKeys = function () { localStorage.setItem('rakshak_vt_key', $('vtKey').value.trim()); localStorage.setItem('rakshak_gsb_key', $('gsbKey').value.trim()); $('repKeyMsg').textContent = 'Saved in this browser.'; };
+    window.clearRepKeys = function () { localStorage.removeItem('rakshak_vt_key'); localStorage.removeItem('rakshak_gsb_key'); $('vtKey').value = ''; $('gsbKey').value = ''; $('repKeyMsg').textContent = 'Removed.'; };
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    window.runReputation = async function (submit) {
+      var url = ($('u').value || '').trim(), card = $('repCard'), body = $('repBody'), k = keys();
+      card.style.display = 'block';
+      if (!url) { body.textContent = 'Paste a link first.'; return; }
+      if (!k.vt && !k.gsb) { body.textContent = 'Add a VirusTotal or Google Safe Browsing key under "Reputation keys" first.'; return; }
+      body.textContent = 'Checking…';
+      var h = { 'Content-Type': 'application/json' };
+      if (k.vt) h['X-VirusTotal-Key'] = k.vt;
+      if (k.gsb) h['X-SafeBrowsing-Key'] = k.gsb;
+      try {
+        var r = await fetch('/api/rakshak/url-reputation', { method: 'POST', headers: h, body: JSON.stringify({ url: url, submit: !!submit }) });
+        var d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'HTTP ' + r.status);
+        var html = '';
+        if (d.virustotal) {
+          var v = d.virustotal;
+          if (v.status === 'ok') {
+            var c = v.malicious > 0 ? '#f87171' : (v.suspicious > 0 ? '#fbbf24' : '#34d399');
+            html += '<div><strong>VirusTotal:</strong> <span style="color:' + c + ';font-weight:800">' + v.malicious + ' engines say malicious, ' + v.suspicious + ' suspicious</span>, ' + v.harmless + ' harmless, ' + v.undetected + ' no opinion. Last scanned ' + esc(v.last_analysis) + '. <a href="' + esc(v.report_url) + '" target="_blank" rel="noopener" style="color:#38bdf8">Full report</a></div>';
+          } else {
+            html += '<div><strong>VirusTotal:</strong> ' + esc(v.message) + (v.status === 'unknown' ? ' <button class="nt-btn" type="button" onclick="runReputation(true)">Ask VirusTotal to scan it</button> <span class="nt-note">(the link becomes visible to VirusTotal users)</span>' : '') + '</div>';
+          }
+        }
+        if (d.safe_browsing) {
+          var g = d.safe_browsing;
+          html += '<div style="margin-top:6px"><strong>Google Safe Browsing:</strong> ' + (g.status === 'ok' ? (g.listed ? '<span style="color:#f87171;font-weight:800">Listed: ' + esc(g.threats.join(', ').replace(/_/g, ' ').toLowerCase()) + '</span>' : '<span style="color:#34d399">Not listed</span>') : esc(g.message)) + '</div>';
+        }
+        html += '<div style="margin-top:8px;color:#94a3b8;font-size:12px">' + esc(d.summary) + '</div>';
+        body.innerHTML = html;
+      } catch (e) { body.textContent = 'Reputation check failed: ' + e.message; }
+    };
+  })();
   </script>
 
 </body>
