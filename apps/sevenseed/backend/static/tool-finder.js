@@ -13,6 +13,10 @@
       ['Testable QA Lab', '/testable-qa-studio.html', 'Plan quality assurance checks for your product.', 'testing test cases'],
       ['Venture Copilot', '/ask-ai.html', 'Ask questions about Sevenseed and its ventures.', 'ask ai knowledge assistant rag'],
       ['Syndicate and RUV Calculator', '/syndicate-ruv.html', 'Model a syndicate’s costs and potential returns.', 'angellist roll up vehicle spv waterfall'],
+      ['Research Assistant', '/research.html', 'Ask a question and get an answer that cites real sources.', 'search perplexity sources citations wikipedia'],
+      ['Diagram Studio', '/diagram-studio.html', 'Draw flowcharts and diagrams from text, with AI drafting.', 'mermaid flowchart sequence erd'],
+      ['Cap Table', '/sevenseed/cap-table.html', 'Model SAFEs, ESOP and a priced round, then the exit waterfall.', 'equity dilution safe esop founder'],
+      ['India Incorporation Planner', '/sevenseed/india-incorporation.html', 'Pick a company structure and get the official filing checklist.', 'private limited llp mca spice gst compliance'],
     ] },
     { name: 'AVPU', url: '/avpu/', tools: [
       ['Topic Search', '/avpu/topic-search.html', 'Find learning topics and resources.', 'course learn anything'],
@@ -24,6 +28,10 @@
       ['100 Days of AI', '/avpu/100-day-challenge.html', 'Work through a daily AI learning challenge.', 'course practice'],
       ['AI Mastery League', '/avpu/duo-league.html', 'Practice AI topics through short quizzes.', 'duolingo gamified diamond'],
       ['Laws of UX Lab', '/avpu/laws-of-ux.html', 'Explore how cognitive principles affect interface design.', 'design usability psychology'],
+      ['Notes', '/avpu/notes.html', 'Linked markdown notes that turn Q :: A lines into flashcards.', 'obsidian backlinks markdown study'],
+      ['Video to Course', '/avpu/video-course.html', 'Turn a transcript into modules, quizzes and review cards.', 'youtube transcript lecture'],
+      ['Certifications', '/avpu/certifications.html', 'Take a graded exam and earn a verifiable certificate.', 'exam certificate'],
+      ['Verify a Certificate', '/avpu/verify.html', 'Check that an AVPU certificate ID is real.', 'verify credential'],
     ] },
     { name: 'Comonk AI', url: '/comonk/', tools: [
       ['Resume Analyzer', '/comonk/resume-analyzer.html', 'Review a resume for gaps and improvements.', 'ats cv job application'],
@@ -33,6 +41,7 @@
       ['Salary Insights', '/comonk/salary-insights.html', 'Explore compensation information by job role.', 'salary pay career'],
       ['Technical Interview Arena', '/comonk/interview-arena.html', 'Practice coding and behavioral interview questions.', 'technical job preparation'],
       ['Marketing Examples', '/comonk/marketing-examples.html', 'Review examples and breakdowns of marketing tactics.', 'before after growth teardowns'],
+      ['Coding Patterns', '/comonk-ai/coding-patterns.html', 'Practise 17 interview coding patterns with spaced review.', 'leetcode dsa sliding window two pointers'],
     ] },
     { name: 'AVP eMart', url: '/avp-emart/', tools: [
       ['Price Watchlist', '/avp-emart/price-tracker.html', 'Save product links and record prices as you check them.', 'price tracker trend shopping deal buyhatke'],
@@ -41,6 +50,7 @@
       ['Barcode Scanner', '/avp-emart/barcode-scanner.html', 'Scan or enter a barcode to look up a product.', 'shopping ean upc'],
       ['Deal Radar', '/avp-emart/deal-radar.html', 'Compare deal scenarios across stores.', 'coupon arbitrage shopping offers'],
       ['Pricing Intelligence Lab', '/avp-emart/pricing-intelligence.html', 'Model price and demand scenarios.', 'elasticity dynamic retail'],
+      ['Buy Decision', '/avp-emart/buy-decision.html', 'Compare offers by their real total after discounts, card offers and EMI.', 'compare offers emi shortlist landed price'],
     ] },
     { name: 'Decode Forest Pharmacy', url: '/pharmacy/', tools: [
       ['Hospital Finder', '/pharmacy/hospital-finder.html', 'Find nearby hospitals using your location or search area.', 'healthcare clinic emergency'],
@@ -57,6 +67,7 @@
       ['Donation Impact Estimator', '/trust/impact-estimator.html', 'Estimate what a contribution could support.', 'giving charity cost beneficiary'],
       ['Charitable Trust Ledger', '/charitable-trust.html', 'Open the trust’s donation and impact workspace.', 'donor transparency'],
       ['CSR Grant Auditor', '/avp-charitable-trust/csr-grant-auditor.html', 'Review corporate giving and documentation scenarios.', 'section 135 csr form 10be'],
+      ['Charity Health Check', '/trust/charity-health.html', "Work out ratios from a charity's filed accounts.", 'ngo program expense ratio audit'],
     ] },
     { name: 'Rakshak AI', url: '/rakshak-ai/', tools: [
       ['Cyber Complaint', '/rakshak-ai/cyber-complaint.html', 'Organize details for a suspected cybercrime report.', 'fraud scam police help'],
@@ -69,9 +80,10 @@
     ] },
     { name: 'Breakdown Factor', url: '/breakdown/', tools: [
       ['BOQ Estimator', '/breakdown/boq-estimator.html', 'Estimate construction quantities and costs.', 'bill of quantities building'],
-      ['Defect Scanner', '/breakdown/defect-scanner.html', 'Review a photo for possible construction defects.', 'crack inspection snagging'],
+      ['Punch List', '/breakdown/defect-scanner.html', 'Log site defects with photos, even offline, and export them.', 'defect scanner crack inspection snagging punch list'],
       ['RCC Estimator', '/breakdown/rcc-estimator.html', 'Estimate reinforced concrete materials.', 'cement steel structure construction'],
       ['Crack Forensics', '/breakdown-factor/crack-forensics.html', 'Record concrete inspection observations and test readings.', 'ndt schmidt hammer cpwd repair'],
+      ['Plan Takeoff', '/breakdown/plan-takeoff.html', 'Measure lengths and areas on an uploaded plan and build a BOQ.', 'drawing measure quantity scale'],
     ] },
     { name: 'Sevenforce', url: '/sevenforce/', tools: [
       ['Sevenforce App', '/sevenforce/app/', 'Open the Sevenforce workspace for teams.', 'launch business agents'],
@@ -81,7 +93,8 @@
       ['Omnichannel Connectors', '/sevenforce/omnichannel-hub.html', 'Explore integrations for chat, payments, and commerce.', 'telegram shopify stripe razorpay'],
       ['Engineering Terminal', '/sevenforce/devin-terminal.html', 'Plan engineering tasks and review verification steps.', 'devin automusk coding spec plan verify'],
       ['Recruiter Outreach', '/sevenforce/recruiter-reachout.html', 'Draft outreach sequences for candidates.', 'recruiting workforce outbound'],
-      ['Growth Teardowns', '/sevenforce/growth-teardown.html', 'Explore examples of how startups build growth loops.', 'growth in reverse founder flywheel'],
+      ['Growth Teardowns', '/sevenforce/growth-teardown.html', 'Explore examples of how startups build growth loops.', 'growth loops founder flywheel'],
+      ['Automations', '/sevenforce/automations.html', 'Run AI steps on a schedule or from a signed webhook, with approval.', 'triggers schedule webhook cron runs'],
     ] },
   ];
 
