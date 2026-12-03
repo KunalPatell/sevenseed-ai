@@ -86,6 +86,10 @@ def _init() -> None:
         if "browser_scope" not in columns:
             con.execute("ALTER TABLE emart_price_observations ADD COLUMN browser_scope TEXT NOT NULL DEFAULT ''")
         con.execute("CREATE INDEX IF NOT EXISTS emart_price_scope ON emart_price_observations(browser_scope, product_key, created_at)")
+        bcols = {row["name"] for row in con.execute("PRAGMA table_info(breakdown_observations)")}
+        if "owner_uid" not in bcols:
+            # Rows from before this column belong to nobody and stay hidden.
+            con.execute("ALTER TABLE breakdown_observations ADD COLUMN owner_uid TEXT NOT NULL DEFAULT ''")
 
 
 _init()
@@ -803,33 +807,50 @@ class ObservationReq(BaseModel):
     estimated_rework_inr: float = 0.0
 
 
+def _site_owner(request: Request) -> str:
+    """The signed-in account's id. A punch list holds one firm's site records, so it is never shared."""
+    auth = request.headers.get("authorization", "")
+    token = auth[7:].strip() if auth.startswith("Bearer ") else request.cookies.get("access_token", "")
+    try:
+        from auth.security import decode_access_token
+        payload = decode_access_token(token) if token else None
+    except Exception:
+        payload = None
+    if not payload or not payload.get("sub"):
+        raise HTTPException(401, "Sign in to your Sevenseed account to keep a punch list.")
+    return str(payload["sub"])
+
+
 @router.get("/api/breakdown/observations")
-def list_breakdown_observations():
+def list_breakdown_observations(request: Request):
+    owner = _site_owner(request)
     with _c() as con:
-        rows = [dict(r) for r in con.execute("SELECT * FROM breakdown_observations ORDER BY created_at DESC LIMIT 60").fetchall()]
+        rows = [dict(r) for r in con.execute("SELECT * FROM breakdown_observations WHERE owner_uid=? ORDER BY created_at DESC LIMIT 60", (owner,)).fetchall()]
     open_rework = sum(float(r["estimated_rework_inr"] or 0) for r in rows if r["status"] != "resolved")
     return {"status": "ok", "observations": rows, "open_count": sum(1 for r in rows if r["status"] != "resolved"), "open_rework_inr": round(open_rework, 2)}
 
 
 @router.post("/api/breakdown/observations")
-def create_breakdown_observation(req: ObservationReq):
+def create_breakdown_observation(req: ObservationReq, request: Request):
+    owner = _site_owner(request)
     if not req.location.strip() or not req.defect_type.strip():
         raise HTTPException(400, "location and defect_type are required.")
     oid = "punch_" + uuid.uuid4().hex[:10]
     now = _now()
     with _c() as con:
         con.execute(
-            "INSERT INTO breakdown_observations(id,location,defect_type,severity,notes,estimated_rework_inr,status,created_at) VALUES(?,?,?,?,?,?,?,?)",
-            (oid, req.location.strip()[:140], req.defect_type.strip()[:100], req.severity.strip().upper()[:20], req.notes.strip()[:500], max(0.0, float(req.estimated_rework_inr or 0)), "open", now),
+            "INSERT INTO breakdown_observations(id,location,defect_type,severity,notes,estimated_rework_inr,status,created_at,owner_uid) VALUES(?,?,?,?,?,?,?,?,?)",
+            (oid, req.location.strip()[:140], req.defect_type.strip()[:100], req.severity.strip().upper()[:20], req.notes.strip()[:500], max(0.0, float(req.estimated_rework_inr or 0)), "open", now, owner),
         )
     return {"status": "ok", "id": oid, "state": "open"}
 
 
 @router.patch("/api/breakdown/observations/{obs_id}/resolve")
-def resolve_breakdown_observation(obs_id: str):
+def resolve_breakdown_observation(obs_id: str, request: Request):
+    owner = _site_owner(request)
     now = _now()
     with _c() as con:
-        cur = con.execute("UPDATE breakdown_observations SET status='resolved', resolved_at=? WHERE id=?", (now, obs_id))
+        cur = con.execute("UPDATE breakdown_observations SET status='resolved', resolved_at=? WHERE id=? AND owner_uid=?", (now, obs_id, owner))
     if cur.rowcount == 0:
         raise HTTPException(404, "Observation not found.")
     return {"status": "resolved", "id": obs_id, "resolved_at": now}

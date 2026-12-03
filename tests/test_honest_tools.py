@@ -722,20 +722,24 @@ def test_sevenforce_public_brain_context_is_read_only():
 
 
 def test_breakdown_field_punch_list_lifecycle(client):
-    c = client.post(
-        "/api/breakdown/observations",
-        json={"location": "Tower A Slab L2", "defect_type": "Honeycombing", "severity": "HIGH", "notes": "Needs grouting", "estimated_rework_inr": 15000},
-    )
+    from auth.security import create_access_token
+    me = {"Authorization": "Bearer " + create_access_token({"sub": "site-user-1"})}
+    other = {"Authorization": "Bearer " + create_access_token({"sub": "site-user-2"})}
+    body = {"location": "Tower A Slab L2", "defect_type": "Honeycombing", "severity": "HIGH", "notes": "Needs grouting", "estimated_rework_inr": 15000}
+    assert client.post("/api/breakdown/observations", json=body).status_code == 401  # private to an account
+    c = client.post("/api/breakdown/observations", headers=me, json=body)
     assert c.status_code == 200
     oid = c.json()["id"]
 
-    lst = client.get("/api/breakdown/observations").json()
+    lst = client.get("/api/breakdown/observations", headers=me).json()
     assert lst["open_count"] == 1 and lst["open_rework_inr"] == 15000.0
+    assert client.get("/api/breakdown/observations", headers=other).json()["open_count"] == 0
+    assert client.patch(f"/api/breakdown/observations/{oid}/resolve", headers=other).status_code == 404
 
-    res = client.patch(f"/api/breakdown/observations/{oid}/resolve")
+    res = client.patch(f"/api/breakdown/observations/{oid}/resolve", headers=me)
     assert res.status_code == 200 and res.json()["status"] == "resolved"
 
-    lst2 = client.get("/api/breakdown/observations").json()
+    lst2 = client.get("/api/breakdown/observations", headers=me).json()
     assert lst2["open_count"] == 0 and lst2["open_rework_inr"] == 0.0
 
 

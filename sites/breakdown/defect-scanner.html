@@ -1406,6 +1406,11 @@
       try {
         var res = await fetch('/api/breakdown/observations');
         var d = await res.json();
+        if (res.status === 401) {
+          if (badge) badge.textContent = 'Sign in to keep a punch list';
+          body.innerHTML = '<div style="font-size:13px;color:#94a3b8;padding:10px;border:1px dashed rgba(255,255,255,0.12);border-radius:8px;">Your punch list is private to your account. <a href="/account/?next=' + encodeURIComponent(location.pathname) + '" style="color:#34d399;">Sign in</a> to log and track site observations.</div>';
+          return;
+        }
         var items = d.observations || [];
         if (badge) {
           badge.textContent = (d.open_count || 0) + ' Open · Rework Exposure: ₹' + Number(d.open_rework_inr || 0).toLocaleString('en-IN');
