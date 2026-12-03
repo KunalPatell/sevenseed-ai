@@ -821,39 +821,7 @@ def _site_owner(request: Request) -> str:
     return str(payload["sub"])
 
 
-@router.get("/api/breakdown/observations")
-def list_breakdown_observations(request: Request):
-    owner = _site_owner(request)
-    with _c() as con:
-        rows = [dict(r) for r in con.execute("SELECT * FROM breakdown_observations WHERE owner_uid=? ORDER BY created_at DESC LIMIT 60", (owner,)).fetchall()]
-    open_rework = sum(float(r["estimated_rework_inr"] or 0) for r in rows if r["status"] != "resolved")
-    return {"status": "ok", "observations": rows, "open_count": sum(1 for r in rows if r["status"] != "resolved"), "open_rework_inr": round(open_rework, 2)}
-
-
-@router.post("/api/breakdown/observations")
-def create_breakdown_observation(req: ObservationReq, request: Request):
-    owner = _site_owner(request)
-    if not req.location.strip() or not req.defect_type.strip():
-        raise HTTPException(400, "location and defect_type are required.")
-    oid = "punch_" + uuid.uuid4().hex[:10]
-    now = _now()
-    with _c() as con:
-        con.execute(
-            "INSERT INTO breakdown_observations(id,location,defect_type,severity,notes,estimated_rework_inr,status,created_at,owner_uid) VALUES(?,?,?,?,?,?,?,?,?)",
-            (oid, req.location.strip()[:140], req.defect_type.strip()[:100], req.severity.strip().upper()[:20], req.notes.strip()[:500], max(0.0, float(req.estimated_rework_inr or 0)), "open", now, owner),
-        )
-    return {"status": "ok", "id": oid, "state": "open"}
-
-
-@router.patch("/api/breakdown/observations/{obs_id}/resolve")
-def resolve_breakdown_observation(obs_id: str, request: Request):
-    owner = _site_owner(request)
-    now = _now()
-    with _c() as con:
-        cur = con.execute("UPDATE breakdown_observations SET status='resolved', resolved_at=? WHERE id=? AND owner_uid=?", (now, obs_id, owner))
-    if cur.rowcount == 0:
-        raise HTTPException(404, "Observation not found.")
-    return {"status": "resolved", "id": obs_id, "resolved_at": now}
+# The punch-list endpoints live in punchlist_router.py (durable store, photos, offline sync, CSV).
 
 
 # ── AVPU Sandboxed Python Code Lab Runner (Real AST + Unit-Test Assertions) ──

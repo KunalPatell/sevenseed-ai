@@ -878,3 +878,33 @@ def test_avpu_code_lab_sandbox_runner_real_execution(client):
     for evil in ("import os\nos.system('id')", "open('secret.txt')", "x = ().__class__.__base__"):
         ev = client.post("/api/avpu/code-lab/run", json={"challenge_id": "bpe", "code": evil})
         assert ev.status_code == 200 and ev.json()["passed"] is False and "Blocked" in (ev.json()["error"] or "")
+
+
+def test_breakdown_punch_list_photos_offline_ids_status_and_csv(client):
+    import base64
+    from auth.security import create_access_token
+    me = {"Authorization": "Bearer " + create_access_token({"sub": "site-user-9"})}
+    other = {"Authorization": "Bearer " + create_access_token({"sub": "site-user-10"})}
+    png = "data:image/png;base64," + base64.b64encode(b"\x89PNG\r\n\x1a\n" + b"0" * 64).decode()
+    body = {"project": "Tower A", "location": "L2 C4", "defect_type": "Honeycombing", "trade": "Concrete",
+            "assignee": "Site team 1", "due_date": "2020-01-31", "estimated_rework_inr": 9000,
+            "client_id": "c_abc123", "photos": [png], "created_at": "2026-12-01T10:15:00"}
+    first = client.post("/api/breakdown/observations", headers=me, json=body).json()
+    again = client.post("/api/breakdown/observations", headers=me, json=body).json()   # offline queue resend
+    assert again["duplicate"] and again["id"] == first["id"]
+    assert client.post("/api/breakdown/observations", headers=me, json={**body, "client_id": "x", "photos": ["data:text/html;base64,PGI+"]}).status_code == 400
+    lst = client.get("/api/breakdown/observations", headers=me).json()
+    item = lst["observations"][0]
+    assert len(lst["observations"]) == 1 and item["photos"] == [1] and item["created_at"].startswith("2026-12-01")
+    assert lst["overdue_count"] == 1 and lst["projects"] == ["Tower A"]
+    url = f"/api/breakdown/observations/{first['id']}/photos/1"
+    assert client.get(url, headers=me).content.startswith(b"\x89PNG")
+    assert client.get(url, headers=other).status_code == 404
+    up = client.patch(f"/api/breakdown/observations/{first['id']}", headers=me, json={"status": "ready"}).json()
+    assert up["item"]["status"] == "ready"
+    assert client.patch(f"/api/breakdown/observations/{first['id']}", headers=me, json={"status": "bogus"}).status_code == 400
+    csv_text = client.get("/api/breakdown/punch-list.csv?project=Tower A", headers=me).text
+    assert "Honeycombing" in csv_text and "ready" in csv_text
+    assert client.delete(f"/api/breakdown/observations/{first['id']}", headers=other).status_code == 404
+    assert client.delete(f"/api/breakdown/observations/{first['id']}", headers=me).status_code == 200
+    assert client.get(url, headers=me).status_code == 404
