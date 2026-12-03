@@ -481,6 +481,7 @@
         <input type="text" id="campCityFilter" class="input-control" placeholder="Filter by City (e.g. Ahmedabad, Mumbai)" style="width:260px;" oninput="filterCamps()">
       </div>
     </div>
+    <p id="campsNote" role="note" style="margin:0 0 14px;padding:10px 14px;border-radius:10px;border:1px solid rgba(251,191,36,.4);color:#fbbf24;font-size:13px;line-height:1.6;display:none"></p>
     <div class="grid-cards" id="campsContainer">
       <div style="grid-column: 1/-1; text-align:center; padding:40px; color:var(--text-dim);">
         <i class="fas fa-spinner fa-spin" style="font-size:24px;"></i> Loading live medical camps...
@@ -609,7 +610,7 @@
       <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
       <div style="text-align:center; margin-bottom:20px;">
         <div class="brand-logo" style="margin:0 auto 12px;"><i class="fas fa-clipboard-check"></i></div>
-        <h3 style="font-size:20px; font-weight:800; color:#fff;" id="modalCampTitle">Register for Health Camp</h3>
+        <h3 style="font-size:20px; font-weight:800; color:#fff;" id="modalCampTitle">Register interest in this camp</h3>
         <p style="font-size:12px; color:var(--text-muted);">100% Free Service · No Identity Card Required</p>
       </div>
       <form id="campRegForm" onsubmit="submitCampRegistration(event)">
@@ -626,16 +627,16 @@
           <input type="text" id="regCity" class="input-control" placeholder="Your City" required>
         </div>
         <button type="submit" class="nav-btn btn-primary" style="width:100%; padding:12px; font-size:14px;" id="btnSubmitReg">
-          <i class="fas fa-check-circle"></i> Confirm Free Registration
+          <i class="fas fa-check-circle"></i> Register my interest
         </button>
       </form>
       <div id="modalSuccess" style="display:none; text-align:center; padding:20px 0;">
         <i class="fas fa-circle-check" style="color:var(--emerald-light); font-size:48px; margin-bottom:12px;"></i>
-        <h4 style="font-size:18px; color:#fff; font-weight:800;" id="successMsg">Registration Confirmed!</h4>
+        <h4 style="font-size:18px; color:#fff; font-weight:800;" id="successMsg">Interest recorded</h4>
         <div style="background:var(--bg-card); padding:12px; border-radius:8px; margin:14px 0; font-family:'JetBrains Mono', monospace; font-size:16px; color:var(--emerald-light);" id="successToken">
-          TOKEN: CAMP-892104
+          
         </div>
-        <p style="font-size:12px; color:var(--text-muted);">Please save or screenshot this token and show it upon arrival at the camp registration desk.</p>
+        <p style="font-size:12px; color:var(--text-muted);">This camp is proposed, not yet confirmed. Keep this reference; we will contact you with the venue and date before it runs.</p>
       </div>
     </div>
   </div>
@@ -658,6 +659,7 @@
         .then(function(r) { return r.json(); })
         .then(function(d) {
           allCamps = d.camps || [];
+          if (d.message) { var n = document.getElementById('campsNote'); n.textContent = d.message; n.style.display = 'block'; }
           renderCamps(allCamps);
         })
         .catch(function(e) {
@@ -784,7 +786,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ drug_a: a, drug_b: b })
       })
-      .then(function(r) { return r.json(); })
+      .then(function(r) { return r.json().then(function(j) { if (!r.ok) throw new Error(j.detail || r.status); return j; }); })
       .then(function(res) {
         btn.innerHTML = '<i class="fas fa-shield-virus"></i> Check Interaction Safety';
         btn.disabled = false;
@@ -846,17 +848,17 @@
           city: city
         })
       })
-      .then(function(r) { return r.json(); })
+      .then(function(r) { return r.json().then(function(j) { if (!r.ok) throw new Error(j.detail || r.status); return j; }); })
       .then(function(res) {
-        btn.innerHTML = '<i class="fas fa-check-circle"></i> Confirm Free Registration';
+        btn.innerHTML = '<i class="fas fa-check-circle"></i> Register my interest';
         btn.disabled = false;
         document.getElementById('campRegForm').style.display = 'none';
         document.getElementById('modalSuccess').style.display = 'block';
-        document.getElementById('successMsg').innerText = 'Registration Confirmed for ' + res.citizen_name;
-        document.getElementById('successToken').innerText = 'TOKEN: ' + res.token;
+        document.getElementById('successMsg').innerText = 'Interest recorded for ' + res.citizen_name;
+        document.getElementById('successToken').innerText = 'Reference: ' + res.token;
       })
       .catch(function(err) {
-        btn.innerHTML = '<i class="fas fa-check-circle"></i> Confirm Free Registration';
+        btn.innerHTML = '<i class="fas fa-check-circle"></i> Register my interest';
         btn.disabled = false;
         var rn = document.getElementById('hcRegNotice') || document.createElement('div');
         rn.id = 'hcRegNotice';

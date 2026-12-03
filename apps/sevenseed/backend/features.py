@@ -1502,24 +1502,11 @@ def agent_presets():
 
 @router.post("/api/agent/automation/trigger")
 def trigger_agent_automation(req: AgenticAutomationReq):
-    """Triggers an autonomous scheduled or event-driven agent pipeline with cron support."""
-    task_id = f"auto_{secrets.token_hex(6)}"
-    schedule_info = {}
-    if req.cron_expression:
-        schedule_info = {"cron": req.cron_expression, "next_run": "Calculated by LangGraph scheduler"}
-    return {
-        "task_id": task_id,
-        "workflow": req.workflow_name,
-        "venture": req.target_venture,
-        "trigger_type": req.trigger_type,
-        "schedule": schedule_info,
-        "status": "QUEUED",
-        "triggered_at": datetime.datetime.utcnow().isoformat() + "Z",
-        "engine": "LangGraph Autonomous Worker v3.0",
-        "retry_policy": {"strategy": "exponential_backoff", "max_retries": 3},
-        "audit_id": f"audit_{secrets.token_hex(4)}",
-        "message": f"Automation '{req.workflow_name}' dispatched to LangGraph enterprise task queue."
-    }
+    """This studio has no task queue. It used to answer "QUEUED" without running anything;
+    now it says so and points to Sevenforce Automations, which really schedules and runs."""
+    raise HTTPException(status_code=501, detail=(
+        "This studio does not run scheduled workflows. Use Sevenforce Automations "
+        "(/sevenforce/automations.html) to run AI steps on a schedule or from a signed webhook."))
 
 
 @router.post("/api/agent/hitl/approve")

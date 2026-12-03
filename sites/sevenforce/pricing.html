@@ -225,10 +225,9 @@ function setPricingMode(mode) {
 
 function provisionPlan(planName) {
   const banner = document.getElementById('provisionStatusBanner');
-  const token = 'SF-ORG-' + Math.floor(100000 + Math.random() * 899999);
   if (banner) {
     banner.style.display = 'block';
-    banner.innerHTML = `<i class="fas fa-check-circle"></i> <strong>${planName} Sandbox Provisioned (${token}):</strong> All 7 AI Employees are unlocked in your browser session. You can also configure your own free Groq/Gemini API key anytime in the <a href="index.html#byok" style="color:#fff;text-decoration:underline;">BYOK Vault</a>.`;
+    banner.innerHTML = `<i class="fas fa-check-circle"></i> <strong>${planName}:</strong> All 7 AI Employees are unlocked in your browser session. You can also configure your own free Groq/Gemini API key anytime in the <a href="index.html#byok" style="color:#fff;text-decoration:underline;">BYOK Vault</a>.`;
   }
 }
 

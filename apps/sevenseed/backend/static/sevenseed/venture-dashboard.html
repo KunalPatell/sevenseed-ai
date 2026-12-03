@@ -592,19 +592,19 @@
     <!-- Studio metrics -->
     <div class="metrics-strip">
       <div class="metric-card">
-        <div class="mc-num" style="color:#10b981">8</div>
-        <div class="mc-lbl">Active Ventures</div>
-        <div class="mc-change mc-up"><i class="fas fa-arrow-up"></i> +1 this quarter</div>
+        <div class="mc-num" style="color:#10b981" id="metricVentures">8</div>
+        <div class="mc-lbl">Ventures</div>
+        <div class="mc-change mc-neutral"><i class="fas fa-layer-group"></i> In the studio</div>
       </div>
       <div class="metric-card">
-        <div class="mc-num" style="color:#3b82f6" id="metricUptime">99.4%</div>
-        <div class="mc-lbl">Platform Uptime</div>
-        <div class="mc-change mc-up"><i class="fas fa-check-circle"></i> All systems normal</div>
+        <div class="mc-num" style="color:#3b82f6" id="metricUptime">…</div>
+        <div class="mc-lbl">Hub status (live)</div>
+        <div class="mc-change mc-neutral" id="metricUptimeNote"><i class="fas fa-circle-info"></i> Checking…</div>
       </div>
       <div class="metric-card">
-        <div class="mc-num" style="color:#f59e0b" id="metricRequests">4.2K</div>
-        <div class="mc-lbl">API Requests / Day</div>
-        <div class="mc-change mc-up"><i class="fas fa-arrow-up"></i> +18% this week</div>
+        <div class="mc-num" style="color:#f59e0b" id="metricRequests">…</div>
+        <div class="mc-lbl">AI provider (live)</div>
+        <div class="mc-change mc-neutral" id="metricRequestsNote"><i class="fas fa-key"></i> Or bring your own key</div>
       </div>
       <div class="metric-card">
         <div class="mc-num" style="color:#a855f7">512</div>
@@ -612,9 +612,9 @@
         <div class="mc-change mc-neutral"><i class="fas fa-info-circle"></i> Render free tier</div>
       </div>
       <div class="metric-card">
-        <div class="mc-num" style="color:#ef4444">0</div>
-        <div class="mc-lbl">Active Incidents</div>
-        <div class="mc-change mc-up"><i class="fas fa-shield-check"></i> All clear</div>
+        <div class="mc-num" style="color:#ef4444" id="metricStorage">…</div>
+        <div class="mc-lbl">Account storage (live)</div>
+        <div class="mc-change mc-neutral" id="metricStorageNote"><i class="fas fa-database"></i> Checking…</div>
       </div>
       <div class="metric-card">
         <div class="mc-num" style="color:#10b981">BYOK</div>
@@ -979,12 +979,27 @@
       }, 1600);
     }
 
-    // ── Animate metric ──
-    let reqCount = 4200;
-    setInterval(() => {
-      reqCount += Math.floor(Math.random() * 8 + 1);
-      document.getElementById('metricRequests').textContent = (reqCount / 1000).toFixed(1) + 'K';
-    }, 3000);
+    // ── Live hub status (from /api/status; nothing invented) ──
+    (async function liveStatus() {
+      const $ = (id) => document.getElementById(id);
+      try {
+        const r = await fetch('/api/status', { cache: 'no-store' });
+        if (!r.ok) throw new Error(r.status);
+        const d = await r.json();
+        const up = Number(d.uptime_seconds || 0), h = Math.floor(up / 3600), m = Math.floor(up % 3600 / 60);
+        $('metricUptime').textContent = d.status === 'healthy' ? 'Up' : String(d.status || '?');
+        $('metricUptimeNote').textContent = 'Running ' + (h ? h + 'h ' : '') + m + 'm since last start';
+        if (d.ventures_count) $('metricVentures').textContent = d.ventures_count;
+        $('metricRequests').textContent = d.llm_enabled ? String(d.provider || 'on') : 'BYOK';
+        $('metricRequestsNote').textContent = d.llm_enabled ? 'Server AI key is set' : 'No server key: add your own';
+        $('metricStorage').textContent = d.db_mode === 'postgres' ? 'Durable' : 'Temporary';
+        $('metricStorageNote').textContent = d.db_mode === 'postgres' ? 'Postgres: survives redeploys' : 'SQLite: cleared on redeploy';
+      } catch (e) {
+        $('metricUptime').textContent = 'Down?';
+        $('metricUptimeNote').textContent = 'The hub did not answer just now';
+        ['metricRequests', 'metricStorage'].forEach((id) => { $(id).textContent = '—'; });
+      }
+    })();
   </script>
 </body>
 

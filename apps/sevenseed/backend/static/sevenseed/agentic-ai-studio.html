@@ -1024,8 +1024,7 @@ app = workflow.compile(checkpointer=checkpointer)</div>
         <div class="card mb-16">
           <div class="card-shine"></div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-            <div class="card-title" style="margin-bottom:0;"><i class="fas fa-list-check" style="color:#38bdf8"></i> Real-time Execution Audit Log</div>
-            <button class="btn-sm btn-ghost" onclick="seedSampleAudit()"><i class="fas fa-plus"></i> Simulate Event</button>
+            <div class="card-title" style="margin-bottom:0;"><i class="fas fa-list-check" style="color:#38bdf8"></i> Your trigger log (this session)</div>
           </div>
           <table class="auto-log-table">
             <thead>
@@ -1038,41 +1037,7 @@ app = workflow.compile(checkpointer=checkpointer)</div>
               </tr>
             </thead>
             <tbody id="autoAuditBody">
-              <tr>
-                <td style="color:var(--tx3);">11:42:01</td>
-                <td style="color:#fff;font-weight:700;">lead_enrichment</td>
-                <td>Sevenforce</td>
-                <td><span class="auto-badge success">SUCCESS</span></td>
-                <td style="color:#34d399;">18.4ms</td>
-              </tr>
-              <tr>
-                <td style="color:var(--tx3);">11:35:14</td>
-                <td style="color:#fff;font-weight:700;">security_recon</td>
-                <td>Rakshak</td>
-                <td><span class="auto-badge success">SUCCESS</span></td>
-                <td style="color:#34d399;">32.1ms</td>
-              </tr>
-              <tr>
-                <td style="color:var(--tx3);">11:15:00</td>
-                <td style="color:#fff;font-weight:700;">runway_audit</td>
-                <td>Sevenseed</td>
-                <td><span class="auto-badge success">SUCCESS</span></td>
-                <td style="color:#34d399;">14.6ms</td>
-              </tr>
-              <tr>
-                <td style="color:var(--tx3);">10:50:22</td>
-                <td style="color:#fff;font-weight:700;">candidate_rank</td>
-                <td>Comonk</td>
-                <td><span class="auto-badge success">SUCCESS</span></td>
-                <td style="color:#34d399;">24.0ms</td>
-              </tr>
-              <tr>
-                <td style="color:var(--tx3);">10:30:00</td>
-                <td style="color:#fff;font-weight:700;">compliance_scan</td>
-                <td>Forest</td>
-                <td><span class="auto-badge success">SUCCESS</span></td>
-                <td style="color:#34d399;">19.8ms</td>
-              </tr>
+              <tr id="autoAuditEmpty"><td colspan="5" style="color:var(--tx3);">No triggers sent yet in this session.</td></tr>
             </tbody>
           </table>
         </div>
@@ -1719,6 +1684,7 @@ function downloadDeliverable() {
 }
 async function triggerWebhook() {
   log('⚡ Automation', 'Dispatching enterprise webhook…', '');
+  const __t0 = performance.now();
   try {
     const res = await fetch(`${BACKEND}/api/agent/automation/trigger`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -2088,6 +2054,8 @@ async function dispatchAutomationPipeline() {
       })
     });
     const d = await res.json();
+    if (!res.ok) throw new Error(d.detail || res.status);
+    const __ms = (performance.now() - __t0).toFixed(0);
     const box = document.getElementById('autoReceiptBox');
     box.classList.remove('hidden');
     document.getElementById('autoReceiptText').innerHTML = `
@@ -2108,18 +2076,15 @@ async function dispatchAutomationPipeline() {
       <td style="color:#fff;font-weight:700;">${d.workflow}</td>
       <td>${d.venture}</td>
       <td><span class="auto-badge success">${d.status}</span></td>
-      <td style="color:#34d399;">12.4ms</td>
+      <td style="color:#34d399;">${__ms} ms round trip</td>
     `;
+    const em = document.getElementById('autoAuditEmpty'); if (em) em.remove();
     tbody.prepend(tr);
   } catch(e) {
     const box = document.getElementById('autoReceiptBox');
     box.classList.remove('hidden');
     document.getElementById('autoReceiptText').innerHTML = `
-      Task ID: <strong style="color:#fff;">auto_sim_${Date.now().toString(36)}</strong> (Simulation Fallback)<br>
-      Status: <span style="color:#10b981;font-weight:700;">COMPLETED</span><br>
-      Workflow: <strong>${workflow}</strong> (Venture: ${venture})<br>
-      Engine: <strong>LangGraph Autonomous Worker v3.0</strong><br>
-      Action: DLQ verified, stateful thread committed.
+      <strong style="color:#f87171;">The trigger was not sent.</strong> ${String(e && e.message || e).replace(/[<>&]/g,'')} <a href="/sevenforce/automations.html">Open Sevenforce Automations</a>.
     `;
   } finally {
     btn.disabled = false;
@@ -2127,25 +2092,6 @@ async function dispatchAutomationPipeline() {
   }
 }
 
-function seedSampleAudit() {
-  const tbody = document.getElementById('autoAuditBody');
-  const workflows = ['continuous_security_recon', 'lead_enrichment', 'candidate_auto_screen', 'runway_reconciliation'];
-  const ventures = ['Rakshak', 'Sevenforce', 'Comonk', 'Sevenseed'];
-  const wf = workflows[Math.floor(Math.random() * workflows.length)];
-  const v = ventures[Math.floor(Math.random() * ventures.length)];
-  const ms = (Math.random() * 25 + 10).toFixed(1);
-  const time = new Date().toTimeString().split(' ')[0];
-
-  const tr = document.createElement('tr');
-  tr.innerHTML = `
-    <td style="color:var(--tx3);">${time}</td>
-    <td style="color:#fff;font-weight:700;">${wf}</td>
-    <td>${v}</td>
-    <td><span class="auto-badge success">SUCCESS</span></td>
-    <td style="color:#34d399;">${ms}ms</td>
-  `;
-  tbody.prepend(tr);
-}
 
 // ── Goal Decomposition (Tree of Thought) ──────────────────────────────────────
 function decomposeCurrentGoal() {
