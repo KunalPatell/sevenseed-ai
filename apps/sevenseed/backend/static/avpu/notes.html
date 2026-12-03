@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="/sync.js" data-ns="avpu" data-prefixes="avpu_,avpu-,challenge_data"></script>
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Linked Notes — AVPU</title>
+  <meta name="description" content="Write study notes in Markdown, link them with [[double brackets]], see backlinks, attach them to AVPU courses and export everything as Markdown.">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .nt-wrap { max-width: 1320px; margin: 0 auto; padding: 88px 18px 40px; }
+    .nt-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .nt-head h1 { margin: 0; font-size: clamp(24px, 3.5vw, 34px); }
+    .nt-head p { margin: 4px 0 0; color: var(--text-2, #94a3b8); font-size: 14px; }
+    .nt-grid { display: grid; grid-template-columns: 270px minmax(0, 1fr) 260px; gap: 14px; min-height: 70vh; }
+    @media (max-width: 1100px) { .nt-grid { grid-template-columns: 240px minmax(0, 1fr); } .nt-side2 { grid-column: 1 / -1; } }
+    @media (max-width: 720px) { .nt-grid { grid-template-columns: minmax(0, 1fr); } }
+    .nt-card { background: var(--bg-1, #0f172a); border: 1px solid var(--border, rgba(255,255,255,.1)); border-radius: 12px; padding: 12px; }
+    .nt-in, .nt-ta, .nt-sel { width: 100%; box-sizing: border-box; background: var(--bg-2, #1e293b); color: var(--text, #fff); border: 1px solid var(--border, rgba(255,255,255,.12)); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; }
+    .nt-ta { min-height: 52vh; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6; resize: vertical; }
+    .nt-list { list-style: none; margin: 10px 0 0; padding: 0; max-height: 62vh; overflow: auto; }
+    .nt-list li { padding: 8px; border-radius: 8px; cursor: pointer; font-size: 13.5px; }
+    .nt-list li:hover, .nt-list li.on { background: rgba(99,102,241,.15); }
+    .nt-list small { display: block; color: var(--text-3, #64748b); font-size: 11.5px; }
+    .nt-btn { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border, rgba(255,255,255,.15)); background: var(--bg-2, #1e293b); color: var(--text, #fff); font-weight: 600; font-size: 12.5px; cursor: pointer; }
+    .nt-btn.p { background: #6366f1; border-color: #6366f1; }
+    .nt-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .nt-prev { line-height: 1.7; font-size: 14.5px; min-height: 52vh; overflow-wrap: anywhere; }
+    .nt-prev h1, .nt-prev h2, .nt-prev h3 { margin: .6em 0 .3em; }
+    .nt-prev code { font-family: 'JetBrains Mono', monospace; background: rgba(255,255,255,.07); padding: 1px 5px; border-radius: 4px; }
+    .nt-prev pre { background: #020617; padding: 10px; border-radius: 8px; overflow: auto; }
+    .nt-prev a.wl { color: #a5b4fc; text-decoration: underline dotted; cursor: pointer; }
+    .nt-prev a.wl.new { color: #f59e0b; }
+    .nt-prev blockquote { border-left: 3px solid #6366f1; margin: 6px 0; padding: 2px 10px; color: var(--text-2, #cbd5e1); }
+    .nt-meta { font-size: 12px; color: var(--text-3, #64748b); }
+    .nt-side2 h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-3, #64748b); margin: 4px 0 8px; }
+    .nt-side2 a { color: #a5b4fc; cursor: pointer; font-size: 13.5px; display: block; padding: 3px 0; }
+  </style>
+</head>
+<body>
+<nav class="nav"><div class="nav-inner" style="display:flex;justify-content:space-between;align-items:center;width:100%;">
+  <a class="nav-brand" href="index.html" style="font-weight:800;color:#fff;text-decoration:none;font-size:18px;"><i class="fas fa-graduation-cap"></i> AVPU</a>
+  <div class="nav-links" style="display:flex;gap:14px;font-size:13.5px;flex-wrap:wrap;"><a href="index.html">Home</a><a href="review-queue.html">Review queue</a><a href="video-course.html">Video to course</a><a href="notes.html" style="color:#a5b4fc;font-weight:700;">Notes</a></div>
+</div></nav>
+<main class="nt-wrap">
+  <div class="nt-head">
+    <div><h1>Linked Notes</h1><p>Write in Markdown. Link notes with <code>[[Note title]]</code>; a link to a note that doesn't exist yet creates it. Signed in, notes sync to your Sevenseed account.</p></div>
+    <div class="nt-row">
+      <button class="nt-btn p" type="button" id="newBtn"><i class="fas fa-plus"></i> New note</button>
+      <button class="nt-btn" type="button" id="expAll"><i class="fas fa-file-export"></i> Export all (.md)</button>
+      <label class="nt-btn" style="margin:0"><i class="fas fa-file-import"></i> Import .md<input type="file" id="impMd" accept=".md,.markdown,.txt,text/markdown,text/plain" multiple style="display:none"></label>
+    </div>
+  </div>
+  <div class="nt-grid">
+    <aside class="nt-card">
+      <input class="nt-in" id="search" placeholder="Search notes" aria-label="Search notes">
+      <select class="nt-sel" id="courseFilter" style="margin-top:6px" aria-label="Filter by course"><option value="">All courses</option></select>
+      <ul class="nt-list" id="list"></ul>
+    </aside>
+    <section class="nt-card">
+      <div id="empty" class="nt-meta" style="padding:20px">No note open. Press <strong>New note</strong> to start.</div>
+      <div id="editor" style="display:none">
+        <div class="nt-row" style="margin-bottom:8px">
+          <input class="nt-in" id="title" maxlength="120" style="flex:1;min-width:200px;font-weight:700" aria-label="Title">
+          <select class="nt-sel" id="course" style="width:auto" aria-label="Course"><option value="">No course</option></select>
+          <button class="nt-btn" type="button" id="modeBtn">Preview</button>
+          <button class="nt-btn" type="button" id="expOne" title="Download this note"><i class="fas fa-download"></i></button>
+          <button class="nt-btn" type="button" id="delBtn" title="Delete note"><i class="fas fa-trash"></i></button>
+        </div>
+        <textarea class="nt-ta" id="body" aria-label="Note text" placeholder="# Heading&#10;Write here. Link another note like [[Attention mechanism]]."></textarea>
+        <div class="nt-prev" id="prev" style="display:none"></div>
+        <div class="nt-meta" id="saved" style="margin-top:6px"></div>
+      </div>
+    </section>
+    <aside class="nt-card nt-side2">
+      <h3>Linked from</h3><div id="back" class="nt-meta">—</div>
+      <h3 style="margin-top:14px">Links to</h3><div id="out" class="nt-meta">—</div>
+      <h3 style="margin-top:14px">Turn into review cards</h3>
+      <p class="nt-meta">Lines written as <code>Question :: Answer</code> become cards in your Review Queue.</p>
+      <button class="nt-btn" type="button" id="cardsBtn">Send cards to Review Queue</button>
+    </aside>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'avpu_notes_v1', SRS = 'avpu_srs_state_v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var notes = load(), cur = null, preview = false, courses = {};
+  function load() { try { var d = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(notes)); $('saved').textContent = 'Saved ' + new Date().toLocaleTimeString(); } catch (e) { $('saved').textContent = 'Not saved: this browser is out of storage.'; } }
+  function key(t) { return String(t || '').trim().toLowerCase(); }
+  function byTitle(t) { var k = key(t); return notes.find(function (n) { return key(n.title) === k; }); }
+  function linksOf(n) { var out = [], re = /\[\[([^\]\n|]{1,120})(?:\|[^\]\n]*)?\]\]/g, m; while ((m = re.exec(n.body || ''))) out.push(m[1].trim()); return out; }
+  function create(title, course) {
+    var base = title || 'Untitled', t = base, i = 2;
+    while (byTitle(t)) t = base + ' ' + i++;
+    var n = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: t, body: '', course: course || '', updated: Date.now() };
+    notes.unshift(n); persist(); return n;
+  }
+
+  function md(src) {
+    var lines = String(src || '').split('\n'), html = [], inCode = false, list = null;
+    function inline(t) {
+      t = esc(t);
+      t = t.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
+      t = t.replace(/\[\[([^\]|]{1,120})(?:\|([^\]]*))?\]\]/g, function (_, target, label) {
+        var exists = !!byTitle(target.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"'));
+        return '<a class="wl' + (exists ? '' : ' new') + '" data-t="' + target + '">' + (label || target) + '</a>';
+      });
+      t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      return t;
+    }
+    function closeList() { if (list) { html.push('</' + list + '>'); list = null; } }
+    lines.forEach(function (l) {
+      if (/^```/.test(l)) { closeList(); html.push(inCode ? '</code></pre>' : '<pre><code>'); inCode = !inCode; return; }
+      if (inCode) { html.push(esc(l) + '\n'); return; }
+      var h = l.match(/^(#{1,3})\s+(.*)/), ul = l.match(/^\s*[-*]\s+(.*)/), ol = l.match(/^\s*\d+\.\s+(.*)/);
+      if (h) { closeList(); html.push('<h' + h[1].length + '>' + inline(h[2]) + '</h' + h[1].length + '>'); }
+      else if (ul || ol) { var tag = ul ? 'ul' : 'ol'; if (list !== tag) { closeList(); html.push('<' + tag + '>'); list = tag; } html.push('<li>' + inline((ul || ol)[1]) + '</li>'); }
+      else if (/^>\s?/.test(l)) { closeList(); html.push('<blockquote>' + inline(l.replace(/^>\s?/, '')) + '</blockquote>'); }
+      else if (!l.trim()) { closeList(); }
+      else { closeList(); html.push('<p>' + inline(l) + '</p>'); }
+    });
+    closeList(); if (inCode) html.push('</code></pre>');
+    return html.join('');
+  }
+
+  function renderList() {
+    var q = key($('search').value), cf = $('courseFilter').value;
+    var shown = notes.filter(function (n) { return (!cf || n.course === cf) && (!q || key(n.title).indexOf(q) >= 0 || key(n.body).indexOf(q) >= 0); })
+      .sort(function (a, b) { return b.updated - a.updated; });
+    $('list').innerHTML = shown.map(function (n) {
+      return '<li data-id="' + n.id + '" class="' + (cur && cur.id === n.id ? 'on' : '') + '">' + esc(n.title) + '<small>' + (n.course && courses[n.course] ? esc(courses[n.course]) + ' · ' : '') + new Date(n.updated).toLocaleDateString() + '</small></li>';
+    }).join('') || '<li class="nt-meta" style="cursor:default">' + (notes.length ? 'No notes match.' : 'No notes yet.') + '</li>';
+  }
+  function renderSide() {
+    if (!cur) { $('back').textContent = '—'; $('out').textContent = '—'; return; }
+    var k = key(cur.title);
+    var back = notes.filter(function (n) { return n !== cur && linksOf(n).some(function (t) { return key(t) === k; }); });
+    $('back').innerHTML = back.length ? back.map(function (n) { return '<a data-open="' + n.id + '">' + esc(n.title) + '</a>'; }).join('') : 'No other note links here yet.';
+    var out = linksOf(cur).filter(function (t, i, a) { return a.map(key).indexOf(key(t)) === i; });
+    $('out').innerHTML = out.length ? out.map(function (t) { var n = byTitle(t); return n ? '<a data-open="' + n.id + '">' + esc(n.title) + '</a>' : '<a data-new="' + esc(t) + '" style="color:#f59e0b">' + esc(t) + ' (create)</a>'; }).join('') : 'This note has no [[links]].';
+  }
+  function open(n) {
+    cur = n;
+    $('empty').style.display = n ? 'none' : ''; $('editor').style.display = n ? '' : 'none';
+    if (n) { $('title').value = n.title; $('body').value = n.body; $('course').value = n.course || ''; setMode(preview); }
+    renderList(); renderSide();
+    try { if (n) history.replaceState(null, '', '#' + encodeURIComponent(n.title)); } catch (e) {}
+  }
+  function setMode(p) {
+    preview = p;
+    $('body').style.display = p ? 'none' : ''; $('prev').style.display = p ? '' : 'none';
+    $('modeBtn').textContent = p ? 'Edit' : 'Preview';
+    if (p && cur) $('prev').innerHTML = md(cur.body) || '<p class="nt-meta">Empty note.</p>';
+  }
+  var t = null;
+  function changed() {
+    if (!cur) return;
+    var nt = $('title').value.trim() || 'Untitled';
+    var clash = byTitle(nt);
+    if (clash && clash !== cur) { $('saved').textContent = 'Another note already has this title.'; return; }
+    if (key(nt) !== key(cur.title)) {
+      // Keep links pointing at the renamed note.
+      var old = cur.title, re = new RegExp('\\[\\[' + old.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\|[^\\]]*)?\\]\\]', 'gi');
+      notes.forEach(function (n) { if (n !== cur) n.body = n.body.replace(re, function (_, lab) { return '[[' + nt + (lab || '') + ']]'; }); });
+    }
+    cur.title = nt; cur.body = $('body').value; cur.course = $('course').value; cur.updated = Date.now();
+    clearTimeout(t); t = setTimeout(function () { persist(); renderList(); renderSide(); }, 400);
+  }
+  ['title', 'body'].forEach(function (id) { $(id).addEventListener('input', changed); });
+  $('course').addEventListener('change', changed);
+  $('modeBtn').addEventListener('click', function () { setMode(!preview); });
+  $('newBtn').addEventListener('click', function () { open(create('Untitled', $('courseFilter').value)); setMode(false); $('title').select(); });
+  $('search').addEventListener('input', renderList);
+  $('courseFilter').addEventListener('change', renderList);
+  $('list').addEventListener('click', function (e) { var li = e.target.closest('li[data-id]'); if (li) open(notes.find(function (n) { return n.id === li.dataset.id; })); });
+  function follow(title) { var n = byTitle(title) || create(title, cur && cur.course); open(n); }
+  $('prev').addEventListener('click', function (e) { var a = e.target.closest('a.wl'); if (a) follow(a.textContent && a.dataset.t ? a.dataset.t.replace(/&amp;/g, '&') : a.textContent); });
+  document.querySelector('.nt-side2').addEventListener('click', function (e) {
+    var a = e.target.closest('a'); if (!a) return;
+    if (a.dataset.open) open(notes.find(function (n) { return n.id === a.dataset.open; }));
+    else if (a.dataset.new) follow(a.dataset.new);
+  });
+  $('delBtn').addEventListener('click', function () {
+    if (!cur || !confirm('Delete "' + cur.title + '"? Links to it will show as missing.')) return;
+    notes = notes.filter(function (n) { return n !== cur; }); persist(); open(null);
+  });
+  function download(name, text) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown' })); a.download = name; a.click(); }
+  function safe(n) { return (n.title.replace(/[^\w\- ]+/g, '').trim() || 'note') + '.md'; }
+  $('expOne').addEventListener('click', function () { if (cur) download(safe(cur), '# ' + cur.title + '\n\n' + cur.body); });
+  $('expAll').addEventListener('click', function () {
+    if (!notes.length) return;
+    download('avpu-notes-' + new Date().toISOString().slice(0, 10) + '.md', notes.map(function (n) { return '# ' + n.title + '\n\n' + n.body.trim() + '\n'; }).join('\n---\n\n'));
+  });
+  $('impMd').addEventListener('change', async function (e) {
+    var files = Array.prototype.slice.call(e.target.files || []); e.target.value = '';
+    var added = 0;
+    for (var i = 0; i < files.length; i++) {
+      var text = await files[i].text();
+      // A combined export splits back into its notes.
+      text.split(/\n---\n\n(?=# )/).forEach(function (chunk) {
+        var m = chunk.match(/^# (.+)\n+([\s\S]*)$/);
+        var title = m ? m[1].trim() : files[i].name.replace(/\.(md|markdown|txt)$/i, ''), body = m ? m[2].trim() : chunk.trim();
+        var n = byTitle(title) ? create(title + ' (imported)') : create(title);
+        n.body = body; added++;
+      });
+    }
+    persist(); renderList(); alertMsg('Imported ' + added + ' note(s).');
+  });
+  function alertMsg(m) { $('saved').textContent = m; if (!cur) { $('empty').textContent = m; } }
+  $('cardsBtn').addEventListener('click', function () {
+    if (!cur) return;
+    var pairs = (cur.body || '').split('\n').map(function (l) { return l.split('::'); }).filter(function (p) { return p.length === 2 && p[0].trim() && p[1].trim(); });
+    if (!pairs.length) { $('saved').textContent = 'No "Question :: Answer" lines in this note.'; return; }
+    var st; try { st = JSON.parse(localStorage.getItem(SRS) || '{}'); } catch (e) { st = {}; }
+    st.cards = st.cards || {}; st.history = st.history || []; st.customCards = Array.isArray(st.customCards) ? st.customCards : [];
+    var have = {}; st.customCards.forEach(function (c) { have[key(c.front)] = 1; });
+    var n = 0, stamp = Date.now();
+    pairs.forEach(function (p, i) { var f = p[0].replace(/^[-*\d.\s]+/, '').trim(); if (have[key(f)]) return; st.customCards.push({ id: 'note_' + stamp + '_' + i, deck: 'custom', front: f.slice(0, 1000), back: p[1].trim().slice(0, 4000), src: 'notes.html' }); n++; });
+    localStorage.setItem(SRS, JSON.stringify(st));
+    $('saved').innerHTML = n + ' new card(s) added to your <a href="review-queue.html" style="color:#a5b4fc">Review Queue</a>' + (pairs.length - n ? ' (' + (pairs.length - n) + ' already there)' : '') + '.';
+  });
+  fetch('data/curriculum.json').then(function (r) { return r.json(); }).then(function (d) {
+    (d.tracks || []).forEach(function (tr) { (tr.courses || []).forEach(function (c) { courses[c.id] = c.title; }); });
+    var opts = Object.keys(courses).map(function (id) { return '<option value="' + id + '">' + esc(courses[id]) + '</option>'; }).join('');
+    $('course').innerHTML = '<option value="">No course</option>' + opts; $('courseFilter').innerHTML = '<option value="">All courses</option>' + opts;
+    if (cur) $('course').value = cur.course || '';
+    renderList();
+  }).catch(function () {});
+  var h = decodeURIComponent(location.hash.slice(1));
+  open(h && byTitle(h) ? byTitle(h) : (notes[0] || null));
+})();
+</script>
+</body>
+</html>
