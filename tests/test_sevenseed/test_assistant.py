@@ -33,6 +33,8 @@ def client(tmp_path, monkeypatch):
     from sevenseed_common import jobs, notifications
     for m in (jobs, notifications):
         monkeypatch.setattr(m, "_ready", False, raising=False)
+    import sync_router
+    monkeypatch.setattr(sync_router, "_ready", False)
     import assistant_router
     importlib.reload(assistant_router)
     app = FastAPI()
@@ -99,3 +101,41 @@ def test_meds_scan_runs_in_hub(client, tmp_path, monkeypatch):
     assert out["result"]["reminders"] == 1 and out["requeue"]["delay"] == venture_scans.MEDS_EVERY
     assert venture_scans.meds_scan({})["result"]["reminders"] == 0  # never twice
     assert "Metformin" in notifications.list_for("u9")["notifications"][0]["title"]
+
+
+def test_tasks_flashcards_and_briefing(client, monkeypatch):
+    a = _signup(client, "t@example.com")
+    b = _signup(client, "u@example.com")
+    client.cookies.clear()
+    import llm_gateway
+    monkeypatch.setattr(llm_gateway, "try_complete", lambda *x, **k: {"text": json.dumps({"cards": [
+        {"front": "What do plants make in photosynthesis?", "back": "Glucose and oxygen."}, {"front": "", "back": "x"}]}),
+        "provider": "test"})
+    monkeypatch.setattr(client.ar, "_plan", lambda req, msg, now: {"reply": "ok", "provider": "test", "actions": [
+        {"tool": "add_task", "text": "buy groceries"}, {"tool": "flashcards", "topic": "photosynthesis", "count": 5}]})
+    d = client.post("/api/assistant/run", headers=a, json={"message": "x"}).json()
+    assert [r["ok"] for r in d["results"]] == [True, True]
+    assert "1 flashcards" in d["results"][1]["summary"]  # the empty card is dropped
+    import sync_router
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    app = FastAPI(); app.include_router(sync_router.router)
+    from db import db as hubdb
+    app.dependency_overrides[hubdb.get_db] = lambda: hubdb.SessionLocal()
+    deck = json.loads(TestClient(app).get("/api/platform/sync/avpu", headers=a).json()["items"]["avpu_flashcards_srs_state_v1"]["v"])
+    assert deck[0]["front"].startswith("What do plants") and deck[0]["box"] == 1
+    tasks = [x for x in client.get("/api/assistant/today", headers=a).json()["items"] if x["kind"] == "task"]
+    assert [t["text"] for t in tasks] == ["buy groceries"]
+    assert client.post("/api/assistant/tasks/done", headers=b, json={"id": tasks[0]["id"]}).status_code == 404
+    assert client.post("/api/assistant/tasks/done", headers=a, json={"id": tasks[0]["id"]}).json() == {"done": True}
+    # morning briefing: on, one job, sends the plate and schedules the next day
+    assert client.put("/api/assistant/briefing", headers=a, json={"on": True, "time": "7:30"}).json() == {"on": True, "time": "07:30"}
+    client.put("/api/assistant/briefing", headers=a, json={"on": True, "time": "08:00"})
+    from sevenseed_common import jobs, notifications
+    live = [j for j in jobs.list_jobs(kind="assistant.briefing") if j["status"] == "queued"]
+    assert len(live) == 1 and client.get("/api/assistant/briefing", headers=a).json() == {"on": True, "time": "08:00"}
+    out = client.ar.briefing_job(live[0])
+    assert out["_requeue_at"] > jobs.now()
+    me = client.get("/api/auth/session", headers=a).json()["user"]["id"]
+    assert "Good morning" in notifications.list_for(me)["notifications"][0]["title"]
+    assert client.put("/api/assistant/briefing", headers=a, json={"on": False}).json() == {"on": False}

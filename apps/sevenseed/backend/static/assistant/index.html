@@ -42,7 +42,9 @@
     .res { display:flex; gap:12px; align-items:flex-start; padding:12px 0; border-bottom:1px solid var(--line); font-size:14px; }
     .res:last-child { border-bottom:0; }
     .ic { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; flex:0 0 34px; color:#fff; font-size:14px; }
-    .ic.remind { background:#0ea5e9; } .ic.add_medicine, .ic.medicine { background:#10b981; } .ic.track_job, .ic.followup { background:#8b5cf6; } .ic.my_day { background:#f59e0b; } .ic.reminder { background:#0ea5e9; } .ic.bad { background:var(--bad); }
+    .ic.remind { background:#0ea5e9; } .ic.add_medicine, .ic.medicine { background:#10b981; } .ic.track_job, .ic.followup { background:#8b5cf6; } .ic.my_day { background:#f59e0b; } .ic.reminder { background:#0ea5e9; } .ic.add_task, .ic.task { background:#64748b; } .ic.flashcards { background:#ec4899; }
+    .brief { margin-top:14px; padding-top:14px; border-top:1px solid var(--line); font-size:13px; color:var(--mut); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .brief input[type=time] { background:var(--panel2); border:1px solid var(--line); border-radius:8px; color:var(--tx); padding:4px 8px; font:13px Inter,sans-serif; } .ic.bad { background:var(--bad); }
     .res small { display:block; color:var(--mut); font-size:12.5px; margin-top:2px; } .res a { color:var(--acc); font-size:12.5px; font-weight:600; }
     .pill { font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; border:1px solid var(--line); color:var(--mut); margin-left:auto; white-space:nowrap; }
     .pill.due { color:var(--warn); } .pill.taken { color:var(--acc); }
@@ -88,6 +90,8 @@
         <button type="button">Remind me to call mom tonight</button>
         <button type="button">I take Vitamin D 1 tablet every morning</button>
         <button type="button">I applied to TCS for a Java developer role</button>
+        <button type="button">Add buying groceries to my to-do list</button>
+        <button type="button">Make 8 flashcards on photosynthesis</button>
         <button type="button">What's on my plate today?</button>
       </div>
       <div class="err" id="err" role="alert"></div>
@@ -99,6 +103,8 @@
         <li><b>Reminders</b> arrive in your account notifications (and by email if you turn that on in your account).</li>
         <li><b>Medicines</b> go to Pharmacy's medicine reminders, with a reminder at every dose.</li>
         <li><b>Job applications</b> go to Comonk's tracker, which reminds you to follow up.</li>
+        <li><b>To-dos</b> without a time wait on your plate until you tick them off.</li>
+        <li><b>Flashcards</b> are written by AI and added to your AVPU deck, on every device.</li>
       </ul>
     </section>
 
@@ -106,6 +112,11 @@
       <h2 id="today-h"><span><i class="fas fa-sun" style="color:var(--warn)"></i> Your plate today</span>
         <button class="btn sm" id="refresh" aria-label="Refresh"><i class="fas fa-rotate"></i></button></h2>
       <div id="today"><p class="empty">Loading…</p></div>
+      <div class="brief">
+        <label><input type="checkbox" id="briefOn"> Send me this every morning at</label>
+        <input type="time" id="briefTime" value="08:00" aria-label="Briefing time">
+        <span id="briefMsg" aria-live="polite"></span>
+      </div>
     </aside>
   </div>
 </main>
@@ -116,7 +127,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var TZ = -new Date().getTimezoneOffset();
-  var ICON = { remind:'fa-bell', reminder:'fa-bell', add_medicine:'fa-pills', medicine:'fa-pills', track_job:'fa-briefcase', followup:'fa-reply', my_day:'fa-sun' };
+  var ICON = { remind:'fa-bell', reminder:'fa-bell', add_medicine:'fa-pills', medicine:'fa-pills', track_job:'fa-briefcase', followup:'fa-reply', my_day:'fa-sun', add_task:'fa-list-check', task:'fa-list-check', flashcards:'fa-layer-group' };
 
   async function api(method, path, body) {
     var r = await fetch(path, { method: method, credentials: 'same-origin',
@@ -140,6 +151,7 @@
     }
     $('today').innerHTML = d.items.map(function (x) {
       var extra = x.kind === 'reminder' ? '<button class="btn sm" data-cancel="' + x.id + '" aria-label="Cancel reminder">Cancel</button>'
+        : x.kind === 'task' ? '<button class="btn sm" data-done="' + x.id + '" aria-label="Mark done">Done</button>'
         : x.kind === 'medicine' && x.status !== 'taken' && x.status !== 'skipped'
           ? '<button class="btn sm" data-take="' + x.schedule_id + '" data-slot="' + esc(x.slot) + '">Taken</button>'
           : (x.status ? '<span class="pill ' + esc(x.status) + '">' + esc(x.status) + '</span>' : '');
@@ -158,12 +170,31 @@
       catch (e) { t.disabled = false; t.textContent = 'Taken'; alertErr(e.message); }
       return;
     }
+    var dn = ev.target.closest('[data-done]');
+    if (dn) {
+      dn.disabled = true;
+      try { await api('POST', '/api/assistant/tasks/done', { id: +dn.getAttribute('data-done') }); loadToday(); }
+      catch (e) { dn.disabled = false; alertErr(e.message); }
+      return;
+    }
     var b = ev.target.closest('[data-cancel]'); if (!b) return;
     b.disabled = true;
     try { await api('POST', '/api/assistant/reminders/cancel', { id: +b.getAttribute('data-cancel') }); loadToday(); }
     catch (e) { b.disabled = false; alertErr(e.message); }
   });
   $('refresh').onclick = loadToday;
+
+  async function saveBrief() {
+    try {
+      var d = await api('PUT', '/api/assistant/briefing', { on: $('briefOn').checked, time: $('briefTime').value || '08:00', tz_offset_min: TZ });
+      $('briefMsg').textContent = d.on ? 'On — daily at ' + d.time : 'Off';
+    } catch (e) { $('briefMsg').textContent = e.message; }
+  }
+  $('briefOn').onchange = saveBrief;
+  $('briefTime').onchange = function () { if ($('briefOn').checked) saveBrief(); };
+  function loadBrief() {
+    api('GET', '/api/assistant/briefing').then(function (d) { $('briefOn').checked = d.on; $('briefTime').value = d.time; }).catch(function () {});
+  }
 
   function alertErr(m) { $('err').textContent = m; $('err').className = 'err on'; }
 
@@ -206,7 +237,7 @@
   }
 
   fetch('/api/auth/session', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
-    if (s && s.signed_in) { $('app').hidden = false; loadToday(); }
+    if (s && s.signed_in) { $('app').hidden = false; loadToday(); loadBrief(); }
     else $('gate').hidden = false;
   }).catch(function () { $('gate').hidden = false; });
 })();

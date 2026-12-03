@@ -86,6 +86,14 @@ def _assistant_remind(job: dict) -> dict:
 HUB_HANDLERS["assistant.remind"] = _assistant_remind
 
 
+def _assistant_briefing(job: dict) -> dict:
+    from assistant_router import briefing_job
+    return briefing_job(job)
+
+
+HUB_HANDLERS["assistant.briefing"] = _assistant_briefing
+
+
 # ── venture jobs ───────────────────────────────────────────────────────────
 async def _call_venture(job: dict) -> dict:
     from child_processes import CHILDREN, _last_used, ensure_child_running
@@ -120,7 +128,13 @@ async def _run_job(job: dict) -> None:
             if not handler:
                 raise RuntimeError(f"no handler for {job['kind']}")
             result = await asyncio.to_thread(handler, job)
-            await asyncio.to_thread(jobs.finish, job["id"], result)
+            at = result.pop("_requeue_at", None) if isinstance(result, dict) else None
+            if at:  # a repeating hub job (e.g. the daily briefing)
+                import datetime as _dt
+                delay = (_dt.datetime.fromisoformat(at.rstrip("Z")) - _dt.datetime.utcnow()).total_seconds()
+                await asyncio.to_thread(jobs.requeue, job["id"], job["payload"], result, max(60, int(delay)))
+            else:
+                await asyncio.to_thread(jobs.finish, job["id"], result)
             return
         from venture_scans import IN_HUB
         local = IN_HUB.get((job["app"], job["kind"]))
