@@ -8,14 +8,12 @@ from typing import Dict, Any, List, Optional
 import re
 import httpx
 
+# Brand -> salt (generic) names only. Prices are not stored here: they change and must
+# come from the strip or the official Jan Aushadhi product list, entered by the user.
 GENERIC_CATALOG = [
     {
         "brand_name": "Augmentin 625 Duo",
         "generic_name": "Amoxicillin + Clavulanic Acid (500mg + 125mg)",
-        "pmbjp_code": "PMBJP-0012",
-        "brand_mrp_inr": 223.50,
-        "jan_aushadhi_price_inr": 48.00,
-        "savings_pct": 78.5,
         "category": "Antibiotic",
         "dosage_form": "Tablet (10s)",
         "indications": "Bacterial respiratory, dental, skin & soft tissue infections",
@@ -23,10 +21,6 @@ GENERIC_CATALOG = [
     {
         "brand_name": "Lipitor 20mg / Atorva 20",
         "generic_name": "Atorvastatin Calcium 20mg",
-        "pmbjp_code": "PMBJP-0045",
-        "brand_mrp_inr": 185.00,
-        "jan_aushadhi_price_inr": 18.50,
-        "savings_pct": 90.0,
         "category": "Cardiovascular",
         "dosage_form": "Tablet (10s)",
         "indications": "Hypercholesterolemia, prevention of cardiovascular disease",
@@ -34,10 +28,6 @@ GENERIC_CATALOG = [
     {
         "brand_name": "Glycomet 500mg / Glucophage",
         "generic_name": "Metformin Hydrochloride 500mg",
-        "pmbjp_code": "PMBJP-0028",
-        "brand_mrp_inr": 42.00,
-        "jan_aushadhi_price_inr": 6.50,
-        "savings_pct": 84.5,
         "category": "Antidiabetic",
         "dosage_form": "Tablet (10s)",
         "indications": "Type 2 Diabetes Mellitus",
@@ -45,10 +35,6 @@ GENERIC_CATALOG = [
     {
         "brand_name": "Pantocid 40mg / Pan 40",
         "generic_name": "Pantoprazole Sodium 40mg",
-        "pmbjp_code": "PMBJP-0033",
-        "brand_mrp_inr": 165.00,
-        "jan_aushadhi_price_inr": 19.00,
-        "savings_pct": 88.5,
         "category": "Gastroenterology",
         "dosage_form": "Tablet (10s)",
         "indications": "GERD, acid peptic disease, gastric ulcer",
@@ -56,10 +42,6 @@ GENERIC_CATALOG = [
     {
         "brand_name": "Telma 40mg / Telmikind 40",
         "generic_name": "Telmisartan 40mg",
-        "pmbjp_code": "PMBJP-0081",
-        "brand_mrp_inr": 138.00,
-        "jan_aushadhi_price_inr": 14.50,
-        "savings_pct": 89.5,
         "category": "Hypertension",
         "dosage_form": "Tablet (10s)",
         "indications": "Essential hypertension",
@@ -67,10 +49,6 @@ GENERIC_CATALOG = [
     {
         "brand_name": "Azithral 500mg / Azee 500",
         "generic_name": "Azithromycin 500mg",
-        "pmbjp_code": "PMBJP-0019",
-        "brand_mrp_inr": 132.00,
-        "jan_aushadhi_price_inr": 38.00,
-        "savings_pct": 71.2,
         "category": "Antibiotic",
         "dosage_form": "Tablet (5s)",
         "indications": "Upper respiratory tract infections, ENT infections",
@@ -78,10 +56,6 @@ GENERIC_CATALOG = [
     {
         "brand_name": "Montair-LC / Telekast-L",
         "generic_name": "Montelukast 10mg + Levocetirizine 5mg",
-        "pmbjp_code": "PMBJP-0104",
-        "brand_mrp_inr": 210.00,
-        "jan_aushadhi_price_inr": 32.00,
-        "savings_pct": 84.8,
         "category": "Respiratory / Allergy",
         "dosage_form": "Tablet (10s)",
         "indications": "Allergic rhinitis, bronchial asthma prophylaxis",
@@ -89,10 +63,6 @@ GENERIC_CATALOG = [
     {
         "brand_name": "Thyronorm 50mcg / Eltroxin",
         "generic_name": "Levothyroxine Sodium 50mcg",
-        "pmbjp_code": "PMBJP-0062",
-        "brand_mrp_inr": 145.00,
-        "jan_aushadhi_price_inr": 26.00,
-        "savings_pct": 82.1,
         "category": "Endocrinology",
         "dosage_form": "Tablet (100s)",
         "indications": "Hypothyroidism replacement therapy",
@@ -100,10 +70,6 @@ GENERIC_CATALOG = [
     {
         "brand_name": "Dolo 650 / Calpol 650 / Crocin 650",
         "generic_name": "Paracetamol 650mg",
-        "pmbjp_code": "PMBJP-0008",
-        "brand_mrp_inr": 34.50,
-        "jan_aushadhi_price_inr": 6.80,
-        "savings_pct": 80.3,
         "category": "Analgesic / Antipyretic",
         "dosage_form": "Tablet (15s)",
         "indications": "Fever, mild to moderate pain",
@@ -111,10 +77,6 @@ GENERIC_CATALOG = [
     {
         "brand_name": "Pan-D",
         "generic_name": "Pantoprazole 40mg + Domperidone 30mg",
-        "pmbjp_code": "PMBJP-0036",
-        "brand_mrp_inr": 245.00,
-        "jan_aushadhi_price_inr": 38.00,
-        "savings_pct": 84.5,
         "category": "Gastroenterology",
         "dosage_form": "Capsule (15s)",
         "indications": "Acid reflux with nausea or bloating",
@@ -122,10 +84,6 @@ GENERIC_CATALOG = [
     {
         "brand_name": "Glycomet GP 1",
         "generic_name": "Metformin 500mg + Glimepiride 1mg",
-        "pmbjp_code": "PMBJP-0054",
-        "brand_mrp_inr": 165.00,
-        "jan_aushadhi_price_inr": 28.00,
-        "savings_pct": 83.0,
         "category": "Diabetology",
         "dosage_form": "Tablet (15s)",
         "indications": "Type 2 diabetes (blood sugar control)",
@@ -133,10 +91,6 @@ GENERIC_CATALOG = [
     {
         "brand_name": "Ecosprin 75 / Loprin 75",
         "generic_name": "Aspirin 75mg",
-        "pmbjp_code": "PMBJP-0071",
-        "brand_mrp_inr": 12.00,
-        "jan_aushadhi_price_inr": 3.50,
-        "savings_pct": 70.8,
         "category": "Cardiovascular",
         "dosage_form": "Tablet (14s)",
         "indications": "Antiplatelet prophylaxis",
@@ -144,10 +98,6 @@ GENERIC_CATALOG = [
     {
         "brand_name": "Shelcal 500 / Gemcal",
         "generic_name": "Calcium 500mg + Vitamin D3 250 IU",
-        "pmbjp_code": "PMBJP-0092",
-        "brand_mrp_inr": 144.00,
-        "jan_aushadhi_price_inr": 24.00,
-        "savings_pct": 83.3,
         "category": "Nutrition / Orthopedics",
         "dosage_form": "Tablet (15s)",
         "indications": "Calcium and Vitamin D deficiency",
@@ -333,50 +283,49 @@ def get_emergency_directory(city: str = "Ahmedabad") -> Dict[str, Any]:
 
 
 def calculate_prescription_savings(items: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """Computes rupee savings per prescription using Jan Aushadhi PMBJP catalog."""
-    line_items = []
-    unmatched = []
-    monthly_branded = 0.0
-    monthly_generic = 0.0
+    """Monthly and yearly savings from prices the user read off the strips.
 
+    Each item: medicine, strips_per_month, brand_price_per_strip, generic_price_per_strip.
+    Items without both prices are listed under ``needs_prices`` with the salt name to ask
+    for (when we know it); nothing is estimated.
+    """
+    line_items, needs_prices = [], []
+    monthly_branded = monthly_generic = 0.0
     for entry in items:
         name = str(entry.get("medicine") or entry.get("name") or "").strip()
-        strips_per_month = max(0.5, float(entry.get("strips_per_month", 2) or 2))
         if not name:
             continue
-        matches = search_generic_medicines(name)
-        if not matches:
-            unmatched.append(name)
+        strips = max(0.0, float(entry.get("strips_per_month") or 0) or 0.0) or 1.0
+        match = (search_generic_medicines(name) or [None])[0]
+        salt = match["generic_name"] if match else ""
+        try:
+            bp = float(entry.get("brand_price_per_strip"))
+            gp = float(entry.get("generic_price_per_strip"))
+        except (TypeError, ValueError):
+            needs_prices.append({"medicine": name, "ask_for_salt": salt})
             continue
-        best = matches[0]
-        b_cost = round(best["brand_mrp_inr"] * strips_per_month, 2)
-        g_cost = round(best["jan_aushadhi_price_inr"] * strips_per_month, 2)
-        save = round(max(0.0, b_cost - g_cost), 2)
+        if bp <= 0 or gp < 0:
+            needs_prices.append({"medicine": name, "ask_for_salt": salt})
+            continue
+        b_cost, g_cost = round(bp * strips, 2), round(gp * strips, 2)
         monthly_branded += b_cost
         monthly_generic += g_cost
-        line_items.append({
-            "queried_name": name,
-            "brand_reference": best["brand_name"],
-            "generic_salt": best["generic_name"],
-            "pmbjp_code": best["pmbjp_code"],
-            "strips_per_month": strips_per_month,
-            "monthly_branded_inr": b_cost,
-            "monthly_generic_inr": g_cost,
-            "monthly_savings_inr": save,
-            "savings_pct": best["savings_pct"],
-        })
-
-    monthly_saved = round(max(0.0, monthly_branded - monthly_generic), 2)
-    annual_saved = round(monthly_saved * 12.0, 2)
+        line_items.append({"queried_name": name, "generic_salt": salt, "strips_per_month": strips,
+                           "monthly_branded_inr": b_cost, "monthly_generic_inr": g_cost,
+                           "monthly_savings_inr": round(b_cost - g_cost, 2),
+                           "savings_pct": round(100 * (bp - gp) / bp, 1)})
+    monthly_saved = round(monthly_branded - monthly_generic, 2)
     return {
         "status": "success",
         "matched_count": len(line_items),
-        "unmatched": unmatched,
+        "needs_prices": needs_prices,
+        "unmatched": [n["medicine"] for n in needs_prices if not n["ask_for_salt"]],
         "line_items": line_items,
         "monthly_branded_inr": round(monthly_branded, 2),
         "monthly_generic_inr": round(monthly_generic, 2),
         "monthly_savings_inr": monthly_saved,
-        "annual_savings_inr": annual_saved,
+        "annual_savings_inr": round(monthly_saved * 12.0, 2),
+        "price_source": "Prices you entered from the strips or the official Jan Aushadhi product list.",
         "official_kendra_finder": "https://janaushadhi.gov.in/",
         "note": "Ask your prescribing doctor or pharmacist before substituting any brand or combination.",
     }
@@ -415,72 +364,65 @@ def lookup_fda_drug_label(drug: str) -> Dict[str, Any]:
         return {"status": "unavailable", "drug": q, "message": f"openFDA lookup unavailable ({type(exc).__name__})."}
 
 
+_FREQ = [  # (pattern, label, slots morning/afternoon/night)
+    (r"\b(\d)\s*-\s*(\d)\s*-\s*(\d)\b", None, None),
+    (r"\b(qid|four times (a|per) day)\b", "4 times a day", None),
+    (r"\b(tds|tid|thrice daily|three times (a|per) day)\b", "3 times a day", (1, 1, 1)),
+    (r"\b(bd|bid|twice daily|twice a day|two times (a|per) day)\b", "2 times a day", (1, 0, 1)),
+    (r"\b(hs|at bedtime|at night)\b", "At bedtime", (0, 0, 1)),
+    (r"\b(od|once daily|once a day|daily)\b", "Once a day", None),
+    (r"\b(sos|prn|as needed|when needed|if needed)\b", "Only when needed", None),
+]
+
+
+def _parse_line(line: str) -> Dict[str, Any]:
+    low = line.lower()
+    freq, slots = "", None
+    for pat, label, sl in _FREQ:
+        m = re.search(pat, low)
+        if not m:
+            continue
+        if label is None:
+            slots = tuple(int(x) for x in m.groups())
+            freq = f"{m.group(1)}-{m.group(2)}-{m.group(3)} (morning-afternoon-night)"
+        else:
+            freq, slots = label, sl
+        break
+    food = ("Before food" if re.search(r"\b(ac|before (food|meals?|breakfast)|empty stomach)\b", low)
+            else "After food" if re.search(r"\b(pc|after (food|meals?|breakfast|lunch|dinner))\b", low) else "")
+    dur = re.search(r"(?:x|for)\s*(\d+)\s*(day|days|week|weeks|month|months)\b", low)
+    return {"frequency": freq, "slots": list(slots) if slots else None, "food": food,
+            "duration": f"{dur.group(1)} {dur.group(2)}" if dur else ""}
+
+
 def parse_prescription(text: str) -> Dict[str, Any]:
+    """Reads medicine lines from prescription text: name, how often, food timing, duration.
+
+    Only what the text says is returned. Unknown timing is left blank (follow the
+    prescription), and the generic (salt) name is shown only for brands we know.
     """
-    Parses doctor prescription notes, extracts active molecules, matches against PMBJP Jan Aushadhi
-    generic registry, calculates monthly/annual savings, evaluates clinical drug interactions,
-    and structures a 4-quadrant daily dosing schedule.
-    """
-    t = text.lower()
-    matched_meds = []
-    drug_names = []
+    lines = [l.strip() for l in re.split(r"[\r\n;]+|,\s*(?=(?:tab|tablet|cap|capsule|syp|syrup|inj|injection)\b)",
+                                         text or "", flags=re.I) if l and l.strip()]
+    meds, drug_names = [], []
+    for line in lines[:40]:
+        name_m = re.match(r"^\s*(?:\d+[.)]\s*)?(?:tab\.?|tablet|cap\.?|capsule|syp\.?|syrup|inj\.?|injection|oint\.?|drops?)?\s*([A-Za-z][A-Za-z0-9\- ]{1,40}?(?:\s*\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|iu))?)(?=\s*(?:[-–,(]|\d\s*-\s*\d|\b(?:od|bd|tds|tid|qid|hs|sos|once|twice|x|for|after|before|daily)\b|$))", line, re.I)
+        if not name_m:
+            continue
+        name = re.sub(r"\s+", " ", name_m.group(1)).strip()
+        if len(name) < 3:
+            continue
+        match = (search_generic_medicines(name) or [None])[0]
+        info = _parse_line(line)
+        meds.append({"line": line[:160], "name": name, "salt": match["generic_name"] if match else "",
+                     "category": match["category"] if match else "", **info})
+        drug_names.append((match["generic_name"] if match else name).split()[0].lower())
+    if not meds:
+        return {"status": "no_match", "meds": [],
+                "message": "No medicine lines were recognised. Put each medicine on its own line, e.g. 'Tab Pan 40 1-0-0 before food x 5 days'."}
+    return {"status": "success", "meds": meds,
+            "interaction_alert": check_drug_interactions(drug_names) if len(drug_names) >= 2 else None,
+            "note": "Check every line against the prescription. If timing is blank, follow what the doctor wrote or ask the pharmacist."}
 
-    for item in GENERIC_CATALOG:
-        brand_tokens = [tok.strip().lower() for tok in re.split(r"[/,\s]+", item["brand_name"]) if len(tok.strip()) >= 3]
-        g_key = item["generic_name"].split()[0].lower()
-        if any(bt in t for bt in brand_tokens) or g_key in t or item["category"].lower() in t:
-            matched_meds.append({
-                "brand": item["brand_name"],
-                "salt": item["generic_name"],
-                "pmbjp": f"Jan Aushadhi {item['generic_name'].split('+')[0].strip()}",
-                "pmbjp_code": item["pmbjp_code"],
-                "bPrice": f"₹{item['brand_mrp_inr']:.2f} ({item['dosage_form']})",
-                "gPrice": f"₹{item['jan_aushadhi_price_inr']:.2f} ({item['dosage_form']})",
-                "savings_inr": item["brand_mrp_inr"] - item["jan_aushadhi_price_inr"],
-                "savings_pct": item["savings_pct"],
-            })
-            drug_names.append(g_key)
-
-    if not matched_meds:
-        return {
-            "status": "no_match",
-            "savingsMonth": "₹0 / month",
-            "savingsYear": "₹0 / yr",
-            "savingsPct": "No catalogued brand/salt detected in pasted text",
-            "meds": [],
-            "caution": "No known medicines from the Jan Aushadhi starter list matched your text. Enter exact brand or salt names (e.g. Augmentin, Dolo 650, Telma 40, Pan-D).",
-            "schedule": [],
-            "interaction_alert": check_drug_interactions([]),
-        }
-
-    monthly_savings = round(sum(m["savings_inr"] for m in matched_meds) * 2)
-    annual_savings = monthly_savings * 12
-    avg_pct = round(sum(m["savings_pct"] for m in matched_meds) / len(matched_meds))
-
-    interaction_res = check_drug_interactions(drug_names)
-    caution = (
-        "Take medicines at consistent daily times. Maintain hydration. Avoid self-adjusting dosages without clinical consultation."
-    )
-    if interaction_res.get("interaction_count", 0) > 0:
-        caution = f"CLINICAL ADVISORY: {interaction_res['interactions'][0]['clinical_effect']} {interaction_res['interactions'][0]['actionable_protocol']}"
-
-    schedule = [
-        {"time": "Morning (Empty Stomach / Breakfast)", "pills": matched_meds[0]["brand"] if len(matched_meds) > 0 else "None"},
-        {"time": "Afternoon (Lunch)", "pills": matched_meds[1]["brand"] if len(matched_meds) > 1 else "None"},
-        {"time": "Evening (Snack)", "pills": "Hydration / Electrolytes"},
-        {"time": "Night (Dinner / Bedtime)", "pills": matched_meds[2]["brand"] if len(matched_meds) > 2 else (matched_meds[0]["brand"] if len(matched_meds) == 1 else "None")},
-    ]
-
-    return {
-        "status": "success",
-        "savingsMonth": f"₹{monthly_savings:,} / month",
-        "savingsYear": f"₹{annual_savings:,} / yr",
-        "savingsPct": f"{avg_pct}% savings with PMBJP Jan Aushadhi substitution",
-        "meds": matched_meds,
-        "caution": caution,
-        "schedule": schedule,
-        "interaction_alert": interaction_res,
-    }
 
 
 LAB_REFERENCE_RANGES: Dict[str, Dict[str, Any]] = {

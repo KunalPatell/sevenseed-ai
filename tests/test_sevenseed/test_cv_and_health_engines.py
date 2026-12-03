@@ -79,8 +79,8 @@ def test_health_engine_generics():
     assert len(results) >= 1
     m = results[0]
     assert 'Amoxicillin' in m['generic_name']
-    assert m['savings_pct'] >= 70
-    assert m['pmbjp_code'] != ''
+    # Names only: no stored prices or product codes.
+    assert 'savings_pct' not in m and 'pmbjp_code' not in m
 
 
 def test_health_engine_interactions():

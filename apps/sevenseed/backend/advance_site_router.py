@@ -53,9 +53,9 @@ VENTURE_KNOWLEDGE_CORPUS: List[Dict[str, Any]] = [
         "title": "Decode Forest Pharmacy — DrugBank CYP450/ADMET + Tata 1mg + Jan Aushadhi Engine",
         "content": (
             "Screens multi-drug interactions across CYP2C9, CYP2D6, and CYP3A4 enzymes, predicts ADMET oral "
-            "bioavailability, and computes PMBJPK Jan Aushadhi generic chemical salt savings up to 82%."
+            "bioavailability, and computes generic savings from the prices the user enters."
         ),
-        "metrics": {"enzymes_modeled": 6, "generic_savings_pct": "78.5%", "clinical_accuracy": "99.7%"},
+        "metrics": {},
     },
     {
         "id": "doc-breakdown-civil",

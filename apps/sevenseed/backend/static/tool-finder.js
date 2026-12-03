@@ -54,7 +54,7 @@
     ] },
     { name: 'Decode Forest Pharmacy', url: '/pharmacy/', tools: [
       ['Hospital Finder', '/pharmacy/hospital-finder.html', 'Find nearby hospitals using your location or search area.', 'healthcare clinic emergency'],
-      ['Generic Medicine Finder', '/pharmacy/generic-finder.html', 'Look up generic names and medicine information.', 'drug brand pharmacy'],
+      ['Prescription Helper', '/pharmacy/generic-finder.html', 'Read a prescription into a daily plan, see the generic to ask for, and your real savings.', 'generic jan aushadhi prescription ocr dose brand salt'],
       ['Lab Report Decoder', '/pharmacy/lab-decoder.html', 'Look up terms used in lab reports.', 'blood test results health'],
       ['Medicine Reminders', '/pharmacy/medicine-reminders.html', 'Set up a medication schedule.', 'tablet dose alarm'],
       ['Interaction Checker', '/pharmacy/interaction-checker.html', 'Look up information about medicine interactions.', 'drug combination pharmacy'],

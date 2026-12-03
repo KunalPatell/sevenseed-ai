@@ -140,13 +140,15 @@ def test_health_engine_no_fabricated_safe_or_generic(client):
 def test_health_prescription_savings_and_fda_label(client, monkeypatch):
     r = client.post(
         "/api/health/prescription-savings",
-        json={"items": [{"medicine": "Dolo 650", "strips_per_month": 2}, {"medicine": "UnknownBrandX", "strips_per_month": 1}]},
+        json={"items": [{"medicine": "Dolo 650", "strips_per_month": 2, "brand_price_per_strip": 34, "generic_price_per_strip": 10},
+                         {"medicine": "Telma 40", "strips_per_month": 1}, {"medicine": "UnknownBrandX", "strips_per_month": 1}]},
     )
     assert r.status_code == 200
     data = r.json()
     assert data["matched_count"] == 1
     assert "UnknownBrandX" in data["unmatched"]
-    assert data["monthly_savings_inr"] > 0
+    assert data["monthly_savings_inr"] == 48.0  # (34 - 10) x 2, from the entered prices only
+    assert {"medicine": "Telma 40", "ask_for_salt": "Telmisartan 40mg"} in data["needs_prices"]
     assert abs(data["annual_savings_inr"] - round(data["monthly_savings_inr"] * 12, 2)) < 0.05
 
     monkeypatch.setattr(
