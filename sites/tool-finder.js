@@ -42,6 +42,7 @@
       ['Technical Interview Arena', '/comonk/interview-arena.html', 'Practice coding and behavioral interview questions.', 'technical job preparation'],
       ['Marketing Examples', '/comonk/marketing-examples.html', 'Review examples and breakdowns of marketing tactics.', 'before after growth teardowns'],
       ['Coding Patterns', '/comonk-ai/coding-patterns.html', 'Practise 17 interview coding patterns with spaced review.', 'leetcode dsa sliding window two pointers'],
+      ['Interview Scorecard', '/interview-radar.html', 'Rate candidates 1–5 with written evidence and compare them fairly.', 'hiring interviewer panel candidate evaluation rubric'],
     ] },
     { name: 'AVP eMart', url: '/avp-emart/', tools: [
       ['Price Watchlist', '/avp-emart/price-tracker.html', 'Save product links and record prices as you check them.', 'price tracker trend shopping deal buyhatke'],

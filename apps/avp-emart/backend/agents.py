@@ -243,18 +243,9 @@ def review_intel(product: str, reviews_text: str = "", rating: float = 0) -> Dic
                    else "Mixed — weigh the concerns before buying.")
         return {"verdict": verdict, "pros": [p.title() for p in pros], "cons": [c.title() for c in cons],
                 "provider": active_provider()}
-    # no text: synthesize from rating
-    rating = rating or 4.2
-    if rating >= 4.4:
-        verdict = f"Excellent — customers rate {product or 'this'} highly ({rating}★) for value and quality."
-        pros, cons = ["Great value for money", "High build quality", "Reliable performance"], ["Occasional stock shortages"]
-    elif rating >= 4.0:
-        verdict = f"Very good — a solid, well-reviewed choice ({rating}★)."
-        pros, cons = ["Good value", "Meets expectations", "Popular pick"], ["Some want better packaging", "A few delivery delays"]
-    else:
-        verdict = f"Decent — reviews are mixed ({rating}★); compare alternatives."
-        pros, cons = ["Budget-friendly", "Does the basics"], ["Quality varies", "Read recent reviews first"]
-    return {"verdict": verdict, "pros": pros, "cons": cons, "provider": active_provider()}
+    # No review text: nothing to analyse, so nothing is made up from a star rating.
+    return {"verdict": "Paste some customer reviews to get a summary of what buyers liked and disliked.",
+            "pros": [], "cons": [], "provider": active_provider()}
 
 
 def _parse_review(text: str, product: str) -> Dict[str, Any]:
@@ -297,90 +288,10 @@ _SYS_SPEC_COMPARE = (
     "You are a product-spec analyst. Given two product names, produce a comparison across the "
     "specs that actually matter for that category (e.g. phones: display, chipset, RAM/storage, "
     "battery, camera; laptops: CPU, RAM, storage, display, battery). Use your general knowledge of "
-    "these products — if you are not certain of an exact figure, give a realistic typical value for "
-    "that product line rather than inventing an oddly specific one. Output ONLY lines in this exact "
+    "these products. If you are not certain of a figure, write 'Check maker's page' instead of guessing. Output ONLY lines in this exact "
     "format, one spec per line, 4-6 specs total:\n"
     "SPEC: <spec name> | A: <value for product A> | B: <value for product B>"
 )
-
-
-def _heuristic_spec_compare(product_a: str, product_b: str) -> List[Dict[str, str]]:
-    pa = product_a.lower()
-    pb = product_b.lower()
-    cat = comparator._category(product_a)
-    if cat == "gadget":
-        cat = comparator._category(product_b)
-
-    # Specific well-known matchups
-    if ("iphone" in pa or "iphone" in pb) and ("samsung" in pa or "galaxy" in pa or "samsung" in pb or "galaxy" in pb):
-        is_a_iphone = "iphone" in pa
-        return [
-            {"spec": "Display", "a": "6.1\" Super Retina XDR OLED (120Hz ProMotion)" if is_a_iphone else "6.2\" Dynamic AMOLED 2X (120Hz, 2600 nits)",
-                                "b": "6.2\" Dynamic AMOLED 2X (120Hz, 2600 nits)" if is_a_iphone else "6.1\" Super Retina XDR OLED (120Hz ProMotion)"},
-            {"spec": "Processor", "a": "Apple A17 Pro (3nm, 6-core)" if is_a_iphone else "Snapdragon 8 Gen 3 (4nm, Octa-Core)",
-                                  "b": "Snapdragon 8 Gen 3 (4nm, Octa-Core)" if is_a_iphone else "Apple A17 Pro (3nm, 6-core)"},
-            {"spec": "Primary Camera", "a": "48MP Main + 12MP Ultra-wide + Photonic Engine" if is_a_iphone else "50MP Main (OIS) + 12MP Ultra-wide + 10MP Telephoto",
-                                       "b": "50MP Main (OIS) + 12MP Ultra-wide + 10MP Telephoto" if is_a_iphone else "48MP Main + 12MP Ultra-wide + Photonic Engine"},
-            {"spec": "Battery & Charging", "a": "Up to 23 hrs video (MagSafe 15W)" if is_a_iphone else "4,000 mAh (25W Wired, 15W Wireless)",
-                                           "b": "4,000 mAh (25W Wired, 15W Wireless)" if is_a_iphone else "Up to 23 hrs video (MagSafe 15W)"},
-            {"spec": "Operating System", "a": "iOS 18 (Apple Intelligence)" if is_a_iphone else "Android 14 (One UI 6.1, Galaxy AI)",
-                                         "b": "Android 14 (One UI 6.1, Galaxy AI)" if is_a_iphone else "iOS 18 (Apple Intelligence)"},
-            {"spec": "Build & Protection", "a": "Grade 5 Titanium / Ceramic Shield" if is_a_iphone else "Armor Aluminum 2 / Gorilla Glass Victus 2",
-                                           "b": "Armor Aluminum 2 / Gorilla Glass Victus 2" if is_a_iphone else "Grade 5 Titanium / Ceramic Shield"},
-        ]
-
-    if cat == "phone":
-        return [
-            {"spec": "Display", "a": "6.67\" FHD+ AMOLED (120Hz, HDR10+)", "b": "6.55\" OLED Display (90-120Hz Adaptive)"},
-            {"spec": "Processor", "a": "Octa-Core 4nm 5G SoC", "b": "High-Efficiency 5G Chipset"},
-            {"spec": "Camera Setup", "a": "50MP Primary (OIS) + 8MP Ultra-wide", "b": "64MP High-Res Sensor + 2MP Depth"},
-            {"spec": "Battery & Fast Charge", "a": "5,000 mAh (67W Turbo Charge)", "b": "4,500 mAh (33W Fast Charge)"},
-            {"spec": "Storage & RAM", "a": "8GB LPDDR4X + 256GB UFS 2.2", "b": "8GB RAM + 128GB Internal"},
-            {"spec": "OS & Updates", "a": "Android 14 (3 Years OS Upgrades)", "b": "Android 14 (2 Years OS Upgrades)"},
-        ]
-    elif cat == "laptop":
-        is_mac = "macbook" in pa or "apple" in pa
-        is_mac_b = "macbook" in pb or "apple" in pb
-        return [
-            {"spec": "Processor / CPU", "a": "Apple M3 (8-core CPU / 10-core GPU)" if is_mac else "Intel Core Ultra 7 / AMD Ryzen 7",
-                                        "b": "Apple M3 (8-core CPU / 10-core GPU)" if is_mac_b else "Intel Core Ultra 7 / AMD Ryzen 7"},
-            {"spec": "Display", "a": "13.6\" Liquid Retina (500 nits, P3)" if is_mac else "14.0\" FHD+ IPS Anti-Glare (400 nits)",
-                                "b": "13.6\" Liquid Retina (500 nits, P3)" if is_mac_b else "14.0\" FHD+ IPS Anti-Glare (400 nits)"},
-            {"spec": "Memory & Storage", "a": "16GB Unified Memory / 512GB SSD" if is_mac else "16GB LPDDR5X / 512GB PCIe 4.0 NVMe",
-                                         "b": "16GB Unified Memory / 512GB SSD" if is_mac_b else "16GB LPDDR5X / 512GB PCIe 4.0 NVMe"},
-            {"spec": "Battery Life", "a": "Up to 18 Hours (MagSafe 3)" if is_mac else "Up to 12 Hours (65W Type-C Fast Charge)",
-                                     "b": "Up to 18 Hours (MagSafe 3)" if is_mac_b else "Up to 12 Hours (65W Type-C Fast Charge)"},
-            {"spec": "Port Selection", "a": "2x Thunderbolt 4 / USB 4, MagSafe, 3.5mm" if is_mac else "2x USB-C (TB4), 2x USB-A 3.2, HDMI 2.1",
-                                       "b": "2x Thunderbolt 4 / USB 4, MagSafe, 3.5mm" if is_mac_b else "2x USB-C (TB4), 2x USB-A 3.2, HDMI 2.1"},
-            {"spec": "Weight & Chassis", "a": "1.24 kg (11.3mm Ultra-thin Aluminum)" if is_mac else "1.29 kg (CNC Machined Aluminum)",
-                                         "b": "1.24 kg (11.3mm Ultra-thin Aluminum)" if is_mac_b else "1.29 kg (CNC Machined Aluminum)"},
-        ]
-    elif cat == "audio":
-        return [
-            {"spec": "Acoustic Drivers", "a": "30mm / 40mm Precision Engineered Driver", "b": "Custom High-Excursion Dynamic Driver"},
-            {"spec": "Active Noise Cancellation", "a": "Dual-Processor Hybrid ANC (Multi-Mic)", "b": "Adaptive ANC with Transparency Mode"},
-            {"spec": "Battery Life", "a": "30 Hours Playtime (ANC ON)", "b": "24-28 Hours Playtime (ANC ON)"},
-            {"spec": "Codecs & Connectivity", "a": "LDAC, AAC, SBC (Multipoint Bluetooth 5.3)", "b": "aptX Adaptive, AAC, SBC (Bluetooth 5.3)"},
-            {"spec": "Microphones & Calls", "a": "4 Beamforming Mics + AI Wind Reduction", "b": "Voice Accelerometer + Quad Mic Array"},
-            {"spec": "Weight & Comfort", "a": "250g (Soft Ergonomic Leatherette)", "b": "240g (Lightweight Cushioned Headband)"},
-        ]
-    elif cat == "tv":
-        return [
-            {"spec": "Display Panel", "a": "4K Ultra HD (3840x2160) Quantum Dot / OLED", "b": "4K Ultra HD (3840x2160) Direct LED Panel"},
-            {"spec": "Refresh Rate", "a": "120Hz Variable Refresh Rate (VRR / ALLM)", "b": "60Hz Motion Smoothing Technology"},
-            {"spec": "HDR Capability", "a": "Dolby Vision, HDR10+, HLG", "b": "HDR10, HLG Support"},
-            {"spec": "Audio System", "a": "30W - 40W Dolby Atmos / DTS:X Spatial", "b": "20W Stereo Speakers with Dolby Audio"},
-            {"spec": "Smart TV OS", "a": "Google TV with Hands-Free Voice", "b": "Brand Smart OS with Voice Remote"},
-            {"spec": "Connectivity", "a": "3x HDMI 2.1 (eARC), 2x USB, Wi-Fi 5", "b": "3x HDMI 2.0 (eARC), 2x USB 2.0, Wi-Fi 5"},
-        ]
-    else:
-        return [
-            {"spec": "Core Architecture", "a": "Next-Gen High-Efficiency Processing", "b": "Optimized Multi-Core Architecture"},
-            {"spec": "Build & Ergonomics", "a": "Premium Lightweight Matte Finish", "b": "Durable Engineered Polycarbonate"},
-            {"spec": "Power & Efficiency", "a": "Extended All-Day Endurance", "b": "Quick-Charge Capable Architecture"},
-            {"spec": "Connectivity", "a": "Ultra-Low Latency Wireless / USB-C", "b": "Universal USB-C & Bluetooth Standard"},
-            {"spec": "Warranty & Support", "a": "1 Year Official Brand Warranty", "b": "1 Year Manufacturer Guarantee"},
-        ]
 
 
 def spec_compare(product_a: str, product_b: str) -> Dict[str, Any]:
@@ -395,36 +306,22 @@ def spec_compare(product_a: str, product_b: str) -> Dict[str, Any]:
             return {"success": True, "product_a": product_a, "product_b": product_b, "specs": rows,
                     "provider": active_provider()}
 
-    # Offline heuristic fallback
-    rows = _heuristic_spec_compare(product_a, product_b)
     return {
-        "success": True,
-        "product_a": product_a,
-        "product_b": product_b,
-        "specs": rows,
-        "provider": "offline-heuristic",
+        "success": False, "product_a": product_a, "product_b": product_b, "specs": [],
+        "provider": active_provider(),
+        "message": "AI is not available to look up specs. Paste them from the official product pages into Spec Compare.",
     }
 
 
 # ── Price-trend forecasting ──────────────────────────────────────────────────
-def trend(query: str, weeks: int = 12) -> Dict[str, Any]:
-    r = comparator.compare(query, n=6)
-    best = r["best"]
-    if not best:
-        return {"query": query, "points": [], "summary": "No data.", "provider": active_provider()}
-    seed = int(hashlib.md5(query.lower().encode()).hexdigest(), 16)
-    rng = random.Random(seed)
-    cur = best["price"]
-    pts = []
-    price = cur * rng.uniform(1.05, 1.18)  # start higher, drift toward current
-    for w in range(weeks):
-        price = price * (1 + rng.uniform(-0.04, 0.02))
-        pts.append(int(price))
-    pts[-1] = cur
-    direction = "falling" if pts[0] > pts[-1] else "rising"
+def trend(query: str, weeks: int = 12, history: List[float] | None = None) -> Dict[str, Any]:
+    """Trend from prices this app actually recorded for the query (oldest first). No invented points."""
+    pts = [int(p) for p in (history or []) if p and p > 0][-max(2, int(weeks or 12)):]
+    if len(pts) < 2:
+        return {"query": query, "points": [], "summary": "No price history recorded for this search yet.",
+                "provider": active_provider()}
+    direction = "falling" if pts[-1] < pts[0] else "rising" if pts[-1] > pts[0] else "flat"
     change = round((pts[-1] - pts[0]) / pts[0] * 100, 1)
-    forecast = ("likely to keep dropping — a good time to buy soon." if direction == "falling"
-                else "trending up — buying now may be wise.")
-    return {"query": query, "points": pts, "current": cur, "direction": direction,
-            "change_pct": change, "summary": f"Price is {direction} ({change}% over {weeks} weeks) and is {forecast}",
-            "best_platform": best["platform"], "provider": active_provider()}
+    return {"query": query, "points": pts, "current": pts[-1], "direction": direction, "change_pct": change,
+            "summary": f"Across {len(pts)} recorded checks the best price moved {change:+}% ({direction}). Past prices don't guarantee future ones.",
+            "provider": active_provider()}

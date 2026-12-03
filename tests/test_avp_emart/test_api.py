@@ -160,7 +160,7 @@ class TestTrend:
         import sys
         agents_mod = sys.modules["agents"]
         original = agents_mod.trend
-        agents_mod.trend = lambda q, w: {"points": [], "direction": "stable", "summary": ""}
+        agents_mod.trend = lambda q, w, h=None: {"points": [], "direction": "stable", "summary": ""}
         r = client.post("/api/trend", json={"query": "xyz", "weeks": 12})
         agents_mod.trend = original
         assert r.status_code == 200

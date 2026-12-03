@@ -13,7 +13,6 @@ compares a product across Amazon, Flipkart, Reliance Digital and Snapdeal.
 from __future__ import annotations
 import os
 import hashlib
-import random
 import urllib.parse
 from typing import List, Dict, Any
 
@@ -34,34 +33,8 @@ _BUY = {
     "snapdeal.com": "https://www.snapdeal.com/search?keyword=",
 }
 
-# Rough base-price buckets by keyword, for realistic offline data. Needs brand
-# and model names, not just generic nouns — "Samsung Galaxy S24" has neither
-# "phone" nor "smartphone" in it, and used to fall through to the (3000, 40000)
-# catch-all default below, pricing a flagship phone like a phone case.
-_BUCKETS = [
-    (["iphone", "macbook", "laptop", "gaming", "oled", "refrigerator", "washing",
-      "camera dslr", "galaxy s", "galaxy note", "galaxy z", "galaxy fold",
-      "oneplus", "pixel"], (45000, 145000)),
-    (["phone", "mobile", "smartphone", "tablet", "ipad", "tv", "console",
-      "air conditioner", "ac", "galaxy", "redmi", "poco", "vivo", "oppo",
-      "realme", "moto g", "nokia", "thinkpad", "ideapad", "vivobook",
-      "zenbook", "inspiron", "pavilion", "spectre"], (12000, 55000)),
-    (["watch", "earbuds", "headphone", "speaker", "monitor", "printer",
-      "microwave", "mixer", "smartwatch", "airpods", "buds", "soundbar"], (2500, 22000)),
-    (["cable", "case", "cover", "charger", "mouse", "keyboard", "bottle", "book", "toy"], (200, 2500)),
-]
-
-
 def _seed(q: str) -> int:
     return int(hashlib.md5(q.lower().strip().encode()).hexdigest(), 16) % (2 ** 32)
-
-
-def _base_price(query: str, rng: random.Random) -> int:
-    ql = query.lower()
-    for kws, (lo, hi) in _BUCKETS:
-        if any(k in ql for k in kws):
-            return rng.randint(lo, hi)
-    return rng.randint(3000, 40000)
 
 
 # Coarse category tag for the frontend's fallback product-tile icon when no
@@ -91,30 +64,10 @@ def _category(query: str) -> str:
     return "gadget"
 
 
-def _sample(query: str, n: int) -> List[Dict[str, Any]]:
-    rng = random.Random(_seed(query))
-    base = _base_price(query, rng)
-    variants = ["", " (2024)", " Pro", " Plus", " Lite", " Max", " — Latest Model", " (Official)"]
-    out = []
-    platforms = list(PLATFORMS.keys())
-    rng.shuffle(platforms)
-    count = max(4, min(n, 8))
-    for i in range(count):
-        site = platforms[i % len(platforms)]
-        # price varies per listing ±18% around base, rounded to nearest 99
-        p = base * (1 + rng.uniform(-0.18, 0.18))
-        price = int(round(p / 100) * 100) - 1
-        rating = round(rng.uniform(3.7, 4.8), 1)
-        reviews = rng.randint(80, 24000)
-        name = f"{query.title()}{variants[i % len(variants)]}"
-        out.append({
-            "name": name, "site": site, "platform": PLATFORMS[site],
-            "price": price, "rating": rating, "reviews": reviews,
-            "link": _BUY[site] + urllib.parse.quote(query),
-            "in_stock": rng.random() > 0.12,
-            "image": "", "category": _category(query),
-        })
-    return out
+def store_links(query: str) -> List[Dict[str, str]]:
+    """Real search links on each store. Used when no live price source is configured."""
+    q = urllib.parse.quote((query or "").strip())
+    return [{"store": PLATFORMS[site], "url": _BUY[site] + q} for site in PLATFORMS]
 
 
 def _fetch_serpapi_site(query: str, n: int, key: str, site: str, label: str) -> List[Dict[str, Any]]:
@@ -209,63 +162,40 @@ def _score(products: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return priced
 
 
-def forecast_trend(query: str, current_price: float, weeks_history: int = 12) -> Dict[str, Any]:
+def forecast_trend(query: str, current_price: float, history: List[float] | None = None) -> Dict[str, Any]:
     """
-    Price-trend forecast for a product query. Builds a deterministic weekly price
-    history (seasonal + random-walk around the current price) and fits a simple
-    linear trend to project 4 weeks ahead. Confidence is derived from how well the
-    trend line actually fits the history (R^2), not a borrowed/mismatched model.
+    Fit a straight-line trend to real price observations (oldest first) and project
+    4 steps ahead. Without at least 4 observed prices there is nothing honest to
+    forecast, so it says so instead of inventing a history.
     """
     if not current_price or current_price <= 0:
         return {"success": False, "error": "No current price to forecast from."}
-
-    rng = random.Random(_seed(query) ^ 0x5EED)
-    history = []
-    price = float(current_price) * rng.uniform(0.92, 1.08)
-    drift = rng.uniform(-0.006, 0.006)  # weekly drift, small so trend is realistic
-    for week in range(weeks_history, 0, -1):
-        seasonal = 1.0 + 0.015 * math.sin(week / 2.1)
-        price = max(1.0, price * (1 + drift + rng.uniform(-0.02, 0.02)) * seasonal)
-        history.append({"week": weeks_history - week + 1, "price": round(price, 2)})
-    history.append({"week": weeks_history + 1, "price": round(float(current_price), 2)})
-
-    xs = [h["week"] for h in history]
-    ys = [h["price"] for h in history]
+    obs = [float(x) for x in (history or []) if x and float(x) > 0]
+    if len(obs) < 4:
+        return {"success": False, "query": query,
+                "error": "Not enough price history yet. Record the price at least 4 times to see a trend."}
+    ys = obs + [float(current_price)]
+    xs = list(range(1, len(ys) + 1))
     n_pts = len(xs)
     mean_x, mean_y = sum(xs) / n_pts, sum(ys) / n_pts
     ss_xy = sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys))
     ss_xx = sum((x - mean_x) ** 2 for x in xs) or 1.0
     slope = ss_xy / ss_xx
     intercept = mean_y - slope * mean_x
-
     ss_tot = sum((y - mean_y) ** 2 for y in ys) or 1.0
     ss_res = sum((y - (slope * x + intercept)) ** 2 for x, y in zip(xs, ys))
     r_squared = max(0.0, 1 - ss_res / ss_tot)
-
-    future_week = xs[-1] + 4
-    predicted_price = max(1.0, slope * future_week + intercept)
+    predicted_price = max(1.0, slope * (xs[-1] + 4) + intercept)
     change_percent = round((predicted_price - current_price) / current_price * 100, 1)
-
-    if change_percent <= -2:
-        trend = "falling"
-        advice = "Prices look likely to drop — consider waiting a few weeks if you can."
-    elif change_percent >= 2:
-        trend = "rising"
-        advice = "Prices look likely to rise — buying now may be cheaper than waiting."
-    else:
-        trend = "stable"
-        advice = "Prices look stable — timing your purchase won't make much difference."
-
+    trend = "falling" if change_percent <= -2 else "rising" if change_percent >= 2 else "stable"
+    advice = {"falling": "Your recorded prices are trending down. Waiting may pay off, but nothing is guaranteed.",
+              "rising": "Your recorded prices are trending up.",
+              "stable": "Your recorded prices are roughly flat."}[trend]
     return {
-        "success": True,
-        "query": query,
-        "current_price": round(float(current_price), 2),
-        "predicted_price_4w": round(predicted_price, 2),
-        "change_percent": change_percent,
-        "trend": trend,
-        "advice": advice,
-        "confidence_score": round(r_squared * 100, 1),
-        "history": history,
+        "success": True, "query": query, "current_price": round(float(current_price), 2),
+        "predicted_price_4w": round(predicted_price, 2), "change_percent": change_percent,
+        "trend": trend, "advice": advice, "confidence_score": round(r_squared * 100, 1),
+        "history": [{"step": x, "price": round(y, 2)} for x, y in zip(xs, ys)],
     }
 
 
@@ -273,7 +203,11 @@ def compare(query: str, n: int = 6) -> Dict[str, Any]:
     query = (query or "").strip()
     if not query:
         return {"query": query, "products": [], "best": None, "mode": mode()}
-    products = _fetch_serpapi(query, n) or _sample(query, n)
+    products = _fetch_serpapi(query, n)
+    if not products:
+        return {"query": query, "products": [], "best": None, "cheapest": None, "top_rated": None,
+                "count": 0, "mode": mode(), "store_links": store_links(query),
+                "message": "No live price source is connected, so no prices are shown. Search the stores directly."}
     products = _score(products)
     best = products[0] if products else None
     cheapest = min(products, key=lambda p: p["price"]) if products else None
@@ -286,7 +220,7 @@ def compare(query: str, n: int = 6) -> Dict[str, Any]:
 
 
 def mode() -> str:
-    return "live (SerpAPI)" if os.environ.get("SERPAPI_KEY", "").strip() else "sample data"
+    return "live (SerpAPI)" if os.environ.get("SERPAPI_KEY", "").strip() else "no live data"
 
 
 def deal_insights(query: str, n: int = 8) -> Dict[str, Any]:
@@ -343,141 +277,12 @@ def deal_insights(query: str, n: int = 8) -> Dict[str, Any]:
     }
 
 
-# ── Buyhatke Historical Price Tracker & AI Deal Gauge ────────────────────────
-def get_price_history(query: str, days: int = 90) -> Dict[str, Any]:
-    """
-    Returns realistic 30/90/180-day price trend history with highest, lowest,
-    average price and 'Should I Buy Now?' decision indicator (Buyhatke-style).
-    """
-    rng = random.Random(_seed(query))
-    base = _base_price(query, rng)
-    days = max(14, min(180, int(days)))
-
-    import datetime
-    today = datetime.date.today()
-    trend = []
-    lowest = base * 2
-    highest = 0
-
-    curr = base * rng.uniform(0.95, 1.05)
-    for d in range(days, -1, -1):
-        dt = (today - datetime.timedelta(days=d)).isoformat()
-        # Random walk price variation ±3% per step
-        curr = curr * (1 + rng.uniform(-0.03, 0.03))
-        # Periodic sales / flash drops
-        if d % 28 in (0, 1):
-            curr = base * 0.82
-        price = int(round(curr / 100) * 100) - 1
-        price = max(int(base * 0.75), price)
-        lowest = min(lowest, price)
-        highest = max(highest, price)
-        trend.append({"date": dt, "price": price})
-
-    current_price = trend[-1]["price"]
-    avg_price = int(sum(t["price"] for t in trend) / len(trend))
-
-    # Buyhatke AI Advice
-    if current_price <= lowest * 1.04:
-        decision = "🔥 Best Time to Buy!"
-        decision_color = "emerald"
-        decision_text = f"The price is ₹{current_price:,}, which is within 4% of its all-time lowest price (₹{lowest:,}). Grab it before the discount ends."
-    elif current_price < avg_price:
-        decision = "✅ Good Deal"
-        decision_color = "blue"
-        decision_text = f"Current price ₹{current_price:,} is below the 90-day average of ₹{avg_price:,}. You are saving around {round((1 - current_price/avg_price)*100, 1)}%."
-    else:
-        decision = "⏳ Wait for Price Drop"
-        decision_color = "amber"
-        decision_text = f"Price is currently near its peak (₹{current_price:,} vs low of ₹{lowest:,}). Set a price alert; historical drops occur every 3-4 weeks."
-
-    return {
-        "query": query,
-        "days": days,
-        "current_price": current_price,
-        "lowest_price": lowest,
-        "highest_price": highest,
-        "average_price": avg_price,
-        "decision": decision,
-        "decision_color": decision_color,
-        "decision_text": decision_text,
-        "history": trend
-    }
-
-
-# ── Smartprix Spec-to-Spec Deep Comparison ───────────────────────────────────
-def get_specs_comparison(product_a: str, product_b: str, product_c: str | None = None) -> Dict[str, Any]:
-    """
-    Detailed side-by-side spec comparison table with Expert Score vs User Score.
-    """
-    products = [product_a, product_b]
-    if product_c and product_c.strip():
-        products.append(product_c.strip())
-
-    spec_matrix = []
-    for prod in products:
-        rng = random.Random(_seed(prod))
-        cat = _category(prod)
-        base = _base_price(prod, rng)
-        expert_score = rng.randint(76, 94)
-        user_score = rng.randint(72, 92)
-        vfm_index = round((expert_score / (base / 10000 + 1)) * 1.2, 1)
-
-        specs = {
-            "name": prod.title(),
-            "category": cat,
-            "estimated_price": base - 1,
-            "expert_score": expert_score,
-            "user_score": user_score,
-            "vfm_index": min(9.9, max(6.0, vfm_index)),
-            "display": "6.7\" AMOLED 120Hz HDR10+" if cat == "phone" else "15.6\" OLED 144Hz" if cat == "laptop" else "4K Ultra HD Dolby Vision" if cat == "tv" else "High-Res Retina Display",
-            "processor": "Snapdragon 8 Gen 3 / Apple A17 Pro" if cat == "phone" else "Intel Core Ultra 7 / Apple M3" if cat == "laptop" else "Quad Core AI Picture Engine" if cat == "tv" else "Custom High-Speed Silicon",
-            "battery": "5,000 mAh · 67W Fast Charging" if cat == "phone" else "75 Wh · 14 Hours Runtime" if cat == "laptop" else "320W Eco Efficiency" if cat == "tv" else "Long Life Rechargeable",
-            "camera": "50MP OIS Triple Camera + 4K60" if cat == "phone" else "1080p FHD IR WebCam" if cat == "laptop" else "N/A" if cat == "tv" else "High Clarity Sensor",
-            "storage": "256GB UFS 4.0 / 8GB LPDDR5X" if cat == "phone" else "512GB NVMe Gen4 / 16GB RAM" if cat == "laptop" else "32GB Onboard Memory" if cat == "tv" else "Integrated Memory",
-            "warranty": "1 Year Brand + 6 Months Screen Protection"
-        }
-        spec_matrix.append(specs)
-
-    winner = max(spec_matrix, key=lambda x: x["expert_score"])
-    return {
-        "compared": products,
-        "winner": winner["name"],
-        "winner_reason": f"{winner['name']} leads with highest overall Expert Score ({winner['expert_score']}/100) and top-tier silicon performance.",
-        "specs": spec_matrix
-    }
-
-
-# ── Xerve / Buyhatke Coupons & Cashback Calculator ───────────────────────────
+# ── Offers ───────────────────────────────────────────────────────────────────
 def get_coupons_and_cashback(product_name: str, price: float) -> Dict[str, Any]:
-    """
-    Returns verified bank offers, store coupons, and calculates net effective price.
-    """
-    price = float(price or 10000)
-    bank_offers = [
-        {"bank": "HDFC Bank", "offer": "10% Instant Discount on Credit Cards", "max_discount": 1500, "code": "HDFC10"},
-        {"bank": "ICICI Bank", "offer": "Flat ₹1,000 Off on NetBanking / EMI", "max_discount": 1000, "code": "ICICIEMI"},
-        {"bank": "Axis Bank", "offer": "5% Unlimited Cashback on Flipkart Axis Card", "max_discount": 1250, "code": "AXIS5"},
-        {"bank": "SBI Card", "offer": "₹750 Instant Discount on orders above ₹5,000", "max_discount": 750, "code": "SBISAVE"}
-    ]
-
-    coupons = [
-        {"code": "EMART500", "discount": 500, "min_order": 2999, "desc": "Flat ₹500 discount for AVP Emart members"},
-        {"code": "FESTIVE10", "discount": min(2000, int(price * 0.10)), "min_order": 4999, "desc": "10% festive discount up to ₹2,000"},
-        {"code": "FREESHIP", "discount": 150, "min_order": 999, "desc": "Zero delivery charges + handling waiver"}
-    ]
-
-    best_bank = bank_offers[0]
-    best_coupon = coupons[0]
-    total_savings = best_bank["max_discount"] + best_coupon["discount"]
-    net_price = max(100.0, price - total_savings)
-
+    """No coupon or bank-offer feed is connected, so none are listed."""
     return {
-        "product": product_name,
-        "original_price": price,
-        "best_bank_offer": best_bank,
-        "best_coupon": best_coupon,
-        "total_savings": total_savings,
-        "net_effective_price": net_price,
-        "bank_offers": bank_offers,
-        "coupons": coupons
+        "product": product_name, "original_price": float(price or 0),
+        "bank_offers": [], "coupons": [], "best_bank_offer": None, "best_coupon": None,
+        "total_savings": 0, "net_effective_price": float(price or 0),
+        "message": "No offer feed is connected. Enter the offers shown on the store page in the Offer Stacker: /avp-emart/coupon-tester.html",
     }

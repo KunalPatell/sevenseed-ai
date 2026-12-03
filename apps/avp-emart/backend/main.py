@@ -176,12 +176,13 @@ def recommend(category: str = ""):
 
 @app.post("/api/trend")
 def trend(req: TrendReq):
-    res = agents.trend(req.query, req.weeks or 12)
+    hist = [h.get("best_price") for h in db.list_price_history(req.query, 60)]
+    res = agents.trend(req.query, req.weeks or 12, hist)
     pts = res.get("points", [])
     if not pts:
-        return {"trend": None, "message": "No price trend data found for this keyword."}
+        return {"trend": None, "message": "No price history recorded for this search yet. Prices are recorded each time a live comparison runs."}
     return {
-        "trend": "downward" if res.get("direction") == "falling" else "upward",
+        "trend": {"falling": "downward", "rising": "upward"}.get(res.get("direction"), "flat"),
         "message": res.get("summary", ""),
         "low": min(pts),
         "high": max(pts),
@@ -193,13 +194,11 @@ class DetailedSpecReq(BaseModel):
     product_b: str
     product_c: str | None = None
 
-@app.get("/api/price-history")
-def api_price_history(query: str = "iphone 15", days: int = 90):
-    return comparator.get_price_history(query, days)
-
 @app.post("/api/spec-compare/detailed")
 def api_spec_compare_detailed(req: DetailedSpecReq):
-    return comparator.get_specs_comparison(req.product_a, req.product_b, req.product_c)
+    # No spec database is connected; specs must come from the maker's page.
+    return {"success": False, "compared": [x for x in (req.product_a, req.product_b, req.product_c) if x],
+            "specs": [], "message": "Paste specs from the official product pages into Spec Compare: /avp-emart/spec-compare.html"}
 
 @app.get("/api/coupons-cashback")
 def api_coupons_cashback(product: str = "Electronics", price: float = 10000):

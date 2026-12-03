@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>AI Product Description &amp; E-commerce Copywriter — AVP Emart</title>
-  <meta name="description" content="Generate high-converting Amazon, Flipkart, and Shopify product descriptions, live A9 Listing Quality Scores (LQS), SEO bullet points, and A+ content.">
+  <meta name="description" content="Write marketplace product titles, bullet points and descriptions from your own specs, with a title checklist and SEO bullet points, and A+ content.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🛍️%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com">
@@ -34,7 +34,7 @@
     .p-chip { padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--border); color: var(--text-2); cursor: pointer; transition: all .15s; }
     .p-chip:hover, .p-chip.active { border-color: #ec4899; color: #f472b6; background: rgba(236,72,153,0.1); }
 
-    /* Amazon A9 LQS Score Card */
+    /* Title checklist card */
     .lqs-card { background: rgba(2,6,23,0.75); border: 1px solid rgba(236,72,153,0.28); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
     .lqs-bar-track { height: 6px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-top: 4px; }
     .lqs-bar-fill { height: 100%; background: linear-gradient(90deg, #ec4899, #10b981); border-radius: 999px; transition: width 0.25s; }
@@ -78,8 +78,8 @@
   <main class="pw-container">
     <div class="pw-header">
       <div class="pw-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> Helium10 / JungleScout Style Listing Optimizer</div>
-      <h1 class="pw-title">AI Product Copywriter &amp; Amazon A9 SEO Grader</h1>
-      <p class="pw-sub">Generate SEO-optimized Amazon/Flipkart titles, benefit-driven bullet points, A+ storytelling, and real-time Listing Quality Scores (LQS).</p>
+      <h1 class="pw-title">AI Product Copywriter &amp; Listing Checklist</h1>
+      <p class="pw-sub">Write titles, bullet points and descriptions using only the specs you give. The checklist flags common title problems as you type.</p>
     </div>
 
     <div class="pw-grid">
@@ -88,47 +88,35 @@
         <h3><i class="fa-solid fa-tag" style="color:#ec4899;"></i> Product Parameters</h3>
 
         <div class="field-group">
-          <label class="field-label"><span>Category Presets</span></label>
-          <div class="preset-chips">
-            <button type="button" class="p-chip active" onclick="loadProduct('anc-headphones')">ANC Headphones</button>
-            <button type="button" class="p-chip" onclick="loadProduct('smart-bottle')">Smart Bottle</button>
-            <button type="button" class="p-chip" onclick="loadProduct('matcha-tea')">Organic Matcha</button>
-            <button type="button" class="p-chip" onclick="loadProduct('ergonomic-chair')">Ergo Chair</button>
-          </div>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label"><span>Product Name &amp; Brand</span><span id="titleCharCount" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#34d399;">72 / 200 chars</span></label>
-          <input type="text" id="prodTitle" class="field-input" value="AeroSound Pro 700 — Hybrid Active Noise Cancelling Wireless Headphones" oninput="gradeListingLive()">
+          <label class="field-label"><span>Product Name &amp; Brand</span><span id="titleCharCount" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#34d399;">0 chars</span></label>
+          <input type="text" id="prodTitle" class="field-input" placeholder="Brand + product + key feature + size/colour" oninput="gradeListingLive()">
         </div>
 
         <div class="field-group">
           <label class="field-label"><span>Raw Specs &amp; Key Highlights</span></label>
-          <textarea id="prodSpecs" class="field-textarea" oninput="gradeListingLive()">42dB Hybrid Active Noise Cancellation, 40mm titanium diaphragm drivers, 65-hour battery life with Fast Charge (10 min = 5 hours), Bluetooth 5.4 with multipoint pairing, memory foam earcups, ENC 4-mic crystal clear calls, IPX4 sweatproof.</textarea>
+          <textarea id="prodSpecs" class="field-textarea" oninput="gradeListingLive()" placeholder="Facts from the product box or datasheet, separated by commas: battery 30 h, Bluetooth 5.3, 250 g, 1-year warranty"></textarea>
         </div>
 
-        <!-- Live Amazon A9 Listing Quality Score (LQS) Grader -->
+        <!-- Title checklist: concrete checks only, no invented score -->
         <div class="lqs-card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <span style="font-size:12px;font-weight:700;color:#f472b6;"><i class="fas fa-chart-simple"></i> Amazon A9 Listing Quality Score (LQS)</span>
-            <span id="lqsTotalScore" style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:800;color:#34d399;">94 / 100 (A+ Tier)</span>
+            <span style="font-size:12px;font-weight:700;color:#f472b6;"><i class="fas fa-list-check"></i> Title checklist</span>
+            <span id="lqsTotalScore" style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:800;color:#34d399;">0 / 0 checks</span>
           </div>
-          <div style="font-size:11.5px;color:#cbd5e1;display:flex;justify-content:space-between;">
-            <span>Keyword &amp; Spec Density</span>
-            <span id="lqsCtrScoreVal" style="color:#38bdf8;font-family:'JetBrains Mono',monospace;">Est. Search CTR: 4.8%</span>
-          </div>
+          <ul id="lqsChecks" style="list-style:none;margin:0;padding:0;font-size:12px;line-height:1.7;color:#cbd5e1"></ul>
           <div class="lqs-bar-track">
-            <div class="lqs-bar-fill" id="lqsProgressFill" style="width:94%;"></div>
+            <div class="lqs-bar-fill" id="lqsProgressFill" style="width:0%;"></div>
           </div>
+          <div style="font-size:11px;color:var(--text-3);margin-top:6px">Common marketplace title rules. Each marketplace publishes its own style guide; check it before listing.</div>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
           <div>
             <label class="field-label"><span>Marketplace</span></label>
             <select id="marketplace" class="field-select">
-              <option value="Amazon India (Bullet points, A+ content, SEO backend)" selected>Amazon</option>
-              <option value="Flipkart & Quick Commerce (Blinkit/Zepto)">Flipkart / Q-Commerce</option>
-              <option value="Shopify Direct-To-Consumer (Brand story)">Shopify D2C</option>
+              <option value="Large marketplace (title, 5 bullet points, description, search terms)" selected>Marketplace listing</option>
+              <option value="Quick-commerce app (very short title and 3 short highlights)">Quick-commerce app</option>
+              <option value="Own online store (brand story and product page)">Own online store</option>
             </select>
           </div>
           <div>
@@ -148,7 +136,7 @@
 
         <div class="status-strip">
           <span id="aiStatus"><i class="fa-solid fa-circle-nodes"></i> Connecting AI...</span>
-          <span style="color:var(--text-3);font-size:12px;">A9 / Q-Commerce Engine</span>
+          <span style="color:var(--text-3);font-size:12px;">Uses only your specs</span>
         </div>
       </div>
 
@@ -172,54 +160,32 @@
 
   <script src="../vertex_client.js"></script>
   <script>
-    const products = {
-      'anc-headphones': {
-        name: 'AeroSound Pro 700 — Hybrid Active Noise Cancelling Wireless Headphones',
-        specs: '42dB Hybrid Active Noise Cancellation, 40mm titanium diaphragm drivers, 65-hour battery life with Fast Charge (10 min = 5 hours), Bluetooth 5.4 with multipoint pairing, memory foam earcups, ENC 4-mic crystal clear calls, IPX4 sweatproof.'
-      },
-      'smart-bottle': {
-        name: 'HydroGlow Smart UV-C Self-Cleaning Insulated Water Bottle (750ml)',
-        specs: 'Built-in 280nm UV-C LED in cap sterilizing 99.99% of bacteria every 2 hours, double-wall vacuum insulation keeping drinks cold for 24h and hot for 12h, LED touch temperature indicator, magnetic wireless charging with 30-day battery, BPA-free 316 medical grade steel.'
-      },
-      'matcha-tea': {
-        name: 'Kyoto Bloom Ceremonial Grade Organic Japanese Matcha (100g Tin)',
-        specs: 'First harvest stone-ground tencha leaves from Uji Kyoto, rich in L-Theanine and EGCG antioxidants, vibrant emerald green hue, smooth umami taste with zero bitterness, USDA Organic and JAS certified, non-GMO, vegan.'
-      },
-      'ergonomic-chair': {
-        name: 'SpineAlign ErgoPro Adaptive Mesh Office Chair',
-        specs: 'Dynamic 3D self-adjusting lumbar support system, breathable German elastomeric mesh, 4D adjustable armrests, 135-degree recline with weight-activated tension mechanism, Class 4 BIFMA certified gas cylinder supporting up to 150kg.'
-      }
-    };
-
+    const PROMO = /\b(best|#1|no\.? ?1|cheapest|sale|offer|discount|free|guaranteed|top rated|hot deal|limited time)\b|!/i;
     function gradeListingLive() {
       const title = (document.getElementById('prodTitle').value || '').trim();
       const specs = (document.getElementById('prodSpecs').value || '').trim();
       const charEl = document.getElementById('titleCharCount');
-      if (charEl) charEl.textContent = `${title.length} / 200 chars`;
-
-      const specTokens = specs.split(',').filter(Boolean).length;
-      const score = Math.min(99, Math.max(45, Math.round(50 + Math.min(25, title.length * 0.35) + Math.min(24, specTokens * 3.5))));
-      const ctr = (2.1 + (score / 100) * 3.1).toFixed(1);
-
+      if (charEl) charEl.textContent = `${title.length} chars`;
+      const words = title.split(/\s+/).filter(Boolean);
+      const caps = words.filter(w => w.length > 3 && /[A-Z]/.test(w) && w === w.toUpperCase() && !/\d/.test(w));
+      const rep = {}; words.forEach(w => { const k = w.toLowerCase().replace(/[^a-z0-9]/g, ''); if (k.length > 3) rep[k] = (rep[k] || 0) + 1; });
+      const repeated = Object.keys(rep).filter(k => rep[k] > 1);
+      const facts = specs.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+      const checks = [
+        [title.length >= 40 && title.length <= 150, `Title length ${title.length} (aim for about 40–150 characters; many sites cut off long titles on mobile)`],
+        [!PROMO.test(title), 'No promotional words such as "best", "sale", "free" or "!" in the title'],
+        [caps.length === 0, caps.length ? `Avoid all-caps words: ${caps.slice(0, 3).join(', ')}` : 'No all-caps words'],
+        [repeated.length === 0, repeated.length ? `Repeated words: ${repeated.slice(0, 3).join(', ')}` : 'No repeated words'],
+        [/\d/.test(title), 'Includes a size, capacity, quantity or model number'],
+        [facts.length >= 5, `${facts.length} spec facts given (5 or more lets the AI write 5 distinct bullet points)`],
+      ];
+      const passed = checks.filter(c => c[0]).length;
+      const ul = document.getElementById('lqsChecks');
+      if (ul) ul.innerHTML = checks.map(c => `<li>${c[0] ? '✅' : '⚠️'} ${c[1].replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))}</li>`).join('');
       const scoreEl = document.getElementById('lqsTotalScore');
-      const ctrEl = document.getElementById('lqsCtrScoreVal');
+      if (scoreEl) scoreEl.textContent = `${passed} / ${checks.length} checks`;
       const fillEl = document.getElementById('lqsProgressFill');
-
-      if (scoreEl) scoreEl.textContent = `${score} / 100 (${score >= 85 ? 'A+ Tier' : 'B+ Tier'})`;
-      if (ctrEl) ctrEl.textContent = `Est. Search CTR: ${ctr}%`;
-      if (fillEl) fillEl.style.width = `${score}%`;
-    }
-
-    function loadProduct(key) {
-      const p = products[key];
-      if (!p) return;
-      document.getElementById('prodTitle').value = p.name;
-      document.getElementById('prodSpecs').value = p.specs;
-      document.querySelectorAll('.p-chip').forEach(b => b.classList.remove('active'));
-      (function(){ var e = window.event, t = e && e.target ? (e.target.closest ? (e.target.closest('button,[onclick]') || e.target) : e.target) : null; if (t && t.classList) t.classList.add('active'); })();
-      gradeListingLive();
-      // AI runs only when the visitor asks: auto-running spent the shared free quota on every page view.
-      document.getElementById('copyOutput').textContent = 'Edit the product details, then press the button to write copy with AI.';
+      if (fillEl) fillEl.style.width = `${Math.round(passed / checks.length * 100)}%`;
     }
 
     async function generateCopy() {
@@ -234,7 +200,8 @@
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Writing High-Converting Copy...';
       out.textContent = 'Crafting SEO-optimized titles, bullet points, and A+ copy...';
 
-      const prompt = `You are a world-class Direct Response E-commerce Copywriter.
+      if (!title || !specs) { out.textContent = 'Enter the product name and its specs first.'; btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Generate Product Copy'; return; }
+      const prompt = `You are an e-commerce copywriter for India.
 Product Name: ${title}
 Key Specifications: ${specs}
 Target Platform: ${mkt}
@@ -245,13 +212,15 @@ Generate:
 2. 5 BENEFIT-DRIVEN BULLET POINTS
 3. PERSUASIVE A+ STORYTELLING DESCRIPTION
 4. BACKEND SEARCH KEYWORDS
-5. URGENCY & CONVERSION CALLOUT`;
+5. ONE-LINE SHORT DESCRIPTION FOR SMALL SCREENS
+
+Rules: use ONLY the facts in Key Specifications. Do not add certifications, test results, percentages, awards, ratings, prices, offers or comparisons that are not given. No fake urgency. If an important fact (warranty, size, what's in the box) is missing, list it at the end under "Add before publishing".`;
 
       try {
         const reply = await Vertex.ask(prompt, { temperature: 0.3 });
         await Vertex.typeInto(out, reply, 1);
       } catch (err) {
-        out.textContent = `Product: ${title}\nSpecs: ${specs}`;
+        out.textContent = 'AI is not available right now. Your title checklist above still works without it.';
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Generate Product Copy';

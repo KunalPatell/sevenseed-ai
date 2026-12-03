@@ -1356,66 +1356,73 @@ def calibrate_projection_geometry(req: CameraCalibrateReq):
 # 6. INTERVIEW RADAR & CANDIDATE EVALUATION (from ai-interview)
 # ═════════════════════════════════════════════════════════════════════════════
 
+INTERVIEW_AXES = {
+    "architecture": "Architecture & Systems",
+    "problem_solving": "Problem Solving",
+    "code_quality": "Code Quality & Testing",
+    "communication": "Communication",
+    "domain_depth": "Domain Depth",
+}
+
+
 class CandidateEvalReq(BaseModel):
     candidate_name: str
     role_applied: str
-    skills_detected: List[str]
-    experience_years: float
-    problem_solving_notes: str
+    ratings: Dict[str, int] = {}
+    evidence: Dict[str, str] = {}
+    weights: Dict[str, float] = {}
+    skills_detected: List[str] = []
+    experience_years: float = 0
+    problem_solving_notes: str = ""
+
 
 @router.post("/interview-radar/generate-scorecard")
 def generate_interview_radar_scorecard(req: CandidateEvalReq):
+    """Scorecard from the interviewer's own 1-5 ratings and evidence. Nothing is inferred from years or keywords."""
+    ratings = {k: int(v) for k, v in (req.ratings or {}).items() if k in INTERVIEW_AXES and v is not None}
+    if not ratings:
+        raise HTTPException(status_code=422, detail="Rate at least one area from 1 to 5 based on what you saw in the interview.")
+    if any(v < 1 or v > 5 for v in ratings.values()):
+        raise HTTPException(status_code=422, detail="Ratings must be between 1 and 5.")
+    weights = {k: max(0.0, float((req.weights or {}).get(k, 1.0))) for k in ratings}
+    wsum = sum(weights.values())
+    avg = sum(ratings[k] * weights[k] for k in ratings) / wsum if wsum else sum(ratings.values()) / len(ratings)
+    low = min(ratings.values())
+    missing_evidence = [INTERVIEW_AXES[k] for k in ratings if len((req.evidence or {}).get(k, "").strip()) < 15]
+    not_rated = [INTERVIEW_AXES[k] for k in INTERVIEW_AXES if k not in ratings]
+    if low <= 1 or avg < 2.5:
+        recommendation, rec_color = "Not a match on this evidence", "#ef4444"
+    elif low == 2 or avg < 3.5:
+        recommendation, rec_color = "Needs another round on the weak areas", "#f59e0b"
+    elif avg >= 4.3 and low >= 4:
+        recommendation, rec_color = "Strong yes", "#10b981"
+    else:
+        recommendation, rec_color = "Yes", "#3b82f6"
+    radar_scores = {INTERVIEW_AXES[k]: ratings[k] * 20 for k in ratings}
     eval_id = str(uuid.uuid4())[:8]
     now_iso = datetime.datetime.utcnow().isoformat()
-
-    # Compute 5-axis Radar dimensions (0 to 100 scale)
-    base_score = min(req.experience_years * 10, 80)
-    skill_bonus = min(len(req.skills_detected) * 4, 20)
-
-    architecture_score = round(min(base_score + skill_bonus + 5, 96), 1)
-    problem_solving_score = round(min(base_score + 12, 94), 1)
-    code_quality_score = round(min(base_score + skill_bonus, 92), 1)
-    communication_score = 88.5
-    experience_depth_score = round(min(req.experience_years * 12 + 20, 95), 1)
-
-    overall_avg = round((architecture_score + problem_solving_score + code_quality_score + communication_score + experience_depth_score) / 5, 1)
-
-    if overall_avg >= 85:
-        recommendation = "STRONG_HIRE — L6 Staff / Lead Caliber"
-        rec_color = "#10b981"
-    elif overall_avg >= 70:
-        recommendation = "HIRE — L5 Senior Engineer"
-        rec_color = "#3b82f6"
-    else:
-        recommendation = "HOLD — Additional Coding Round Needed"
-        rec_color = "#f59e0b"
-
-    radar_scores = {
-        "Architecture & Systems": architecture_score,
-        "Problem Solving": problem_solving_score,
-        "Code Quality & Testing": code_quality_score,
-        "Communication & Articulation": communication_score,
-        "Domain Depth": experience_depth_score
-    }
-
+    overall = round(avg * 20, 1)
     try:
         with _get_db() as c:
             c.execute("""
                 INSERT INTO power_interview_assessments (id, created_at, candidate_name, role, overall_score, radar_scores_json, recommendation)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
-            """, (eval_id, now_iso, req.candidate_name, req.role_applied, overall_avg, json.dumps(radar_scores), recommendation))
+            """, (eval_id, now_iso, req.candidate_name, req.role_applied, overall, json.dumps(radar_scores), recommendation))
     except Exception:
         pass
-
     return {
         "evaluation_id": eval_id,
         "candidate_name": req.candidate_name,
         "role_applied": req.role_applied,
-        "overall_score_percent": overall_avg,
+        "overall_score_percent": overall,
+        "average_rating": round(avg, 2),
         "recommendation": recommendation,
         "recommendation_color": rec_color,
         "radar_scores": radar_scores,
-        "assessed_at": now_iso
+        "missing_evidence": missing_evidence,
+        "not_rated": not_rated,
+        "note": "Calculated only from the interviewer's ratings. The hiring decision rests with the panel.",
+        "assessed_at": now_iso,
     }
 
 

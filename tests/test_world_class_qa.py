@@ -205,7 +205,6 @@ class WorldClassQATestSuite(unittest.TestCase):
         workstations = [
             "/outreach-sequence-studio.html",
             "/pharmacy-studio.html",
-            "/damage-vision.html",
             "/price-comparator.html",
             "/resume-matcher.html",
             "/vision-security.html",

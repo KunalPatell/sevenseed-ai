@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 Unit tests for apps/avp-emart/backend/comparator.py
-Tests: _seed determinism, _base_price bucketing, _sample output shape,
+Tests: _seed determinism, store links, no invented prices offline,
        _score scoring algorithm, compare() full flow, forecast_trend(),
        deal_insights(), edge cases.
 """
@@ -30,59 +30,27 @@ class TestSeedAndSample:
     def test_seed_case_insensitive(self):
         assert comparator._seed("iPhone") == comparator._seed("iphone")
 
-    def test_sample_returns_list(self):
-        result = comparator._sample("laptop", 4)
-        assert isinstance(result, list)
-        assert len(result) >= 4
+    def test_store_links_cover_every_platform(self):
+        links = comparator.store_links("usb cable")
+        assert len(links) == len(comparator.PLATFORMS)
+        assert all("usb%20cable" in l["url"] for l in links)
 
-    def test_sample_is_deterministic(self):
-        r1 = comparator._sample("headphone", 4)
-        r2 = comparator._sample("headphone", 4)
-        assert r1 == r2
-
-    def test_sample_has_required_fields(self):
-        result = comparator._sample("phone", 4)
-        for item in result:
-            assert "name" in item
-            assert "price" in item
-            assert "platform" in item
-            assert "rating" in item
-            assert "reviews" in item
-            assert "link" in item
-            assert "in_stock" in item
-
-    def test_sample_prices_positive(self):
-        result = comparator._sample("camera", 4)
-        for item in result:
-            assert item["price"] > 0
-
-    def test_sample_ratings_in_range(self):
-        result = comparator._sample("watch", 4)
-        for item in result:
-            assert 0.0 <= item["rating"] <= 5.0
+    def test_no_invented_sample_generator(self):
+        assert not hasattr(comparator, "_sample")
+        assert not hasattr(comparator, "_base_price")
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# PRICE BUCKETS
-# ─────────────────────────────────────────────────────────────────────────────
-class TestBasePriceBuckets:
-    def test_iphone_in_high_bucket(self):
-        import random
-        rng = random.Random(42)
-        price = comparator._base_price("iphone pro max", rng)
-        assert 45000 <= price <= 145000
+LIVE = [
+    {"name": "A", "site": "amazon.in", "platform": "Amazon", "price": 10000, "rating": 4.5, "reviews": 1000, "link": "#", "in_stock": True},
+    {"name": "B", "site": "flipkart.com", "platform": "Flipkart", "price": 15000, "rating": 4.0, "reviews": 500, "link": "#", "in_stock": True},
+    {"name": "C", "site": "snapdeal.com", "platform": "Snapdeal", "price": 8000, "rating": 3.8, "reviews": 200, "link": "#", "in_stock": True},
+    {"name": "D", "site": "croma.com", "platform": "Croma", "price": 12000, "rating": 4.7, "reviews": 90, "link": "#", "in_stock": True},
+]
 
-    def test_cable_in_low_bucket(self):
-        import random
-        rng = random.Random(42)
-        price = comparator._base_price("usb cable", rng)
-        assert 200 <= price <= 2500
 
-    def test_unknown_query_uses_default_bucket(self):
-        import random
-        rng = random.Random(42)
-        price = comparator._base_price("xyzabcunknownproduct", rng)
-        assert 3000 <= price <= 40000
+@pytest.fixture
+def live(monkeypatch):
+    monkeypatch.setattr(comparator, "_fetch_serpapi", lambda q, n: [dict(p) for p in LIVE])
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -138,12 +106,18 @@ class TestScoring:
 # COMPARE FUNCTION
 # ─────────────────────────────────────────────────────────────────────────────
 class TestCompare:
-    def test_compare_valid_query(self):
+    def test_compare_offline_shows_no_prices(self, monkeypatch):
+        monkeypatch.delenv("SERPAPI_KEY", raising=False)
         result = comparator.compare("laptop", 4)
-        assert "query" in result
-        assert "products" in result
-        assert isinstance(result["products"], list)
-        assert len(result["products"]) >= 4
+        assert result["products"] == []
+        assert result["best"] is None
+        assert result["mode"] == "no live data"
+        assert len(result["store_links"]) == len(comparator.PLATFORMS)
+
+    def test_compare_live_listings(self, live):
+        result = comparator.compare("laptop", 4)
+        assert len(result["products"]) == 4
+        assert result["best"] is not None
 
     def test_compare_empty_query_returns_empty(self):
         result = comparator.compare("")
@@ -153,32 +127,13 @@ class TestCompare:
         result = comparator.compare("   ")
         assert result["products"] == []
 
-    def test_compare_returns_best(self):
-        result = comparator.compare("phone", 4)
-        assert result["best"] is not None
-
-    def test_compare_returns_cheapest(self):
+    def test_compare_returns_cheapest(self, live):
         result = comparator.compare("watch", 4)
-        products = result["products"]
-        cheapest = result["cheapest"]
-        min_price = min(p["price"] for p in products)
-        assert cheapest["price"] == min_price
+        assert result["cheapest"]["price"] == min(p["price"] for p in result["products"])
 
-    def test_compare_returns_top_rated(self):
+    def test_compare_returns_top_rated(self, live):
         result = comparator.compare("speaker", 4)
-        products = result["products"]
-        top_rated = result["top_rated"]
-        max_rating = max(p["rating"] for p in products)
-        assert top_rated["rating"] == max_rating
-
-    def test_compare_mode_offline(self, monkeypatch):
-        monkeypatch.delenv("SERPAPI_KEY", raising=False)
-        result = comparator.compare("mouse", 4)
-        assert result["mode"] == "sample data"
-
-    def test_compare_n_param(self):
-        result = comparator.compare("keyboard", 6)
-        assert len(result["products"]) >= 4  # min is 4
+        assert result["top_rated"]["rating"] == max(p["rating"] for p in result["products"])
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -205,59 +160,43 @@ class TestNumParser:
 # FORECAST TREND
 # ─────────────────────────────────────────────────────────────────────────────
 class TestForecastTrend:
-    def test_forecast_valid(self):
+    def test_forecast_needs_real_history(self):
         result = comparator.forecast_trend("laptop", 80000)
+        assert result["success"] is False
+
+    def test_forecast_from_history(self):
+        result = comparator.forecast_trend("laptop", 76000, [82000, 81000, 79500, 78000])
         assert result["success"] is True
-        assert "trend" in result
-        assert result["trend"] in ("falling", "rising", "stable")
-        assert "predicted_price_4w" in result
-        assert isinstance(result["history"], list)
+        assert result["trend"] == "falling"
+        assert 0.0 <= result["confidence_score"] <= 100.0
+        assert len(result["history"]) == 5
 
     def test_forecast_zero_price_returns_error(self):
-        result = comparator.forecast_trend("laptop", 0)
-        assert result["success"] is False
+        assert comparator.forecast_trend("laptop", 0)["success"] is False
 
     def test_forecast_negative_price_returns_error(self):
-        result = comparator.forecast_trend("laptop", -100)
-        assert result["success"] is False
-
-    def test_forecast_confidence_in_range(self):
-        result = comparator.forecast_trend("phone", 20000)
-        assert 0.0 <= result["confidence_score"] <= 100.0
-
-    def test_forecast_deterministic(self):
-        r1 = comparator.forecast_trend("iphone", 90000)
-        r2 = comparator.forecast_trend("iphone", 90000)
-        assert r1["predicted_price_4w"] == r2["predicted_price_4w"]
+        assert comparator.forecast_trend("laptop", -100)["success"] is False
 
 
 # ─────────────────────────────────────────────────────────────────────────────
 # DEAL INSIGHTS
 # ─────────────────────────────────────────────────────────────────────────────
 class TestDealInsights:
-    def test_deal_insights_valid(self):
+    def test_deal_insights_valid(self, live):
         result = comparator.deal_insights("headphones", 6)
         assert result["success"] is True
-        assert "insights" in result
-        assert "savings" in result
-        assert "deal_quality" in result
-        assert "per_site_best" in result
-
-    def test_deal_insights_empty_query(self):
-        result = comparator.deal_insights("")
-        assert result["success"] is False
-
-    def test_deal_quality_label(self):
-        result = comparator.deal_insights("phone", 6)
-        assert result["deal_quality"]["label"] in ("Excellent Deals!", "Good Deals", "Fair Deals", "Poor Deals")
-
-    def test_savings_amount_non_negative(self):
-        result = comparator.deal_insights("tablet", 6)
+        for k in ("insights", "savings", "deal_quality", "per_site_best"):
+            assert k in result
         assert result["savings"]["amount"] >= 0
 
-    def test_mode_key_present(self):
-        result = comparator.deal_insights("laptop", 4)
+    def test_deal_insights_offline_has_no_listings(self, monkeypatch):
+        monkeypatch.delenv("SERPAPI_KEY", raising=False)
+        result = comparator.deal_insights("phone", 6)
+        assert result["success"] is False
         assert "mode" in result
+
+    def test_deal_insights_empty_query(self):
+        assert comparator.deal_insights("")["success"] is False
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -274,4 +213,4 @@ class TestPlatforms:
 
     def test_mode_offline_default(self, monkeypatch):
         monkeypatch.delenv("SERPAPI_KEY", raising=False)
-        assert comparator.mode() == "sample data"
+        assert comparator.mode() == "no live data"

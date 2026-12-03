@@ -4,56 +4,33 @@
   <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>AI Candidate Assessment & 5-Axis Radar Scorecard — Sevenseed / Comonk</title>
-  <meta name="description" content="Evaluate software engineering candidates with multi-axis competency radar metrics and automated hiring synthesis. 100% Free BYOK.">
+  <title>Structured Interview Scorecard — Comonk</title>
+  <meta name="description" content="Rate candidates on five areas from 1 to 5 with written evidence, see a radar, and compare candidates for the same role fairly.">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <style>
-    body { background: #030712; color: #f9fafb; font-family: 'Inter', sans-serif; min-height: 100vh; }
-    .hub-container { max-width: 1440px; margin: 0 auto; padding: 88px 24px 60px; }
-    
-    .hud-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    .hud-title-wrap h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(26px, 3.5vw, 36px); font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 12px; }
-    .hud-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; padding: 4px 10px; border-radius: 99px; background: rgba(168,85,247,0.12); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); }
-
-    .grid-layout { display: grid; grid-template-columns: 460px 1fr; gap: 24px; }
-    @media(max-width: 1100px) { .grid-layout { grid-template-columns: 1fr; } }
-
-    .card-panel { background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; padding: 24px; backdrop-filter: blur(16px); box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
-    
-    .input-group { margin-bottom: 16px; }
-    .input-label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #94a3b8; margin-bottom: 8px; }
-    .styled-input, .styled-select { width: 100%; background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px 14px; color: #f8fafc; font-family: 'Inter', sans-serif; font-size: 13.5px; outline: none; }
-    .styled-input:focus, .styled-select:focus { border-color: #c084fc; }
-    .styled-textarea { width: 100%; min-height: 90px; background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px 14px; color: #f8fafc; font-family: 'Inter', sans-serif; font-size: 13px; line-height: 1.6; outline: none; resize: vertical; }
-    .styled-textarea:focus { border-color: #c084fc; }
-
-    .preset-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-    .chip { font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 8px; background: #0f172a; border: 1px solid #1e293b; color: #94a3b8; cursor: pointer; transition: all 0.2s; }
-    .chip:hover { border-color: #c084fc; color: #c084fc; }
-
-    .btn-purple { width: 100%; display: inline-flex; justify-content: center; align-items: center; gap: 10px; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; border: none; background: linear-gradient(135deg, #a855f7, #6366f1); color: #fff; box-shadow: 0 4px 20px rgba(168,85,247,0.4); transition: all 0.2s; }
-    .btn-purple:hover { transform: translateY(-1px); box-shadow: 0 6px 25px rgba(168,85,247,0.5); }
-    .btn-purple:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    /* Radar SVG Container */
-    .radar-container { display: flex; justify-content: center; align-items: center; padding: 16px; background: #020617; border: 1px solid #1e293b; border-radius: 14px; margin-bottom: 20px; }
-
-    /* Score breakdown bars */
-    .axis-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 13px; }
-    .axis-name { width: 140px; color: #cbd5e1; font-weight: 600; }
-    .axis-bar-bg { flex: 1; height: 8px; background: #0b1329; border-radius: 99px; overflow: hidden; margin: 0 12px; }
-    .axis-bar-fill { height: 100%; background: linear-gradient(90deg, #a855f7, #38bdf8); border-radius: 99px; transition: width 0.4s ease; }
-    .axis-score { width: 45px; text-align: right; font-weight: 700; font-family: 'Space Grotesk', sans-serif; color: #38bdf8; }
-
-    .hire-badge { font-size: 13px; font-weight: 800; padding: 6px 14px; border-radius: 99px; text-transform: uppercase; letter-spacing: 0.8px; }
-    .badge-strong { background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.3); }
+    .care { max-width: 1060px; margin: 0 auto; padding: 100px 20px 60px; }
+    .care h1 { font-size: clamp(26px,4vw,38px); font-weight: 800; margin: 0 0 8px; }
+    .care .lead { color: var(--text-2); max-width: 760px; line-height: 1.65; margin: 0 0 24px; }
+    .care-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 14px; margin-bottom: 26px; }
+    .care-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .care-card h3 { font-size: 15px; margin: 0; display: flex; gap: 8px; align-items: center; }
+    .care-card p { font-size: 13px; color: var(--text-2); line-height: 1.6; margin: 0; flex: 1; }
+    .care-card a.go { font-size: 13px; font-weight: 700; color: #34d399; }
+    .care h2 { font-size: 18px; margin: 26px 0 12px; }
+    .sos { border-color: rgba(248,113,113,.45); }
+    .care label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-2); }
+    .care input, .care select, .care textarea { background: var(--bg-2); border: 1px solid var(--border); color: inherit; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; }
+    .care .row { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 10px; }
+    .care button { cursor: pointer; }
+    .care .note { font-size: 12px; color: var(--text-3); line-height: 1.6; }
+    .care table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .care td, .care th { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
   </style>
 </head>
 <body>
-
 <nav class="nav">
   <a class="logo" href="index.html">
     <span class="logo-icon"><i class="fas fa-seedling"></i></span>
@@ -73,230 +50,141 @@
     <a class="btn btn-ghost sm" href="index.html">← Back to Hub</a>
   </div>
 </nav>
+<main class="care">
+  <h1><i class="fas fa-clipboard-check" style="color:#a78bfa"></i> Structured Interview Scorecard</h1>
+  <p class="lead">Rate each candidate on the same five areas, from 1 to 5, and write down what they actually said or did. The scorecard and radar come only from your ratings, so candidates for the same role can be compared fairly. Scorecards are saved in this browser.</p>
 
-<main class="hub-container">
-  <div class="hud-header">
-    <div class="hud-title-wrap">
-      <span class="hud-tag"><i class="fas fa-user-astronaut"></i> Extracted from ai-interview & Comonk AI Engine</span>
-      <h1>AI Candidate Assessment & 5-Axis Radar Scorecard</h1>
-      <p style="color:#94a3b8; font-size:14px; margin-top:6px; max-width:800px;">
-        Quantitative technical evaluation engine for engineering talent. Synthesizes interview transcripts, code submissions, and problem-solving dialogue into a 5-axis competency polygon and actionable hiring recommendation.
-      </p>
+  <div class="care-card">
+    <div class="row">
+      <label>Candidate <input id="cName" placeholder="Name"></label>
+      <label>Role <input id="cRole" placeholder="e.g. Backend engineer" list="roleList"></label>
+      <label>Interviewer <input id="cBy" placeholder="Your name"></label>
+      <label>Date <input id="cDate" type="date"></label>
     </div>
+    <datalist id="roleList"></datalist>
   </div>
 
-  <div class="grid-layout">
-    <!-- Left Configuration & Candidate Input -->
-    <div class="card-panel">
-      <div class="input-group">
-        <label class="input-label"><i class="fas fa-user"></i> Candidate Name</label>
-        <input type="text" id="candName" class="styled-input" value="Rohan Deshmukh">
-      </div>
+  <h2>Ratings and evidence</h2>
+  <div id="axes"></div>
 
-      <div class="input-group">
-        <label class="input-label"><i class="fas fa-briefcase"></i> Target Engineering Role</label>
-        <select id="candRole" class="styled-select">
-          <option value="Staff Systems & AI Architect" selected>Staff Systems & AI Architect</option>
-          <option value="Senior Backend Engineer (FastAPI/Go)">Senior Backend Engineer (FastAPI/Go)</option>
-          <option value="Fullstack Product Engineer (React/Node)">Fullstack Product Engineer (React/Node)</option>
-          <option value="Lead Mobile & Unity Developer">Lead Mobile & Unity Developer</option>
-        </select>
-      </div>
-
-      <div class="preset-chips">
-        <span class="chip" onclick="setCandidatePreset('senior_arch')">Staff Architect (Distributed Lock)</span>
-        <span class="chip" onclick="setCandidatePreset('backend_perf')">Senior Backend (DB Indexing)</span>
-        <span class="chip" onclick="setCandidatePreset('junior_dev')">Junior Dev (Basic Recursion)</span>
-      </div>
-
-      <div class="input-group">
-        <label class="input-label"><i class="fas fa-microphone"></i> Candidate Verbal Transcript Excerpt</label>
-        <textarea id="candTranscript" class="styled-textarea">When scaling the rate limiter to 500,000 requests per second, a naive database counter locks the row. I implemented a Redis sliding window log combined with a token bucket in Lua to guarantee atomicity in single roundtrips. For edge failures, we fall back to a local in-memory Leaky Bucket with circuit breaking.</textarea>
-      </div>
-
-      <div class="input-group">
-        <label class="input-label"><i class="fas fa-code"></i> Code Submission Snippet</label>
-        <textarea id="candCode" class="styled-textarea" style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#38bdf8;">async function rateLimit(key: string, limit: number, windowSec: number) {
-  const now = Date.now();
-  const multi = redis.multi();
-  multi.zremrangebyscore(key, 0, now - windowSec * 1000);
-  multi.zadd(key, now, `${now}-${Math.random()}`);
-  multi.zcard(key);
-  multi.expire(key, windowSec);
-  const results = await multi.exec();
-  const count = results[2][1] as number;
-  return count <= limit;
-}</textarea>
-      </div>
-
-      <button id="btnAssessCandidate" class="btn-purple" onclick="assessCandidate()">
-        <i class="fas fa-radar"></i> Synthesize 5-Axis Scorecard
-      </button>
-    </div>
-
-    <!-- Right Live Radar & Hiring Assessment -->
-    <div class="card-panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <div>
-          <h2 style="font-size:22px; font-weight:800; font-family:'Space Grotesk',sans-serif;" id="candDisplayTitle">Rohan Deshmukh</h2>
-          <span style="font-size:12px; color:#94a3b8;" id="candDisplayRole">Staff Systems & AI Architect</span>
-        </div>
-        <span class="hire-badge badge-strong" id="candHireBadge">STRONG HIRE</span>
-      </div>
-
-      <!-- 5-Axis SVG Radar Polygon -->
-      <div class="radar-container" id="radarSvgContainer">
-        <!-- Default Live SVG Polygon -->
-        <svg width="280" height="260" viewBox="0 0 300 280">
-          <circle cx="150" cy="140" r="100" fill="none" stroke="#1e293b" stroke-dasharray="3,3" />
-          <circle cx="150" cy="140" r="70" fill="none" stroke="#1e293b" stroke-dasharray="3,3" />
-          <circle cx="150" cy="140" r="35" fill="none" stroke="#1e293b" stroke-dasharray="3,3" />
-          <polygon id="radarPolygon" points="150,50 235,110 210,215 90,215 65,110" fill="rgba(168,85,247,0.25)" stroke="#c084fc" stroke-width="2.5" />
-          <text x="150" y="30" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600">Architecture</text>
-          <text x="255" y="115" text-anchor="start" fill="#94a3b8" font-size="11" font-weight="600">Problem Solving</text>
-          <text x="220" y="240" text-anchor="start" fill="#94a3b8" font-size="11" font-weight="600">Code Quality</text>
-          <text x="75" y="240" text-anchor="end" fill="#94a3b8" font-size="11" font-weight="600">Communication</text>
-          <text x="40" y="115" text-anchor="end" fill="#94a3b8" font-size="11" font-weight="600">Domain Depth</text>
-        </svg>
-      </div>
-
-      <!-- 5 Competency Axis Rows -->
-      <div style="margin-bottom:20px;">
-        <div class="axis-row">
-          <span class="axis-name">System Architecture</span>
-          <div class="axis-bar-bg"><div class="axis-bar-fill" id="barArch" style="width:94%;"></div></div>
-          <span class="axis-score" id="valArch">94/100</span>
-        </div>
-        <div class="axis-row">
-          <span class="axis-name">Problem Solving</span>
-          <div class="axis-bar-bg"><div class="axis-bar-fill" id="barProblem" style="width:91%;"></div></div>
-          <span class="axis-score" id="valProblem">91/100</span>
-        </div>
-        <div class="axis-row">
-          <span class="axis-name">Code Quality & Cleanliness</span>
-          <div class="axis-bar-bg"><div class="axis-bar-fill" id="barCode" style="width:88%;"></div></div>
-          <span class="axis-score" id="valCode">88/100</span>
-        </div>
-        <div class="axis-row">
-          <span class="axis-name">Technical Communication</span>
-          <div class="axis-bar-bg"><div class="axis-bar-fill" id="barComm" style="width:92%;"></div></div>
-          <span class="axis-score" id="valComm">92/100</span>
-        </div>
-        <div class="axis-row">
-          <span class="axis-name">Domain & Concurrency</span>
-          <div class="axis-bar-bg"><div class="axis-bar-fill" id="barDomain" style="width:95%;"></div></div>
-          <span class="axis-score" id="valDomain">95/100</span>
-        </div>
-      </div>
-
-      <!-- Qualitative Feedback Box -->
-      <div style="background:#020617; border:1px solid #1e293b; border-radius:12px; padding:16px;">
-        <h4 style="font-size:13px; font-weight:700; color:#38bdf8; margin-bottom:8px;"><i class="fas fa-brain"></i> Qualitative Synthesis & Feedback</h4>
-        <p id="qualitativeText" style="font-size:13px; color:#cbd5e1; line-height:1.7;">
-          Candidate demonstrated exceptional fluency in low-latency distributed systems, atomic Redis transaction models, and resilience patterns. The code leverages pipelined atomic operations effectively.
-        </p>
-      </div>
-    </div>
+  <div class="care-grid" style="margin-top:18px">
+    <div class="care-card" style="align-items:center"><svg id="radar" viewBox="0 0 300 300" width="280" height="280" role="img" aria-label="Radar chart of ratings"></svg></div>
+    <div class="care-card" id="result"><p>Rate at least one area to see the result.</p></div>
   </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <button class="btn btn-primary" id="saveBtn" type="button"><i class="fas fa-floppy-disk"></i> Save scorecard</button>
+    <button class="btn btn-secondary" id="aiBtn" type="button"><i class="fas fa-wand-magic-sparkles"></i> Draft summary from my notes</button>
+    <button class="btn btn-secondary" id="newBtn" type="button">New candidate</button>
+    <button class="btn btn-secondary" onclick="window.print()" type="button">Print</button>
+    <span id="status" class="note" role="status"></span>
+  </div>
+  <div class="care-card" id="aiOut" style="display:none;margin-top:12px"></div>
+
+  <h2>Saved scorecards</h2>
+  <div class="row" style="margin-bottom:8px"><label>Filter by role <select id="roleFilter"><option value="">All roles</option></select></label></div>
+  <div style="overflow-x:auto"><table><thead id="savedHead"></thead><tbody id="saved"></tbody></table></div>
+  <button class="btn btn-secondary" id="csvBtn" type="button" style="margin-top:8px">Export CSV</button>
+
+  <p class="note" style="margin-top:16px">Good practice: ask every candidate for the role the same core questions, rate on your own before the panel discusses, and write evidence for every rating. Don't rate on age, gender, accent, college name or anything unrelated to the job. The decision rests with the hiring panel.</p>
 </main>
-
+<script src="/vertex_client.js"></script>
 <script>
-function setCandidatePreset(type) {
-  if (type === 'senior_arch') {
-    document.getElementById('candName').value = "Rohan Deshmukh";
-    document.getElementById('candRole').value = "Staff Systems & AI Architect";
-    document.getElementById('candTranscript').value = "When scaling the rate limiter to 500,000 requests per second, a naive database counter locks the row. I implemented a Redis sliding window log combined with a token bucket in Lua to guarantee atomicity in single roundtrips. For edge failures, we fall back to a local in-memory Leaky Bucket with circuit breaking.";
-    document.getElementById('candCode').value = "async function rateLimit(key: string, limit: number, windowSec: number) {\n  const now = Date.now();\n  const multi = redis.multi();\n  multi.zremrangebyscore(key, 0, now - windowSec * 1000);\n  multi.zadd(key, now, `${now}-${Math.random()}`);\n  multi.zcard(key);\n  multi.expire(key, windowSec);\n  const results = await multi.exec();\n  return (results[2][1] as number) <= limit;\n}";
-  } else if (type === 'backend_perf') {
-    document.getElementById('candName').value = "Aditi Verma";
-    document.getElementById('candRole').value = "Senior Backend Engineer (FastAPI/Go)";
-    document.getElementById('candTranscript').value = "We had query p99 latency spikes over 3 seconds during peak hours. I ran EXPLAIN ANALYZE, identified a sequential table scan on non-indexed tenant IDs, and created a partial composite B-tree index. Reduced p99 to 24ms.";
-    document.getElementById('candCode').value = "CREATE INDEX CONCURRENTLY idx_orders_tenant_status \nON orders (tenant_id, created_at DESC) \nWHERE status = 'ACTIVE';";
-  } else {
-    document.getElementById('candName').value = "Ankit Sharma";
-    document.getElementById('candRole').value = "Fullstack Product Engineer (React/Node)";
-    document.getElementById('candTranscript').value = "I used recursion to reverse the linked list, but didn't consider recursion call stack overflow for deep chains of nodes.";
-    document.getElementById('candCode').value = "function reverse(head) {\n  if (!head || !head.next) return head;\n  let rev = reverse(head.next);\n  head.next.next = head;\n  head.next = null;\n  return rev;\n}";
-  }
-}
-
-async function assessCandidate() {
-  const btn = document.getElementById('btnAssessCandidate');
-  btn.disabled = true;
-  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Assessing Candidate...';
-
-  const payload = {
-    candidate_name: document.getElementById('candName').value.trim(),
-    role: document.getElementById('candRole').value,
-    transcript: document.getElementById('candTranscript').value.trim(),
-    code_snippet: document.getElementById('candCode').value.trim()
-  };
-
-  try {
-    const res = await fetch('/api/power/interview-radar/generate-scorecard', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-
-    if (!res.ok) throw new Error('Candidate assessment failed');
-    const data = await res.json();
-
-    document.getElementById('candDisplayTitle').textContent = data.candidate_name;
-    document.getElementById('candDisplayRole').textContent = data.role;
-
-    // Badges & Scores
-    const badge = document.getElementById('candHireBadge');
-    badge.textContent = data.recommendation || 'HIRE';
-
-    const scores = data.radar_scores || { architecture: 85, problem_solving: 85, code_quality: 85, communication: 85, domain_depth: 85 };
-    
-    updateAxis('barArch', 'valArch', scores.architecture || 85);
-    updateAxis('barProblem', 'valProblem', scores.problem_solving || 85);
-    updateAxis('barCode', 'valCode', scores.code_quality || 85);
-    updateAxis('barComm', 'valComm', scores.communication || 85);
-    updateAxis('barDomain', 'valDomain', scores.domain_depth || 85);
-
-    // Update SVG Polygon dynamically
-    renderRadarSvg(scores);
-
-    document.getElementById('qualitativeText').textContent = data.qualitative_feedback || 'Strong performance across technical dimensions.';
-
-  } catch (err) {
-    alert('Assessment error: ' + err.message);
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fas fa-radar"></i> Synthesize 5-Axis Scorecard';
-  }
-}
-
-function updateAxis(barId, valId, score) {
-  document.getElementById(barId).style.width = score + '%';
-  document.getElementById(valId).textContent = score + '/100';
-}
-
-function renderRadarSvg(scores) {
-  const cx = 150, cy = 140, maxR = 100;
-  // 5 angles: -90, -18, 54, 126, 198 degrees in radians
-  const angles = [-Math.PI / 2, -Math.PI / 10, 3 * Math.PI / 10, 7 * Math.PI / 10, 11 * Math.PI / 10];
-  const vals = [
-    (scores.architecture || 80) / 100,
-    (scores.problem_solving || 80) / 100,
-    (scores.code_quality || 80) / 100,
-    (scores.communication || 80) / 100,
-    (scores.domain_depth || 80) / 100
+(function(){
+  var AXES=[
+    ['architecture','Architecture & Systems','1: cannot explain how parts fit together · 3: sound design for the stated scale · 5: weighs trade-offs, failure modes and cost unprompted'],
+    ['problem_solving','Problem Solving','1: stuck without heavy hints · 3: reaches a working approach with some hints · 5: clarifies the problem, compares approaches, handles edge cases'],
+    ['code_quality','Code Quality & Testing','1: code doesn\'t run or is unreadable · 3: correct and readable · 5: clean, tested, explains complexity'],
+    ['communication','Communication','1: hard to follow · 3: clear when asked · 5: explains reasoning clearly while working, checks understanding'],
+    ['domain_depth','Domain Depth','1: surface knowledge only · 3: solid working knowledge · 5: deep, can teach it and cite real experience']
   ];
-
-  const points = vals.map((v, i) => {
-    const r = v * maxR;
-    const x = cx + r * Math.cos(angles[i]);
-    const y = cy + r * Math.sin(angles[i]);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  }).join(' ');
-
-  const poly = document.getElementById('radarPolygon');
-  if (poly) poly.setAttribute('points', points);
-}
+  var KEY='iv_scorecards_v1';
+  var $=function(id){return document.getElementById(id);};
+  var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  function load(){try{return JSON.parse(localStorage.getItem(KEY))||[];}catch(e){return [];}}
+  $('cDate').value=new Date().toISOString().slice(0,10);
+  $('axes').innerHTML=AXES.map(function(a){return '<div class="care-card" style="margin-bottom:10px"><h3>'+a[1]+'</h3><p class="note">'+esc(a[2])+'</p>'+
+    '<div class="row"><label>Rating <select data-r="'+a[0]+'"><option value="">Not assessed</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>'+
+    '<label>Weight <select data-w="'+a[0]+'"><option value="1">Normal</option><option value="2">Important</option><option value="0.5">Minor</option></select></label></div>'+
+    '<label>Evidence: what did they say or do? <textarea data-e="'+a[0]+'" rows="2" placeholder="e.g. Proposed a queue to absorb bursts; missed retry handling until asked."></textarea></label></div>';}).join('');
+  function collect(){
+    var r={},e={},w={};
+    AXES.forEach(function(a){var v=document.querySelector('[data-r="'+a[0]+'"]').value; if(v) r[a[0]]=+v; e[a[0]]=document.querySelector('[data-e="'+a[0]+'"]').value.trim(); w[a[0]]=+document.querySelector('[data-w="'+a[0]+'"]').value;});
+    return {ratings:r,evidence:e,weights:w};
+  }
+  function score(c){
+    var ks=Object.keys(c.ratings); if(!ks.length) return null;
+    var ws=0,sum=0; ks.forEach(function(k){ws+=c.weights[k];sum+=c.ratings[k]*c.weights[k];});
+    var avg=ws?sum/ws:0, low=Math.min.apply(null,ks.map(function(k){return c.ratings[k];}));
+    var rec=(low<=1||avg<2.5)?['Not a match on this evidence','#ef4444']:(low===2||avg<3.5)?['Needs another round on the weak areas','#f59e0b']:(avg>=4.3&&low>=4)?['Strong yes','#10b981']:['Yes','#3b82f6'];
+    var miss=ks.filter(function(k){return (c.evidence[k]||'').length<15;}).map(function(k){return AXES.filter(function(a){return a[0]===k;})[0][1];});
+    var notRated=AXES.filter(function(a){return !(a[0] in c.ratings);}).map(function(a){return a[1];});
+    return {avg:avg,low:low,rec:rec,miss:miss,notRated:notRated};
+  }
+  function radar(c){
+    var cx=150,cy=150,R=110,n=AXES.length,pt=function(i,v){var ang=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(ang)*R*v/5,cy+Math.sin(ang)*R*v/5];};
+    var h='';
+    for(var lv=1;lv<=5;lv++) h+='<polygon points="'+AXES.map(function(_,i){return pt(i,lv).join(',');}).join(' ')+'" fill="none" stroke="rgba(148,163,184,.25)"/>';
+    AXES.forEach(function(a,i){var p=pt(i,5.9);h+='<text x="'+p[0]+'" y="'+p[1]+'" font-size="9" fill="currentColor" text-anchor="middle">'+a[1].split(' ')[0]+'</text>';});
+    var pts=AXES.map(function(a,i){return pt(i,c.ratings[a[0]]||0).join(',');}).join(' ');
+    h+='<polygon points="'+pts+'" fill="rgba(167,139,250,.35)" stroke="#a78bfa" stroke-width="2"/>';
+    $('radar').innerHTML=h;
+  }
+  function update(){
+    var c=collect(), s=score(c); radar(c);
+    if(!s){$('result').innerHTML='<p>Rate at least one area to see the result.</p>';return;}
+    $('result').innerHTML='<h3 style="color:'+s.rec[1]+'">'+s.rec[0]+'</h3><p>Weighted average <b>'+s.avg.toFixed(2)+' / 5</b> · lowest rating '+s.low+'</p>'+
+      (s.notRated.length?'<p class="note">Not assessed: '+esc(s.notRated.join(', '))+'</p>':'')+
+      (s.miss.length?'<p class="note" style="color:#fbbf24">Add evidence for: '+esc(s.miss.join(', '))+'. A rating without evidence is hard to defend or compare.</p>':'<p class="note">Every rating has evidence.</p>')+
+      '<p class="note">Rule used: any 1 or an average under 2.5 → not a match; any 2 or under 3.5 → another round; average 4.3+ with nothing under 4 → strong yes.</p>';
+  }
+  document.addEventListener('input',function(e){if(e.target.closest('#axes'))update();});
+  document.addEventListener('change',function(e){if(e.target.closest('#axes'))update();});
+  function renderSaved(){
+    var list=load(), f=$('roleFilter').value;
+    var roles=[]; list.forEach(function(s){if(s.role&&roles.indexOf(s.role)<0)roles.push(s.role);});
+    $('roleFilter').innerHTML='<option value="">All roles</option>'+roles.map(function(r){return '<option'+(r===f?' selected':'')+'>'+esc(r)+'</option>';}).join('');
+    $('roleList').innerHTML=roles.map(function(r){return '<option value="'+esc(r)+'">';}).join('');
+    var rows=list.map(function(s,i){return [s,i];}).filter(function(x){return !f||x[0].role===f;}).sort(function(a,b){return b[0].avg-a[0].avg;});
+    $('savedHead').innerHTML='<tr><th>Candidate</th><th>Role</th><th>Date</th>'+AXES.map(function(a){return '<th>'+a[1].split(' ')[0]+'</th>';}).join('')+'<th>Avg</th><th>Result</th><th></th></tr>';
+    $('saved').innerHTML=rows.length?rows.map(function(x){var s=x[0];return '<tr><td>'+esc(s.name)+'</td><td>'+esc(s.role)+'</td><td>'+esc(s.date)+'</td>'+AXES.map(function(a){return '<td>'+(s.ratings[a[0]]||'—')+'</td>';}).join('')+'<td><b>'+s.avg.toFixed(2)+'</b></td><td>'+esc(s.rec)+'</td><td><button type="button" class="btn btn-secondary" data-open="'+x[1]+'">Open</button> <button type="button" class="btn btn-secondary" data-del="'+x[1]+'">Delete</button></td></tr>';}).join(''):'<tr><td colspan="11" class="note">No scorecards saved yet.</td></tr>';
+  }
+  $('roleFilter').onchange=renderSaved;
+  $('saved').addEventListener('click',function(e){
+    var o=e.target.closest('[data-open]'), d=e.target.closest('[data-del]'), list=load();
+    if(d){if(!confirm('Delete this scorecard?'))return;list.splice(+d.dataset.del,1);localStorage.setItem(KEY,JSON.stringify(list));renderSaved();return;}
+    if(o){var s=list[+o.dataset.open]; $('cName').value=s.name; $('cRole').value=s.role; $('cBy').value=s.by||''; $('cDate').value=s.date;
+      AXES.forEach(function(a){document.querySelector('[data-r="'+a[0]+'"]').value=s.ratings[a[0]]||'';document.querySelector('[data-e="'+a[0]+'"]').value=s.evidence[a[0]]||'';document.querySelector('[data-w="'+a[0]+'"]').value=String(s.weights[a[0]]||1);});
+      update(); window.scrollTo({top:0,behavior:'smooth'});}
+  });
+  $('saveBtn').onclick=function(){
+    var c=collect(), s=score(c), name=$('cName').value.trim();
+    if(!name){$('status').textContent='Enter the candidate name.';return;}
+    if(!s){$('status').textContent='Rate at least one area.';return;}
+    var list=load(), rec={name:name,role:$('cRole').value.trim(),by:$('cBy').value.trim(),date:$('cDate').value,ratings:c.ratings,evidence:c.evidence,weights:c.weights,avg:s.avg,rec:s.rec[0]};
+    var i=list.findIndex(function(x){return x.name===rec.name&&x.role===rec.role&&x.date===rec.date&&x.by===rec.by;});
+    if(i>=0) list[i]=rec; else list.unshift(rec);
+    localStorage.setItem(KEY,JSON.stringify(list)); renderSaved(); $('status').textContent=(i>=0?'Updated ':'Saved ')+name+'.';
+    try{fetch('/api/power/interview-radar/generate-scorecard',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({candidate_name:name,role_applied:rec.role,ratings:c.ratings,evidence:c.evidence,weights:c.weights})});}catch(e){}
+  };
+  $('newBtn').onclick=function(){$('cName').value='';AXES.forEach(function(a){document.querySelector('[data-r="'+a[0]+'"]').value='';document.querySelector('[data-e="'+a[0]+'"]').value='';});$('aiOut').style.display='none';update();};
+  $('csvBtn').onclick=function(){
+    var list=load(); if(!list.length){$('status').textContent='Nothing to export.';return;}
+    var q=function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+    var csv=['candidate,role,interviewer,date,'+AXES.map(function(a){return a[0];}).join(',')+',average,result'].concat(list.map(function(s){return [s.name,s.role,s.by,s.date].concat(AXES.map(function(a){return s.ratings[a[0]]||'';})).concat([s.avg.toFixed(2),s.rec]).map(q).join(',');})).join('\n');
+    var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='interview-scorecards.csv'; a.click();
+  };
+  $('aiBtn').onclick=async function(){
+    var c=collect(), s=score(c), box=$('aiOut');
+    if(!s){$('status').textContent='Rate at least one area first.';return;}
+    box.style.display='flex'; box.textContent='Writing…';
+    var facts=AXES.filter(function(a){return a[0] in c.ratings;}).map(function(a){return a[1]+': '+c.ratings[a[0]]+'/5. Evidence: '+(c.evidence[a[0]]||'(none written)');}).join('\n');
+    var prompt='Write a short, neutral interview summary for a hiring panel. Role: '+($('cRole').value||'not given')+'.\nUse ONLY the ratings and evidence below. Do not add anything not written here, do not mention personal traits, and say plainly where evidence is missing.\n\n'+facts+'\n\nFormat: Strengths (bullets), Concerns (bullets), Suggested follow-up questions (2-3). Under 150 words.';
+    var t=''; try{t=(typeof Vertex!=='undefined')?await Vertex.ask(prompt,{temperature:0.2}):'';}catch(e){}
+    box.textContent=(!t||/^AI is not available/i.test(t))?'AI is not available right now. Your ratings, evidence and result above are complete without it.':t;
+  };
+  renderSaved(); update();
+})();
 </script>
+
 </body>
 </html>

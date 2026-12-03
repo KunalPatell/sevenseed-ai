@@ -17,4 +17,4 @@ f:I[68027,["/avp-emart/_next/static/chunks/05-c3ty_6dwfk.js","/avp-emart/_next/s
 c:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
 10:I[27201,["/avp-emart/_next/static/chunks/05-c3ty_6dwfk.js","/avp-emart/_next/static/chunks/14mrh2-p_w84d.js"],"IconMark"]
 a:null
-e:[["$","title","0",{"children":"AVP Emart — AI-Powered E-Commerce & Smart Shopping"}],["$","meta","1",{"name":"description","content":"An AI-powered marketplace that compares live prices across Amazon, Flipkart, Reliance Digital, and Snapdeal, scores the best value with ML, and delivers it to your door."}],["$","link","2",{"rel":"icon","href":"/favicon.ico"}],["$","$L10","3",{}]]
+e:[["$","title","0",{"children":"AVP Emart — AI-Powered E-Commerce & Smart Shopping"}],["$","meta","1",{"name":"description","content":"Smart shopping tools: compare store listings, stack offers, track the prices you see and decide what to buy."}],["$","link","2",{"rel":"icon","href":"/favicon.ico"}],["$","$L10","3",{}]]

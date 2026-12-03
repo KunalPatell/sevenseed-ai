@@ -98,13 +98,13 @@
       title: 'MeetBot', source: 'MeetBot_2.0',
       desc: 'Speaker-separated transcripts, summaries and transcript Q&A.' },
     { slug: 'interview', cat: 'ops', href: 'interview-radar.html', icon: 'fa-chart-pie',
-      title: 'Interview Radar', source: 'ai-interview',
-      desc: 'Five-axis competency scorecards for technical candidates.' },
+      title: 'Interview Scorecard', source: 'Comonk',
+      desc: 'Rate candidates 1–5 on five areas with written evidence and compare them fairly.' },
 
     // ── Telemetry & Hardware ──────────────────────────────────────────────
-    { slug: 'damage-vision', cat: 'telemetry', href: 'damage-vision.html', icon: 'fa-triangle-exclamation',
-      title: 'YOLO Damage Vision', source: 'Breakdown Factor · best.onnx',
-      desc: 'Native YOLOv8 property damage detection, bounding box canvas and IS 456 repair estimates.' },
+    { slug: 'damage-vision', cat: 'telemetry', href: 'breakdown/defect-scanner.html', icon: 'fa-triangle-exclamation',
+      title: 'Punch List', source: 'Breakdown Factor',
+      desc: 'Log site defects with photos, even offline, and export them.' },
     { slug: 'vision-security', cat: 'telemetry', href: 'vision-security.html', icon: 'fa-shield-halved',
       title: 'Vision Security Gate', source: 'Rakshak AI · lcb-face-matcher',
       desc: '1:N biometric facial verification attendance and OSHA safety PPE compliance scanner.' },
