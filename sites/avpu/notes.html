@@ -84,6 +84,7 @@
     </aside>
   </div>
 </main>
+<script src="learner-store.js"></script>
 <script>
 (function () {
   'use strict';
@@ -93,6 +94,11 @@
   var notes = load(), cur = null, preview = false, courses = {};
   function load() { try { var d = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
   function persist() { try { localStorage.setItem(KEY, JSON.stringify(notes)); $('saved').textContent = 'Saved ' + new Date().toLocaleTimeString(); } catch (e) { $('saved').textContent = 'Not saved: this browser is out of storage.'; } }
+  function logStudy() {  // one learner event per note per day, so typing is not counted many times
+    if (!cur || !window.AvpuLearner || !(cur.body || '').trim()) return;
+    var d = AvpuLearner.todayIso(); if (cur.logged === d) return;
+    cur.logged = d; persist(); AvpuLearner.recordEvent('note', 5, 'Notes: ' + (cur.title || 'Untitled').slice(0, 40), { note: cur.id });
+  }
   function key(t) { return String(t || '').trim().toLowerCase(); }
   function byTitle(t) { var k = key(t); return notes.find(function (n) { return key(n.title) === k; }); }
   function linksOf(n) { var out = [], re = /\[\[([^\]\n|]{1,120})(?:\|[^\]\n]*)?\]\]/g, m; while ((m = re.exec(n.body || ''))) out.push(m[1].trim()); return out; }
@@ -171,7 +177,7 @@
       notes.forEach(function (n) { if (n !== cur) n.body = n.body.replace(re, function (_, lab) { return '[[' + nt + (lab || '') + ']]'; }); });
     }
     cur.title = nt; cur.body = $('body').value; cur.course = $('course').value; cur.updated = Date.now();
-    clearTimeout(t); t = setTimeout(function () { persist(); renderList(); renderSide(); }, 400);
+    clearTimeout(t); t = setTimeout(function () { persist(); renderList(); renderSide(); logStudy(); }, 400);
   }
   ['title', 'body'].forEach(function (id) { $(id).addEventListener('input', changed); });
   $('course').addEventListener('change', changed);

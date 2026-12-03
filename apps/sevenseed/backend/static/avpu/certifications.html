@@ -787,6 +787,7 @@ async function gradeExam() {
   else if (res.passed) head = 'Passed. ' + (res.note || '');
   else head = `Not passed yet: ${res.score}%. ${examData.pass_pct}% is needed. Review the explanations below and try again.`;
   document.getElementById('qPrompt').textContent = head;
+  if (window.AvpuLearner) AvpuLearner.recordEvent(res.passed ? 'cert_passed' : 'cert_attempt', res.passed ? 200 : 20, (res.passed ? 'Passed exam: ' : 'Exam attempt: ') + (examData.title || 'AVPU exam'), { score: res.score });
   const box = document.getElementById('optionsBox');
   box.innerHTML = '';
   res.review.forEach((it, i) => {
@@ -1147,5 +1148,6 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 <script src="app.js"></script>
+<script src="learner-store.js"></script>
 </body>
 </html>

@@ -132,6 +132,7 @@
   </section>
 </main>
 
+<script src="learner-store.js"></script>
 <script>
 (function () {
   'use strict';
@@ -447,6 +448,7 @@
       qEl.dataset.done = '1';
       var x = qs[+qEl.dataset.n], k = +b.dataset.k;
       answered++;
+      if (window.AvpuLearner) AvpuLearner.recordEvent(k === x.q.answer ? 'quiz_correct' : 'quiz_wrong', k === x.q.answer ? 10 : 2, 'Video course quiz');
       if (k === x.q.answer) { score++; b.classList.add('right'); }
       else { b.classList.add('wrong'); qEl.querySelectorAll('button')[x.q.answer].classList.add('right'); }
       status($('quizScore'), score + ' of ' + answered + ' correct' + (answered === qs.length ? ' — finished.' : ''), answered === qs.length ? 'ok' : '');
