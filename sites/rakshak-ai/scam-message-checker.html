@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Scam Message Checker — Rakshak AI</title>
+  <meta name="description" content="Paste a suspicious SMS, WhatsApp or email message to see the scam warning signs in it, check its links, and find the official way to report it in India (Chakshu, 1930, cybercrime.gov.in).">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .sm { max-width: 1000px; margin: 0 auto; padding: 90px 20px 60px; color: var(--text, #eeeef8); }
+    .sm h1 { font-size: clamp(26px, 4vw, 38px); font-weight: 800; margin: 0 0 8px; }
+    .sm .lead { color: var(--text-2, #a3a3b8); line-height: 1.65; max-width: 760px; margin: 0 0 20px; }
+    .box { background: var(--bg-1, #10101a); border: 1px solid var(--border, #2a2a3a); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    textarea { width: 100%; box-sizing: border-box; min-height: 150px; background: var(--bg-2, #16161f); color: inherit; border: 1px solid var(--border, #2a2a3a); border-radius: 10px; padding: 12px; font: inherit; font-size: 14px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .b { background: var(--bg-2, #16161f); border: 1px solid var(--border, #2a2a3a); color: inherit; border-radius: 9px; padding: 9px 14px; cursor: pointer; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; text-decoration: none; }
+    .b.pri { background: #ef4444; border-color: #ef4444; color: #fff; font-weight: 700; }
+    .b:focus-visible, textarea:focus-visible { outline: 2px solid #f87171; outline-offset: 2px; }
+    .verdict { font-size: 18px; font-weight: 800; display: flex; gap: 10px; align-items: center; }
+    .flag { border-left: 3px solid #f59e0b; padding: 8px 12px; margin: 8px 0; background: rgba(245,158,11,.06); border-radius: 0 8px 8px 0; }
+    .flag.high { border-color: #ef4444; background: rgba(239,68,68,.07); }
+    .flag b { display: block; margin-bottom: 2px; }
+    .flag q { color: var(--text-2, #a3a3b8); font-size: 13px; }
+    .muted { color: var(--text-3, #7a7a90); font-size: 12px; line-height: 1.6; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid .box { margin: 0; }
+    .grid h3 { font-size: 14px; margin: 0 0 6px; }
+    .grid p { font-size: 13px; color: var(--text-2, #a3a3b8); margin: 0 0 8px; line-height: 1.55; }
+    mark { background: rgba(239,68,68,.25); color: inherit; border-radius: 3px; padding: 0 2px; }
+    #hl { white-space: pre-wrap; font-size: 14px; line-height: 1.6; }
+    .links a { word-break: break-all; }
+  </style>
+</head>
+<body class="nt-body">
+<main class="sm">
+  <p><a href="/rakshak-ai/">&larr; Rakshak AI</a></p>
+  <h1><i class="fas fa-comment-sms" style="color:#ef4444" aria-hidden="true"></i> Scam message checker</h1>
+  <p class="lead">Paste an SMS, WhatsApp or email message you are unsure about. The page points out the tricks scammers commonly use, in your browser, and shows how to report it officially. A message with no warning signs can still be a scam: never share an OTP, PIN or password, and never install an app someone sends you.</p>
+
+  <section class="box" aria-labelledby="hIn">
+    <label id="hIn" for="msg" style="font-weight:700;display:block;margin-bottom:8px">Message</label>
+    <textarea id="msg" maxlength="5000" placeholder="Paste the message here. Nothing is sent anywhere unless you ask for an AI second opinion."></textarea>
+    <div class="row">
+      <button class="b pri" id="checkBtn" type="button"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Check message</button>
+      <button class="b" id="aiBtn" type="button"><i class="fas fa-robot" aria-hidden="true"></i> AI second opinion</button>
+      <button class="b" id="clearBtn" type="button">Clear</button>
+      <span class="muted">The AI second opinion sends the message text to an AI provider.</span>
+    </div>
+  </section>
+
+  <section class="box" id="result" hidden aria-live="polite">
+    <div class="verdict" id="verdict"></div>
+    <div id="flags"></div>
+    <div id="linksBox" class="links"></div>
+    <details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Show the message with warning words marked</summary><div id="hl" style="margin-top:8px"></div></details>
+    <div id="aiOut" class="muted" style="margin-top:10px;white-space:pre-wrap"></div>
+  </section>
+
+  <h2 style="font-size:18px;margin:24px 0 12px">If it is a scam</h2>
+  <div class="grid">
+    <div class="box"><h3><i class="fas fa-phone" style="color:#ef4444"></i> Lost money? Call 1930</h3><p>National cyber fraud helpline. Call as fast as you can: banks can sometimes stop the money if it is reported quickly.</p><a class="b" href="tel:1930">Call 1930</a></div>
+    <div class="box"><h3><i class="fas fa-building-shield" style="color:#60a5fa"></i> cybercrime.gov.in</h3><p>File a complaint on the National Cyber Crime Reporting Portal. Keep screenshots of the message and payment details.</p><a class="b" href="https://cybercrime.gov.in/" target="_blank" rel="noopener">Open portal</a> <a class="b" href="cyber-complaint.html">Prepare the complaint</a></div>
+    <div class="box"><h3><i class="fas fa-eye" style="color:#f59e0b"></i> Report the message: Chakshu</h3><p>Report a suspected fraud call, SMS or WhatsApp message to the Department of Telecommunications on Sanchar Saathi, even if you did not lose money.</p><a class="b" href="https://sancharsaathi.gov.in/" target="_blank" rel="noopener">Open Sanchar Saathi</a></div>
+    <div class="box"><h3><i class="fas fa-building-columns" style="color:#34d399"></i> Tell your bank</h3><p>If you shared card, UPI or bank details, call your bank's official number (from the back of your card or its website) and block them.</p></div>
+  </div>
+  <p class="muted" style="margin-top:12px">Numbers and portals are official Government of India services; Rakshak is not part of them. Check them on the official site.</p>
+</main>
+
+<script src="/vertex_client.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  // Each rule: weight 3 = strong scam sign, 2 = common sign, 1 = worth noticing.
+  var RULES = [
+    { id: "otp", w: 3, t: "Asks for an OTP, PIN, CVV or password", why: "No bank, government office or company will ever ask you for these. Anyone who asks is trying to take your money.",
+      re: /\b(otp|one[- ]time password|upi pin|atm pin|\bpin\b|cvv|password|passcode|mpin)\b/i },
+    { id: "receive", w: 3, t: "Says you must pay or enter a PIN to receive money", why: "You never enter a UPI PIN to receive money. A 'collect request' or QR code that asks for your PIN takes money out.",
+      re: /(scan|enter|approve|accept).{0,40}(qr|pin|request).{0,60}(receive|get|credit|refund|cashback)|(receive|get|claim).{0,40}(refund|cashback|prize|money).{0,60}(scan|approve|enter (your )?(upi )?pin)/i },
+    { id: "kyc", w: 3, t: "Threatens to block your account, SIM or KYC", why: "A classic trick: fake 'KYC expired', 'account will be blocked today' or 'SIM will be deactivated' messages push you to click a link or call a fake number.",
+      re: /\b(kyc|pan card|aadhaar).{0,60}(update|expire|expired|block|suspend|link)|\b(account|sim|card|number|connection).{0,40}(will be |has been |is )?(blocked|suspended|deactivated|disconnected|closed|frozen)/i },
+    { id: "arrest", w: 3, t: "Police, CBI, customs or court threat ('digital arrest')", why: "Real police and agencies do not arrest or question people on video calls, and never ask you to transfer money to 'clear your name'. This is the 'digital arrest' scam.",
+      re: /\b(digital arrest|arrest warrant|cbi|ncb|enforcement directorate|\bed\b officer|customs|narcotics|money laundering|cyber ?cell|police case|fir (has been|is) (filed|registered)|court notice|trai)\b/i },
+    { id: "parcel", w: 2, t: "Parcel, courier or customs problem", why: "Fake courier messages say a parcel is held or contains illegal items, then ask for a fee or connect you to fake 'officers'.",
+      re: /\b(parcel|courier|shipment|package|consignment|fedex|dhl|india post).{0,80}(held|seized|pending|failed|illegal|drugs|address|fee|customs|redeliver)/i },
+    { id: "power", w: 3, t: "Electricity, gas or bill disconnection 'tonight'", why: "Fake 'your electricity will be cut tonight, call this officer' messages are very common. Utilities send bills through official channels and do not ask you to call a mobile number.",
+      re: /\b(electricity|power|light|gas|bijli).{0,60}(disconnect|cut|cutoff|cut off|will be (stopped|cut))|\b(bill).{0,40}(not (been )?updated|unpaid).{0,40}(tonight|today|9:30)/i },
+    { id: "prize", w: 3, t: "Prize, lottery, lucky draw or gift", why: "You cannot win a lottery or draw you never entered. Paying a 'processing fee' or 'tax' to get a prize is always a scam.",
+      re: /\b(congratulations|congrats|you (have )?won|winner|lottery|lucky draw|jackpot|kbc|prize|reward points? (will )?expire|gift (card|voucher))\b/i },
+    { id: "job", w: 3, t: "Easy money from home, tasks or part-time job", why: "'Like videos / rate hotels / review products and earn daily' jobs pay small amounts first, then ask you to deposit money for bigger 'tasks' that never pay out.",
+      re: /\b(part[- ]time|work from home|daily (income|earning)|earn (rs\.?|₹|inr)?\s?\d|per day|like (youtube )?videos|rate (hotels|products)|simple tasks?|prepaid task|telegram task)\b/i },
+    { id: "invest", w: 3, t: "Guaranteed or very high investment returns", why: "Real investments never guarantee returns. 'Double your money', IPO allotment 'tips' and private stock or crypto groups are common traps.",
+      re: /\b(guaranteed (return|profit)|double (your )?money|\d{2,3}% (return|profit|monthly|weekly)|risk[- ]free|insider tip|vip (stock|trading) group|ipo allotment|crypto (profit|signal))\b/i },
+    { id: "apk", w: 3, t: "Asks you to install an app or APK file", why: "An app sent by message (.apk) or a 'support' app like a screen-sharing tool can read your SMS and OTPs or control your phone.",
+      re: /\.apk\b|\b(download|install).{0,40}(app|apk|anydesk|teamviewer|quicksupport|rustdesk)|\b(anydesk|teamviewer|quicksupport|rustdesk)\b/i },
+    { id: "urgent", w: 2, t: "Pressure to act right now", why: "Scammers rush you so you don't stop to check. Real organisations give you time.",
+      re: /\b(urgent(ly)?|immediately|within (\d+ )?(minutes?|hours?|24 ?hrs?)|today only|last (chance|warning|reminder)|act now|final notice|tonight)\b/i },
+    { id: "refund", w: 2, t: "Unexpected refund, cashback or tax refund", why: "Refunds come back automatically to the account you paid from. A message asking you to 'claim' a refund through a link or call is a trick.",
+      re: /\b(refund|cashback|income tax refund|it refund|reimbursement).{0,60}(click|claim|link|call|approve|update)/i },
+    { id: "family", w: 2, t: "Someone you know needs money urgently", why: "A new number saying 'it's me, my phone broke, send money' or a friend's hacked account asking for money is a common trick. Call the person on their known number first.",
+      re: /\b(new number|my phone (is )?(broken|lost)|it'?s me|send (me )?money|urgent(ly)? need (money|rs|₹)|in hospital.{0,40}(send|transfer))\b/i },
+    { id: "sextortion", w: 3, t: "Threat to leak photos or videos", why: "Blackmail after a video call is a crime. Don't pay; payment leads to more demands. Report it on cybercrime.gov.in, which has a section for these cases.",
+      re: /\b(video call).{0,60}(record|leak|viral)|\b(leak|viral|share).{0,40}(your )?(video|photos?|pics).{0,40}(family|friends|contacts|pay)/i },
+    { id: "loan", w: 2, t: "Instant loan with no checks", why: "'Pre-approved loan, no documents' offers often come from illegal lending apps that later harass and blackmail borrowers. Check the lender is registered with the RBI.",
+      re: /\b(pre[- ]?approved|instant) (personal )?loan|\bloan.{0,40}(no (documents|cibil|credit check)|without (documents|cibil))/i },
+  ];
+
+  function linksIn(t) {
+    var re = /\b((?:https?:\/\/|www\.)[^\s<>"']+|(?:[a-z0-9-]+\.)+(?:com|in|net|org|co|xyz|top|info|online|site|live|click|link|ly|gl|me|io|app|shop|store)\b(?:\/[^\s<>"']*)?)/gi, out = [], m;
+    while ((m = re.exec(t)) && out.length < 10) { var u = m[1].replace(/[).,;!?]+$/, ""); if (out.indexOf(u) < 0) out.push(u); }
+    return out;
+  }
+  var SHORT = /^(https?:\/\/)?(www\.)?(bit\.ly|tinyurl\.com|t\.co|goo\.gl|is\.gd|cutt\.ly|rb\.gy|shorturl\.at|t\.ly|ow\.ly|tiny\.cc|s\.id|bitly\.ws)\b/i;
+  var PHONE = /(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}\b/g;
+
+  function check() {
+    var t = $("msg").value.trim();
+    if (!t) { $("msg").focus(); return; }
+    var hits = RULES.map(function (r) { var m = t.match(r.re); return m ? { r: r, q: m[0] } : null; }).filter(Boolean);
+    var links = linksIn(t), short = links.filter(function (l) { return SHORT.test(l); });
+    var phones = (t.match(PHONE) || []).slice(0, 5);
+    if (short.length) hits.push({ r: { w: 2, t: "Uses a link shortener", why: "Shortened links hide where they really go. Scammers use them to disguise fake sites." }, q: short[0] });
+    if (links.length && hits.length) hits.push({ r: { w: 1, t: "Has a link along with other warning signs", why: "Don't open it. If you need to check your account, type the official website yourself or use the official app." }, q: links[0] });
+    if (phones.length && hits.some(function (h) { return h.r.w >= 3; })) hits.push({ r: { w: 1, t: "Asks you to call or message a mobile number", why: "Banks and government offices don't ask you to call a personal mobile number. Use the number on their official website." }, q: phones[0] });
+
+    var score = hits.reduce(function (s, h) { return s + h.r.w; }, 0);
+    var level = score >= 5 ? ["high", "#ef4444", "fa-triangle-exclamation", "Very likely a scam. Do not reply, click, call or pay."]
+              : score >= 2 ? ["mid", "#f59e0b", "fa-circle-exclamation", "Suspicious. Check with the organisation through its official website or number before doing anything."]
+              : ["low", "#34d399", "fa-circle-info", "No common scam signs found. That does not prove it is safe: never share an OTP or PIN, and check links before opening."];
+    $("verdict").innerHTML = '<i class="fas ' + level[2] + '" style="color:' + level[1] + '" aria-hidden="true"></i> ' + esc(level[3]);
+    hits.sort(function (a, b) { return b.r.w - a.r.w; });
+    $("flags").innerHTML = hits.map(function (h) {
+      return '<div class="flag' + (h.r.w >= 3 ? " high" : "") + '"><b>' + esc(h.r.t) + "</b>" + esc(h.r.why) + '<br><q>' + esc(h.q.slice(0, 120)) + "</q></div>";
+    }).join("");
+    $("linksBox").innerHTML = links.length ? '<p class="muted" style="margin:12px 0 6px">Links in the message (not opened):</p>' + links.map(function (l) {
+      return '<div style="margin:4px 0"><code>' + esc(l) + '</code> <a class="b" style="padding:4px 10px" href="url-risk-scanner.html?u=' + encodeURIComponent(l) + '">Check this link</a></div>';
+    }).join("") : "";
+    var marked = esc(t);
+    hits.forEach(function (h) { var q = esc(h.q); if (q.length > 2) marked = marked.split(q).join("<mark>" + q + "</mark>"); });
+    $("hl").innerHTML = marked;
+    $("aiOut").textContent = "";
+    $("result").hidden = false;
+    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function ai() {
+    var t = $("msg").value.trim();
+    if (!t) { $("msg").focus(); return; }
+    check();
+    $("aiOut").textContent = "Asking the AI...";
+    var prompt = "You help people in India spot scam messages. Read the message below and answer in 4 short lines:\n" +
+      "1) Verdict: Scam / Suspicious / Probably genuine / Can't tell.\n2) The main trick, if any.\n3) What the person should do now.\n4) What they must never do (e.g. share OTP).\n" +
+      "Only use what is in the message; do not guess the sender's identity. Message:\n\"\"\"" + t.slice(0, 3000) + "\"\"\"";
+    try {
+      var out = (typeof Vertex !== "undefined") ? await Vertex.ask(prompt, { temperature: 0.1 }) : "";
+      $("aiOut").textContent = out ? "AI second opinion (can be wrong):\n" + String(out).trim() : "No AI is available right now.";
+    } catch (e) { $("aiOut").textContent = "No AI is available right now."; }
+  }
+
+  $("checkBtn").onclick = check;
+  $("aiBtn").onclick = ai;
+  $("clearBtn").onclick = function () { $("msg").value = ""; $("result").hidden = true; $("msg").focus(); };
+  $("msg").addEventListener("keydown", function (e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) check(); });
+})();
+</script>
+</body>
+</html>
