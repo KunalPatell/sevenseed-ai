@@ -16,7 +16,8 @@ router = APIRouter()
 
 def _handlers() -> dict:
     from whatsapp import JOB_HANDLERS
-    return dict(JOB_HANDLERS)
+    from brain_triggers import JOB_HANDLERS as BRAIN_JOBS
+    return {**JOB_HANDLERS, **BRAIN_JOBS}
 
 
 @router.post("/api/_jobs/run")

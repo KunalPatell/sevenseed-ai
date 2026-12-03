@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Automations — Sevenforce</title>
+  <meta name="description" content="Run saved AI employee chains by hand, on a schedule or from a signed webhook, with test runs, run history and an approval inbox.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    :root { --accent:#06b6d4; --accent-l:#67e8f9; --card:rgba(15,23,42,.8); --line:rgba(255,255,255,.1); }
+    body { font-family:'Manrope','Inter',system-ui,sans-serif; background:#030712; color:#e2e8f0; margin:0; }
+    .wrap { max-width:1180px; margin:0 auto; padding:96px 20px 80px; }
+    h1 { font-size:clamp(28px,4vw,42px); margin:0 0 8px; color:#fff; }
+    .sub { color:#94a3b8; max-width:820px; line-height:1.6; margin:0 0 24px; }
+    .card { background:var(--card); border:1px solid rgba(6,182,212,.25); border-radius:16px; padding:20px; margin-bottom:18px; }
+    .card h2 { font-size:17px; margin:0 0 12px; color:#fff; display:flex; gap:8px; align-items:center; }
+    .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:12px; }
+    label.f { display:block; font-size:12px; font-weight:700; color:#cbd5e1; margin:0 0 4px; }
+    .in, select.in, textarea.in { width:100%; box-sizing:border-box; background:rgba(2,6,23,.85); border:1px solid rgba(255,255,255,.12); border-radius:9px; padding:9px 11px; color:#fff; font:inherit; font-size:13px; }
+    textarea.in { min-height:60px; resize:vertical; }
+    .btn { padding:9px 14px; border-radius:9px; background:linear-gradient(135deg,var(--accent),#3b82f6); border:none; color:#022c22; font-weight:800; font-size:13px; cursor:pointer; display:inline-flex; gap:6px; align-items:center; }
+    .btn2 { padding:7px 12px; border-radius:8px; background:rgba(255,255,255,.06); border:1px solid var(--line); color:#e2e8f0; font-weight:700; font-size:12px; cursor:pointer; display:inline-flex; gap:6px; align-items:center; }
+    .btn2:hover { border-color:var(--accent); }
+    .btn2.ok { border-color:rgba(16,185,129,.5); color:#6ee7b7; } .btn2.no { border-color:rgba(239,68,68,.5); color:#fca5a5; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .step { display:grid; grid-template-columns:150px 1fr auto; gap:8px; margin-bottom:8px; }
+    @media (max-width:640px) { .step { grid-template-columns:1fr; } }
+    .auto { border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; background:rgba(2,6,23,.5); }
+    .auto h3 { margin:0 0 4px; font-size:15px; color:#fff; }
+    .muted { color:#94a3b8; font-size:12.5px; }
+    .pill { font-size:11px; padding:2px 8px; border-radius:99px; font-weight:700; background:rgba(255,255,255,.07); }
+    .s-awaiting_approval { background:rgba(245,158,11,.18); color:#fcd34d; } .s-approved,.s-completed { background:rgba(16,185,129,.18); color:#6ee7b7; }
+    .s-rejected,.s-failed { background:rgba(239,68,68,.18); color:#fca5a5; } .s-test { background:rgba(99,102,241,.2); color:#c7d2fe; } .s-running { background:rgba(6,182,212,.18); color:#67e8f9; }
+    .runs { margin-top:10px; border-top:1px solid var(--line); padding-top:8px; }
+    .run { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:12.5px; padding:5px 0; }
+    pre.out { white-space:pre-wrap; background:#020617; border:1px solid #1e293b; border-radius:10px; padding:14px; font-family:'JetBrains Mono',monospace; font-size:12px; max-height:420px; overflow:auto; }
+    code.k { font-family:'JetBrains Mono',monospace; font-size:12px; background:#020617; padding:2px 6px; border-radius:5px; word-break:break-all; }
+    .toast { position:fixed; bottom:24px; right:24px; padding:12px 18px; border-radius:10px; background:#0f172a; border:1px solid var(--accent); color:#fff; font-size:13px; font-weight:700; display:none; z-index:300; }
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+    <a class="logo" href="index.html" style="display:flex; align-items:center; gap:10px; text-decoration:none;">
+      <span class="logo-text" style="font-weight:700; font-size:18px; color:#fff;">Seven <span style="color:#06b6d4;">force</span></span>
+    </a>
+    <div class="nav-links" style="display:flex; gap:16px; font-size:13.5px; flex-wrap:wrap;">
+      <a href="index.html">Home</a>
+      <a href="brain-ai.html">Brain AI</a>
+      <a href="automations.html" style="color:var(--accent-l); font-weight:700;">Automations</a>
+      <a href="employees.html">AI Employees</a>
+      <a href="/byok.html" style="color:#fbbf24; font-weight:700;">AI keys</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <h1>Automations</h1>
+  <p class="sub">Save a chain of AI employees once, then run it by hand, on a schedule, or when another app sends a signed event. Try it with a test run first. Runs from a schedule or webhook wait in your approval inbox, and nothing is sent anywhere until you use the approved output yourself.</p>
+
+  <div id="noWs" class="card" style="display:none;">
+    <h2><i class="fas fa-lock"></i> Connect a private workspace first</h2>
+    <p class="muted">Automations belong to a private Brain AI workspace. Create one on the <a href="brain-ai.html" style="color:#67e8f9;">Brain AI page</a>, add your company details, then come back here.</p>
+  </div>
+
+  <div id="main" style="display:none;">
+    <div class="card">
+      <h2><i class="fas fa-inbox" style="color:#fbbf24;"></i> Approval inbox <span class="pill" id="inboxCount">0</span></h2>
+      <div id="inbox" class="muted">Nothing is waiting for you.</div>
+    </div>
+
+    <div class="card">
+      <h2><i class="fas fa-plus" style="color:var(--accent);"></i> <span id="formTitle">New automation</span></h2>
+      <div class="grid2">
+        <div><label class="f" for="aName">Name</label><input id="aName" class="in" maxlength="120" placeholder="e.g. Weekly LinkedIn posts"></div>
+        <div><label class="f" for="aGoal">Goal the employees work towards</label><input id="aGoal" class="in" maxlength="1000" placeholder="e.g. Turn this week's product updates into posts"></div>
+      </div>
+      <label class="f" style="margin-top:12px;">Steps (up to 5; each employee builds on the previous output)</label>
+      <div id="steps"></div>
+      <div class="row" style="margin-top:6px;">
+        <button class="btn2" type="button" onclick="addStep()"><i class="fas fa-plus"></i> Add step</button>
+        <label class="muted"><input type="checkbox" id="aApprove" checked> Runs wait for my approval</label>
+      </div>
+      <div class="row" style="margin-top:14px;">
+        <button class="btn" type="button" onclick="saveAuto()"><i class="fas fa-save"></i> Save automation</button>
+        <button class="btn2" type="button" id="cancelEdit" style="display:none;" onclick="resetForm()">Cancel editing</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><i class="fas fa-diagram-project" style="color:var(--accent);"></i> Your automations</h2>
+      <div id="autos" class="muted">Loading…</div>
+    </div>
+
+    <div class="card" id="runCard" style="display:none;">
+      <h2><i class="fas fa-file-lines"></i> Run <span id="runId" class="muted"></span> <span class="pill" id="runStatus"></span></h2>
+      <div class="muted" id="runMeta"></div>
+      <div class="row" id="runActions" style="margin:10px 0;"></div>
+      <pre class="out" id="runOut"></pre>
+      <details style="margin-top:10px;"><summary class="muted" style="cursor:pointer;">Workspace documents the employees were given</summary><div id="runEvidence" class="muted" style="margin-top:8px;"></div></details>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script src="/vertex_client.js"></script>
+<script>
+const API = '/sevenforce/api/brain';
+let employees = ['maya', 'vibe', 'wave'];
+let editing = null;
+
+function H(json) {
+  const h = typeof Vertex !== 'undefined' ? Vertex.byokHeaders() : { 'Content-Type': 'application/json' };
+  if (json !== false) h['Content-Type'] = 'application/json';
+  const cred = localStorage.getItem('sf_brain_ws_cred');
+  if (cred) h['X-SF-Workspace'] = cred;
+  return h;
+}
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 3500); }
+function el(tag, attrs, text) { const e = document.createElement(tag); Object.assign(e, attrs || {}); if (text != null) e.textContent = text; return e; }
+async function api(path, opts) {
+  const r = await fetch(API + path, Object.assign({ headers: H() }, opts || {}));
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+  return d;
+}
+function when(iso) { if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString(); }
+const LABEL = { awaiting_approval: 'waiting for approval', test: 'test run', schedule: 'schedule', webhook: 'webhook', manual: 'manual' };
+
+function addStep(emp, ins) {
+  const box = document.getElementById('steps');
+  if (box.children.length >= 5) { toast('Up to 5 steps.'); return; }
+  const row = el('div', { className: 'step' });
+  const sel = el('select', { className: 'in' });
+  employees.forEach(e => sel.appendChild(el('option', { value: e }, e.charAt(0).toUpperCase() + e.slice(1))));
+  sel.value = emp || employees[box.children.length % employees.length];
+  const inp = el('input', { className: 'in', placeholder: 'What this employee should do', maxLength: 1000 });
+  inp.value = ins || '';
+  const del = el('button', { className: 'btn2', type: 'button', title: 'Remove step' }); del.innerHTML = '<i class="fas fa-xmark"></i>';
+  del.onclick = () => row.remove();
+  row.append(sel, inp, del);
+  box.appendChild(row);
+}
+function resetForm() {
+  editing = null;
+  document.getElementById('formTitle').textContent = 'New automation';
+  document.getElementById('cancelEdit').style.display = 'none';
+  document.getElementById('aName').value = ''; document.getElementById('aGoal').value = '';
+  document.getElementById('aApprove').checked = true;
+  document.getElementById('steps').innerHTML = '';
+  addStep('maya', 'Write a short brief on the goal using our Brain AI context');
+  addStep('vibe', 'Turn the brief into 2 LinkedIn posts');
+}
+async function saveAuto() {
+  const steps = [...document.querySelectorAll('#steps .step')].map(r => ({ employee: r.children[0].value, instruction: r.children[1].value.trim() })).filter(s => s.instruction);
+  const body = { name: document.getElementById('aName').value.trim(), goal: document.getElementById('aGoal').value.trim(), steps, requires_approval: document.getElementById('aApprove').checked };
+  if (!body.name) { toast('Give the automation a name.'); return; }
+  if (!steps.length) { toast('Add at least one step with an instruction.'); return; }
+  try {
+    if (editing) await api('/automations/' + editing, { method: 'PUT', body: JSON.stringify(body) });
+    else await api('/automations', { method: 'POST', body: JSON.stringify(Object.assign({ trigger_type: 'manual' }, body)) });
+    toast(editing ? 'Automation updated' : 'Automation saved');
+    resetForm(); load();
+  } catch (e) { toast(e.message); }
+}
+
+function runRow(r) {
+  const d = el('div', { className: 'run' });
+  d.append(el('span', { className: 'pill s-' + r.status }, LABEL[r.status] || r.status), el('span', { className: 'muted' }, (LABEL[r.trigger] || r.trigger || '') + ' · ' + when(r.created_at)));
+  if (r.status === 'failed') d.append(el('span', { className: 'muted', style: 'color:#fca5a5' }, r.error));
+  const v = el('button', { className: 'btn2', type: 'button' }, 'Open'); v.onclick = () => openRun(r.id);
+  d.append(v);
+  return d;
+}
+
+function autoCard(a) {
+  const c = el('div', { className: 'auto' });
+  c.append(el('h3', {}, a.name));
+  c.append(el('div', { className: 'muted' }, (a.goal ? a.goal + ' · ' : '') + a.steps.map(s => s.employee).join(' → ') + (a.requires_approval ? ' · needs approval' : '')));
+  const acts = el('div', { className: 'row', style: 'margin-top:10px;' });
+  const mk = (txt, icon, fn) => { const b = el('button', { className: 'btn2', type: 'button' }); b.innerHTML = '<i class="fas fa-' + icon + '"></i> '; b.append(txt); b.onclick = fn; return b; };
+  acts.append(
+    mk('Test run', 'flask', () => runAuto(a.id, true)),
+    mk('Run now', 'play', () => runAuto(a.id, false)),
+    mk('Edit', 'pen', () => editAuto(a)),
+    mk('Delete', 'trash', async () => { if (!confirm('Delete "' + a.name + '"? Its schedule and webhook stop. Past runs stay in the history.')) return; try { await api('/automations/' + a.id, { method: 'DELETE' }); load(); } catch (e) { toast(e.message); } })
+  );
+  c.append(acts);
+
+  // schedule
+  const sch = el('div', { className: 'row', style: 'margin-top:10px;' });
+  const every = el('select', { className: 'in', style: 'width:auto' });
+  [[0, 'No schedule'], [6, 'Every 6 hours'], [12, 'Every 12 hours'], [24, 'Daily'], [168, 'Weekly']].forEach(([v, t]) => every.appendChild(el('option', { value: v }, t)));
+  every.value = a.every_hours || 0;
+  const at = el('input', { className: 'in', type: 'time', style: 'width:auto' }); at.value = a.at_time || '09:00';
+  const saveS = mk('Save schedule', 'clock', async () => {
+    try {
+      const d = await api('/automations/' + a.id + '/schedule', { method: 'PUT', body: JSON.stringify({ every_hours: +every.value, at_time: +every.value >= 24 ? at.value : '', tz_offset_min: -new Date().getTimezoneOffset() }) });
+      toast(d.every_hours ? 'Next run: ' + when(d.next_run_at) : 'Schedule turned off'); load();
+    } catch (e) { toast(e.message); }
+  });
+  sch.append(every, at, saveS, el('span', { className: 'muted' }, a.next_run_at ? 'Next run ' + when(a.next_run_at) : ''));
+  c.append(sch);
+
+  // webhook
+  const wh = el('div', { style: 'margin-top:10px;' });
+  const whRow = el('div', { className: 'row' });
+  whRow.append(el('span', { className: 'muted' }, a.webhook ? 'Webhook on' : 'Webhook off'));
+  whRow.append(mk(a.webhook ? 'New secret' : 'Turn on webhook', 'link', async () => {
+    if (a.webhook && !confirm('Create a new secret? The old secret stops working immediately.')) return;
+    try { const d = await api('/automations/' + a.id + '/webhook', { method: 'POST' }); showHook(wh, d); } catch (e) { toast(e.message); }
+  }));
+  if (a.webhook) whRow.append(mk('Turn off', 'ban', async () => { try { await api('/automations/' + a.id + '/webhook?disable=true', { method: 'POST' }); load(); } catch (e) { toast(e.message); } }));
+  wh.append(whRow);
+  c.append(wh);
+
+  if (a.recent_runs && a.recent_runs.length) {
+    const rs = el('div', { className: 'runs' });
+    rs.append(el('div', { className: 'muted' }, 'Recent runs'));
+    a.recent_runs.forEach(r => rs.append(runRow(r)));
+    c.append(rs);
+  }
+  return c;
+}
+function showHook(box, d) {
+  const url = location.origin + d.path;
+  const info = el('div', { className: 'muted', style: 'margin-top:8px; line-height:1.7;' });
+  info.innerHTML = 'POST JSON to <code class="k"></code><br>Secret (shown once): <code class="k"></code><br>Sign the raw body: header <code class="k">X-Sevenforce-Signature: sha256=&lt;HMAC-SHA256 hex of body with the secret&gt;</code>. Add <code class="k">X-Event-Id</code> so a resent event makes only one run. Put details in a <code class="k">goal</code> field.';
+  const codes = info.querySelectorAll('code'); codes[0].textContent = url; codes[1].textContent = d.secret;
+  const ex = el('pre', { className: 'out', style: 'margin-top:6px;' });
+  ex.textContent = "BODY='{\"goal\":\"New lead: ...\"}'\nSIG=$(printf '%s' \"$BODY\" | openssl dgst -sha256 -hmac '" + d.secret + "' | sed 's/^.* //')\ncurl -X POST '" + url + "' -H 'Content-Type: application/json' \\\n  -H \"X-Sevenforce-Signature: sha256=$SIG\" -H 'X-Event-Id: lead-123' -d \"$BODY\"";
+  box.append(info, ex);
+}
+function editAuto(a) {
+  editing = a.id;
+  document.getElementById('formTitle').textContent = 'Edit: ' + a.name;
+  document.getElementById('cancelEdit').style.display = '';
+  document.getElementById('aName').value = a.name; document.getElementById('aGoal').value = a.goal || '';
+  document.getElementById('aApprove').checked = !!a.requires_approval;
+  document.getElementById('steps').innerHTML = '';
+  a.steps.forEach(s => addStep(s.employee, s.instruction));
+  window.scrollTo({ top: document.getElementById('aName').getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' });
+}
+async function runAuto(id, test) {
+  toast(test ? 'Test run started…' : 'Run started…');
+  try { const d = await api('/automations/' + id + '/run', { method: 'POST', body: JSON.stringify({ test }) }); load(); openRun(d.run_id); }
+  catch (e) { toast(e.message); load(); }
+}
+async function openRun(id) {
+  try {
+    const r = await api('/runs/' + id);
+    document.getElementById('runCard').style.display = '';
+    document.getElementById('runId').textContent = r.id;
+    const st = document.getElementById('runStatus'); st.className = 'pill s-' + r.status; st.textContent = LABEL[r.status] || r.status;
+    document.getElementById('runMeta').textContent = (LABEL[r.trigger] || r.trigger) + ' · ' + when(r.created_at) + ' · ' + r.steps_done + ' of ' + r.steps_total + ' steps · ' + (r.mode && r.mode.startsWith('ai') ? 'AI: ' + r.mode.split(':')[1] : 'offline draft (no AI key available)') + (r.approved_by && r.decided_at ? ' · decided by ' + r.approved_by + ' ' + when(r.decided_at) : '') + (r.error ? ' · ' + r.error : '');
+    document.getElementById('runOut').textContent = (r.goal ? 'Goal: ' + r.goal + '\n\n' : '') + (r.output || '(no output yet)');
+    const acts = document.getElementById('runActions'); acts.innerHTML = '';
+    if (r.status === 'awaiting_approval') {
+      const ok = el('button', { className: 'btn2 ok', type: 'button' }, 'Approve'); ok.onclick = () => decide(r.id, true);
+      const no = el('button', { className: 'btn2 no', type: 'button' }, 'Reject'); no.onclick = () => decide(r.id, false);
+      acts.append(ok, no);
+    }
+    if (r.status === 'failed') { const b = el('button', { className: 'btn2', type: 'button' }, 'Resume from step ' + (r.steps_done + 1)); b.onclick = () => resume(r.id); acts.append(b); }
+    const cp = el('button', { className: 'btn2', type: 'button' }, 'Copy output'); cp.onclick = () => navigator.clipboard.writeText(r.output || '').then(() => toast('Copied'));
+    acts.append(cp);
+    const ev = document.getElementById('runEvidence'); ev.innerHTML = '';
+    if (!r.evidence.length) ev.textContent = 'No workspace documents matched this goal, so the employees only had your company details.';
+    r.evidence.forEach(c => { const p = el('p', {}); p.append(el('strong', {}, (c.title || 'Document') + ': ')); p.append(String(c.text || '').slice(0, 400)); ev.append(p); });
+    document.getElementById('runCard').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) { toast(e.message); }
+}
+async function decide(id, approve) {
+  try { await api('/runs/' + id + '/decide', { method: 'POST', body: JSON.stringify({ approve }) }); toast(approve ? 'Approved' : 'Rejected'); load(); openRun(id); } catch (e) { toast(e.message); }
+}
+async function resume(id) {
+  toast('Resuming…');
+  try { await api('/runs/' + id + '/resume', { method: 'POST' }); load(); openRun(id); } catch (e) { toast(e.message); load(); }
+}
+async function load() {
+  try {
+    const d = await api('/automations');
+    employees = d.employees || employees;
+    const box = document.getElementById('autos'); box.innerHTML = '';
+    if (!d.automations.length) box.textContent = 'No automations yet. Create one above, then try a test run.';
+    d.automations.forEach(a => box.appendChild(autoCard(a)));
+    const inbox = (await api('/runs?status=awaiting_approval')).runs;
+    document.getElementById('inboxCount').textContent = inbox.length;
+    const ib = document.getElementById('inbox'); ib.innerHTML = '';
+    if (!inbox.length) ib.textContent = 'Nothing is waiting for you.';
+    inbox.forEach(r => { const row = runRow(r); row.insertBefore(el('span', {}, r.goal.split('\n')[0].slice(0, 90)), row.firstChild); ib.appendChild(row); });
+  } catch (e) {
+    if (/workspace/i.test(e.message)) { document.getElementById('main').style.display = 'none'; document.getElementById('noWs').style.display = ''; }
+    else toast(e.message);
+  }
+}
+if (!localStorage.getItem('sf_brain_ws_cred')) document.getElementById('noWs').style.display = '';
+else { document.getElementById('main').style.display = ''; resetForm(); load(); }
+</script>
+</body>
+</html>

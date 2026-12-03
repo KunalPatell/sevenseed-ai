@@ -145,6 +145,27 @@ def _init() -> None:
             created_at TEXT
         );
         """)
+    # Run records and triggers (added later; ALTER is a no-op once the column exists).
+    for table, col, decl in (
+        ("brain_runs", "trigger", "TEXT DEFAULT 'manual'"), ("brain_runs", "automation_id", "TEXT DEFAULT ''"),
+        ("brain_runs", "event_key", "TEXT"), ("brain_runs", "error", "TEXT DEFAULT ''"),
+        ("brain_runs", "steps_json", "TEXT DEFAULT '[]'"), ("brain_runs", "plan_json", "TEXT DEFAULT '[]'"),
+        ("brain_runs", "require_approval", "INTEGER DEFAULT 0"), ("brain_runs", "decided_at", "TEXT DEFAULT ''"),
+        ("brain_automations", "enabled", "INTEGER DEFAULT 1"), ("brain_automations", "every_hours", "INTEGER DEFAULT 0"),
+        ("brain_automations", "at_time", "TEXT DEFAULT ''"), ("brain_automations", "tz_offset_min", "INTEGER DEFAULT 330"),
+        ("brain_automations", "next_run_at", "TEXT DEFAULT ''"), ("brain_automations", "job_id", "INTEGER DEFAULT 0"),
+        ("brain_automations", "hook_secret", "TEXT DEFAULT ''"), ("brain_automations", "goal", "TEXT DEFAULT ''"),
+    ):
+        try:
+            with _c() as con:
+                con.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
+        except Exception:
+            pass
+    try:
+        with _c() as con:
+            con.execute("CREATE UNIQUE INDEX IF NOT EXISTS brain_runs_event ON brain_runs(automation_id, event_key)")
+    except Exception:
+        pass
 
 
 _init()
@@ -407,6 +428,7 @@ class AutomationReq(BaseModel):
     trigger_type: str = "manual"
     steps: List[Dict[str, str]]
     requires_approval: bool = True
+    goal: str = ""
 
 
 class CompanyIntelReq(BaseModel):
@@ -596,49 +618,85 @@ def run_brain_employee(req: BrainRunReq, request: Request, x_sf_workspace: Optio
 def run_owl_handoff_chain(req: ChainReq, request: Request, x_sf_workspace: Optional[str] = Header(default=None)):
     """Owl Chief-of-Staff multi-employee handoff chain: each employee builds on the previous employee's output."""
     ws = _get_private_workspace(x_sf_workspace, req.workspace_id or None)
-    steps = req.steps or [
-        ChainStep(employee="maya", instruction=f"Research & write the core messaging brief for: {req.goal}"),
+    return execute_chain(ws, req.goal, req.steps, req.require_approval, request)
+
+
+def _default_steps(goal: str) -> List[ChainStep]:
+    return [
+        ChainStep(employee="maya", instruction=f"Research & write the core messaging brief for: {goal}"),
         ChainStep(employee="vibe", instruction="Adapt the brief above into 2 LinkedIn posts and 1 X thread."),
         ChainStep(employee="wave", instruction="Turn the brief above into a 2-step warm outreach email/WhatsApp draft with an approval warning before sending."),
     ]
-    chunks = _bm25_retrieve(ws["id"], req.goal, top_k=4)
-    prior_outputs: List[Dict[str, Any]] = []
-    carry_context = ""
 
-    for idx, st in enumerate(steps[:5], 1):
-        emp = _resolve_employee(st.employee)
-        sys_p = (
-            f"You are {emp['name']} ({emp['role']}) executing Step {idx} in an Owl Multi-Employee Chain.\n"
-            f"Company: {ws['company']} | Value Prop: {ws['value_prop']} | ICP: {ws['icp']} | Tone: {ws['tone']} | Constraints: {ws['constraints']}\n"
-        )
-        user_p = f"Overall Goal: {req.goal}\nYour Step Instruction: {st.instruction}\n"
-        if carry_context:
-            user_p += f"\nPrevious Employee Handoff Output:\n{carry_context[:2200]}"
-        ai_res = _call_byok_llm(request, sys_p, user_p, temperature=0.45, max_tokens=800)
-        if ai_res:
-            out = ai_res["text"]
-            mode = f"ai:{ai_res['provider']}"
-        else:
-            out = _offline_employee_brief(emp, ws, f"{st.instruction} (Goal: {req.goal})", chunks)
-            mode = "offline_brain_grounded"
-        prior_outputs.append({"step": idx, "employee": emp["name"], "role": emp["role"], "mode": mode, "output": out})
-        carry_context += f"\n\n--- Step {idx} ({emp['name']}) ---\n{out[:900]}"
 
-    run_id = "chain_" + uuid.uuid4().hex[:10]
-    status = "awaiting_approval" if req.require_approval else "completed"
+def execute_chain(ws, goal: str, steps: List[ChainStep], require_approval: bool, request, *,
+                  trigger: str = "manual", automation_id: str = "", event_key: Optional[str] = None,
+                  run_id: Optional[str] = None, done: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """Run a chain and record it. Every finished step is saved as a checkpoint, so a run that
+    fails part-way keeps its finished steps and can resume from the step that failed."""
+    steps = (steps or _default_steps(goal))[:5]
+    chunks = _bm25_retrieve(ws["id"], goal, top_k=4)
+    prior_outputs: List[Dict[str, Any]] = list(done or [])
+    run_id = run_id or ("chain_" + uuid.uuid4().hex[:10])
+    plan = [{"employee": st.employee, "instruction": st.instruction} for st in steps]
+    final = "awaiting_approval" if require_approval else "completed"
+    if trigger == "test":
+        final = "test"
+
+    def save(status: str, error: str = "") -> None:
+        combined = "\n\n".join(f"## Step {s['step']}: {s['employee']} ({s['role']})\n{s['output']}" for s in prior_outputs)
+        names = " -> ".join(s["employee"] for s in prior_outputs) or "-"
+        mode = prior_outputs[0]["mode"] if prior_outputs else ""
+        with _c() as con:
+            if con.execute("SELECT 1 FROM brain_runs WHERE id=?", (run_id,)).fetchone():
+                con.execute("UPDATE brain_runs SET output_text=?, mode=?, status=?, error=?, steps_json=?, employee=? WHERE id=?",
+                            (combined, mode, status, error[:500], json.dumps(prior_outputs), "Owl -> " + names, run_id))
+            else:
+                con.execute(
+                    "INSERT INTO brain_runs(id,ws_id,kind,employee,prompt,output_text,mode,context_used_json,status,created_at,"
+                    "trigger,automation_id,event_key,error,steps_json,plan_json,require_approval) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (run_id, ws["id"], "owl_chain", "Owl -> " + names, goal[:2000], combined, mode, json.dumps(chunks),
+                     status, _now(), trigger, automation_id, event_key, error[:500], json.dumps(prior_outputs),
+                     json.dumps(plan), 1 if require_approval else 0))
+
+    save("running")
+    carry_context = "".join(f"\n\n--- Step {s['step']} ({s['employee']}) ---\n{s['output'][:900]}" for s in prior_outputs)
+    try:
+        for idx, st in enumerate(steps, 1):
+            if idx <= len(prior_outputs):
+                continue  # finished before the interruption
+            emp = _resolve_employee(st.employee)
+            sys_p = (
+                f"You are {emp['name']} ({emp['role']}) executing Step {idx} in an Owl Multi-Employee Chain.\n"
+                f"Company: {ws['company']} | Value Prop: {ws['value_prop']} | ICP: {ws['icp']} | Tone: {ws['tone']} | Constraints: {ws['constraints']}\n"
+            )
+            user_p = f"Overall Goal: {goal}\nYour Step Instruction: {st.instruction}\n"
+            if carry_context:
+                user_p += f"\nPrevious Employee Handoff Output:\n{carry_context[:2200]}"
+            ai_res = _call_byok_llm(request, sys_p, user_p, temperature=0.45, max_tokens=800)
+            if ai_res:
+                out = ai_res["text"]
+                mode = f"ai:{ai_res['provider']}"
+            else:
+                out = _offline_employee_brief(emp, ws, f"{st.instruction} (Goal: {goal})", chunks)
+                mode = "offline_brain_grounded"
+            prior_outputs.append({"step": idx, "employee": emp["name"], "role": emp["role"], "mode": mode, "output": out})
+            carry_context += f"\n\n--- Step {idx} ({emp['name']}) ---\n{out[:900]}"
+            save("running")
+    except Exception as exc:
+        save("failed", f"Step {len(prior_outputs) + 1} failed: {type(exc).__name__}: {exc}")
+        raise HTTPException(502, f"Step {len(prior_outputs) + 1} failed. The finished steps are saved; resume run {run_id} to continue.")
+    save(final)
     combined = "\n\n".join(f"## Step {s['step']}: {s['employee']} ({s['role']})\n{s['output']}" for s in prior_outputs)
-    with _c() as con:
-        con.execute(
-            "INSERT INTO brain_runs(id,ws_id,kind,employee,prompt,output_text,mode,context_used_json,status,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
-            (run_id, ws["id"], "owl_chain", "Owl -> " + " -> ".join(s["employee"] for s in prior_outputs), req.goal[:500], combined, prior_outputs[0]["mode"], json.dumps(chunks), status, _now()),
-        )
     return {
-        "status": status,
+        "status": final,
         "run_id": run_id,
-        "goal": req.goal,
+        "goal": goal,
+        "trigger": trigger,
         "steps": prior_outputs,
         "combined_output": combined,
-        "requires_approval": req.require_approval,
+        "retrieved_chunks": chunks,
+        "requires_approval": require_approval,
     }
 
 
@@ -662,8 +720,8 @@ def save_automation(req: AutomationReq, x_sf_workspace: Optional[str] = Header(d
     now = _now()
     with _c() as con:
         con.execute(
-            "INSERT INTO brain_automations(id,ws_id,name,trigger_type,steps_json,requires_approval,created_at) VALUES(?,?,?,?,?,?,?)",
-            (aid, ws["id"], req.name[:120], req.trigger_type[:40], json.dumps(req.steps[:5]), 1 if req.requires_approval else 0, now),
+            "INSERT INTO brain_automations(id,ws_id,name,trigger_type,steps_json,requires_approval,created_at,goal) VALUES(?,?,?,?,?,?,?,?)",
+            (aid, ws["id"], req.name[:120], req.trigger_type[:40], json.dumps(req.steps[:5]), 1 if req.requires_approval else 0, now, req.goal[:1000]),
         )
     return {"status": "ok", "automation_id": aid, "name": req.name}
 

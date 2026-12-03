@@ -337,6 +337,9 @@ app.include_router(_jobs_router)
 # Shared Brain AI context + 10-employee orchestration + Owl chains + company intel
 from brain_workspace import router as _brain_router
 app.include_router(_brain_router)
+# Saved automations: schedules, signed webhooks, run history and the approval inbox
+from brain_triggers import router as _brain_triggers_router
+app.include_router(_brain_triggers_router)
 # Omnichannel Plus: Telegram Bot, Payment Links (UPI/Razorpay/Stripe), Shopify/Woo/Zoho, Social Autopilot
 from omnichannel_plus import router as _omni_router
 app.include_router(_omni_router)
