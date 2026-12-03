@@ -74,16 +74,8 @@
         // Fallback deterministic client-side LangGraph simulation if run offline
       }
 
-      setTimeout(() => {
-        setResult((prev) => ({
-          ...prev,
-          total_latency_ms: 12.6,
-          langchain_prompt: `You are the Sevenseed Quantum Multi-Agent Orchestrator (${model}).\n[Domain]: ${ventureFilter.toUpperCase()}\n[User Query]: ${q}`,
-          final_response: `### ⚡ LangGraph StateGraph Execution Complete (\`${model}\`)\n\n- **Query Processed**: "${q}"\n- **Pipeline**: \`SupervisorRouter\` → \`LangChainRAGRetriever\` → \`DomainToolSandbox\` → \`CriticReflection (0.96)\` → \`ExecutiveSynthesizer\`.\n- **Render RAM Usage**: \`72.4 MB / 512 MB\` (Zero SSR OOM risk).`
-        }));
-        setLoading(false);
-        setActiveNodeIdx(4);
-      }, 650);
+      setResult((prev) => ({ ...prev, final_response: "The AI service could not be reached, so nothing was run. Try again in a moment." }));
+      setLoading(false);
     };
 
     const nodes = [
@@ -1359,13 +1351,13 @@ export function QuantumSpotlightCard() {
       // 2. Decode Forest Pharmacy (Tata 1mg + DrugBank + Jan Aushadhi)
       h("div", { className: "glass-card rounded-2xl p-5 border border-emerald-500/30 space-y-3" },
         h("span", { className: "text-[11px] font-bold uppercase text-emerald-400" },
-          "🏥 Decode Forest × DrugBank + Tata 1mg Clinical Engine"
+          "🏥 Decode Forest Pharmacy · FDA label evidence"
         ),
-        h("h3", { className: "text-sm font-bold text-white" }, "CYP450 Interaction + ADMET & Jan Aushadhi Generic Savings"),
+        h("h3", { className: "text-sm font-bold text-white" }, "Interaction check with the label text that supports it"),
         h("div", { className: "p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5 text-xs" },
-          h("div", { className: "text-rose-400 font-bold" }, "⚠️ Warfarin + Aspirin → CYP2C9 Major Bleeding Risk"),
-          h("div", { className: "text-slate-300" }, "ADMET Oral Bioavailability: 94.2% · Half-Life: 36–42 hrs"),
-          h("div", { className: "text-emerald-400 font-bold" }, "💊 Jan Aushadhi Generic Substitute: Save 82% (₹140 → ₹24)")
+          h("div", { className: "text-rose-400 font-bold" }, "⚠️ Example: warfarin + aspirin — both labels warn about bleeding risk"),
+          h("div", { className: "text-slate-300" }, "Shows the exact label sentences, label date and DailyMed link"),
+          h("div", { className: "text-emerald-400 font-bold" }, "💊 Ask your doctor or pharmacist before changing any medicine")
         )
       ),
 
@@ -1402,24 +1394,24 @@ export function QuantumSpotlightCard() {
       // 5. Rakshak AI (Citizen App + Amber Alert + BNS 2023)
       h("div", { className: "glass-card rounded-2xl p-5 border border-rose-500/30 space-y-3" },
         h("span", { className: "text-[11px] font-bold uppercase text-rose-400" },
-          "🚨 Rakshak AI × Citizen App + BNS 2023 Statutory Mapper"
+          "🚨 Rakshak AI · IPC to BNS 2023 mapper"
         ),
-        h("h3", { className: "text-sm font-bold text-white" }, "IPC-to-BNS 2023 e-FIR & 128-D Biometric Missing Match"),
+        h("h3", { className: "text-sm font-bold text-white" }, "Find the BNS section that replaced an IPC section"),
         h("div", { className: "p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-1 text-slate-300" },
           h("div", null, "⚖️ IPC 420 (Cheating) → ", h("strong", { className: "text-amber-300" }, "BNS Section 318(4)")),
           h("div", null, "⚖️ IPC 379 (Theft) → ", h("strong", { className: "text-amber-300" }, "BNS Section 303(2)")),
-          h("div", { className: "text-emerald-400" }, "🧬 ArcFace 128-D Cosine Match: 99.4% Verified")
+          h("div", { className: "text-emerald-400" }, "Check the official BNS text before filing.")
         )
       ),
 
       // 6. Sevenforce Autonomous Agency (Devin.ai + LangGraph Studio)
       h("div", { className: "glass-card rounded-2xl p-5 border border-indigo-500/30 space-y-3" },
         h("span", { className: "text-[11px] font-bold uppercase text-indigo-300" },
-          "🤖 Sevenforce × Devin.ai Autonomous Engineer Workspace"
+          "🤖 Sevenforce automations"
         ),
-        h("h3", { className: "text-sm font-bold text-white" }, "Autonomous Terminal + Code Diff + WhatsApp Lead Bot"),
+        h("h3", { className: "text-sm font-bold text-white" }, "Multi-step AI runs with approval, schedules and signed webhooks"),
         h("pre", { className: "p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-emerald-400 overflow-x-auto" },
-          "$ devin-agent --workflow=sevenseed-advance\n[PASS] Compiled LangGraph 5-node StateGraph\n[PASS] Render RAM Footprint: 72.4 MB / 512 MB\n[READY] 24/7 Autonomous Swarm Active"
+          "Open /sevenforce/automations.html to set one up. Each step is saved, so a failed run can resume."
         )
       )
     );
