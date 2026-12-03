@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="/sync.js" data-ns="emart" data-prefixes="emart-,ss_emart_,ss_wishlist,emart_,avp_"></script>
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Buy Decision: Compare Real Offers — AVP Emart</title>
+  <meta name="description" content="Put the offers you found side by side and see what each one really costs: delivery, instant discounts, card offers you qualify for, exchange value and EMI interest. Weigh price against delivery, warranty and returns, then save the shortlist.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .bd { max-width: 1200px; margin: 0 auto; padding: 96px 20px 60px; }
+    .bd h1 { font-size: clamp(26px, 4vw, 38px); font-weight: 800; margin: 0 0 6px; }
+    .bd .sub { color: var(--text-2, #9aa3b2); max-width: 760px; line-height: 1.6; margin: 0 0 22px; }
+    .panel { background: var(--bg-1, #10151f); border: 1px solid var(--border, #263042); border-radius: var(--radius, 14px); padding: 18px 20px; margin-bottom: 18px; }
+    .panel h2 { font-size: 16px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
+    label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-2, #9aa3b2); }
+    input, select, textarea { background: var(--bg-2, #161d2a); border: 1px solid var(--border, #263042); color: var(--text-1, #e8ecf3); border-radius: 8px; padding: 8px 10px; font-size: 13px; font-family: inherit; }
+    input[type=checkbox] { width: auto; }
+    .btn2 { background: var(--bg-2, #161d2a); border: 1px solid var(--border, #263042); color: var(--text-1, #e8ecf3); border-radius: 8px; padding: 8px 12px; font-size: 13px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+    .btn2.pri { background: #10b981; border-color: #10b981; color: #04130d; font-weight: 700; }
+    .btn2.danger { color: #f87171; }
+    .btn2:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #34d399; outline-offset: 2px; }
+    .muted { color: var(--text-3, #7c8698); font-size: 12px; }
+    .warn { color: #fbbf24; font-size: 12px; }
+    .tbl-wrap { overflow-x: auto; }
+    table.cmp { border-collapse: collapse; width: 100%; font-size: 13px; }
+    table.cmp th, table.cmp td { border-bottom: 1px solid var(--border, #263042); padding: 8px 10px; text-align: left; vertical-align: top; }
+    table.cmp th[scope=row] { color: var(--text-2, #9aa3b2); font-weight: 600; white-space: nowrap; position: sticky; left: 0; background: var(--bg-1, #10151f); }
+    table.cmp td.best { background: rgba(16,185,129,0.12); }
+    tr.total td { font-weight: 800; font-size: 15px; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(16,185,129,0.15); color: #34d399; }
+    .pill.bad { background: rgba(248,113,113,0.15); color: #f87171; }
+    .w { display: flex; flex-direction: column; gap: 4px; font-size: 12px; min-width: 150px; }
+    .offer-card { border: 1px solid var(--border, #263042); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .offer-card summary { cursor: pointer; font-weight: 700; }
+    @media print { .noprint { display: none !important; } .bd { padding-top: 10px; } }
+  </style>
+</head>
+<body>
+<main class="bd">
+  <p class="noprint"><a href="/avp-emart/">&larr; AVP Emart</a></p>
+  <h1><i class="fas fa-scale-balanced" aria-hidden="true"></i> Buy decision</h1>
+  <p class="sub">Add the offers you found, with the price you actually saw and where. The page works out what each one really costs, after delivery, discounts, the card offers you qualify for, exchange value and EMI interest. Then it ranks them by what matters to you. Nothing here is fetched or guessed: every number is one you entered.</p>
+
+  <section class="panel noprint" aria-labelledby="hList">
+    <h2 id="hList"><i class="fas fa-folder-open" aria-hidden="true"></i> Shortlists</h2>
+    <div class="row">
+      <select id="listSel" aria-label="Choose a shortlist"></select>
+      <button class="btn2" id="newList"><i class="fas fa-plus" aria-hidden="true"></i> New</button>
+      <button class="btn2" id="renameList">Rename</button>
+      <button class="btn2 danger" id="delList">Delete</button>
+      <span class="muted" id="syncNote">Saved in this browser, and to your account when you're signed in.</span>
+    </div>
+  </section>
+
+  <section class="panel noprint" aria-labelledby="hAdd">
+    <h2 id="hAdd"><i class="fas fa-tag" aria-hidden="true"></i> <span id="formTitle">Add an offer</span></h2>
+    <form id="offerForm" autocomplete="off">
+      <div class="grid">
+        <label class="f">Product *<input name="product" required maxlength="120" placeholder="e.g. Laptop model name"></label>
+        <label class="f">Exact variant<input name="variant" maxlength="80" placeholder="e.g. 16GB / 512GB / Silver"></label>
+        <label class="f">Seller or store *<input name="seller" required maxlength="60"></label>
+        <label class="f">Link to the offer<input name="url" type="url" maxlength="500" placeholder="https://"></label>
+        <label class="f">Date you saw the price<input name="seen" type="date"></label>
+        <label class="f">Listed price (₹) *<input name="price" type="number" min="0" step="0.01" required></label>
+        <label class="f">Quantity in pack<input name="qty" type="number" min="0" step="any" value="1"></label>
+        <label class="f">Unit<select name="unit"><option>piece</option><option>kg</option><option>g</option><option>litre</option><option>ml</option><option>GB</option><option>month</option></select></label>
+        <label class="f">Delivery fee (₹)<input name="delivery" type="number" min="0" step="0.01" value="0"></label>
+        <label class="f">Instant discount (₹)<input name="instant" type="number" min="0" step="0.01" value="0"></label>
+        <label class="f">Card / bank offer (₹)<input name="card" type="number" min="0" step="0.01" value="0"></label>
+        <label class="f">Card offer condition<input name="cardCond" maxlength="120" placeholder="e.g. only on X bank credit card"></label>
+        <label class="f" style="flex-direction:row;align-items:center;gap:8px;"><input name="cardOk" type="checkbox"> I qualify for the card offer</label>
+        <label class="f">Exchange value (₹)<input name="exchange" type="number" min="0" step="0.01" value="0"></label>
+        <label class="f">EMI months (0 = pay in full)<input name="emiMonths" type="number" min="0" max="60" step="1" value="0"></label>
+        <label class="f">EMI interest (% a year)<input name="emiRate" type="number" min="0" max="60" step="0.01" value="0"></label>
+        <label class="f">EMI processing fee (₹)<input name="emiFee" type="number" min="0" step="0.01" value="0"></label>
+        <label class="f">Delivery time (days)<input name="days" type="number" min="0" step="1"></label>
+        <label class="f">Warranty (months)<input name="warranty" type="number" min="0" step="1"></label>
+        <label class="f">Return window (days)<input name="returns" type="number" min="0" step="1"></label>
+      </div>
+      <label class="f" style="margin-top:10px;">Notes<textarea name="notes" rows="2" maxlength="500" placeholder="Seller rating you saw, bundle contents, anything else"></textarea></label>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn2 pri" type="submit" id="saveOffer"><i class="fas fa-check" aria-hidden="true"></i> Save offer</button>
+        <button class="btn2" type="button" id="cancelEdit" hidden>Cancel edit</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel noprint" aria-labelledby="hW">
+    <h2 id="hW"><i class="fas fa-sliders" aria-hidden="true"></i> What matters to you</h2>
+    <div class="row" id="weights"></div>
+    <p class="muted">0 means ignore it. Each offer gets a score from 0 to 100 for each factor, compared with the other offers in this list, and the scores are averaged with your weights.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="hCmp">
+    <h2 id="hCmp"><i class="fas fa-table-columns" aria-hidden="true"></i> Comparison</h2>
+    <div class="row noprint" style="margin-bottom:10px;">
+      <label class="f" style="flex-direction:row;align-items:center;gap:6px;"><input type="checkbox" id="diffOnly"> Show only rows that differ</label>
+      <button class="btn2" id="csvBtn"><i class="fas fa-file-csv" aria-hidden="true"></i> CSV</button>
+      <button class="btn2" id="shareBtn"><i class="fas fa-link" aria-hidden="true"></i> Copy share link</button>
+      <button class="btn2" id="printBtn"><i class="fas fa-print" aria-hidden="true"></i> Print</button>
+      <span class="muted" id="msg" role="status" aria-live="polite"></span>
+    </div>
+    <div id="verdict"></div>
+    <div class="tbl-wrap"><table class="cmp" id="cmp"></table></div>
+    <div id="empty" class="muted">No offers yet. Add the first one above.</div>
+  </section>
+
+  <section class="panel noprint" aria-labelledby="hEdit">
+    <h2 id="hEdit"><i class="fas fa-pen" aria-hidden="true"></i> Offers in this list</h2>
+    <div id="offerList"></div>
+  </section>
+
+  <p class="muted">The EMI interest uses the standard reducing-balance formula. "No-cost EMI" usually means the interest is taken off the price up front: enter it as 0% interest and put any fee in the processing fee box. Check the final amount at checkout before you pay.</p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "emart_decisions_v1";
+  var FACTORS = [["price", "Lowest total cost"], ["days", "Fastest delivery"], ["warranty", "Longest warranty"], ["returns", "Longest return window"]];
+  var $ = function (id) { return document.getElementById(id); };
+  var state = load();
+  var editing = null;
+
+  function load() {
+    try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.lists && s.lists.length) return s; } catch (e) {}
+    return { current: 0, lists: [{ name: "My shortlist", offers: [], weights: { price: 5, days: 2, warranty: 2, returns: 1 } }] };
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { say("Could not save: browser storage is full."); } }
+  function list() { return state.lists[state.current] || state.lists[0]; }
+  function n(v) { var x = parseFloat(v); return isFinite(x) ? x : 0; }
+  function opt(v) { return v === "" || v == null || !isFinite(parseFloat(v)) ? null : parseFloat(v); }
+  function inr(x) { return "₹" + Math.round(x).toLocaleString("en-IN"); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function say(t) { $("msg").textContent = t; if (t) setTimeout(function () { if ($("msg").textContent === t) $("msg").textContent = ""; }, 4000); }
+  function norm(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
+
+  function emiInterest(principal, months, ratePct) {
+    if (!months || !ratePct || principal <= 0) return 0;
+    var r = ratePct / 1200, emi = principal * r * Math.pow(1 + r, months) / (Math.pow(1 + r, months) - 1);
+    return emi * months - principal;
+  }
+  function cost(o) {
+    var base = n(o.price) + n(o.delivery) - n(o.instant) - (o.cardOk ? n(o.card) : 0) - n(o.exchange);
+    base = Math.max(0, base);
+    var interest = emiInterest(base, n(o.emiMonths), n(o.emiRate));
+    var fee = n(o.emiMonths) > 0 ? n(o.emiFee) : 0;
+    var total = base + interest + fee;
+    var qty = n(o.qty) || 1;
+    return { base: base, interest: interest, fee: fee, total: total, perUnit: total / qty,
+             monthly: n(o.emiMonths) > 0 ? (base + interest) / n(o.emiMonths) : 0 };
+  }
+
+  function scores(offers, w) {
+    var c = offers.map(cost);
+    function sc(vals, higherBetter) {
+      var known = vals.filter(function (v) { return v != null; });
+      if (!known.length) return vals.map(function () { return null; });
+      var lo = Math.min.apply(null, known), hi = Math.max.apply(null, known);
+      return vals.map(function (v) { if (v == null) return 0; if (hi === lo) return 100; var t = (v - lo) / (hi - lo); return Math.round(100 * (higherBetter ? t : 1 - t)); });
+    }
+    var parts = {
+      price: sc(c.map(function (x) { return x.perUnit; }), false),
+      days: sc(offers.map(function (o) { return opt(o.days); }), false),
+      warranty: sc(offers.map(function (o) { return opt(o.warranty); }), true),
+      returns: sc(offers.map(function (o) { return opt(o.returns); }), true)
+    };
+    return offers.map(function (o, i) {
+      var sum = 0, wt = 0;
+      FACTORS.forEach(function (f) { var k = f[0], ww = n(w[k]); if (ww > 0 && parts[k][i] != null) { sum += ww * parts[k][i]; wt += ww; } });
+      return wt ? Math.round(sum / wt) : null;
+    });
+  }
+
+  function renderLists() {
+    $("listSel").innerHTML = state.lists.map(function (l, i) { return '<option value="' + i + '"' + (i === state.current ? " selected" : "") + ">" + esc(l.name) + " (" + l.offers.length + ")</option>"; }).join("");
+  }
+  function renderWeights() {
+    var w = list().weights;
+    $("weights").innerHTML = FACTORS.map(function (f) {
+      return '<label class="w">' + f[1] + ' <input type="range" min="0" max="5" step="1" data-w="' + f[0] + '" value="' + n(w[f[0]]) + '" aria-label="' + f[1] + ' weight"><span class="muted">Weight ' + n(w[f[0]]) + "</span></label>";
+    }).join("");
+  }
+
+  function render() {
+    renderLists();
+    var L = list(), offers = L.offers;
+    $("empty").hidden = offers.length > 0;
+    $("cmp").innerHTML = ""; $("verdict").innerHTML = "";
+    $("offerList").innerHTML = offers.map(function (o, i) {
+      return '<div class="offer-card"><div class="row" style="justify-content:space-between;"><strong>' + esc(o.seller) + " · " + esc(o.product) + (o.variant ? " (" + esc(o.variant) + ")" : "") + '</strong><span class="row"><button class="btn2" data-edit="' + i + '">Edit</button><button class="btn2" data-dup="' + i + '">Duplicate</button><button class="btn2 danger" data-del="' + i + '">Remove</button></span></div></div>';
+    }).join("") || '<p class="muted">None yet.</p>';
+    if (!offers.length) return;
+
+    var C = offers.map(cost), S = scores(offers, L.weights);
+    var best = -1, bestS = -1;
+    S.forEach(function (s, i) { if (s != null && s > bestS) { bestS = s; best = i; } });
+    var cheapest = C.reduce(function (b, c, i) { return c.perUnit < C[b].perUnit ? i : b; }, 0);
+
+    var variants = {}; offers.forEach(function (o) { variants[norm(o.product) + "|" + norm(o.variant)] = 1; });
+    var units = {}; offers.forEach(function (o) { units[o.unit || "piece"] = 1; });
+    var today = new Date(); var stale = offers.filter(function (o) { return o.seen && (today - new Date(o.seen)) / 864e5 > 7; }).length;
+    var warns = [];
+    if (Object.keys(variants).length > 1) warns.push("These offers are not all for the same product and variant. Make sure you are comparing like with like.");
+    if (Object.keys(units).length > 1) warns.push("Offers use different units, so per-unit prices are not directly comparable.");
+    if (stale) warns.push(stale + " price" + (stale > 1 ? "s were" : " was") + " seen more than a week ago. Check again before buying.");
+    var unq = offers.filter(function (o) { return n(o.card) > 0 && !o.cardOk; }).length;
+    if (unq) warns.push(unq + " card offer" + (unq > 1 ? "s are" : " is") + " left out because you have not ticked that you qualify.");
+    $("verdict").innerHTML = (best >= 0 && offers.length > 1 ? '<p><span class="pill">Best by your weights</span> <strong>' + esc(offers[best].seller) + "</strong> at " + inr(C[best].total) + " (score " + bestS + "/100)" + (best !== cheapest ? '. Lowest cost is <strong>' + esc(offers[cheapest].seller) + "</strong> at " + inr(C[cheapest].total) + ", " + inr(C[best].total - C[cheapest].total) + " less." : ", which is also the lowest cost.") + "</p>" : "") +
+      warns.map(function (t) { return '<p class="warn"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> ' + esc(t) + "</p>"; }).join("");
+
+    var rows = [
+      ["Product", function (o) { return esc(o.product) + (o.variant ? "<br><span class=muted>" + esc(o.variant) + "</span>" : ""); }, function (o) { return norm(o.product) + norm(o.variant); }],
+      ["Source", function (o) { return (o.url && /^https?:\/\//i.test(o.url) ? '<a href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer">Open offer</a>' : '<span class=muted>No link</span>') + (o.seen ? "<br><span class=muted>Seen " + esc(o.seen) + "</span>" : ""); }, function (o) { return o.url + o.seen; }],
+      ["Listed price", function (o) { return inr(n(o.price)); }, function (o) { return n(o.price); }],
+      ["Delivery fee", function (o) { return n(o.delivery) ? "+ " + inr(n(o.delivery)) : "Free"; }, function (o) { return n(o.delivery); }],
+      ["Instant discount", function (o) { return n(o.instant) ? "− " + inr(n(o.instant)) : "—"; }, function (o) { return n(o.instant); }],
+      ["Card offer", function (o) { return n(o.card) ? (o.cardOk ? "− " + inr(n(o.card)) : '<s>' + inr(n(o.card)) + "</s> <span class=muted>not eligible</span>") + (o.cardCond ? "<br><span class=muted>" + esc(o.cardCond) + "</span>" : "") : "—"; }, function (o) { return n(o.card) + "" + !!o.cardOk; }],
+      ["Exchange", function (o) { return n(o.exchange) ? "− " + inr(n(o.exchange)) : "—"; }, function (o) { return n(o.exchange); }],
+      ["EMI", function (o, c) { return n(o.emiMonths) ? n(o.emiMonths) + " × " + inr(c.monthly) + "<br><span class=muted>interest " + inr(c.interest) + (c.fee ? ", fee " + inr(c.fee) : "") + "</span>" : "Pay in full"; }, function (o) { return n(o.emiMonths) + "|" + n(o.emiRate) + "|" + n(o.emiFee); }],
+      ["Total you pay", function (o, c, i) { return inr(c.total) + (i === cheapest && offers.length > 1 ? ' <span class="pill">Lowest</span>' : ""); }, function (o, c) { return Math.round(c.total); }, "total"],
+      ["Per unit", function (o, c) { return inr(c.perUnit) + " / " + esc(o.unit || "piece"); }, function (o, c) { return Math.round(c.perUnit * 100); }],
+      ["Delivery time", function (o) { return opt(o.days) == null ? "<span class=muted>Not entered</span>" : n(o.days) + " days"; }, function (o) { return o.days; }],
+      ["Warranty", function (o) { return opt(o.warranty) == null ? "<span class=muted>Not entered</span>" : n(o.warranty) + " months"; }, function (o) { return o.warranty; }],
+      ["Return window", function (o) { return opt(o.returns) == null ? "<span class=muted>Not entered</span>" : n(o.returns) ? n(o.returns) + " days" : '<span class="pill bad">No returns</span>'; }, function (o) { return o.returns; }],
+      ["Notes", function (o) { return esc(o.notes || ""); }, function (o) { return o.notes || ""; }],
+      ["Score", function (o, c, i) { return S[i] == null ? "<span class=muted>Set a weight</span>" : S[i] + "/100" + (i === best && offers.length > 1 ? ' <span class="pill">Best</span>' : ""); }, function (o, c, i) { return S[i]; }]
+    ];
+    var diff = $("diffOnly").checked && offers.length > 1;
+    var html = '<thead><tr><th scope="col">Offer</th>' + offers.map(function (o, i) { return '<th scope="col"' + (i === best && offers.length > 1 ? ' class="best"' : "") + ">" + esc(o.seller) + "</th>"; }).join("") + "</tr></thead><tbody>";
+    rows.forEach(function (r) {
+      if (diff && r[3] !== "total" && r[0] !== "Score") {
+        var keys = offers.map(function (o, i) { return String(r[2](o, C[i], i)); });
+        if (keys.every(function (k) { return k === keys[0]; })) return;
+      }
+      html += "<tr" + (r[3] ? ' class="' + r[3] + '"' : "") + '><th scope="row">' + r[0] + "</th>" + offers.map(function (o, i) { return "<td" + (i === best && offers.length > 1 ? ' class="best"' : "") + ">" + r[1](o, C[i], i) + "</td>"; }).join("") + "</tr>";
+    });
+    $("cmp").innerHTML = html + "</tbody>";
+  }
+
+  function formData() {
+    var f = $("offerForm"), o = {};
+    Array.prototype.forEach.call(f.elements, function (el) { if (!el.name) return; o[el.name] = el.type === "checkbox" ? el.checked : el.value.trim(); });
+    return o;
+  }
+  function fillForm(o) {
+    var f = $("offerForm");
+    Array.prototype.forEach.call(f.elements, function (el) { if (!el.name) return; if (el.type === "checkbox") el.checked = !!o[el.name]; else el.value = o[el.name] == null ? "" : o[el.name]; });
+  }
+  function resetForm() {
+    editing = null; $("offerForm").reset(); $("offerForm").elements.seen.value = new Date().toISOString().slice(0, 10);
+    $("formTitle").textContent = "Add an offer"; $("cancelEdit").hidden = true;
+  }
+
+  $("offerForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var o = formData();
+    if (!o.product || !o.seller || o.price === "") return say("Product, seller and price are needed.");
+    if (o.url && !/^https?:\/\//i.test(o.url)) return say("The link must start with http:// or https://");
+    var L = list();
+    if (editing != null) L.offers[editing] = o; else { if (L.offers.length >= 12) return say("A list holds up to 12 offers."); L.offers.push(o); }
+    save(); resetForm(); render(); say("Saved.");
+  });
+  $("cancelEdit").onclick = function () { resetForm(); };
+  $("offerList").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var L = list();
+    if (b.dataset.edit != null) { editing = +b.dataset.edit; fillForm(L.offers[editing]); $("formTitle").textContent = "Edit offer"; $("cancelEdit").hidden = false; $("offerForm").scrollIntoView({ behavior: "smooth" }); $("offerForm").elements.product.focus(); }
+    else if (b.dataset.dup != null) { if (L.offers.length >= 12) return say("A list holds up to 12 offers."); var c = JSON.parse(JSON.stringify(L.offers[+b.dataset.dup])); c.seller = c.seller + " (copy)"; L.offers.push(c); save(); render(); }
+    else if (b.dataset.del != null) { if (confirm("Remove this offer?")) { L.offers.splice(+b.dataset.del, 1); save(); resetForm(); render(); } }
+  });
+  $("weights").addEventListener("input", function (e) { var k = e.target.dataset.w; if (!k) return; list().weights[k] = +e.target.value; e.target.nextElementSibling.textContent = "Weight " + e.target.value; save(); render(); });
+  $("diffOnly").onchange = render;
+  $("listSel").onchange = function () { state.current = +this.value; save(); resetForm(); renderWeights(); render(); };
+  $("newList").onclick = function () { var name = (prompt("Name this shortlist", "New shortlist") || "").trim().slice(0, 60); if (!name) return; state.lists.push({ name: name, offers: [], weights: { price: 5, days: 2, warranty: 2, returns: 1 } }); state.current = state.lists.length - 1; save(); resetForm(); renderWeights(); render(); };
+  $("renameList").onclick = function () { var name = (prompt("New name", list().name) || "").trim().slice(0, 60); if (!name) return; list().name = name; save(); render(); };
+  $("delList").onclick = function () { if (!confirm('Delete "' + list().name + '" and its offers?')) return; state.lists.splice(state.current, 1); if (!state.lists.length) state = load.call(null, localStorage.removeItem(KEY)); state.current = 0; save(); resetForm(); renderWeights(); render(); };
+  $("printBtn").onclick = function () { window.print(); };
+  $("csvBtn").onclick = function () {
+    var L = list(); if (!L.offers.length) return say("Nothing to export yet.");
+    var head = ["product", "variant", "seller", "url", "seen", "price", "qty", "unit", "delivery", "instant", "card", "card_condition", "card_eligible", "exchange", "emi_months", "emi_rate", "emi_fee", "emi_interest", "total", "per_unit", "delivery_days", "warranty_months", "return_days", "notes"];
+    var lines = [head.join(",")].concat(L.offers.map(function (o) {
+      var c = cost(o);
+      return [o.product, o.variant, o.seller, o.url, o.seen, o.price, o.qty, o.unit, o.delivery, o.instant, o.card, o.cardCond, o.cardOk ? "yes" : "no", o.exchange, o.emiMonths, o.emiRate, o.emiFee, c.interest.toFixed(2), c.total.toFixed(2), c.perUnit.toFixed(2), o.days, o.warranty, o.returns, o.notes]
+        .map(function (v) { v = v == null ? "" : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(",");
+    }));
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\n")], { type: "text/csv" }));
+    a.download = (L.name.replace(/[^\w-]+/g, "-") || "shortlist") + ".csv"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  };
+  $("shareBtn").onclick = function () {
+    var L = list(), data = JSON.stringify({ name: L.name, offers: L.offers, weights: L.weights });
+    var url = location.origin + location.pathname + "#s=" + btoa(unescape(encodeURIComponent(data)));
+    if (url.length > 8000) return say("This list is too big for a link. Use CSV instead.");
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { say("Link copied. Anyone with it sees a copy of this list."); }, function () { prompt("Copy this link", url); });
+  };
+
+  function importShared() {
+    var m = location.hash.match(/^#s=(.+)$/); if (!m) return;
+    try {
+      var d = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+      if (!d || !Array.isArray(d.offers)) throw 0;
+      var offers = d.offers.slice(0, 12).map(function (o) { var c = {}; ["product", "variant", "seller", "url", "seen", "price", "qty", "unit", "delivery", "instant", "card", "cardCond", "exchange", "emiMonths", "emiRate", "emiFee", "days", "warranty", "returns", "notes"].forEach(function (k) { c[k] = o[k] == null ? "" : String(o[k]).slice(0, 500); }); c.cardOk = !!o.cardOk; return c; });
+      state.lists.push({ name: "Shared: " + String(d.name || "list").slice(0, 50), offers: offers, weights: d.weights && typeof d.weights === "object" ? d.weights : { price: 5, days: 2, warranty: 2, returns: 1 } });
+      state.current = state.lists.length - 1; save();
+      history.replaceState(null, "", location.pathname);
+      say("Shared list added to your shortlists.");
+    } catch (e) { say("That share link could not be read."); }
+  }
+
+  importShared(); resetForm(); renderWeights(); render();
+  window.addEventListener("storage", function (e) { if (e.key === KEY) { state = load(); renderWeights(); render(); } });
+})();
+</script>
+</body>
+</html>
