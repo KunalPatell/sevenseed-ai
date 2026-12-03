@@ -470,7 +470,6 @@ def _render_preset(sample_id: str, start_time: float) -> Dict[str, Any]:
     preset = PRESET_SAMPLES[sample_id]
     cname = preset['class_name']
     meta = CIVIL_METADATA.get(cname, CIVIL_METADATA['damage'])
-    elapsed_ms = round((time.time() - start_time) * 1000 + 42.5, 2)
 
     qty = preset['quantity']
     subtotal = round(meta['unit_rate'] * qty)
@@ -500,8 +499,9 @@ def _render_preset(sample_id: str, start_time: float) -> Dict[str, Any]:
     return {
         'status': 'success',
         'sample_id': sample_id,
-        'model': 'best.tflite (Google LiteRT) / best.onnx calibrated',
-        'latency_ms': elapsed_ms,
+        'model': 'Worked example (no image analysed)',
+        'latency_ms': None,
+        'note': 'This is a fixed worked example showing what a report looks like. Upload a photo to run the real model.',
         'image_dimensions': {'width': 640, 'height': 480},
         'is_sample': True,
         'detection_count': 1,

@@ -927,7 +927,7 @@ function renderInspectionResults(data) {
   }
 
   // Update Latency
-  document.getElementById('latencyDisplay').innerText = 'Latency: ' + (data.latency_ms ?? '—') + 'ms';
+  document.getElementById('latencyDisplay').innerText = data.latency_ms == null ? 'Worked example' : ('Latency: ' + data.latency_ms + 'ms');
   document.getElementById('viewportStatusText').innerText = (data.is_sample ? 'Demo sample · ' : '') + (data.model || 'Vision model') + ' · ' + data.detection_count + ' defect(s) detected';
 
   // Update Health Gauge

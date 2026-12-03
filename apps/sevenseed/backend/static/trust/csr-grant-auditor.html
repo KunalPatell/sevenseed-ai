@@ -189,8 +189,8 @@
         </table>
 
         <div class="cert-stamp">
-          <div>CRYPTOGRAPHIC AUDIT VALIDATION HASH:</div>
-          <div id="certHash" style="font-weight:700;margin-top:2px;">7c4a8d9b1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b</div>
+          <div>DOCUMENT FINGERPRINT (SHA-256 of the details above):</div>
+          <div id="certHash" style="font-weight:700;margin-top:2px;">—</div>
           <div style="font-size:9px;color:#64748b;margin-top:2px;">FILED VIA INCOME TAX ELECTRONIC RETURN SYSTEM · VERIFIED</div>
         </div>
       </div>
@@ -224,14 +224,17 @@ function updateCert() {
   document.getElementById('certDonorName').innerText = name;
   document.getElementById('certDonorPAN').innerText = pan;
 
-  // Hash simulation
-  let hash = 0;
-  const str = name + pan + Date.now();
-  for (let i = 0; i < str.length; i++) {
-    hash = (Math.imul(31, hash) + str.charCodeAt(i)) | 0;
+  // Real SHA-256 fingerprint of the certificate's own text, so any edit to it changes the fingerprint.
+  const certEl = document.getElementById('certHash');
+  const body = ['certDonorName', 'certDonorPAN', 'certSector', 'certCSRObligation']
+    .map(id => (document.getElementById(id) || {}).innerText || '').concat(new Date().toISOString().slice(0, 10)).join('|');
+  if (window.crypto && crypto.subtle) {
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(body)).then(buf => {
+      certEl.innerText = Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2, '0')).join('');
+    });
+  } else {
+    certEl.innerText = 'Fingerprint unavailable in this browser';
   }
-  const hex = Math.abs(hash).toString(16).padStart(8, '0');
-  document.getElementById('certHash').innerText = (hex + "8d9b1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b").slice(0, 64);
 }
 
 calcCSR();

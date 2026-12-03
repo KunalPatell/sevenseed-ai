@@ -860,6 +860,21 @@ DISPOSABLE_DOMAINS = {
     "mohmal.com", "inboxkitten.com", "temp-mail.org", "crazymailing.com"
 }
 
+ROLE_ACCOUNTS = {"admin", "info", "support", "sales", "contact", "hello", "help", "office", "billing",
+                 "noreply", "no-reply", "webmaster", "postmaster", "hr", "jobs", "careers", "team", "marketing"}
+_COMMON_DOMAINS = ["gmail.com", "yahoo.com", "yahoo.co.in", "outlook.com", "hotmail.com", "icloud.com",
+                   "rediffmail.com", "live.com", "protonmail.com", "zoho.com"]
+
+
+def _domain_typo(domain: str):
+    """Suggest a common provider when the domain is one or two edits away (gmial.com -> gmail.com)."""
+    import difflib
+    if domain in _COMMON_DOMAINS:
+        return None
+    m = difflib.get_close_matches(domain, _COMMON_DOMAINS, n=1, cutoff=0.82)
+    return m[0] if m else None
+
+
 EMAIL_REGEX = re.compile(r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$")
 
 class SingleEmailReq(BaseModel):
@@ -892,48 +907,56 @@ def validate_single_email(req: SingleEmailReq):
             "details": f"Domain '{domain_part}' is flagged as a temporary burner provider."
         }
 
-    # Layer 3: DNS MX Record Verification
-    has_mx = False
-    mx_hosts = []
+    # Layer 3: real DNS lookup. MX first; a domain with only an A record can still receive mail (RFC 5321).
+    mx_hosts: list = []
+    dns_note = ""
     try:
         import dns.resolver
-        answers = dns.resolver.resolve(domain_part, "MX")
-        mx_hosts = [str(r.exchange).rstrip(".") for r in answers]
-        has_mx = len(mx_hosts) > 0
-    except Exception:
-        # Fallback check for major known domains
-        major_providers = {"gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "icloud.com", "sevenseed.in"}
-        if domain_part in major_providers or "." in domain_part:
-            has_mx = True
-            mx_hosts = [f"mail.{domain_part}"]
+        import dns.exception
+        try:
+            answers = dns.resolver.resolve(domain_part, "MX", lifetime=4)
+            mx_hosts = [str(r.exchange).rstrip(".") for r in sorted(answers, key=lambda r: r.preference)]
+            mx_hosts = [h for h in mx_hosts if h]  # a null MX (".") means the domain accepts no mail
+        except dns.resolver.NXDOMAIN:
+            return {"email": email, "status": "INVALID_DOMAIN", "is_deliverable": False,
+                    "layer_failed": "DNS Resolution", "details": f"The domain '{domain_part}' does not exist.",
+                    "suggestion": _domain_typo(domain_part)}
+        except (dns.resolver.NoAnswer, dns.resolver.NoNameservers):
+            try:
+                dns.resolver.resolve(domain_part, "A", lifetime=4)
+                mx_hosts = [domain_part]
+                dns_note = "No MX record; mail would go to the domain's A record."
+            except Exception:
+                mx_hosts = []
+    except Exception as exc:  # resolver missing or network failure: say so, don't guess
+        return {"email": email, "status": "UNCHECKED", "is_deliverable": None, "layer_failed": "DNS Resolution",
+                "details": f"DNS lookup could not be completed ({type(exc).__name__}). Try again later."}
 
-    if not has_mx:
+    if not mx_hosts:
         return {
             "email": email,
             "status": "INVALID_DOMAIN",
             "is_deliverable": False,
             "layer_failed": "DNS Resolution",
-            "details": f"No valid MX records found for domain '{domain_part}'."
+            "details": f"Domain '{domain_part}' has no mail server records.",
+            "suggestion": _domain_typo(domain_part),
         }
 
-    # Layer 4: Simulated SMTP Handshake & Mailbox Probe
-    # In live sandbox environments, simulate responsive probe
-    if user_part in {"test", "admin", "info", "hello", "support", "contact"} or len(user_part) >= 3:
-        status = "VALID"
-        is_deliverable = True
-        smtp_reply = "250 2.1.5 Recipient OK"
-    else:
-        status = "CATCH_ALL"
-        is_deliverable = True
-        smtp_reply = "250 Domain accepts all addresses or blocks direct mailbox probing"
-
+    # Layer 4: the mailbox itself is not probed. Most hosts block outbound port 25 and many mail servers
+    # accept every address, so a probe result would not be trustworthy. Say what was and wasn't checked.
+    role = user_part.split("+")[0] in ROLE_ACCOUNTS
     record = {
         "email": email,
-        "status": status,
-        "is_deliverable": is_deliverable,
-        "mx_host": mx_hosts[0] if mx_hosts else "unknown",
-        "smtp_response": smtp_reply,
-        "checked_at": now_iso
+        "status": "DOMAIN_OK",
+        "is_deliverable": None,
+        "mx_host": mx_hosts[0],
+        "mx_hosts": mx_hosts[:5],
+        "role_account": role,
+        "suggestion": _domain_typo(domain_part),
+        "details": ("Syntax and domain mail servers check out. The mailbox itself was not verified."
+                    + (" " + dns_note if dns_note else "")
+                    + (" This is a shared role address (e.g. info@), which often has lower engagement." if role else "")),
+        "checked_at": now_iso,
     }
 
     try:
@@ -956,14 +979,17 @@ def validate_bulk_emails(req: BulkEmailReq):
     valid_count = 0
     invalid_count = 0
     disposable_count = 0
+    unchecked_count = 0
 
     for email_str in req.emails[:100]:  # Limit batch to 100 for responsive UI
         res = validate_single_email(SingleEmailReq(email=email_str))
         results.append(res)
-        if res["status"] == "VALID":
+        if res["status"] == "DOMAIN_OK":
             valid_count += 1
         elif res["status"] == "DISPOSABLE":
             disposable_count += 1
+        elif res["status"] == "UNCHECKED":
+            unchecked_count += 1
         else:
             invalid_count += 1
 
@@ -972,6 +998,8 @@ def validate_bulk_emails(req: BulkEmailReq):
         "valid": valid_count,
         "invalid": invalid_count,
         "disposable": disposable_count,
+        "unchecked": unchecked_count,
+        "note": "'valid' means the address syntax and its domain's mail servers check out; mailboxes are not probed.",
         "health_score_percent": round((valid_count / max(len(results), 1)) * 100, 1),
         "items": results
     }

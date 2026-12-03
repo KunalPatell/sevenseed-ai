@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Enterprise 4-Layer Email Cleaner & Deliverability Radar — Sevenseed</title>
-  <meta name="description" content="Verify email deliverability, DNS MX records, and 72,000+ burner domains with 4-layer validation. 100% Free BYOK.">
+  <meta name="description" content="Clean email lists: syntax, live DNS mail-server lookup, disposable domains, role addresses and typo suggestions. Free.">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -97,7 +97,7 @@
       <span class="hud-tag"><i class="fas fa-shield-halved"></i> Extracted from Email-Existence-Validator & EmailAutomation</span>
       <h1>Enterprise 4-Layer Email Cleaner & Deliverability Radar</h1>
       <p style="color:#94a3b8; font-size:14px; margin-top:6px; max-width:800px;">
-        Eliminate bounce rates and protect sender reputation. Validates RFC-5322 syntax, performs real DNS MX queries via <code>dnspython</code>, cross-references 72,000+ burner domains, and simulates Port 25 SMTP mailbox existence.
+        Reduce bounces and protect sender reputation. Validates RFC-5322 syntax, performs real DNS MX queries via <code>dnspython</code>, flags known disposable domains and shared role addresses, and suggests fixes for typos such as gmial.com. Mailboxes are not probed, because most mail servers accept every address or block probes, so a "mailbox exists" answer would not be reliable. existence.
       </p>
     </div>
   </div>
@@ -114,7 +114,7 @@
       <div id="mode-single" class="view-content active">
         <div class="input-group">
           <label class="input-label"><i class="fas fa-at"></i> Target Email Address</label>
-          <input type="email" id="singleEmail" class="styled-input" value="contact@google.com" placeholder="name@domain.com">
+          <input type="email" id="singleEmail" class="styled-input" value="" placeholder="name@domain.com">
         </div>
 
         <div class="preset-chips">
@@ -133,11 +133,7 @@
       <div id="mode-bulk" class="view-content">
         <div class="input-group">
           <label class="input-label"><i class="fas fa-envelopes-bulk"></i> Paste Email List (one per line)</label>
-          <textarea id="bulkEmailsText" class="styled-textarea" placeholder="alice@example.com&#10;bob@mailinator.com&#10;carol@gmail.com">support@stripe.com
-test@10minutemail.com
-team@github.com
-fake_user_404@nowhere-domain-xyz.org
-founder@openai.com</textarea>
+          <textarea id="bulkEmailsText" class="styled-textarea" placeholder="One address per line, or paste a column from a spreadsheet"></textarea>
         </div>
 
         <div style="display:flex; justify-content:space-between; margin-bottom:14px; font-size:12px; color:#94a3b8;">
@@ -189,7 +185,7 @@ founder@openai.com</textarea>
           <div class="layer-info">
             <div class="layer-icon" style="background:rgba(245,158,11,0.15); color:#f59e0b;"><i class="fas fa-fire-burner"></i></div>
             <div>
-              <div class="layer-title">Layer 3: 72,000+ Disposable & Burner Filter</div>
+              <div class="layer-title">Layer 3: Disposable &amp; Burner Filter</div>
               <div class="layer-sub" id="layer3Desc">Blocks TempMail, Mailinator, GuerrillaMail, and throwaway domains</div>
             </div>
           </div>
@@ -201,11 +197,11 @@ founder@openai.com</textarea>
           <div class="layer-info">
             <div class="layer-icon" style="background:rgba(16,185,129,0.15); color:#10b981;"><i class="fas fa-handshake"></i></div>
             <div>
-              <div class="layer-title">Layer 4: Simulated Port 25 SMTP Handshake</div>
-              <div class="layer-sub" id="layer4Desc">HELO/EHLO and RCPT TO response simulation</div>
+              <div class="layer-title">Layer 4: Role Address &amp; Typo Check</div>
+              <div class="layer-sub" id="layer4Desc">Shared inboxes (info@, sales@) and likely domain typos</div>
             </div>
           </div>
-          <span id="layer4Badge" class="badge-status status-pass">ACCEPTED</span>
+          <span id="layer4Badge" class="badge-status status-pass">—</span>
         </div>
 
         <div style="background:#020617; border:1px solid #1e293b; border-radius:10px; padding:14px; margin-top:16px;">
@@ -239,13 +235,13 @@ founder@openai.com</textarea>
 
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
           <h3 style="font-size:14px; font-weight:700; color:#f8fafc;"><i class="fas fa-table-list"></i> Verification Ledger</h3>
-          <button class="chip" onclick="exportCleanCsv()"><i class="fas fa-download"></i> Export Clean CSV</button>
+          <button class="chip" onclick="exportCleanCsv()"><i class="fas fa-download"></i> Export Clean CSV</button> <span id="bulkStatusMsg" style="font-size:12px;color:#94a3b8"></span>
         </div>
 
         <div style="max-height:420px; overflow-y:auto; border:1px solid #1e293b; border-radius:10px;">
           <table class="table-custom" id="bulkTable">
             <thead>
-              <tr><th>Email</th><th>Status</th><th>MX DNS</th><th>Burner Check</th><th>Latency</th></tr>
+              <tr><th>Email</th><th>Status</th><th>MX DNS</th><th>Burner Check</th><th>Notes</th></tr>
             </thead>
             <tbody id="bulkTableBody">
               <tr><td colspan="5" style="text-align:center; color:#64748b; padding:24px;">No bulk verification run yet.</td></tr>
@@ -304,12 +300,12 @@ async function probeSingleEmail() {
     
     // Overall status
     const statusBadge = document.getElementById('overallStatusBadge');
-    const isDeliverable = data.status === 'VALID' || data.is_deliverable;
-    statusBadge.textContent = isDeliverable ? 'DELIVERABLE' : (data.status === 'DISPOSABLE' ? 'DISPOSABLE FRAUD' : 'UNDELIVERABLE');
+    const isDeliverable = data.status === 'DOMAIN_OK';
+    statusBadge.textContent = isDeliverable ? 'DOMAIN OK' : (data.status === 'DISPOSABLE' ? 'DISPOSABLE' : (data.status === 'UNCHECKED' ? 'NOT CHECKED' : 'INVALID'));
     statusBadge.className = 'badge-status ' + (isDeliverable ? 'status-pass' : (data.status === 'DISPOSABLE' ? 'status-warn' : 'status-fail'));
 
     // Layer 1: Syntax
-    const isSyntaxValid = data.status !== 'INVALID_SYNTAX';
+    const isSyntaxValid = data.status !== 'INVALID_FORMAT';
     const l1 = document.getElementById('layer1Badge');
     l1.textContent = isSyntaxValid ? 'PASSED' : 'FAILED';
     l1.className = 'badge-status ' + (isSyntaxValid ? 'status-pass' : 'status-fail');
@@ -328,19 +324,20 @@ async function probeSingleEmail() {
 
     // Layer 4: SMTP
     const l4 = document.getElementById('layer4Badge');
-    l4.textContent = isDeliverable ? 'ACCEPTED' : (isDisp ? 'REJECTED' : 'BOUNCED');
-    l4.className = 'badge-status ' + (isDeliverable ? 'status-pass' : 'status-fail');
+    const flag = data.suggestion ? ('DID YOU MEAN ' + data.suggestion.toUpperCase() + '?') : (data.role_account ? 'ROLE ADDRESS' : (isDeliverable ? 'PERSONAL' : '—'));
+    l4.textContent = flag;
+    l4.className = 'badge-status ' + ((data.suggestion || data.role_account) ? 'status-warn' : (isDeliverable ? 'status-pass' : 'status-fail'));
 
     // MX list
     const mxDiv = document.getElementById('mxRecordsList');
     if (data.mx_host && data.mx_host !== 'unknown') {
-      mxDiv.innerHTML = `${data.mx_host} (Priority 1)<br>${data.smtp_response || '250 Mailbox Verified'}`;
+      mxDiv.textContent = (data.mx_hosts || [data.mx_host]).join(', ') + ' — ' + (data.details || '');
     } else {
-      mxDiv.innerHTML = '<span style="color:#ef4444;">No MX exchange records found for this domain.</span>';
+      mxDiv.textContent = data.details || 'No mail server records found for this domain.';
     }
 
   } catch (err) {
-    alert('Validation error: ' + err.message);
+    document.getElementById('mxRecordsList').textContent = 'Validation error: ' + err.message;
   } finally {
     btn.disabled = false;
     btn.innerHTML = '<i class="fas fa-radar"></i> Run 4-Layer Verification Probe';
@@ -350,7 +347,7 @@ async function probeSingleEmail() {
 async function probeBulkEmails() {
   const text = document.getElementById('bulkEmailsText').value.trim();
   const emails = text.split('\n').map(s => s.trim()).filter(Boolean);
-  if (!emails.length) return alert('Please enter at least one email.');
+  if (!emails.length) { document.getElementById('bulkStatusMsg').textContent = 'Enter at least one email address.'; return; }
 
   const btn = document.getElementById('btnProbeBulk');
   btn.disabled = true;
@@ -382,20 +379,20 @@ async function probeBulkEmails() {
     const tbody = document.getElementById('bulkTableBody');
     tbody.innerHTML = '';
     lastBulkResults.forEach(r => {
-      const isOk = r.status === 'VALID' || r.is_deliverable;
+      const isOk = r.status === 'DOMAIN_OK';
       const isDisp = r.status === 'DISPOSABLE';
       const statusClass = isOk ? 'status-pass' : (isDisp ? 'status-warn' : 'status-fail');
       tbody.innerHTML += `<tr>
-        <td><b>${r.email}</b></td>
+        <td><b>${String(r.email).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</b></td>
         <td><span class="badge-status ${statusClass}">${r.status}</span></td>
         <td>${r.mx_host && r.mx_host !== 'unknown' ? '<span style="color:#10b981;">' + r.mx_host + '</span>' : '<span style="color:#ef4444;">Missing</span>'}</td>
         <td>${isDisp ? '<span style="color:#f59e0b;">Yes (Burner)</span>' : '<span style="color:#10b981;">Clean</span>'}</td>
-        <td style="color:#94a3b8; font-family:'JetBrains Mono';">12ms</td>
+        <td style="color:#94a3b8;">${r.suggestion ? 'Did you mean ' + r.suggestion + '?' : (r.role_account ? 'Role address' : '')}</td>
       </tr>`;
     });
 
   } catch (err) {
-    alert('Bulk cleaning error: ' + err.message);
+    document.getElementById('bulkStatusMsg').textContent = 'Bulk cleaning error: ' + err.message;
   } finally {
     btn.disabled = false;
     btn.innerHTML = '<i class="fas fa-broom"></i> Clean & Filter Email Batch';
@@ -416,12 +413,12 @@ sales@salesforce.com`;
 }
 
 function exportCleanCsv() {
-  const deliverableOnly = lastBulkResults.filter(r => r.status === 'DELIVERABLE');
-  if (!deliverableOnly.length) return alert('No deliverable emails found to export.');
+  const deliverableOnly = lastBulkResults.filter(r => r.status === 'DOMAIN_OK');
+  if (!deliverableOnly.length) { const b = document.getElementById('bulkStatusMsg'); if (b) b.textContent = 'No addresses with a valid mail domain to export.'; return; }
 
-  let csvContent = "data:text/csv;charset=utf-8,Email,Status,PrimaryMX\n";
+  let csvContent = "data:text/csv;charset=utf-8,Email,Status,PrimaryMX,RoleAddress,Suggestion\n";
   deliverableOnly.forEach(r => {
-    csvContent += `"${r.email}","${r.status}","${(r.mx_records && r.mx_records[0]) || ''}"\n`;
+    csvContent += `"${r.email}","${r.status}","${r.mx_host || ''}","${r.role_account ? 'yes' : ''}","${r.suggestion || ''}"\n`;
   });
 
   const encodedUri = encodeURI(csvContent);
