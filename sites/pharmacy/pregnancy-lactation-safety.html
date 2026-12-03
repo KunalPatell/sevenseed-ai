@@ -172,7 +172,7 @@
 <body data-v7-studio="1">
   <main class="v7-shell">
     <header class="v7-hero">
-      <div class="v7-kicker">Decode Forest Pharmacy · Drugs.com + NIH LactMed Reference</div>
+      <div class="v7-kicker">Decode Forest Pharmacy · US FDA label text + NIH LactMed links</div>
       <h1>Lactation RID % & Food-Drug Interaction Workstation</h1>
       <p>Pharmacokinetic Relative Infant Dose (RID %) calculator, food-drug interaction screening, and weight-based dosing arithmetic verifier.</p>
     </header>
@@ -210,7 +210,16 @@
         <div id="dr-disc" class="v7-note"></div>
       </section>
     </div>
-    
+
+    <section class="adv-v7-card" style="margin-top:18px;">
+      <h2>What the official label says about pregnancy and breastfeeding</h2>
+      <p style="font-size:13px;color:#94a3b8;margin:0 0 10px;">Type any medicine's generic (salt) name. The text comes straight from the current US FDA label through openFDA, with its date and a link to the full label and to NIH LactMed.</p>
+      <form id="lb-form" class="v7-btn-row" style="gap:8px;flex-wrap:wrap;">
+        <input id="lb-name" class="v7-input" style="max-width:320px;" placeholder="e.g. sertraline, metformin, paracetamol" required>
+        <button type="submit" class="v7-btn">Look up the label</button>
+      </form>
+      <div id="lb-out" style="margin-top:12px;"></div>
+    </section>
   </main>
   <script>
   (function() {
@@ -250,5 +259,26 @@
     
   })();
   </script>
+<script>
+(function () {
+  var esc = function (t) { return String(t || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  document.getElementById('lb-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var out = document.getElementById('lb-out'), q = document.getElementById('lb-name').value.trim();
+    out.textContent = 'Looking up the label…';
+    try {
+      var d = await (await fetch('/api/health/label?drug=' + encodeURIComponent(q))).json();
+      if (d.status !== 'ok') { out.textContent = d.message || 'No label found.'; return; }
+      var block = function (title, text) {
+        return '<div style="padding:12px;border-radius:10px;background:#090e1c;border:1px solid rgba(148,163,184,0.25);margin-bottom:10px;"><strong>' + title + '</strong><div style="font-size:13px;line-height:1.6;color:#cbd5e1;margin-top:6px;white-space:pre-wrap;">' + (text ? esc(text.slice(0, 1800)) + (text.length > 1800 ? '…' : '') : '<em>This label has no section on this.</em>') + '</div></div>';
+      };
+      out.innerHTML = '<div style="font-size:12.5px;color:#94a3b8;margin-bottom:8px;">' + esc((d.generic_names || [d.drug]).join(', ')) + (d.label_date ? ' · label dated ' + esc(d.label_date) : '') + (d.dailymed_url ? ' · <a href="' + esc(d.dailymed_url) + '" target="_blank" rel="noopener" style="color:#38bdf8;">full label</a>' : '') + ' · <a href="' + esc(d.lactmed_url) + '" target="_blank" rel="noopener" style="color:#38bdf8;">search NIH LactMed</a></div>'
+        + (d.boxed_warning ? block('Boxed warning', d.boxed_warning) : '')
+        + block('Pregnancy', d.pregnancy) + block('Breastfeeding (lactation)', d.lactation)
+        + '<p class="v7-note">' + esc(d.note) + '</p>';
+    } catch (err) { out.textContent = 'The label service is unavailable right now.'; }
+  });
+})();
+</script>
 </body>
 </html>

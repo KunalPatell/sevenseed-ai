@@ -157,29 +157,17 @@
     </div>
 
     <!-- Results Display -->
+    <div>
     <div class="results-pane" id="resultsPane">
-      <div class="alert-card alert-major">
-        <div class="alert-severity sev-major">⚠️ CRITICAL SEVERITY CONTRAINDICATION (HIGH CLINICAL RISK)</div>
-        <h4 class="alert-pair">Aspirin (75mg) + Warfarin (5mg)</h4>
-        <p class="alert-desc">
-          Concurrent administration significantly multiplies the risk of catastrophic gastrointestinal hemorrhage and intracranial bleeding. Aspirin permanently inhibits platelet cyclooxygenase (COX-1), while Warfarin antagonizes Vitamin K dependent clotting factors (II, VII, IX, X). Dual therapy demands rigorous Prothrombin Time / International Normalized Ratio (INR) monitoring and physician supervision.
-        </p>
-      </div>
-
-      <div class="alert-card alert-mod">
-        <div class="alert-severity sev-mod">⚡ MODERATE PHARMACOKINETIC INTERACTION</div>
-        <h4 class="alert-pair">Aspirin (75mg) + Ibuprofen (400mg)</h4>
-        <p class="alert-desc">
-          Ibuprofen competitively binds to platelet COX-1 binding channels, blocking aspirin's anti-platelet cardio-protective mechanism. If both are necessary, take immediate-release low-dose aspirin at least 30 minutes before ibuprofen, or 8 hours after.
-        </p>
-      </div>
-
-      <div style="background:var(--bg-2); border:1px solid var(--border); border-radius:10px; padding:16px; margin-top:20px;">
-        <div style="font-size:12px; text-transform:uppercase; color:var(--text-3); font-weight:700; margin-bottom:6px;"><i class="fas fa-notes-medical" style="color:#38bdf8;"></i> Clinical Safety Recommendation</div>
+      <div style="background:var(--bg-2); border:1px solid var(--border); border-radius:10px; padding:16px;">
+        <div style="font-size:12px; text-transform:uppercase; color:var(--text-3); font-weight:700; margin-bottom:6px;"><i class="fas fa-notes-medical" style="color:#38bdf8;"></i> How this works</div>
         <p style="font-size:13px; color:#cbd5e1; line-height:1.6; margin:0;">
-          Add any additional drugs or food triggers on the left and click <strong>"Run Clinical AI Interaction Audit"</strong> to scan against the full live pharmacopeia database.
+          Add the medicines (and foods) you take on the left and press <strong>Run Clinical AI Interaction Audit</strong>. You get three things: matches from Decode Pharmacy's built-in list of well-known interactions, the sentences in the official US FDA labels that mention your other medicines, and an optional AI explanation. None of these is complete. Always confirm with your doctor or pharmacist before changing a medicine.
         </p>
       </div>
+    </div>
+    <div id="labelPane" style="margin-top:16px;"></div>
+    </div>
     </div>
   </div>
 </div>
@@ -292,7 +280,39 @@ async function callGeminiReliable(prompt, apiKey) {
   throw lastErr || new Error('Google AI service busy, please retry in a moment.');
 }
 
+async function loadLabelEvidence(list) {
+  const box = document.getElementById('labelPane');
+  if (!box) return;
+  const meds = list.filter(p => !/grapefruit|alcohol|milk|dairy|coffee|caffeine|food|juice|banana|spinach|cheese/i.test(p));
+  if (meds.length < 2) { box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="alert-card" style="opacity:.8">Checking the official US FDA labels…</div>';
+  const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  try {
+    const r = await fetch('/api/health/label-interactions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ drugs: meds }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'HTTP ' + r.status);
+    const missing = Object.entries(d.labels).filter(([n, l]) => l.status !== 'ok').map(([n, l]) => n + ' (' + (l.message || l.status) + ')');
+    let html = '<div class="alert-card" style="border-color:rgba(56,189,248,.4)"><div class="alert-severity" style="color:#38bdf8">📄 WHAT THE OFFICIAL LABELS SAY</div>';
+    d.pairs.forEach(p => {
+      html += '<h4 class="alert-pair" style="margin-top:12px">' + esc(p.pair[0]) + ' + ' + esc(p.pair[1]) + '</h4>';
+      if (!p.label_mentions.length) {
+        html += '<p class="alert-desc">' + (p.labels_checked.length ? 'The ' + p.labels_checked.map(esc).join(' and ') + ' label' + (p.labels_checked.length > 1 ? 's do' : ' does') + ' not mention the other medicine by name. That is not proof the pair is safe.' : 'No US label found for either medicine.') + '</p>';
+      }
+      p.label_mentions.forEach(m => {
+        html += '<p class="alert-desc" style="margin:6px 0">“' + esc(m.text) + '”<br><span style="font-size:12px;color:var(--text-3)">' + esc(m.label_of) + ' label' + (m.via ? ', which names ' + esc(m.via) + ' (' + esc(m.mentions) + ' belongs to this group)' : '') + (m.label_date ? ' · label dated ' + esc(m.label_date) : '') + (m.dailymed_url ? ' · <a href="' + esc(m.dailymed_url) + '" target="_blank" rel="noopener" style="color:#38bdf8">full label</a>' : '') + '</span></p>';
+      });
+    });
+    Object.entries(d.labels).forEach(([n, l]) => { if (l.boxed_warning) html += '<p class="alert-desc" style="margin-top:10px"><strong>Boxed warning on the ' + esc(n) + ' label:</strong> ' + esc(l.boxed_warning.slice(0, 400)) + (l.boxed_warning.length > 400 ? '…' : '') + '</p>'; });
+    if (missing.length) html += '<p style="font-size:12px;color:var(--text-3)">No label found for: ' + missing.map(esc).join(', ') + '. Try the generic (salt) name.</p>';
+    html += '<p style="font-size:12px;color:var(--text-3);margin-top:10px">' + esc(d.note) + '</p></div>';
+    box.innerHTML = html;
+  } catch (e) {
+    box.innerHTML = '<div class="alert-card" style="opacity:.8">The official label check is unavailable right now (' + esc(e.message) + ').</div>';
+  }
+}
+
 async function scanInteractionsWithAI() {
+  if (pills.length >= 2) loadLabelEvidence(pills);
   if (pills.length < 1) {
     const out = document.getElementById('aiResults') || document.getElementById('interactionOutput') || document.getElementById('pillList');
     if (out) {
@@ -341,7 +361,7 @@ Format your response in structured markdown with:
 
 Keep the tone professional, authoritative, but clear and reassuring.`;
 
-  // 1. Try local CDSCO Clinical Pharmacologist Backend Engine first
+  // 1. Built-in list of well-known interactions first
   try {
     const apiRes = await fetch('/api/health/interactions', {
       method: 'POST',
@@ -364,15 +384,15 @@ Keep the tone professional, authoritative, but clear and reassuring.`;
             <div style="font-size:14px; color:#fff; line-height:1.7; margin-bottom:12px;">
               <strong>Clinical Effect:</strong> ${apiData.interactions[0].clinical_effect}<br>
               <strong>Mechanism:</strong> ${apiData.interactions[0].mechanism}<br>
-              <strong>CDSCO Advisory:</strong> ${apiData.interactions[0].cdsco_advisory}
+              <strong>Advice:</strong> ${apiData.interactions[0].cdsco_advisory}
             </div>
             <div style="background:rgba(245,158,11,0.12); padding:10px 14px; border-radius:8px; font-size:13px; color:#fbbf24;">
               <strong>Actionable Protocol:</strong> ${apiData.interactions[0].actionable_protocol}
             </div>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; font-size:12px; color:var(--text-3);">
-            <span><i class="fas fa-check-double" style="color:#34d399;"></i> Evaluated against CDSCO Drug Interactions Registry</span>
-            <span>Verified by Decode Pharmacy Safety Standards</span>
+            <span><i class="fas fa-list-check" style="color:#34d399;"></i> From Decode Pharmacy's built-in list of well-known interactions (not complete)</span>
+            <span>Check the official label evidence below</span>
           </div>
         `;
         return;
@@ -397,7 +417,7 @@ Keep the tone professional, authoritative, but clear and reassuring.`;
     } else if (reply.includes('SAFE COMBINATION') || reply.includes('SAFE')) {
       alertClass = 'alert-safe';
       sevColor = 'sev-safe';
-      sevTitle = 'SAFE COMBINATION · NO ADVERSE CONTRAINDICATIONS DETECTED';
+      sevTitle = 'AI FOUND NO MAJOR INTERACTION · NOT PROOF OF SAFETY';
     }
 
     pane.innerHTML = `
@@ -409,7 +429,7 @@ Keep the tone professional, authoritative, but clear and reassuring.`;
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; font-size:12px; color:var(--text-3);">
         <span><i class="fas fa-check-double" style="color:#34d399;"></i> Evaluated with ${pills.length} substances</span>
-        <span>Verified by Decode Pharmacy Safety Standards</span>
+        <span>Check the official label evidence below</span>
       </div>
     `;
   } catch(err) {

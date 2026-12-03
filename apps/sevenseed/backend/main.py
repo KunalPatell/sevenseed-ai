@@ -502,6 +502,9 @@ app.include_router(_avpu_cert_router)
 # Breakdown site punch list: photos, statuses, offline sync, CSV (punchlist_router.py)
 from punchlist_router import router as _punchlist_router
 app.include_router(_punchlist_router)
+# Decode Pharmacy: FDA label text, label-based interaction mentions and recalls (drug_sources_router.py)
+from drug_sources_router import router as _drug_sources_router
+app.include_router(_drug_sources_router)
 
 # ── Child apps: each is its own isolated process (see child_processes.py for
 # why), reached here through a thin reverse proxy.
