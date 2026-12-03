@@ -265,14 +265,11 @@ def assemble():
                     target_f.write_text(t_txt, encoding="utf-8")
 
     # 5. Generate the 6 dedicated Multi-Framework Studio routes
-    print("[4/6] Building 6 dedicated Multi-Framework Studios (LangGraph, Canva, Framer, AngularJS, Web3, Quantum Deck)...")
+    print("[4/6] Building Web3 Studio...")
+    # Only Web3 Studio is a real tool. The other studios showed invented figures and were
+    # retired; their URLs are redirect pages kept in the repo, so they are not rebuilt here.
     studios = {
-        "langgraph-studio": ("LangChain + LangGraph 5-Node Cyclic Studio", "🕸️ LANGCHAIN + LANGGRAPH STATEGRAPH STUDIO", "langgraph"),
-        "canva-studio": ("Canva Multi-Layer Vector & Poster Studio", "🎨 CANVA MULTI-LAYER VECTOR STUDIO", "canva-framer"),
-        "framer-studio": ("Framer Motion Spring Physics & 3D Shader Lab", "✨ FRAMER MOTION & 21ST.DEV SHADER LAB", "canva-framer"),
-        "angular-enterprise": ("AngularJS 1.8 Enterprise Telemetry Grid", "🛡️ ANGULARJS 1.8 TWO-WAY BOUND ENTERPRISE GRID", "ventures"),
         "web3-studio": ("Web3 Multi-Chain & ERC-4337 Smart Account Studio", "⛓️ WEB3 MULTI-CHAIN & ERC-4337 STUDIO", "ventures"),
-        "quantum-deck": ("Quantum All-in-One Multi-Framework Reference Deck", "🚀 QUANTUM ALL-IN-ONE MULTI-FRAMEWORK DECK", "emart"),
     }
     for slug, (title, badge, tab) in studios.items():
         html_content = create_studio_page(title, badge, tab)

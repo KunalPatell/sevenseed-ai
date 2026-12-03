@@ -288,7 +288,7 @@ window.SEVENSEED_ADVANCE_DATA = {
   copywritingTeardowns: [
     {
       id: "saas-hero",
-      category: "SaaS Landing Page Hero (MarketingExamples.com)",
+      category: "SaaS Landing Page Hero",
       beforeHeadline: "Welcome to Our Next-Generation Synergistic Enterprise Cloud Platform",
       beforeSub: "We leverage cutting-edge paradigms to empower cross-functional stakeholders with scalable solutions.",
       beforeConversion: "1.1% Visitor-to-Signup",

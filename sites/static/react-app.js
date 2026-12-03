@@ -3,7 +3,7 @@
 // Integrates: LangChain + LangGraph, Google Shopping (?udm=28), Smartprix,
 // BuyHatke (Price Graph + Auto-Coupon + Spend Lens), Xerve NEFT,
 // Learn-Anything.xyz + Obsidian + LearnAnythingAI.in, FreeCodeCamp, Duolingo,
-// 100DaysOfNoCode/AI, LawsOfUX, Fs.blog, MarketingExamples, GrowthInReverse,
+// 100DaysOfNoCode/AI, LawsOfUX, Fs.blog,
 // Canva Vector Studio, Framer Motion Physics, 1mg/DrugBank, SkyCiv, Levels.fyi, Devin.ai
 // ============================================================================
 
@@ -642,7 +642,7 @@
 
   // --------------------------------------------------------------------------
   // WORKSPACE 3: AVPU EDTECH SUPER-APP
-  // (Learn-Anything.xyz + Obsidian + LearnAnythingAI.in + FreeCodeCamp + Duolingo + LawsOfUX + Fs.blog + MarketingExamples + GrowthInReverse)
+  // (Learn-Anything.xyz + Obsidian + LearnAnythingAI.in + FreeCodeCamp + Duolingo + LawsOfUX + Fs.blog)
   // --------------------------------------------------------------------------
   function AvpuEdTechTab() {
     const [subTab, setSubTab] = useState("graph");
@@ -671,7 +671,7 @@
       { day: 32, title: "Deployed Obsidian Force-Directed Knowledge Graph", votes: 61, tool: "Canvas + LangChain" }
     ]);
 
-    // 3D. LawsOfUX + Fs.blog Mental Models + MarketingExamples + GrowthInReverse State
+    // 3D. LawsOfUX + Fs.blog Mental Models State
     const [fittsD, setFittsD] = useState(320);
     const [fittsW, setFittsW] = useState(64);
     const [hickChoices, setHickChoices] = useState(4);
@@ -739,7 +739,7 @@
             { id: "graph", label: "🕸️ Learn-Anything.xyz + Obsidian + LearnAnythingAI.in" },
             { id: "fcc", label: "💻 FreeCodeCamp.org Live Code IDE" },
             { id: "duolingo", label: "🦉 Duolingo League + 100DaysOfNoCode/AI" },
-            { id: "ux-growth", label: "📐 LawsOfUX + Fs.blog + MarketingExamples + GrowthInReverse" }
+            { id: "ux-growth", label: "📐 LawsOfUX + Fs.blog" }
           ].map((t) =>
             h("button", {
               key: t.id,
@@ -1026,7 +1026,7 @@
           )
         ),
 
-      // SUB-TAB 3D: LawsOfUX + Fs.blog Mental Models + MarketingExamples + GrowthInReverse
+      // SUB-TAB 3D: LawsOfUX + Fs.blog Mental Models
       subTab === "ux-growth" &&
         h("div", { className: "grid grid-cols-1 lg:grid-cols-2 gap-6" },
           // LawsOfUX Interactive Physics Simulator + Fs.blog Mental Models
@@ -1073,10 +1073,10 @@
             )
           ),
 
-          // MarketingExamples.com Annotated Copywriting + GrowthInReverse.com Flywheel
+          //  Annotated Copywriting +  Flywheel
           h("div", { className: "glass-card rounded-2xl p-6 border border-pink-500/30 space-y-4" },
             h("span", { className: "text-xs font-bold uppercase text-pink-400" },
-              "✍️ MarketingExamples.com Before/After Copy Teardown & GrowthInReverse ARR Flywheel"
+              "✍️ Before/After Copy Teardown & Creator Growth Loop"
             ),
             h("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-3 text-xs" },
               h("div", { className: "p-3 rounded-xl bg-rose-950/30 border border-rose-500/40" },
@@ -1094,7 +1094,7 @@
               activeTeardown.annotations.map((a, i) => h("div", { key: i }, `📌 Pin #${i + 1}: ${a}`))
             ),
             h("div", { className: "pt-3 border-t border-slate-800 space-y-2 text-xs" },
-              h("div", { className: "font-bold text-sky-300" }, "📈 GrowthInReverse.com Creator Flywheel ARR Simulator"),
+              h("div", { className: "font-bold text-sky-300" }, "📈 Creator Growth Loop Simulator"),
               h("div", { className: "grid grid-cols-2 gap-3" },
                 h("label", { className: "text-slate-300" }, `Newsletter Subs: ${subscribers.toLocaleString()}`,
                   h("input", { type: "range", min: 5000, max: 250000, step: 5000, value: subscribers, onChange: (e) => setSubscribers(Number(e.target.value)), className: "w-full" })
