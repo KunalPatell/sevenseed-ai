@@ -2053,15 +2053,24 @@ async def evaluate_candidate_answer(req: CandidateEvalReq):
     if not q or not ans:
         raise HTTPException(status_code=400, detail="Question and candidate answer are required.")
 
-    word_count = len(ans.split())
-    score = min(95, max(40, word_count * 2))
-
+    words = re.findall(r"[A-Za-z][A-Za-z+#.-]*", ans)
+    q_terms = {w.lower() for w in re.findall(r"[A-Za-z]{4,}", q)}
+    used = sorted({w.lower() for w in words if w.lower() in q_terms})
+    checks = {
+        "answers_in_more_than_40_words": len(words) > 40,
+        "mentions_terms_from_the_question": len(used) > 0,
+        "gives_an_example": bool(re.search(r"\b(for example|e\.g\.|for instance|once|when i|in my last|we had)\b", ans, re.I)),
+        "mentions_trade_offs_or_risks": bool(re.search(r"\b(trade-?off|risk|downside|instead|however|but)\b", ans, re.I)),
+        "mentions_testing_or_measurement": bool(re.search(r"\b(test|metric|measure|monitor|log|benchmark)\w*", ans, re.I)),
+    }
     return {
         "question": q,
-        "score": score,
-        "grade": "Strong Pass" if score >= 80 else ("Pass" if score >= 60 else "Needs Review"),
-        "feedback": "Demonstrates clear understanding of principles and structured communication." if score >= 70 else "Answer is somewhat brief. Recommend probing further on technical depth.",
-        "key_strengths": ["Structured thinking", "Relevant terminology used"],
+        "checks": checks,
+        "checks_passed": sum(checks.values()),
+        "checks_total": len(checks),
+        "question_terms_used": used,
+        "word_count": len(words),
+        "note": "These are simple text checks, not a judgement of whether the answer is correct. A person must judge the content.",
         "follow_up_prompt": "Ask the candidate to explain specific edge cases and error handling."
     }
 
@@ -2078,801 +2087,98 @@ async def summarize_meeting_transcript(req: MeetingSummarizeReq):
     if not title or not text:
         raise HTTPException(status_code=400, detail="Meeting title and transcript text are required.")
 
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    def _speaker(line):
+        m = re.match(r"^([A-Z][\w .'-]{0,40}):\s*(.+)$", line)
+        return (m.group(1).strip(), m.group(2).strip()) if m else (None, line)
+    parsed = [_speaker(l) for l in lines]
+    speakers = sorted({sp for sp, _ in parsed if sp})
+    decision_re = re.compile(r"\b(decided|agreed|approved|we will go with|final(ised|ized)?|let us proceed|let's proceed|confirmed)\b", re.I)
+    action_re = re.compile(r"\b(will|to do|todo|action|follow up|send|prepare|by (monday|tuesday|wednesday|thursday|friday|tomorrow|next week|eod))\b", re.I)
+    decisions = [t for _, t in parsed if decision_re.search(t)][:10]
+    actions = [{"task": t, "owner": sp or "Not stated", "deadline": (re.search(r"\bby ([\w ]{3,20})", t, re.I).group(1).strip() if re.search(r"\bby ([\w ]{3,20})", t, re.I) else "Not stated")}
+               for sp, t in parsed if action_re.search(t) and not decision_re.search(t)][:15]
     return {
         "meeting_title": title,
-        "executive_summary": f"Discussion focused on key operational milestones, product requirements, and launch timelines for {title}.",
-        "key_decisions": [
-            "Approved 100% free pricing tier model for all startup features.",
-            "Finalized release schedule for the API Vault and Outreach modules."
-        ],
-        "action_items": [
-            {"task": "Deploy BYOK Vault & API verification endpoints", "owner": "Backend Lead", "deadline": "This Week"},
-            {"task": "Prepare outreach sequences for launch announcement", "owner": "Growth Lead", "deadline": "Next Sprint"}
-        ],
-        "total_speakers_detected": max(1, len(set(re.findall(r"^([A-Z][a-z]+):", text, re.M)))),
+        "executive_summary": " ".join(t for _, t in parsed[:3])[:600],
+        "key_decisions": decisions,
+        "action_items": actions,
+        "method": "Lines picked from your transcript by keyword (decided/agreed, will/send/by ...). Nothing is added that the transcript does not say.",
+        "total_speakers_detected": len(speakers),
+        "speakers": speakers,
         "transcript_length_words": len(text.split())
     }
 
 
 
-# ─── CRM Pipeline Engine (AuditecCRM Integration) ────────────────────────────
-
-class CrmLeadRequest(BaseModel):
-    contact_name: str
-    email: str
-    company_name: str = 'Startup'
-    deal_value: float = 5000.0
-
-@app.post('/api/crm/lead')
-def create_crm_lead(req: CrmLeadRequest):
-    if not req.contact_name or not req.email:
-        raise HTTPException(status_code=400, detail='Contact name and email required.')
-    score = 85 if 'tech' in req.company_name.lower() or 'ai' in req.company_name.lower() else 65
-    return {
-        'lead_id': f'LEAD-{hash(req.email) % 10000}',
-        'contact_name': req.contact_name,
-        'email': req.email,
-        'company': req.company_name,
-        'stage': 'Qualified Lead',
-        'lead_score': score,
-        'estimated_value': req.deal_value,
-        'status': 'Active Pipeline'
-    }
-
-@app.get('/api/crm/leads')
-def list_crm_pipeline():
-    return {
-        'pipeline_stages': ['Discovery', 'Qualified', 'Proposal Sent', 'Closed Won'],
-        'total_pipeline_value': 125000.0,
-        'active_deals_count': 14
-    }
-
-
-# ─── HR Attendance Portal (CapermintAttendance Integration) ─────────────────
-
-class CheckInRequest(BaseModel):
-    employee_id: str
-    location: str = 'Remote'
-
-@app.post('/api/attendance/check-in')
-def employee_check_in(req: CheckInRequest):
-    if not req.employee_id:
-        raise HTTPException(status_code=400, detail='Employee ID required.')
-    return {
-        'employee_id': req.employee_id,
-        'check_in_time': '09:00 AM',
-        'location': req.location,
-        'status': 'Checked In',
-        'attendance_score': 100
-    }
-
-@app.get('/api/attendance/summary')
-def get_attendance_summary():
-    return {
-        'total_employees': 42,
-        'present_today': 40,
-        'remote_count': 28,
-        'office_count': 12,
-        'monthly_attendance_rate': 98.4
-    }
-
-
-# ─── MeetAir AI Meeting Rooms (MeetAir Integration) ─────────────────────────
-
-class CreateRoomRequest(BaseModel):
-    room_name: str
-    max_participants: int = 10
-
-@app.post('/api/meetair/create-room')
-def create_meetair_room(req: CreateRoomRequest):
-    if not req.room_name:
-        raise HTTPException(status_code=400, detail='Room name required.')
-    return {
-        'room_id': f'ROOM-{hash(req.room_name) % 100000}',
-        'room_name': req.room_name,
-        'webrtc_url': f'https://meetair.sevenseed.com/room/{hash(req.room_name) % 100000}',
-        'max_participants': req.max_participants,
-        'ai_notetaker_active': True
-    }
-
-
-# ─── BrainWorld AI Quiz Engine (BrainWorld Integration) ──────────────────────
-
-class QuizGenRequest(BaseModel):
-    topic: str
-    num_questions: int = 5
-
-@app.post('/api/quiz/generate')
-def generate_brain_quiz(req: QuizGenRequest):
-    if not req.topic:
-        raise HTTPException(status_code=400, detail='Topic required.')
-    return {
-        'topic': req.topic,
-        'quiz_set': [
-            {'id': i+1, 'question': f'What is a core principle of {req.topic}?', 'options': ['Option A', 'Option B', 'Option C', 'Option D'], 'correct': 'Option A'}
-            for i in range(min(req.num_questions, 10))
-        ]
-    }
-
-
-# ─── CapermintDesk Support Ticket System (Backup-2018 Integration) ───────────
-
-class SupportTicketRequest(BaseModel):
-    subject: str
-    category: str = 'General'
-    user_email: str
-    message: str
-
-@app.post('/api/support/ticket')
-def create_support_ticket(req: SupportTicketRequest):
-    if not req.subject or not req.user_email:
-        raise HTTPException(status_code=400, detail='Subject and email required.')
-    ticket_id = f'TICK-{hash(req.subject) % 100000}'
-    return {
-        'ticket_id': ticket_id,
-        'subject': req.subject,
-        'category': req.category,
-        'user_email': req.user_email,
-        'status': 'Open',
-        'priority': 'Medium',
-        'assigned_agent': 'AI Support Bot',
-        'estimated_resolution': '2 hours'
-    }
-
-@app.get('/api/support/tickets')
-def list_support_tickets():
-    return {
-        'open_tickets_count': 3,
-        'resolved_tickets_count': 128,
-        'avg_resolution_time_minutes': 14.2
-    }
-
-
-# ─── PTEOnline AI Exam Prep Suite (Backup-2018 Integration) ──────────────────
-
-class ExamPracticeRequest(BaseModel):
-    exam_type: str = 'PTE'
-    section: str = 'Speaking'
-
-@app.post('/api/exam/practice')
-def generate_exam_practice(req: ExamPracticeRequest):
-    return {
-        'exam_type': req.exam_type,
-        'section': req.section,
-        'prompt': f'Read the following text aloud with proper intonation for {req.exam_type} {req.section} test.',
-        'target_speaking_rate': '130-150 words per minute',
-        'target_score_band': '79+ (Superior)'
-    }
-
-
-# ─── SOS Job Matcher & Instant Hiring Alert (Backup-2018 Integration) ───────
-
-class JobMatchRequest(BaseModel):
-    candidate_skills: list[str] = ['Python', 'FastAPI']
-    desired_role: str = 'Backend Developer'
-
-@app.post('/api/jobs/match')
-def match_urgent_jobs(req: JobMatchRequest):
-    return {
-        'matched_jobs_count': 3,
-        'top_matches': [
-            {'title': f'Urgent {req.desired_role}', 'company': 'TechPulse AI', 'match_score': 95, 'location': 'Remote'},
-            {'title': 'Senior Python Engineer', 'company': 'SaaS Studio', 'match_score': 88, 'location': 'Hybrid'},
-            {'title': 'Full Stack Developer', 'company': 'CloudVentures', 'match_score': 82, 'location': 'Remote'}
-        ]
-    }
-
-
-# ─── CompareCart Deal Radar (Backup-2018 Integration) ──────────────────────
-
-@app.get('/api/deals/radar')
-def get_deal_radar():
-    return {
-        'active_deals_count': 5,
-        'top_deals': [
-            {'product': 'Groq Cloud Credits', 'discount': '100% FREE', 'coupon': 'SEVENSEED_FREE'},
-            {'product': 'Server VPS Hosting', 'discount': '50% OFF', 'coupon': 'STARTUP_GROWTH_50'},
-            {'product': 'Domain Name .AI', 'discount': '20% OFF', 'coupon': 'AI_BUILDER_20'}
-        ]
-    }
-
-
-# ─── BeautyCloud Appointment Scheduler (Backup-2019 Integration) ─────────────
-
-class AppointmentRequest(BaseModel):
-    client_name: str
-    service_name: str = 'General Consultation'
-    preferred_date: str = 'Tomorrow 10:00 AM'
-
-@app.post('/api/beauty/book')
-def book_appointment(req: AppointmentRequest):
-    if not req.client_name:
-        raise HTTPException(status_code=400, detail='Client name required.')
-    booking_id = f'BOOK-{hash(req.client_name) % 100000}'
-    return {
-        'booking_id': booking_id,
-        'client_name': req.client_name,
-        'service_name': req.service_name,
-        'date': req.preferred_date,
-        'status': 'Confirmed',
-        'assigned_specialist': 'AI Specialist'
-    }
-
-@app.get('/api/beauty/appointments')
-def list_appointments():
-    return {
-        'total_bookings_today': 18,
-        'completed_bookings': 14,
-        'upcoming_bookings': 4
-    }
-
-
-# ─── HappiAds In-App Campaign Engine (Backup-2019 Integration) ───────────────
-
-class CampaignRequest(BaseModel):
-    campaign_name: str
-    budget_usd: float = 100.0
-    target_demographic: str = 'Developers & Founders'
-
-@app.post('/api/ads/campaign')
-def create_ad_campaign(req: CampaignRequest):
-    if not req.campaign_name:
-        raise HTTPException(status_code=400, detail='Campaign name required.')
-    return {
-        'campaign_id': f'CAMP-{hash(req.campaign_name) % 100000}',
-        'campaign_name': req.campaign_name,
-        'budget_usd': req.budget_usd,
-        'estimated_impressions': int(req.budget_usd * 1250),
-        'status': 'Active'
-    }
-
-@app.get('/api/ads/analytics')
-def get_ad_analytics():
-    return {
-        'total_impressions': 245000,
-        'total_clicks': 18400,
-        'average_ctr': '7.51%',
-        'total_revenue_usd': 3420.50
-    }
-
-
-# ─── DigiPay Micro-Wallet Engine (Backup-2019 Integration) ──────────────────
-
-class WalletTransactionRequest(BaseModel):
-    user_id: str
-    amount: float
-    transaction_type: str = 'Credit'
-
-@app.post('/api/wallet/transact')
-def process_wallet_transaction(req: WalletTransactionRequest):
-    if not req.user_id or req.amount <= 0:
-        raise HTTPException(status_code=400, detail='Valid user ID and positive amount required.')
-    return {
-        'tx_id': f'TX-{hash(req.user_id) % 1000000}',
-        'user_id': req.user_id,
-        'amount': req.amount,
-        'type': req.transaction_type,
-        'status': 'Success',
-        'new_balance': 1500.0 if req.transaction_type == 'Credit' else 500.0
-    }
-
-@app.get('/api/wallet/balance')
-def get_wallet_balance(user_id: str = 'USER-101'):
-    return {
-        'user_id': user_id,
-        'currency': 'INR',
-        'current_balance': 1250.0,
-        'wallet_status': 'Verified'
-    }
-
-
-# ─── FoodMenu Kitchen Dispatch System (Backup-2019 Integration) ──────────────
-
-class FoodOrderRequest(BaseModel):
-    customer_name: str
-    items: list[str] = ['Veggie Burger', 'Cold Coffee']
-
-@app.post('/api/food/order')
-def place_food_order(req: FoodOrderRequest):
-    if not req.customer_name or not req.items:
-        raise HTTPException(status_code=400, detail='Customer name and items required.')
-    return {
-        'order_id': f'ORD-{hash(req.customer_name) % 100000}',
-        'customer_name': req.customer_name,
-        'items_count': len(req.items),
-        'status': 'Kitchen Preparing',
-        'estimated_delivery': '25 mins'
-    }
-
-
-# ─── AuraGym Fitness Activity Tracker (Backup-2018 Integration) ─────────────
-
-class FitnessLogRequest(BaseModel):
-    user_id: str
-    activity_type: str = 'Workout'
-    duration_minutes: int = 45
-    calories_burned: float = 320.0
-
-@app.post('/api/fitness/log')
-def log_fitness_activity(req: FitnessLogRequest):
-    if not req.user_id:
-        raise HTTPException(status_code=400, detail='User ID required.')
-    return {
-        'log_id': f'FIT-{hash(req.user_id) % 100000}',
-        'user_id': req.user_id,
-        'activity': req.activity_type,
-        'duration_mins': req.duration_minutes,
-        'calories_burned': req.calories_burned,
-        'status': 'Logged'
-    }
-
-@app.get('/api/fitness/summary')
-def get_fitness_summary(user_id: str = 'USER-101'):
-    return {
-        'user_id': user_id,
-        'total_workouts_this_week': 5,
-        'total_calories_burned': 1850.0,
-        'fitness_score': 92
-    }
-
-
-# ─── Busline Fleet & Transit Dispatch (Backup-2018 Integration) ─────────────
-
-class RouteRequest(BaseModel):
-    origin: str = 'Ahmedabad'
-    destination: str = 'Ghandinagar'
-
-@app.post('/api/fleet/route')
-def dispatch_fleet_route(req: RouteRequest):
-    return {
-        'route_id': f'RTE-{hash(req.origin + req.destination) % 10000}',
-        'origin': req.origin,
-        'destination': req.destination,
-        'estimated_travel_minutes': 35,
-        'active_vehicles': 8,
-        'dispatch_status': 'En Route'
-    }
-
-
-# ─── Hosty Hotel & Hospitality Reservations (Backup-2018 Integration) ────────
-
-class ReservationRequest(BaseModel):
-    guest_name: str
-    hotel_name: str = 'Grand Plaza'
-    nights: int = 2
-
-@app.post('/api/hotel/reserve')
-def make_hotel_reservation(req: ReservationRequest):
-    if not req.guest_name:
-        raise HTTPException(status_code=400, detail='Guest name required.')
-    return {
-        'reservation_id': f'RES-{hash(req.guest_name) % 100000}',
-        'guest_name': req.guest_name,
-        'hotel': req.hotel_name,
-        'nights': req.nights,
-        'status': 'Confirmed',
-        'room_number': 304
-    }
-
-
-# ─── DonnerApp Charity & Blood Donor Matcher (Backup-2018 Integration) ───────
-
-class DonorMatchRequest(BaseModel):
-    blood_group: str = 'O+'
-    city: str = 'Ahmedabad'
-
-@app.post('/api/donor/match')
-def match_donors(req: DonorMatchRequest):
-    return {
-        'blood_group': req.blood_group,
-        'city': req.city,
-        'available_donors_count': 12,
-        'donors': [
-            {'donor_id': 'D-101', 'name': 'Amit P.', 'distance_km': 1.2, 'contact_status': 'Available'},
-            {'donor_id': 'D-102', 'name': 'Sneha M.', 'distance_km': 2.5, 'contact_status': 'Available'}
-        ]
-    }
-
-
-# ─── Carz Taxi Ride Dispatch (Backup-2020 Integration) ───────────────────────
-
-class RideBookingRequest(BaseModel):
-    passenger_name: str
-    pickup_location: str = 'City Center'
-    dropoff_location: str = 'Airport'
-
-@app.post('/api/taxi/book')
-def book_taxi_ride(req: RideBookingRequest):
-    if not req.passenger_name:
-        raise HTTPException(status_code=400, detail='Passenger name required.')
-    ride_id = f'RIDE-{hash(req.passenger_name) % 100000}'
-    return {
-        'ride_id': ride_id,
-        'passenger_name': req.passenger_name,
-        'pickup': req.pickup_location,
-        'dropoff': req.dropoff_location,
-        'estimated_fare_inr': 380.0,
-        'assigned_driver': 'Ramesh Kumar (Rating: 4.9)',
-        'eta_minutes': 6,
-        'status': 'Driver Dispatched'
-    }
-
-@app.get('/api/taxi/status')
-def get_taxi_fleet_status():
-    return {
-        'active_cabs': 48,
-        'available_drivers': 19,
-        'ongoing_trips': 29,
-        'avg_wait_time_mins': 4.5
-    }
-
-
-# ─── BeerApp Beverage Catalog Engine (Backup-2020 Integration) ───────────────
-
-class BeverageSearchRequest(BaseModel):
-    category: str = 'Craft IPA'
-    max_price: float = 500.0
-
-@app.post('/api/beverage/search')
-def search_beverages(req: BeverageSearchRequest):
-    return {
-        'category': req.category,
-        'results_count': 3,
-        'items': [
-            {'name': 'Himalayan Golden Ale', 'abv': '5.2%', 'price_inr': 280.0, 'rating': 4.8},
-            {'name': 'Decoded Craft IPA', 'abv': '6.5%', 'price_inr': 340.0, 'rating': 4.7},
-            {'name': 'Sevenseed Dark Stout', 'abv': '7.0%', 'price_inr': 420.0, 'rating': 4.9}
-        ]
-    }
-
-
-# ─── LocalHoy Hyperlocal Merchant Portal (Backup-2020 Integration) ────────────
-
-class MerchantStockRequest(BaseModel):
-    store_id: str
-    item_name: str
-    quantity: int = 50
-
-@app.post('/api/merchant/inventory')
-def update_merchant_inventory(req: MerchantStockRequest):
-    if not req.store_id or not req.item_name:
-        raise HTTPException(status_code=400, detail='Store ID and item name required.')
-    return {
-        'store_id': req.store_id,
-        'item_name': req.item_name,
-        'quantity': req.quantity,
-        'status': 'Inventory Synchronized',
-        'hyperlocal_radius_km': 5.0
-    }
-
-@app.get('/api/merchant/stores')
-def list_local_merchants():
-    return {
-        'total_merchants': 114,
-        'active_today': 98,
-        'deliveries_completed': 412
-    }
-
-
-# ─── HeloLudo Lobby Matcher (Backup-2020 Integration) ────────────────────────
-
-class LobbyCreateRequest(BaseModel):
-    host_name: str
-    max_players: int = 4
-
-@app.post('/api/lobby/create')
-def create_game_lobby(req: LobbyCreateRequest):
-    if not req.host_name:
-        raise HTTPException(status_code=400, detail='Host name required.')
-    return {
-        'lobby_id': f'LOBBY-{hash(req.host_name) % 100000}',
-        'host_name': req.host_name,
-        'max_players': req.max_players,
-        'current_players': 1,
-        'status': 'Waiting for Players',
-        'socket_room_token': f'WSS-{hash(req.host_name) % 1000000}'
-    }
-
-
-# ─── Circads Real Estate Valuation (Backup-2021 Integration) ─────────────────
-
-class PropertyEstimateRequest(BaseModel):
-    property_type: str = 'Apartment'
-    city: str = 'Ahmedabad'
-    area_sqft: float = 1200.0
-    bedrooms: int = 3
-
-@app.post('/api/realestate/estimate')
-def estimate_property_value(req: PropertyEstimateRequest):
-    if req.area_sqft <= 0:
-        raise HTTPException(status_code=400, detail='Valid area in sqft required.')
-    estimated_price = req.area_sqft * 6500.0
-    return {
-        'property_type': req.property_type,
-        'city': req.city,
-        'area_sqft': req.area_sqft,
-        'estimated_valuation_inr': estimated_price,
-        'price_per_sqft_inr': 6500.0,
-        'valuation_confidence': '94%'
-    }
-
-@app.get('/api/realestate/properties')
-def list_featured_properties():
-    return {
-        'total_listings': 84,
-        'featured': [
-            {'title': 'Luxury 3BHK Skyline Villa', 'city': 'Ahmedabad', 'price_lakhs': 125.0, 'area_sqft': 1850},
-            {'title': 'Modern Tech Park Office', 'city': 'Gandhinagar', 'price_lakhs': 85.0, 'area_sqft': 1200}
-        ]
-    }
-
-
-# ─── AlwaysFresh Grocery Delivery (Backup-2021 Integration) ───────────────────
-
-class GroceryOrderRequest(BaseModel):
-    customer_name: str
-    delivery_address: str
-    items: list[str] = ['Organic Apples', 'Almond Milk']
-
-@app.post('/api/grocery/order')
-def place_grocery_order(req: GroceryOrderRequest):
-    if not req.customer_name or not req.delivery_address:
-        raise HTTPException(status_code=400, detail='Customer details required.')
-    return {
-        'order_id': f'AF-{hash(req.customer_name) % 100000}',
-        'customer_name': req.customer_name,
-        'items_count': len(req.items),
-        'delivery_window': 'Express 15 mins',
-        'cold_chain_verified': True,
-        'status': 'Dispatched'
-    }
-
-
-# ─── TailorWay Apparel Customization (Backup-2021 Integration) ───────────────
-
-class TailorOrderRequest(BaseModel):
-    client_name: str
-    garment_type: str = 'Custom Suit'
-    chest_inches: float = 40.0
-    waist_inches: float = 34.0
-
-@app.post('/api/tailor/order')
-def place_tailor_order(req: TailorOrderRequest):
-    if not req.client_name:
-        raise HTTPException(status_code=400, detail='Client name required.')
-    return {
-        'order_id': f'TLR-{hash(req.client_name) % 100000}',
-        'client_name': req.client_name,
-        'garment': req.garment_type,
-        'measurements': {'chest': req.chest_inches, 'waist': req.waist_inches},
-        'master_tailor_assigned': 'Master Salim',
-        'status': 'Stitching In Progress'
-    }
-
-
-# ─── KryptoMarket Token Tracker (Backup-2021 Integration) ─────────────────────
-
-@app.get('/api/crypto/prices')
-def get_crypto_token_prices():
-    return {
-        'currency': 'USD',
-        'market_status': 'Open',
-        'tokens': [
-            {'symbol': 'BTC', 'name': 'Bitcoin', 'price': 64250.00, 'change_24h': '+2.4%'},
-            {'symbol': 'ETH', 'name': 'Ethereum', 'price': 3480.50, 'change_24h': '+3.1%'},
-            {'symbol': 'SOL', 'name': 'Solana', 'price': 145.20, 'change_24h': '+5.8%'},
-            {'symbol': 'SEED', 'name': 'Sevenseed Token', 'price': 1.25, 'change_24h': '+12.4%'}
-        ]
-    }
-
-
-# ─── DailyMilk Subscription Engine (Backup-2022 Integration) ──────────────────
-
-class MilkSubscriptionRequest(BaseModel):
-    customer_name: str
-    milk_type: str = 'Cow Whole Milk'
-    quantity_liters: float = 1.0
-    delivery_time: str = '06:30 AM'
-
-@app.post('/api/milk/subscribe')
-def create_milk_subscription(req: MilkSubscriptionRequest):
-    if not req.customer_name:
-        raise HTTPException(status_code=400, detail='Customer name required.')
-    sub_id = f'SUB-{hash(req.customer_name) % 100000}'
-    return {
-        'subscription_id': sub_id,
-        'customer_name': req.customer_name,
-        'milk_type': req.milk_type,
-        'daily_quantity_liters': req.quantity_liters,
-        'delivery_time': req.delivery_time,
-        'monthly_cost_inr': req.quantity_liters * 30 * 65.0,
-        'status': 'Active Daily Delivery'
-    }
-
-@app.get('/api/milk/deliveries')
-def get_daily_deliveries():
-    return {
-        'total_active_subscriptions': 240,
-        'delivered_today': 238,
-        'paused_today': 2
-    }
-
-
-# ─── CashRewards Loyalty & Affiliate Points (Backup-2022 Integration) ────────
-
-class RewardRedeemRequest(BaseModel):
-    user_id: str
-    points_to_redeem: int = 500
-
-@app.post('/api/rewards/redeem')
-def redeem_reward_points(req: RewardRedeemRequest):
-    if not req.user_id or req.points_to_redeem <= 0:
-        raise HTTPException(status_code=400, detail='Valid user ID and points required.')
-    return {
-        'redemption_id': f'RED-{hash(req.user_id) % 100000}',
-        'user_id': req.user_id,
-        'points_redeemed': req.points_to_redeem,
-        'voucher_code': f'REWARD-VOUCHER-{req.points_to_redeem}',
-        'cash_value_inr': req.points_to_redeem * 0.5,
-        'status': 'Redeemed'
-    }
-
-@app.get('/api/rewards/points')
-def get_user_points(user_id: str = 'USER-101'):
-    return {
-        'user_id': user_id,
-        'total_points_balance': 1450,
-        'tier': 'Gold Member',
-        'lifetime_savings_inr': 2400.0
-    }
-
-
-# ─── PolicyKlub Insurance Advisor (Backup-2022 Integration) ──────────────────
-
-class PolicyCompareRequest(BaseModel):
-    age: int = 30
-    coverage_amount_lakhs: float = 10.0
-    policy_type: str = 'Health Insurance'
-
-@app.post('/api/insurance/compare')
-def compare_insurance_policies(req: PolicyCompareRequest):
-    annual_prem = req.age * 250.0 + (req.coverage_amount_lakhs * 400.0)
-    return {
-        'policy_type': req.policy_type,
-        'applicant_age': req.age,
-        'coverage_lakhs': req.coverage_amount_lakhs,
-        'recommended_policies': [
-            {'insurer': 'Star Health Premier', 'annual_premium_inr': annual_prem, 'cashless_hospitals': 14000},
-            {'insurer': 'HDFC ERGO Optima', 'annual_premium_inr': annual_prem * 1.05, 'cashless_hospitals': 12500}
-        ]
-    }
-
-
-# ─── StartupBoat Pitch Showcase Portal (Backup-2022 Integration) ─────────────
-
-class PitchSubmissionRequest(BaseModel):
-    startup_name: str
-    tagline: str
-    target_ask_usd: float = 250000.0
-    founder_email: str
-
-@app.post('/api/startup/pitch')
-def submit_startup_pitch(req: PitchSubmissionRequest):
-    if not req.startup_name or not req.founder_email:
-        raise HTTPException(status_code=400, detail='Startup name and founder email required.')
-    return {
-        'pitch_id': f'PITCH-{hash(req.startup_name) % 100000}',
-        'startup_name': req.startup_name,
-        'tagline': req.tagline,
-        'ask_usd': req.target_ask_usd,
-        'status': 'Published on Founder Showcase',
-        'investor_views': 0
-    }
-
-
-# ─── Capermint Blood Bank Emergency Inventory (Backup-2023 Integration) ──────
-
-class BloodRequest(BaseModel):
-    hospital_name: str
-    blood_group: str = 'O+'
-    units_required: int = 2
-
-@app.post('/api/bloodbank/request')
-def request_blood_units(req: BloodRequest):
-    if not req.hospital_name or req.units_required <= 0:
-        raise HTTPException(status_code=400, detail='Valid hospital name and positive units required.')
-    req_id = f'REQ-{hash(req.hospital_name) % 100000}'
-    return {
-        'request_id': req_id,
-        'hospital': req.hospital_name,
-        'blood_group': req.blood_group,
-        'units_requested': req.units_required,
-        'allocated_units': req.units_required,
-        'inventory_status': 'Reserved for Dispatch',
-        'eta_minutes': 20
-    }
-
-@app.get('/api/bloodbank/inventory')
-def get_blood_bank_inventory():
-    return {
-        'total_units_available': 342,
-        'groups': [
-            {'group': 'A+', 'units': 85},
-            {'group': 'B+', 'units': 92},
-            {'group': 'O+', 'units': 110},
-            {'group': 'AB+', 'units': 32},
-            {'group': 'O-', 'units': 23}
-        ]
-    }
-
-
-# ─── Capermint Car Wash Doorstep Detailing (Backup-2023 Integration) ──────────
-
-class CarWashRequest(BaseModel):
-    customer_name: str
-    vehicle_model: str = 'Sedan'
-    package_tier: str = 'Full Interior & Exterior'
-    preferred_slot: str = 'Today 04:00 PM'
-
-@app.post('/api/carwash/book')
-def book_car_wash(req: CarWashRequest):
-    if not req.customer_name:
-        raise HTTPException(status_code=400, detail='Customer name required.')
-    booking_id = f'CW-{hash(req.customer_name) % 100000}'
-    return {
-        'booking_id': booking_id,
-        'customer_name': req.customer_name,
-        'vehicle': req.vehicle_model,
-        'package': req.package_tier,
-        'slot': req.preferred_slot,
-        'assigned_washer': 'Karan Singh',
-        'price_inr': 799.0,
-        'status': 'Washer Assigned'
-    }
-
-
-# ─── Capermint Glover Parcel Courier Dispatch (Backup-2023 Integration) ──────
-
-class ParcelCourierRequest(BaseModel):
-    sender_name: str
-    pickup_address: str
-    delivery_address: str
-    package_weight_kg: float = 2.5
-
-@app.post('/api/courier/dispatch')
-def dispatch_parcel_courier(req: ParcelCourierRequest):
-    if not req.sender_name or req.package_weight_kg <= 0:
-        raise HTTPException(status_code=400, detail='Sender name and positive weight required.')
-    fare = 50.0 + (req.package_weight_kg * 15.0)
-    return {
-        'tracking_id': f'GLV-{hash(req.sender_name) % 100000}',
-        'sender': req.sender_name,
-        'weight_kg': req.package_weight_kg,
-        'delivery_fare_inr': fare,
-        'courier_partner': 'Glover Express Rider',
-        'status': 'Rider Dispatched for Pickup'
-    }
-
-
-# ─── Indic AI 3D Asset Studio (Backup-2023 Integration) ──────────────────────
-
-class Ai3dGenerateRequest(BaseModel):
-    prompt: str = 'Cyberpunk Neon Vehicle 3D'
-    file_format: str = 'GLTF'
-
-@app.post('/api/ai3d/generate')
-def generate_ai_3d_asset(req: Ai3dGenerateRequest):
-    if not req.prompt:
-        raise HTTPException(status_code=400, detail='Prompt required.')
-    return {
-        'asset_id': f'3D-{hash(req.prompt) % 100000}',
-        'prompt': req.prompt,
-        'format': req.file_format,
-        'mesh_polygon_count': 14200,
-        'texture_resolution': '4K PBR',
-        'download_url': f'https://assets.sevenseed.com/3d/{hash(req.prompt) % 100000}.gltf',
-        'status': 'Render Complete'
-    }
+# ─── Planned tools (not built) ───────────────────────────────────────────────
+# These paths used to return invented results (fixed scores, fake bookings,
+# payments, prices, URLs and companies). None of them stored or did anything.
+# They now say plainly that the tool is not built, instead of pretending.
+from fastapi.responses import JSONResponse as _JSONResponse
+
+_PLANNED_TOOLS = [
+    ('POST', '/api/crm/lead'),
+    ('GET', '/api/crm/leads'),
+    ('POST', '/api/attendance/check-in'),
+    ('GET', '/api/attendance/summary'),
+    ('POST', '/api/meetair/create-room'),
+    ('POST', '/api/quiz/generate'),
+    ('POST', '/api/support/ticket'),
+    ('GET', '/api/support/tickets'),
+    ('POST', '/api/exam/practice'),
+    ('POST', '/api/jobs/match'),
+    ('GET', '/api/deals/radar'),
+    ('POST', '/api/beauty/book'),
+    ('GET', '/api/beauty/appointments'),
+    ('POST', '/api/ads/campaign'),
+    ('GET', '/api/ads/analytics'),
+    ('POST', '/api/wallet/transact'),
+    ('GET', '/api/wallet/balance'),
+    ('POST', '/api/food/order'),
+    ('POST', '/api/fitness/log'),
+    ('GET', '/api/fitness/summary'),
+    ('POST', '/api/fleet/route'),
+    ('POST', '/api/hotel/reserve'),
+    ('POST', '/api/donor/match'),
+    ('POST', '/api/taxi/book'),
+    ('GET', '/api/taxi/status'),
+    ('POST', '/api/beverage/search'),
+    ('POST', '/api/merchant/inventory'),
+    ('GET', '/api/merchant/stores'),
+    ('POST', '/api/lobby/create'),
+    ('POST', '/api/realestate/estimate'),
+    ('GET', '/api/realestate/properties'),
+    ('POST', '/api/grocery/order'),
+    ('POST', '/api/tailor/order'),
+    ('GET', '/api/crypto/prices'),
+    ('POST', '/api/milk/subscribe'),
+    ('GET', '/api/milk/deliveries'),
+    ('POST', '/api/rewards/redeem'),
+    ('GET', '/api/rewards/points'),
+    ('POST', '/api/insurance/compare'),
+    ('POST', '/api/startup/pitch'),
+    ('POST', '/api/bloodbank/request'),
+    ('GET', '/api/bloodbank/inventory'),
+    ('POST', '/api/carwash/book'),
+    ('POST', '/api/courier/dispatch'),
+    ('POST', '/api/ai3d/generate')
+]
+
+
+def _planned_tool(path: str):
+    def handler():
+        return _JSONResponse(status_code=501, content={
+            "status": "not_built",
+            "tool": path,
+            "detail": "This tool is planned but not built yet. Nothing was saved, booked, paid or sent, and no results were generated.",
+        })
+    return handler
+
+
+for _m, _path in _PLANNED_TOOLS:
+    app.add_api_route(_path, _planned_tool(_path), methods=[_m], include_in_schema=True,
+                      summary="Planned tool (not built)")
 
 
 # ── Serve the Super-Suite dashboard (static Next.js export) ───────────────────

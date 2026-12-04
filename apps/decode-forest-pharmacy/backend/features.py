@@ -359,8 +359,8 @@ class MedSchedReq(BaseModel): medicines: list[str] = []
 def book_appt(r: ApptReq):
     with _c() as c:
         aid = c.execute("INSERT INTO appointments (created_at,name,email,doctor,slot,reason,status) VALUES (?,?,?,?,?,?,?)",
-                        (datetime.datetime.utcnow().isoformat(), r.name, r.email, r.doctor, r.slot, r.reason, "Confirmed")).lastrowid
-    return {"appointment_id": aid, "status": "Confirmed", "message": f"Teleconsult with {r.doctor} booked. We will share a video link before your slot."}
+                        (datetime.datetime.utcnow().isoformat(), r.name, r.email, r.doctor, r.slot, r.reason, "Requested")).lastrowid
+    return {"appointment_id": aid, "status": "Requested", "message": "Your request is saved. It is not a confirmed booking: no doctor has accepted it yet. For anything urgent, see a doctor in person or call 108."}
 
 @router.get("/api/appointments")
 def list_appts(email: str = "", _user: dict = Depends(require_user)):

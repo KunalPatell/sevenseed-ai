@@ -108,9 +108,8 @@ function Overview({ onPick, schemaErr }: { onPick: (id: string) => void; schemaE
           One <span className="grad-text">free AI toolkit</span> for founders.
         </h2>
         <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-[var(--text-2)]">
-          {TOTAL_TOOLS} working tools across {GROUPS.length} suites — career, growth, hiring, sales,
-          meetings, fintech, commerce, mobility, health and more. Every tool is a live Python
-          FastAPI endpoint; the forms are generated straight from the API schema.
+          {TOTAL_TOOLS} tools across {GROUPS.length} suites: career, growth, hiring and meetings.
+          Every tool is a Python FastAPI endpoint, and the forms are generated straight from the API schema.
         </p>
       </div>
 
