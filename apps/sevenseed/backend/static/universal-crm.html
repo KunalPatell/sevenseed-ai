@@ -83,7 +83,7 @@
     <div class="header">
       <div>
         <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;padding:4px 10px;border-radius:99px;background:rgba(99,102,241,0.15);color:#a5b4fc;border:1px solid rgba(99,102,241,0.3);margin-bottom:8px;"><i class="fas fa-bolt"></i> Enterprise Deal Flow</span>
-        <h1>Universal CRM & Deal Pipeline</h1>
+        <h1>Universal CRM & Deal Pipeline</h1><p style="font-size:12.5px;color:#94a3b8;margin:4px 0 0;"><i class="fas fa-lock"></i> Your contacts, deals and tasks are saved only in this browser. Clearing browser data removes them.</p>
         <p style="color:#94a3b8;margin-top:6px;font-size:14px;">End-to-end customer relationship management, deal progression & follow-ups across all 8 Sevenseed ventures</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -213,6 +213,64 @@
   </div>
 
   <script>
+/* Universal CRM keeps its records in this browser only. Calls to /api/crm/* are answered here,
+   so one visitor's contacts are never stored on, or shown from, a shared server. */
+(function () {
+  var KEY = 'universal_crm_v1', realFetch = window.fetch.bind(window);
+  var STAGE_P = { prospect: 20, qualified: 45, proposal: 70, negotiation: 85, won: 100, lost: 0 };
+  function load() { try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && d.contacts) return d; } catch (e) {} return { contacts: [], companies: [], deals: [], tasks: [], activities: [] }; }
+  function save(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
+  function now() { return new Date().toISOString(); }
+  function uid() { return (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2)); }
+  function reply(obj, status) { return Promise.resolve(new Response(JSON.stringify(obj), { status: status || 200, headers: { 'Content-Type': 'application/json' } })); }
+  function byDate(a, b) { return String(b.created_at).localeCompare(String(a.created_at)); }
+  window.CRM_LOCAL = { load: load, save: save };
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    var m = url.match(/\/api\/crm\/(contacts|companies|deals|tasks|activities|dashboard)(?:\/([^?]+))?/);
+    if (!m) return realFetch(input, init);
+    var method = ((init && init.method) || 'GET').toUpperCase(), kind = m[1], id = m[2] ? decodeURIComponent(m[2]) : null;
+    var body = {}; try { body = init && init.body ? JSON.parse(init.body) : {}; } catch (e) {}
+    var d = load();
+    if (kind === 'dashboard') {
+      var pipe = {}; d.deals.forEach(function (x) { var p = pipe[x.stage] || (pipe[x.stage] = { stage: x.stage, cnt: 0, total: 0 }); p.cnt++; p.total += Number(x.amount) || 0; });
+      return reply({ contacts: d.contacts.length, companies: d.companies.length, deals: d.deals.length, tasks: d.tasks.filter(function (t) { return t.status !== 'done'; }).length,
+        total_value: d.deals.filter(function (x) { return x.stage !== 'lost'; }).reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0),
+        won_value: d.deals.filter(function (x) { return x.stage === 'won'; }).reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0),
+        pipeline: Object.keys(pipe).map(function (k) { return pipe[k]; }), stored: 'this browser' });
+    }
+    var list = d[kind];
+    if (method === 'GET') return reply(list.slice().sort(byDate));
+    if (method === 'DELETE') { var before = list.length; d[kind] = list.filter(function (x) { return x.id !== id; }); save(d); return reply({ deleted: d[kind].length < before }); }
+    if (method === 'POST') {
+      if (kind === 'contacts') {
+        var email = String(body.email || '').trim().toLowerCase();
+        if (!email || !body.first_name) return reply({ detail: 'First name and email are required.' }, 400);
+        var ex = list.filter(function (x) { return x.email === email; })[0];
+        if (ex) { Object.assign(ex, body, { email: email, updated_at: now() }); save(d); return reply({ id: ex.id, ok: true, updated: true }); }
+      }
+      if (kind === 'companies' && !body.name) return reply({ detail: 'Name is required.' }, 400);
+      if ((kind === 'deals' || kind === 'tasks') && !body.title) return reply({ detail: 'Title is required.' }, 400);
+      var rec = Object.assign({ id: uid(), created_at: now(), updated_at: now() }, body);
+      if (kind === 'contacts') rec.email = String(body.email).trim().toLowerCase();
+      if (kind === 'deals') { rec.amount = Number(rec.amount) || 0; rec.stage = rec.stage || 'prospect'; rec.probability = rec.probability != null ? rec.probability : STAGE_P[rec.stage]; rec.currency = rec.currency || 'USD'; }
+      if (kind === 'tasks') { rec.status = rec.status || 'todo'; rec.priority = rec.priority || 'medium'; }
+      list.push(rec); save(d); return reply({ id: rec.id, ok: true });
+    }
+    if (method === 'PATCH' || method === 'PUT') {
+      var it = list.filter(function (x) { return x.id === id; })[0];
+      if (!it) return reply({ detail: 'Not found' }, 404);
+      Object.keys(body).forEach(function (k) { if (body[k] !== null && body[k] !== undefined) it[k] = body[k]; });
+      if (kind === 'deals' && body.stage && body.probability == null) it.probability = STAGE_P[body.stage];
+      if (kind === 'tasks' && body.status === 'done') it.completed_at = now();
+      it.updated_at = now(); save(d);
+      var out = { ok: true }; out[kind === 'deals' ? 'deal' : 'task'] = it; return reply(out);
+    }
+    return reply({ detail: 'Unsupported' }, 405);
+  };
+})();
+</script>
+<script>
     var STAGES = ["prospect", "qualified", "proposal", "negotiation", "won"];
     var allDeals = [];
     var allContacts = [];

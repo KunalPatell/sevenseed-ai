@@ -104,41 +104,11 @@ def init_crm():
             c.execute("CREATE TABLE IF NOT EXISTS crm_activities (id TEXT PRIMARY KEY, type TEXT NOT NULL, subject TEXT NOT NULL, description TEXT, contact_id TEXT, deal_id TEXT, user_id TEXT, activity_date TEXT, created_at TEXT)")
             c.execute("CREATE TABLE IF NOT EXISTS crm_tasks (id TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT, status TEXT DEFAULT 'todo', priority TEXT DEFAULT 'medium', due_date TEXT, contact_id TEXT, deal_id TEXT, assigned_to TEXT, completed_at TEXT, created_at TEXT, updated_at TEXT)")
             
-            # Auto-seed initial Sevenseed portfolio pipeline if empty
-            deal_count = c.execute("SELECT COUNT(*) FROM crm_deals").fetchone()[0]
-            if deal_count == 0:
-                now = _now_iso()
-                companies = [
-                    ("comp-1", "Apex InfraBuild Ltd", "apexinfrabuild.in", "Construction", "500-1000", "https://apexinfrabuild.in", "+91-79-4001200", "Ahmedabad, GJ", "Breakdown Factor enterprise pilot", "construction,yolo,enterprise", now, now),
-                    ("comp-2", "MedCare Hospital Chain", "medcareindia.com", "Healthcare", "1000+", "https://medcareindia.com", "+91-22-6600110", "Mumbai, MH", "Decode Forest Pharmacy OCR rollout", "pharmacy,ocr,healthcare", now, now),
-                    ("comp-3", "FinEdge Global Technologies", "finedge.io", "FinTech", "200-500", "https://finedge.io", "+91-80-4112300", "Bengaluru, KA", "Sevenforce 7-Agent workforce license", "sevenforce,agents,saas", now, now),
-                    ("comp-4", "Shree Vidya Engineering Campus", "shreevidya.edu.in", "Higher Education", "1000+", "https://shreevidya.edu.in", "+91-79-2630011", "Gandhinagar, GJ", "AVPU Socratic AI Tutor & LMS", "avpu,education,ai-tutor", now, now),
-                ]
-                c.executemany("INSERT OR IGNORE INTO crm_companies (id,name,domain,industry,size,website,phone,address,notes,tags,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", companies)
-
-                contacts = [
-                    ("cont-1", "Vikram", "Desai", "vikram.desai@apexinfrabuild.in", "+91-9825011223", "VP Engineering", "comp-1", "inbound", "qualified", "breakdown-factor,decision-maker", "Interested in CPWD BOQ & YOLO site safety", now, now),
-                    ("cont-2", "Dr. Meera", "Kulkarni", "meera.k@medcareindia.com", "+91-9820144556", "Chief Medical Officer", "comp-2", "referral", "active", "decode-forest,clinical", "Evaluating prescription OCR & drug interaction API", now, now),
-                    ("cont-3", "Rohan", "Nambiar", "rohan@finedge.io", "+91-9900122334", "Head of Growth", "comp-3", "outreach", "qualified", "sevenforce,comonk", "Running 14-day pilot of Maya, Wave, and Scout agents", now, now),
-                    ("cont-4", "Prof. Kirit", "Patel", "dean@shreevidya.edu.in", "+91-9898077889", "Dean of Academics", "comp-4", "conference", "customer", "avpu,campus", "Signed annual campus license for 2,500 students", now, now),
-                ]
-                c.executemany("INSERT OR IGNORE INTO crm_contacts (id,first_name,last_name,email,phone,job_title,company_id,source,status,tags,notes,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", contacts)
-
-                deals = [
-                    ("deal-1", "Apex InfraBuild — YOLO Safety & BOQ Suite", 42000, "USD", "prospect", 25, "2026-12-15", "cont-1", "comp-1", "Inbound", "Site safety vision + CPWD estimator for 6 active sites", "breakdown-factor", now, now),
-                    ("deal-2", "MedCare — Prescription OCR & Triage API", 68000, "USD", "qualified", 50, "2026-11-30", "cont-2", "comp-2", "Referral", "Hospital-wide clinical triage & generic substitute engine", "decode-forest", now, now),
-                    ("deal-3", "FinEdge — Sevenforce 7-Agent Enterprise Seat", 95000, "USD", "proposal", 70, "2026-11-20", "cont-3", "comp-3", "Outbound", "Full autonomous marketing, outreach & recruiting suite", "sevenforce", now, now),
-                    ("deal-4", "Metro Civic Smart-City — Rakshak Sentinel", 54000, "USD", "negotiation", 85, "2026-11-10", "cont-1", "comp-1", "Gov Tender", "PPE mask, facial attendance & BNS FIR copilot deployment", "rakshak-ai", now, now),
-                    ("deal-5", "Shree Vidya Campus — AVPU AI University", 26400, "USD", "won", 100, "2026-10-15", "cont-4", "comp-4", "Partner", "Campus-wide Socratic AI Tutor, Code Lab & Placement ATS", "avpu", now, now),
-                ]
-                c.executemany("INSERT OR IGNORE INTO crm_deals (id,title,amount,currency,stage,probability,expected_close_date,contact_id,company_id,source,description,tags,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", deals)
-
-                tasks = [
-                    ("task-1", "Send CPWD SOR repricing benchmark to Vikram", "Include Maharashtra & Gujarat state multipliers", "todo", "high", "2026-11-05", "cont-1", "deal-1", now, now),
-                    ("task-2", "Schedule HIPAA/DPDP security review with Dr. Meera", "Review Rakshak DPDP compliance report", "in_progress", "high", "2026-11-08", "cont-2", "deal-2", now, now),
-                    ("task-3", "Deliver Sevenforce custom LangGraph workflow demo", "Show Maya + Wave cold outreach sequence", "todo", "medium", "2026-11-12", "cont-3", "deal-3", now, now),
-                ]
-                c.executemany("INSERT OR IGNORE INTO crm_tasks (id,title,description,status,priority,due_date,contact_id,deal_id,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)", tasks)
+            # No sample clients or deals are seeded. Remove the old invented ones.
+            c.execute("DELETE FROM crm_tasks WHERE id IN ('task-1','task-2','task-3')")
+            c.execute("DELETE FROM crm_deals WHERE id IN ('deal-1','deal-2','deal-3','deal-4','deal-5')")
+            c.execute("DELETE FROM crm_contacts WHERE id IN ('cont-1','cont-2','cont-3','cont-4')")
+            c.execute("DELETE FROM crm_companies WHERE id IN ('comp-1','comp-2','comp-3','comp-4')")
             c.commit()
     except Exception as e:
         print(f"[CRM init] {e}")
