@@ -118,22 +118,22 @@
 
         <div class="field-group">
           <label class="field-label">Complainant Name & Contact</label>
-          <input type="text" id="victimName" class="field-input" placeholder="e.g. Ramesh Kumar, +91 98765 43210" value="Ramesh Kumar (Bangalore, Karnataka)">
+          <input type="text" id="victimName" class="field-input" placeholder="e.g. Ramesh Kumar, +91 98765 43210">
         </div>
 
         <div class="field-group">
           <label class="field-label">Suspect / Scammer Details (Phone / UPI ID / URL / Handle)</label>
-          <input type="text" id="suspectDetails" class="field-input" placeholder="e.g. UPI: paytm.refund99@okaxis, Phone: +91 98123 45678" value="UPI ID: fastrefund99@okaxis, Phone: +91 98123 45678, Fake SMS link: secure-kyc-verify.in">
+          <input type="text" id="suspectDetails" class="field-input" placeholder="e.g. UPI: paytm.refund99@okaxis, Phone: +91 98123 45678">
         </div>
 
         <div class="field-group">
           <label class="field-label">Financial Loss (₹ Amount) & Reference IDs</label>
-          <input type="text" id="lossAmount" class="field-input" placeholder="e.g. ₹48,500 across 2 UPI transactions (UTR: 409823902341)" value="₹48,500 (UTR Ref: 409823902341, Bank: HDFC Bank)">
+          <input type="text" id="lossAmount" class="field-input" placeholder="e.g. ₹48,500 across 2 UPI transactions (UTR: 409823902341)">
         </div>
 
         <div class="field-group">
           <label class="field-label">Chronology & Incident Summary</label>
-          <textarea id="incidentStory" class="field-textarea" placeholder="Explain step-by-step how the incident occurred...">Received SMS stating electricity will be disconnected tonight. Called the provided number, caller claiming to be BESCOM agent instructed to download QuickSupport APK and transfer ₹10 for verification. Within 5 minutes, ₹48,500 was debited in two unauthorized transactions.</textarea>
+          <textarea id="incidentStory" class="field-textarea" placeholder="Explain step-by-step how the incident occurred..."></textarea>
         </div>
 
         <button type="button" id="btnDraft" class="btn-generate" onclick="generateComplaint()">
@@ -191,6 +191,7 @@
       const suspect = document.getElementById('suspectDetails').value.trim();
       const loss = document.getElementById('lossAmount').value.trim();
       const story = document.getElementById('incidentStory').value.trim();
+      if (!victim || story.length < 20) { out.textContent = 'Please enter your name and describe what happened (at least a couple of sentences) first.'; return; }
 
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Formulating Legal Draft...';

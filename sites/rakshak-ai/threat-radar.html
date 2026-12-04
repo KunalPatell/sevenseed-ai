@@ -4,8 +4,8 @@
   <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Cyber Threat Radar & Real-Time Incident Command — Rakshak AI</title>
-  <meta name="description" content="60 FPS Cyber Defense Radar Sweep with live geospatial incident telemetry and Gemini 3.8 Flash instant containment playbooks.">
+  <title>Cyber Incident Playbooks: What to Do Right Now — Rakshak AI</title>
+  <meta name="description" content="What to do right now after UPI fraud, a voice-clone call, SIM swap, a hacked account, ransomware or sextortion in India: official steps, 1930 and cybercrime.gov.in, plus AI-tailored help.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E📡%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com">
@@ -64,7 +64,7 @@
       </a>
       <div class="nav-links">
         <a href="index.html" class="nav-link">Overview</a>
-        <a href="threat-radar.html" class="nav-link active">Threat Radar</a>
+        <a href="threat-radar.html" class="nav-link active">Incident Playbooks</a>
         <a href="cyber-complaint.html" class="nav-link">Cyber Complaint</a>
         <a href="legal-rights.html" class="nav-link">Legal Rights</a>
         <a href="crime-analytics.html" class="nav-link">Analytics</a>
@@ -78,32 +78,32 @@
 
   <main class="radar-page">
     <div class="radar-header">
-      <div class="radar-badge"><i class="fa-solid fa-radar fa-spin"></i> Active Geospatial Perimeter Scanner</div>
-      <h1 class="radar-title">Real-Time Cyber Threat Radar HUD</h1>
-      <p class="radar-sub">Interactive 60 FPS radar sweep with live attack vector detection and Vertex AI (Gemini 3.8 Flash) automated incident containment playbooks.</p>
+      <div class="radar-badge"><i class="fa-solid fa-life-ring"></i> Step-by-step help</div>
+      <h1 class="radar-title">Cyber Incident Playbooks</h1>
+      <p class="radar-sub">Pick what happened to you. You get clear steps from official Indian guidance straight away, and can ask AI to tailor them to your situation. The wheel is a picker, not live tracking.</p>
     </div>
 
     <div class="radar-grid">
       <!-- Radar Screen -->
       <div class="radar-stage" id="radarStage">
         <div class="hud-overlay">
-          <div class="hud-stat">SECTOR: <strong>IN-DEL-04</strong> • LAT 28.6139° N</div>
-          <div class="hud-stat" id="fpsStat">RADAR: <strong>60 FPS</strong> • RANGE 30KM</div>
+          <div class="hud-stat">SCENARIO WHEEL</div>
+          <div class="hud-stat" id="fpsStat">Not live data</div>
         </div>
 
         <canvas id="radarCanvas" width="600" height="600"></canvas>
 
         <div class="telemetry-bar">
-          <span><i class="fa-solid fa-signal" style="color:#10b981;"></i> SIGINT: <strong id="pingCount">4 Threats Tracked</strong></span>
-          <span style="color:var(--text-3);">CLICK ANY RADAR BLIP TO ANALYZE</span>
-          <span><i class="fa-solid fa-shield-virus" style="color:#ef4444;"></i> DEFCON 2</span>
+          <span><i class="fa-solid fa-signal" style="color:#10b981;"></i> Emergency: <strong id="pingCount">call 1930 for money fraud, 112 for danger</strong></span>
+          <span style="color:var(--text-3);">CLICK A DOT OR PICK FROM THE LIST</span>
+          
         </div>
       </div>
 
       <!-- Incident Command -->
       <div class="command-panel">
         <div class="command-title">
-          <i class="fa-solid fa-terminal" style="color:#ef4444;"></i> Active Intercept Targets
+          <i class="fa-solid fa-list-check" style="color:#ef4444;"></i> What happened?
         </div>
 
         <div class="threat-list" id="threatList">
@@ -111,14 +111,15 @@
         </div>
 
         <div style="font-size:12px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;display:flex;justify-content:space-between;align-items:center;">
-          <span><i class="fa-solid fa-brain" style="color:#818cf8;"></i> Gemini 3.8 Flash Containment</span>
+          <span><i class="fa-solid fa-clipboard-list" style="color:#818cf8;"></i> What to do</span>
           <span id="analyzingTag" style="display:none;color:#f87171;"><i class="fa-solid fa-spinner fa-spin"></i> Formulating...</span>
         </div>
 
-        <div class="ai-playbook" id="playbookBox">Select or click any threat blip on the radar screen to generate an instant containment playbook with statutory IT Act sections and firewall remediation steps.</div>
+        <div class="ai-playbook" id="playbookBox">Pick an incident to see the steps.</div>
 
-        <button type="button" class="btn-lockdown" onclick="toggleLockdown()">
-          <i class="fa-solid fa-triangle-exclamation"></i> Emergency Perimeter Lockdown
+        <textarea id="myDetails" rows="3" maxlength="1200" placeholder="Optional: describe what happened (no passwords, OTPs or card numbers) to get steps tailored to you" style="width:100%;border-radius:10px;padding:10px;background:#070a12;color:#e2e8f0;border:1px solid rgba(255,255,255,0.12);font:inherit;font-size:13px;"></textarea>
+        <button type="button" class="btn-lockdown" onclick="tailorSteps()">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Tailor these steps with AI
         </button>
       </div>
     </div>
@@ -132,11 +133,64 @@
       renderThreatList();
     });
 
+    // Common cyber incidents in India, with steps from official guidance (1930 /
+    // cybercrime.gov.in, CERT-In, Sanchar Saathi). Positions on the wheel are decorative.
     const threats = [
-      { id: 1, name: 'UPI Gateway Credential Stuffing', severity: 'CRITICAL', dist: 8.4, angle: 0.8, ip: '185.220.101.5', story: 'Automated brute-force attack testing 4,200 credential pairs per minute against merchant payment APIs.' },
-      { id: 2, name: 'Deepfake Audio Impersonation', severity: 'HIGH', dist: 18.2, angle: 2.4, ip: '103.251.167.22', story: 'AI synthetic voice calling branch manager requesting emergency fund override of ₹18.5 Lakhs.' },
-      { id: 3, name: 'SIM Swap & SMS Intercept Relay', severity: 'HIGH', dist: 24.1, angle: 4.1, ip: '45.154.255.89', story: 'Unauthorized e-SIM porting request registered via spoofed telecom provider SMS gateway.' },
-      { id: 4, name: 'Encrypted Tor C2 Beaconing', severity: 'MEDIUM', dist: 12.0, angle: 5.3, ip: '198.51.100.44', story: 'Periodic heartbeat packet beaconing from internal finance workstation to known ransomware staging IP.' }
+      { id: 1, name: 'Money lost to UPI / bank fraud', severity: 'URGENT', dist: 8.4, angle: 0.8,
+        story: 'Money left your account through a fake call, link, QR code or app.',
+        steps: [
+          'Call 1930 now. The first hours matter: the bank can hold money that has not left the fraudster\'s account yet.',
+          'Report at cybercrime.gov.in (Report financial fraud) and note the acknowledgement number.',
+          'Call your bank\'s official number (on the card or app) to block the card/UPI and dispute the transaction.',
+          'Write down every UTR / transaction ID, time and amount. Screenshot the messages, call log and payee UPI ID.',
+          'Do not delete chats. Do not pay any "refund agent" who contacts you afterwards.'
+        ],
+        law: 'BNS 318 (cheating), BNS 319 (cheating by personation); IT Act 66C (identity theft), 66D (cheating by personation using a computer).' },
+      { id: 2, name: 'Voice-clone or video call asking for money', severity: 'HIGH', dist: 18.2, angle: 2.4,
+        story: 'A call that sounds like a relative, boss or official urgently asks you to pay.',
+        steps: [
+          'Do not pay. Hang up and call the person back on the number you already have.',
+          'Ask a question only the real person would know, or agree a family code word for the future.',
+          'Report the number on Sanchar Saathi (Chakshu) at sancharsaathi.gov.in.',
+          'If you already paid, call 1930 immediately and report at cybercrime.gov.in.'
+        ],
+        law: 'BNS 319 (cheating by personation); IT Act 66D.' },
+      { id: 3, name: 'SIM swap: phone suddenly has no signal', severity: 'URGENT', dist: 24.1, angle: 4.1,
+        story: 'Your SIM stops working without reason and you may get OTP or "SIM change" messages.',
+        steps: [
+          'From another phone, call your mobile operator and ask them to block the SIM and stop any port or re-issue.',
+          'Call your bank to freeze net banking and UPI until you have your number back.',
+          'Change your email password and turn on two-step login that does not use SMS.',
+          'Report at cybercrime.gov.in, or call 1930 if money was taken.'
+        ],
+        law: 'IT Act 66C (identity theft), 66D; BNS 318.' },
+      { id: 4, name: 'WhatsApp / Instagram / email account hacked', severity: 'HIGH', dist: 12.0, angle: 5.3,
+        story: 'You are locked out, or someone is messaging your contacts from your account.',
+        steps: [
+          'Use the app\'s official recovery (WhatsApp: re-register your number; Instagram/Gmail: "Forgot password" / "hacked account").',
+          'Warn your contacts from another channel not to send money or codes.',
+          'After recovery, turn on two-step verification and log out other devices.',
+          'Report at cybercrime.gov.in if money was asked for or data was misused.'
+        ],
+        law: 'IT Act 66 (computer-related offences), 66C.' },
+      { id: 5, name: 'Ransomware on an office computer', severity: 'URGENT', dist: 15.5, angle: 3.2,
+        story: 'Files are encrypted and a note demands payment.',
+        steps: [
+          'Disconnect the computer from Wi-Fi and the network. Do not switch it off if you can avoid it.',
+          'Do not pay. Payment does not guarantee recovery.',
+          'Organisations must report to CERT-In (incident@cert-in.org.in) within 6 hours of noticing it.',
+          'Keep the ransom note and logs, then restore from an offline backup. Report at cybercrime.gov.in.'
+        ],
+        law: 'IT Act 43 and 66 (damage to computer systems); CERT-In Directions, April 2022 (6-hour reporting).' },
+      { id: 6, name: 'Sextortion or morphed photos', severity: 'URGENT', dist: 21.0, angle: 5.9,
+        story: 'Someone threatens to share private or fake images unless you pay.',
+        steps: [
+          'Do not pay and stop replying. Paying usually leads to more demands.',
+          'Keep screenshots of the profile, messages and payment demands.',
+          'Report at cybercrime.gov.in (it has a category for women and children, and you can report anonymously).',
+          'Use StopNCII.org to stop intimate images being shared on major platforms. Talk to someone you trust; you are not at fault.'
+        ],
+        law: 'BNS 308 (extortion); IT Act 66E (privacy), 67 / 67A (publishing obscene material).' }
     ];
 
     let activeThreat = threats[0];
@@ -250,10 +304,10 @@
         <div class="threat-item ${activeThreat && activeThreat.id === t.id ? 'active' : ''}" onclick="selectThreatById(${t.id})">
           <div class="threat-top">
             <span class="threat-name">${t.name}</span>
-            <span class="threat-pill ${t.severity === 'CRITICAL' ? 'pill-crit' : 'pill-high'}">${t.severity}</span>
+            <span class="threat-pill ${t.severity === 'URGENT' ? 'pill-crit' : 'pill-high'}">${t.severity}</span>
           </div>
           <div style="font-size:12px;color:var(--text-3);font-family:'JetBrains Mono',monospace;">
-            ${t.ip} • ${t.dist} km • Azimuth: ${Math.round(t.angle * 57.3)}°
+            ${t.story}
           </div>
         </div>
       `).join('');
@@ -264,61 +318,42 @@
       if (t) selectThreat(t);
     }
 
-    async function selectThreat(t) {
+    function escH(v) { return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function linkify(t) { return escH(t).replace(/\b(cybercrime\.gov\.in|sancharsaathi\.gov\.in|StopNCII\.org)\b/g, m => `<a href="https://${m.toLowerCase()}" target="_blank" rel="noopener" style="color:#f87171;">${m}</a>`).replace(/\b(1930|112)\b/g, '<a href="tel:$1" style="color:#f87171;font-weight:700;">$1</a>'); }
+
+    function selectThreat(t) {
       activeThreat = t;
       renderThreatList();
+      const box = document.getElementById('playbookBox');
+      box.style.whiteSpace = 'normal';
+      box.innerHTML = `<strong>${escH(t.name)}</strong><ol style="margin:8px 0 8px 18px;padding:0;">${t.steps.map(x => `<li style="margin-bottom:6px;">${linkify(x)}</li>`).join('')}</ol><div style="font-size:12px;color:#94a3b8;"><strong>Law that may apply:</strong> ${escH(t.law)}</div><div style="font-size:11.5px;color:#64748b;margin-top:6px;">General information, not legal advice. Free legal aid: <a href="tel:15100" style="color:#f87171;">15100</a>.</div>`;
+    }
 
+    async function tailorSteps() {
+      const t = activeThreat; if (!t) return;
+      const details = document.getElementById('myDetails').value.trim().slice(0, 1200);
       const box = document.getElementById('playbookBox');
       const tag = document.getElementById('analyzingTag');
       tag.style.display = 'inline-flex';
-      box.textContent = `Analyzing ${t.name} (${t.ip}) with Gemini 3.8 Flash...`;
-
-      const prompt = `You are a Principal SOC Incident Commander at Rakshak AI Defense.
-Generate an immediate tactical incident containment playbook for this cyber threat:
-Threat: "${t.name}"
-Severity: ${t.severity}
-Source IP / Vector: ${t.ip}
-Context: ${t.story}
-
-Include:
-1. IMMEDIATE CONTAINMENT ACTIONS (Firewall iptables drop rules, session invalidation, credential lock).
-2. APPLICABLE STATUTORY SECTIONS (IT Act 2000, e.g. 66/66C/66D & Bharatiya Nyaya Sanhita BNS 2023).
-3. EVIDENCE PRESERVATION PROTOCOL (PCAP capture, SHA256 log hash, CERT-In reporting requirement within 6 hours).`;
-
+      const prompt = `You help a person in India who has just faced this cyber incident: "${t.name}".
+Their own words: ${details || '(no extra details given)'}
+Baseline official steps: ${t.steps.join(' | ')}
+Give a short numbered list of what THEY should do next, in order, adapted to their details. Keep the 1930 / cybercrime.gov.in / bank steps where relevant. Do not invent phone numbers, websites or legal sections beyond these: ${t.law}. Never ask for OTPs, passwords or card numbers. Plain language, under 180 words.`;
       try {
         const reply = await Vertex.ask(prompt, { temperature: 0.2 });
-        await Vertex.typeInto(box, reply, 1);
+        if (!reply || /not available/i.test(reply)) throw new Error('AI is not available right now. The steps above still apply.');
+        box.style.whiteSpace = 'pre-wrap';
+        box.textContent = '';
+        await Vertex.typeInto(box, reply + '\n\n(AI-written. If anything conflicts with the official steps, follow the official steps.)', 1);
       } catch (err) {
-        box.innerHTML = `<span style="color:#f87171;">⚠️ Error: ${err.message}</span>`;
+        selectThreat(t);
+        box.insertAdjacentHTML('beforeend', `<div style="color:#f87171;margin-top:8px;">${escH(err.message || 'AI is not available right now.')}</div>`);
       } finally {
         tag.style.display = 'none';
       }
     }
 
-    function toggleLockdown() {
-      isLockdown = !isLockdown;
-      const stage = document.getElementById('radarStage');
-      let banner = document.getElementById('socLockdownBanner');
-      if (!banner && stage && stage.parentElement) {
-        banner = document.createElement('div');
-        banner.id = 'socLockdownBanner';
-        banner.style.cssText = 'margin-top:12px;padding:10px 14px;border-radius:10px;font-size:12.5px;display:none;';
-        stage.parentElement.appendChild(banner);
-      }
-      if (isLockdown) {
-        stage.style.boxShadow = '0 0 80px rgba(239,68,68,0.4) inset';
-        if (banner) {
-          banner.style.display = 'block';
-          banner.style.background = 'rgba(239,68,68,0.16)';
-          banner.style.border = '1px solid rgba(239,68,68,0.45)';
-          banner.style.color = '#fecaca';
-          banner.textContent = 'Simulation Mode: High-alert visual containment toggled on local radar canvas.';
-        }
-      } else {
-        stage.style.boxShadow = '0 0 50px rgba(239,68,68,0.1) inset';
-        if (banner) banner.style.display = 'none';
-      }
-    }
+    selectThreat(threats[0]);
   </script>
 </body>
 </html>
