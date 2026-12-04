@@ -4,52 +4,34 @@
   <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Merit &amp; Equity Scholarships — AVPU</title>
-  <meta name="description" content="Calculate your 100% full-ride AI scholarship eligibility, H100/A100 GPU compute credits, and monthly stipend grant using our automated merit assessment engine.">
+  <title>Scholarship Application Tracker | AVPU</title>
+  <meta name="description" content="Track the scholarships you apply for: deadlines, required documents, status and a statement of purpose draft. Saved in your browser.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <style>
-    .sch-container { max-width: 1180px; margin: 0 auto; padding: 100px 24px 60px; }
-    .sch-header { text-align: center; margin-bottom: 32px; }
-    .sch-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 999px; background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); color: #34d399; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
-    .sch-title { font-size: clamp(28px, 4vw, 44px); font-weight: 800; line-height: 1.2; margin-bottom: 10px; }
-
-    /* Calculator Card */
-    .calc-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 36px; box-shadow: var(--shadow); margin-bottom: 32px; }
-    .calc-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 32px; }
-    @media(max-width: 900px) { .calc-grid { grid-template-columns: 1fr; } }
-
-    .form-group { margin-bottom: 18px; }
-    .form-group label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: #cbd5e1; margin-bottom: 8px; }
-    .form-control { width: 100%; padding: 12px 16px; background: var(--bg-2); border: 1px solid var(--border-hi); border-radius: 10px; color: #fff; font-family: inherit; font-size: 14px; outline: none; }
-    .form-control:focus { border-color: #10b981; }
-
-    .result-box { background: #020617; border: 1px solid #1e293b; border-radius: 14px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; min-height: 320px; }
-    .result-status { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #34d399; letter-spacing: 0.08em; margin-bottom: 8px; }
-    .result-grant { font-size: 28px; font-weight: 800; color: #fff; margin-bottom: 12px; font-family: 'JetBrains Mono', monospace; }
-    .result-breakdown { font-size: 13px; color: var(--text-2); line-height: 1.75; margin-bottom: 20px; }
-    .result-breakdown strong { color: #fff; }
-
-    .tranche-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
-    .tranche-table th, .tranche-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.07); }
-    .tranche-table th { color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
-
-    .award-letter-box {
-      background: linear-gradient(145deg, rgba(16,185,129,0.08), rgba(99,102,241,0.08)), #090d16;
-      border: 1px solid rgba(16,185,129,0.35);
-      border-radius: 16px;
-      padding: 28px;
-      margin-top: 24px;
-      display: none;
-    }
+    .care { max-width: 1060px; margin: 0 auto; padding: 100px 20px 60px; }
+    .care h1 { font-size: clamp(26px,4vw,38px); font-weight: 800; margin: 0 0 8px; }
+    .care .lead { color: var(--text-2); max-width: 760px; line-height: 1.65; margin: 0 0 24px; }
+    .care-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 14px; margin-bottom: 26px; }
+    .care-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .care-card h3 { font-size: 15px; margin: 0; display: flex; gap: 8px; align-items: center; }
+    .care-card p { font-size: 13px; color: var(--text-2); line-height: 1.6; margin: 0; flex: 1; }
+    .care-card a.go { font-size: 13px; font-weight: 700; color: #34d399; }
+    .care h2 { font-size: 18px; margin: 26px 0 12px; }
+    .sos { border-color: rgba(248,113,113,.45); }
+    .care label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-2); }
+    .care input, .care select, .care textarea { background: var(--bg-2); border: 1px solid var(--border); color: inherit; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; }
+    .care .row { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 10px; }
+    .care button { cursor: pointer; }
+    .care .note { font-size: 12px; color: var(--text-3); line-height: 1.6; }
+    .care table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .care td, .care th { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
   </style>
 </head>
 <body>
-<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
-
 <nav class="nav" id="mainNav">
   <div class="nav-inner" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
     <a class="nav-brand" href="index.html" style="display:flex; align-items:center; gap:10px;">
@@ -76,306 +58,198 @@
     </div>
   </div>
 </nav>
+<main class="care">
+  <h1><i class="fas fa-graduation-cap" style="color:#10b981"></i> Scholarship Application Tracker</h1>
+  <p class="lead">Keep every scholarship you are applying for in one place: deadlines, the documents each one asks for, what you have ready, and where each application stands. Add the scholarships you find yourself. This page does not award or approve anything, and AVPU does not run a scholarship scheme through it.</p>
 
-<div class="sch-container">
-  <div class="sch-header">
-    <div class="sch-badge"><i class="fas fa-hand-holding-heart"></i> Philanthropic Endowment by AVP Charitable Trust</div>
-    <h1 class="sch-title">Merit &amp; Equity AI Scholarship Calculator</h1>
-    <p style="color:var(--text-2); max-width:740px; margin:0 auto;">At AVPU, education is 100% tuition-free. Compute your additional NVIDIA H100/A100 GPU compute stipend, hardware allowance, and milestone disbursement schedule instantly.</p>
+  <div class="care-grid" id="schStats">
+    <div class="care-card"><h3><i class="fas fa-list" style="color:#60a5fa"></i> Tracked</h3><p id="stTotal" style="font-size:26px;font-weight:800;color:inherit">0</p></div>
+    <div class="care-card"><h3><i class="fas fa-hourglass-half" style="color:#fbbf24"></i> Due in 14 days</h3><p id="stSoon" style="font-size:26px;font-weight:800;color:inherit">0</p></div>
+    <div class="care-card"><h3><i class="fas fa-paper-plane" style="color:#a78bfa"></i> Submitted</h3><p id="stSub" style="font-size:26px;font-weight:800;color:inherit">0</p></div>
+    <div class="care-card"><h3><i class="fas fa-indian-rupee-sign" style="color:#34d399"></i> Awarded so far</h3><p id="stWon" style="font-size:26px;font-weight:800;color:inherit">₹0</p></div>
   </div>
 
-  <div class="calc-card">
-    <div class="calc-grid">
-      <div>
-        <div class="form-group">
-          <label><span>Candidate Full Name</span><span style="color:#34d399;font-size:11px;">For Award Letter</span></label>
-          <input type="text" id="applicantName" class="form-control" value="Aarav Sharma" placeholder="Enter your full name" oninput="calculateGrant()">
-        </div>
-        <div class="form-group">
-          <label><span>Academic Standing / GPA (Out of 10.0 Scale)</span><span id="gpaValLabel" style="color:#38bdf8;font-family:'JetBrains Mono',monospace;">8.8 / 10.0</span></label>
-          <input type="number" id="gpa" class="form-control" value="8.8" step="0.1" min="0" max="10" oninput="calculateGrant()">
-        </div>
-        <div class="form-group">
-          <label><span>Annual Family Income Bracket (EWS / Equity Index)</span></label>
-          <select id="income" class="form-control" onchange="calculateGrant()">
-            <option value="tier1">&lt; ₹3 Lakhs / Year (High Need — Full Living Stipend)</option>
-            <option value="tier2">₹3 - ₹8 Lakhs / Year (Moderate Need — Co-Pay Grant)</option>
-            <option value="tier3">&gt; ₹8 Lakhs / Year (General Merit — Compute Fellowship)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label><span>Prior Open Source / Coding Experience</span></label>
-          <select id="codingExp" class="form-control" onchange="calculateGrant()">
-            <option value="beginner">Beginner (Curious learner • 100 Days No-Code/AI Track)</option>
-            <option value="intermediate" selected>Intermediate (Built Python apps, Git &amp; FastAPI)</option>
-            <option value="advanced">Advanced (Shipped production ML / Open-Source PRs)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>
-            <span>GitHub Commits / Proof-of-Work Streak (Past 12 Months)</span>
-            <span id="ghCommitsLabel" style="color:#a5b4fc;font-family:'JetBrains Mono',monospace;">180 Commits (+₹9,000 Bonus)</span>
-          </label>
-          <input type="range" id="githubContributions" min="0" max="500" step="20" value="180" style="width:100%;accent-color:#10b981;" oninput="calculateGrant()">
-        </div>
-        <button class="btn btn-primary" type="button" onclick="calculateGrant()" style="width:100%;justify-content:center;"><i class="fas fa-calculator"></i> Recalculate Scholarship Package</button>
-      </div>
-
-      <div>
-        <div class="result-box">
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <div class="result-status"><i class="fas fa-shield-alt"></i> Verified Eligibility Assessment</div>
-              <span id="meritTierBadge" style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);">TIER-1 FELLOW</span>
-            </div>
-            <div class="result-grant" id="grantAmount">100% Tuition + ₹74,000 Support</div>
-            <div class="result-breakdown" id="grantBreakdown">
-              • <strong>Tuition Coverage:</strong> 100% Free ($0 out of pocket)<br>
-              • <strong>Cloud GPU Compute Credits:</strong> ₹49,000 (A100 / Groq clusters)<br>
-              • <strong>Living &amp; Hardware Allowance:</strong> ₹25,000 direct bank stipend<br>
-              • <strong>Verified Merit Score:</strong> 92 / 100
-            </div>
-          </div>
-
-          <div>
-            <div id="schSubmitStatus" style="display:none;margin-bottom:12px;padding:10px 14px;border-radius:10px;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.35);color:#6ee7b7;font-size:12.5px;font-weight:600;"></div>
-            <button class="btn btn-primary" type="button" style="background:#10b981; border:none; width:100%; justify-content:center;" onclick="submitScholarshipApp()">
-              <i class="fas fa-file-signature"></i> Generate Provisional Grant Award Letter
-            </button>
-          </div>
-        </div>
-      </div>
+  <h2>Add a scholarship</h2>
+  <form id="schForm" class="care-card" autocomplete="off">
+    <div class="row">
+      <label>Scholarship name<input name="name" required maxlength="120" placeholder="As written on the official notice"></label>
+      <label>Provider<input name="provider" maxlength="120" placeholder="Government, trust, company or college"></label>
+      <label>Official link<input name="url" type="url" maxlength="300" placeholder="https://"></label>
+      <label>Deadline<input name="deadline" type="date" required></label>
+      <label>Amount (₹ per year, if stated)<input name="amount" type="number" min="0" step="1"></label>
+      <label>Status<select name="status"><option>Researching</option><option>Preparing</option><option>Submitted</option><option>Interview</option><option>Awarded</option><option>Not selected</option></select></label>
     </div>
+    <label>Eligibility as stated (marks, income limit, course, state, category)<textarea name="elig" rows="2" maxlength="800"></textarea></label>
+    <label>Documents it asks for (tick the common ones, add any others)</label>
+    <div class="row" id="docPick"></div>
+    <label>Other documents (comma separated)<input name="otherDocs" maxlength="300"></label>
+    <div><button class="btn btn-primary" type="submit"><i class="fas fa-plus"></i> Save scholarship</button> <button class="btn btn-ghost" type="button" id="schCancel" hidden>Cancel edit</button> <span class="note" id="schMsg" role="status" aria-live="polite"></span></div>
+  </form>
 
-    <!-- Milestone Tranche Schedule -->
-    <div style="margin-top:32px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.08);">
-      <h3 style="font-size:16px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
-        <i class="fas fa-calendar-check" style="color:#10b981;"></i> Proof-of-Work Milestone Disbursement Schedule
-      </h3>
-      <p style="font-size:12.5px;color:var(--text-2);margin-bottom:12px;">Zero student debt or income-share agreements (ISAs). Stipends unlock automatically as you complete verifiable coding and AI deployment milestones.</p>
-      <div style="overflow-x:auto;">
-        <table class="tranche-table">
-          <thead>
-            <tr>
-              <th>Tranche Phase</th>
-              <th>Required Curriculum Milestone</th>
-              <th>GPU Compute Release</th>
-              <th>Direct Bank Stipend (DBT)</th>
-              <th>Verification Method</th>
-            </tr>
-          </thead>
-          <tbody id="disbursementTableBody">
-            <!-- Populated dynamically by calculateGrant() -->
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Provisional Award Letter Box -->
-    <div class="award-letter-box" id="awardLetterCard">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.1);">
-        <div>
-          <div style="font-size:11px;font-weight:800;color:#34d399;letter-spacing:0.08em;text-transform:uppercase;">AVP Charitable Trust × Alpaben Vipulbhai Patel University</div>
-          <h3 style="font-size:20px;font-weight:800;color:#fff;margin-top:4px;">Provisional Fellowship &amp; Compute Grant Offer</h3>
-        </div>
-        <div style="text-align:right;font-family:'JetBrains Mono',monospace;font-size:12px;color:#38bdf8;">
-          <div id="awardRefId">REF: AVPU-GRANT-2026-8941</div>
-          <div style="color:#94a3b8;">Valid for 30 Days</div>
-        </div>
-      </div>
-      <div id="awardLetterBody" style="font-size:13.5px;line-height:1.75;color:#e2e8f0;margin-bottom:18px;"></div>
-      <div style="display:flex;gap:12px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary sm" onclick="downloadAwardLetter()" style="background:#6366f1;border:none;">
-          <i class="fas fa-download"></i> Download Award Letter (.txt)
-        </button>
-        <a href="100-day-challenge.html" class="btn btn-ghost sm" style="border:1px solid rgba(16,185,129,0.4);color:#34d399;">
-          <i class="fas fa-rocket"></i> Start Day 1 Proof-of-Work
-        </a>
-      </div>
-    </div>
+  <h2>Your applications</h2>
+  <div class="row" style="margin-bottom:10px">
+    <label>Show<select id="schFilter"><option value="open">Open (not finished)</option><option value="all">All</option><option value="done">Finished</option></select></label>
+    <label>Sort by<select id="schSort"><option value="deadline">Deadline</option><option value="amount">Amount</option><option value="name">Name</option></select></label>
   </div>
-</div>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>Scholarship</th><th>Deadline</th><th>Amount</th><th>Documents ready</th><th>Status</th><th></th></tr></thead>
+    <tbody id="disbursementTableBody"></tbody>
+  </table></div>
+  <p class="note" id="schEmpty">Nothing tracked yet. Add the first scholarship above. For government schemes, the official listing is the National Scholarship Portal (<a href="https://scholarships.gov.in" target="_blank" rel="noopener">scholarships.gov.in</a>) and your state's scholarship portal.</p>
 
+  <h2>Your document folder</h2>
+  <div class="care-card">
+    <p>Tick a document once you have a current, scanned copy ready. Every application uses the same list, so you only do this once.</p>
+    <div class="row" id="docHave"></div>
+    <p class="note" id="docGap"></p>
+  </div>
+
+  <h2>Statement of purpose helper</h2>
+  <div class="care-card" id="awardLetterCard">
+    <p>Many scholarships ask why you need the support and what you will study. Write the facts below in your own words. The helper only turns them into a first draft for you to edit. It will not add achievements you did not write.</p>
+    <div class="row">
+      <label>Scholarship<select id="sopFor"></select></label>
+      <label>Word limit<input id="sopWords" type="number" min="80" max="1000" value="300"></label>
+    </div>
+    <label>Course and goal<textarea id="sopGoal" rows="2" maxlength="600" placeholder="What you are studying and what you want to do after"></textarea></label>
+    <label>Why you need the support<textarea id="sopNeed" rows="2" maxlength="600" placeholder="Family situation, costs you cannot cover"></textarea></label>
+    <label>Things you have actually done<textarea id="sopDone" rows="3" maxlength="900" placeholder="Marks, projects, work, responsibilities at home, community work"></textarea></label>
+    <div><button class="btn btn-primary" type="button" id="sopBtn"><i class="fas fa-pen"></i> Draft it</button> <button class="btn btn-ghost" type="button" id="sopCopy">Copy</button> <span class="note" id="sopMsg" role="status" aria-live="polite"></span></div>
+    <textarea id="sopOut" rows="10" placeholder="Your draft appears here. Edit it before you use it."></textarea>
+    <p class="note" id="sopCount"></p>
+  </div>
+
+  <h2>Backup</h2>
+  <div class="care-card">
+    <p>Everything is saved only in this browser. Export a copy before clearing your browser or changing devices.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost" type="button" id="expCsv">Export CSV</button><button class="btn btn-ghost" type="button" id="expJson">Export backup (JSON)</button><label class="btn btn-ghost" style="flex-direction:row">Import backup<input type="file" id="impJson" accept="application/json" hidden></label></div>
+  </div>
+</main>
+<script src="/vertex_client.js"></script>
 <script>
-function calculateGrant() {
-  const rawGpa = parseFloat(document.getElementById('gpa').value);
-  const gpa = isNaN(rawGpa) ? 8.0 : Math.max(0, Math.min(10, rawGpa));
-  const income = document.getElementById('income').value;
-  const exp = document.getElementById('codingExp').value;
-  const ghSlider = document.getElementById('githubContributions');
-  const ghCommits = ghSlider ? parseInt(ghSlider.value, 10) || 0 : 0;
+(function () {
+  var KEY = 'avpu_scholarships_v1';
+  var DOCS = ['Aadhaar card', 'Income certificate', 'Caste / category certificate', 'Domicile certificate', 'Last marksheet', 'Fee receipt', 'Bonafide / admission letter', 'Bank passbook', 'Passport photo', 'Disability certificate'];
+  var DONE = ['Awarded', 'Not selected'];
+  var st = load(); var editing = null;
+  function load() { try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.items)) return { items: d.items, have: d.have || [] }; } catch (e) {} return { items: [], have: [] }; }
+  function save() { localStorage.setItem(KEY, JSON.stringify(st)); }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function inr(n) { return '₹' + Math.round(n || 0).toLocaleString('en-IN'); }
+  function daysLeft(d) { var t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((new Date(d + 'T00:00:00') - t) / 864e5); }
+  function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
 
-  const gpaLabel = document.getElementById('gpaValLabel');
-  if (gpaLabel) gpaLabel.textContent = `${gpa.toFixed(1)} / 10.0`;
+  function ticks(boxId, name, checked) {
+    $(boxId).innerHTML = DOCS.map(function (d) { return '<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" name="' + name + '" value="' + esc(d) + '"' + (checked.indexOf(d) >= 0 ? ' checked' : '') + '> ' + esc(d) + '</label>'; }).join('');
+  }
+  function allNeeded() { var s = {}; st.items.forEach(function (it) { if (DONE.indexOf(it.status) < 0) it.docs.forEach(function (d) { s[d] = 1; }); }); return Object.keys(s); }
 
-  const ghBonus = Math.round(ghCommits * 50);
-  const ghLabel = document.getElementById('ghCommitsLabel');
-  if (ghLabel) ghLabel.textContent = `${ghCommits} Commits (+₹${ghBonus.toLocaleString('en-IN')} Bonus)`;
-
-  let gpuAmount = 25000 + ghBonus;
-  let stipend = 0;
-
-  if (gpa >= 8.5) gpuAmount += 15000;
-  else if (gpa >= 7.5) gpuAmount += 7500;
-
-  if (income === 'tier1') stipend += 25000;
-  else if (income === 'tier2') stipend += 12000;
-  else stipend += 4000;
-
-  if (exp === 'advanced') gpuAmount += 10000;
-  else if (exp === 'intermediate') gpuAmount += 4000;
-
-  const totalExtra = gpuAmount + stipend;
-  const meritScore = Math.min(100, Math.round(gpa * 8.2 + (ghCommits / 500) * 12 + (exp === 'advanced' ? 6 : 3)));
-
-  document.getElementById('grantAmount').innerText = `100% Tuition + ₹${totalExtra.toLocaleString('en-IN')} Support`;
-  document.getElementById('grantBreakdown').innerHTML = `
-    • <strong>Tuition Coverage:</strong> 100% Free ($0 out of pocket — CSR Endowed)<br>
-    • <strong>Cloud GPU Compute Credits:</strong> ₹${gpuAmount.toLocaleString('en-IN')} (NVIDIA H100 / Groq LPU clusters)<br>
-    • <strong>Living &amp; Hardware Allowance:</strong> ₹${stipend.toLocaleString('en-IN')} direct NPCI Aadhaar-DBT stipend<br>
-    • <strong>Open-Source Proof Bonus:</strong> +₹${ghBonus.toLocaleString('en-IN')} (${ghCommits} verified commits)<br>
-    • <strong>Composite Merit Index:</strong> ${meritScore} / 100
-  `;
-
-  const badge = document.getElementById('meritTierBadge');
-  if (badge) {
-    badge.textContent = meritScore >= 88 ? 'DISTINCTION FELLOW' : (meritScore >= 75 ? 'MERIT SCHOLAR' : 'FOUNDATION GRANT');
+  function render() {
+    var f = $('schFilter').value, so = $('schSort').value;
+    var list = st.items.filter(function (it) { var d = DONE.indexOf(it.status) >= 0; return f === 'all' || (f === 'done' ? d : !d); });
+    list.sort(function (a, b) { return so === 'amount' ? (b.amount || 0) - (a.amount || 0) : so === 'name' ? a.name.localeCompare(b.name) : a.deadline.localeCompare(b.deadline); });
+    $('disbursementTableBody').innerHTML = list.map(function (it) {
+      var dl = daysLeft(it.deadline), done = DONE.indexOf(it.status) >= 0 || it.status === 'Submitted' || it.status === 'Interview';
+      var when = done ? '' : dl < 0 ? ' <span style="color:#f87171">(passed)</span>' : dl <= 14 ? ' <span style="color:#fbbf24">(' + dl + ' days)</span>' : ' <span class="note">(' + dl + ' days)</span>';
+      var ready = it.docs.filter(function (d) { return st.have.indexOf(d) >= 0; }).length;
+      var missing = it.docs.filter(function (d) { return st.have.indexOf(d) < 0; });
+      var u = safeUrl(it.url);
+      return '<tr><td><strong>' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(it.name) + '</a>' : esc(it.name)) + '</strong><div class="note">' + esc(it.provider) + '</div>' + (it.elig ? '<div class="note">' + esc(it.elig) + '</div>' : '') + '</td>' +
+        '<td>' + esc(it.deadline) + when + '</td><td>' + (it.amount ? inr(it.amount) : '<span class="note">not stated</span>') + '</td>' +
+        '<td>' + (it.docs.length ? ready + ' / ' + it.docs.length + (missing.length ? '<div class="note">Missing: ' + esc(missing.join(', ')) + '</div>' : '') : '<span class="note">none listed</span>') + '</td>' +
+        '<td><select data-st="' + it.id + '">' + ['Researching', 'Preparing', 'Submitted', 'Interview', 'Awarded', 'Not selected'].map(function (s) { return '<option' + (s === it.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></td>' +
+        '<td style="white-space:nowrap"><button class="btn btn-ghost sm" type="button" data-ed="' + it.id + '">Edit</button> <button class="btn btn-ghost sm" type="button" data-del="' + it.id + '">Delete</button></td></tr>';
+    }).join('');
+    $('schEmpty').hidden = st.items.length > 0;
+    var open = st.items.filter(function (it) { return ['Researching', 'Preparing'].indexOf(it.status) >= 0; });
+    $('stTotal').textContent = st.items.length;
+    $('stSoon').textContent = open.filter(function (it) { var d = daysLeft(it.deadline); return d >= 0 && d <= 14; }).length;
+    $('stSub').textContent = st.items.filter(function (it) { return ['Submitted', 'Interview'].indexOf(it.status) >= 0; }).length;
+    $('stWon').textContent = inr(st.items.filter(function (it) { return it.status === 'Awarded'; }).reduce(function (s, it) { return s + (it.amount || 0); }, 0));
+    var need = allNeeded(), gap = need.filter(function (d) { return st.have.indexOf(d) < 0; });
+    $('docGap').textContent = !need.length ? 'Add scholarships to see which documents your open applications need.' : gap.length ? 'Still needed for your open applications: ' + gap.join(', ') + '.' : 'You have every document your open applications ask for.';
+    $('sopFor').innerHTML = '<option value="">General</option>' + st.items.map(function (it) { return '<option value="' + it.id + '">' + esc(it.name) + '</option>'; }).join('');
   }
 
-  const tbody = document.getElementById('disbursementTableBody');
-  if (tbody) {
-    const t1Gpu = Math.round(gpuAmount * 0.30);
-    const t2Gpu = Math.round(gpuAmount * 0.35);
-    const t3Gpu = gpuAmount - t1Gpu - t2Gpu;
+  ticks('docPick', 'docs', []); ticks('docHave', 'have', st.have);
+  $('docHave').addEventListener('change', function () { st.have = Array.prototype.map.call(document.querySelectorAll('#docHave input:checked'), function (i) { return i.value; }); save(); render(); });
+  $('schFilter').onchange = render; $('schSort').onchange = render;
 
-    const t1Stip = Math.round(stipend * 0.30);
-    const t2Stip = Math.round(stipend * 0.35);
-    const t3Stip = stipend - t1Stip - t2Stip;
+  $('schForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var fd = new FormData(this);
+    var docs = fd.getAll('docs').concat(String(fd.get('otherDocs') || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean));
+    var it = { id: editing || ('s' + Date.now().toString(36)), name: String(fd.get('name')).trim(), provider: String(fd.get('provider') || '').trim(), url: String(fd.get('url') || '').trim(),
+      deadline: fd.get('deadline'), amount: Number(fd.get('amount')) || 0, status: fd.get('status'), elig: String(fd.get('elig') || '').trim(), docs: docs };
+    if (editing) st.items = st.items.map(function (x) { return x.id === editing ? it : x; }); else st.items.push(it);
+    editing = null; $('schCancel').hidden = true; this.reset(); ticks('docPick', 'docs', []);
+    save(); render(); $('schMsg').textContent = 'Saved.';
+  });
+  $('schCancel').onclick = function () { editing = null; this.hidden = true; $('schForm').reset(); ticks('docPick', 'docs', []); };
 
-    tbody.innerHTML = `
-      <tr>
-        <td><strong>Phase 1 (Month 1)</strong></td>
-        <td>Foundations &amp; 30-Day AI Proof-of-Work Streak</td>
-        <td style="color:#38bdf8;font-family:'JetBrains Mono',monospace;">₹${t1Gpu.toLocaleString('en-IN')}</td>
-        <td style="color:#34d399;font-family:'JetBrains Mono',monospace;">₹${t1Stip.toLocaleString('en-IN')}</td>
-        <td><span style="color:#a5b4fc;"><i class="fas fa-check-circle"></i> Automated Git CI Check</span></td>
-      </tr>
-      <tr>
-        <td><strong>Phase 2 (Month 3)</strong></td>
-        <td>Full-Stack RAG &amp; Multi-Agent Architecture Eval</td>
-        <td style="color:#38bdf8;font-family:'JetBrains Mono',monospace;">₹${t2Gpu.toLocaleString('en-IN')}</td>
-        <td style="color:#34d399;font-family:'JetBrains Mono',monospace;">₹${t2Stip.toLocaleString('en-IN')}</td>
-        <td><span style="color:#a5b4fc;"><i class="fas fa-check-circle"></i> Code Lab Sandbox Pass</span></td>
-      </tr>
-      <tr>
-        <td><strong>Phase 3 (Month 6)</strong></td>
-        <td>Production Capstone Deployment &amp; Peer Demo Day</td>
-        <td style="color:#38bdf8;font-family:'JetBrains Mono',monospace;">₹${t3Gpu.toLocaleString('en-IN')}</td>
-        <td style="color:#34d399;font-family:'JetBrains Mono',monospace;">₹${t3Stip.toLocaleString('en-IN')}</td>
-        <td><span style="color:#34d399;"><i class="fas fa-award"></i> W3C OpenBadge Issuance</span></td>
-      </tr>
-    `;
+  $('disbursementTableBody').addEventListener('change', function (e) {
+    var id = e.target.getAttribute('data-st'); if (!id) return;
+    st.items.forEach(function (it) { if (it.id === id) it.status = e.target.value; }); save(); render();
+  });
+  $('disbursementTableBody').addEventListener('click', function (e) {
+    var del = e.target.getAttribute('data-del'), ed = e.target.getAttribute('data-ed');
+    if (del && confirm('Delete this scholarship from your tracker?')) { st.items = st.items.filter(function (it) { return it.id !== del; }); save(); render(); }
+    if (ed) {
+      var it = st.items.filter(function (x) { return x.id === ed; })[0]; if (!it) return;
+      var f = $('schForm'); editing = ed; $('schCancel').hidden = false;
+      ['name', 'provider', 'url', 'deadline', 'status', 'elig'].forEach(function (k) { f.elements[k].value = it[k] || ''; });
+      f.elements.amount.value = it.amount || '';
+      ticks('docPick', 'docs', it.docs); f.elements.otherDocs.value = it.docs.filter(function (d) { return DOCS.indexOf(d) < 0; }).join(', ');
+      f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+
+  function words(s) { return (s.trim().match(/\S+/g) || []).length; }
+  function plainDraft(goal, need, done, target) {
+    var parts = [];
+    if (target) parts.push('I am applying for the ' + target.name + (target.provider ? ' offered by ' + target.provider : '') + '.');
+    if (goal) parts.push(goal);
+    if (done) parts.push('So far: ' + done);
+    if (need) parts.push(need);
+    parts.push('This support would let me focus on my studies. Thank you for considering my application.');
+    return parts.join('\n\n');
   }
-}
-
-function submitScholarshipApp() {
-  calculateGrant();
-  const name = (document.getElementById('applicantName').value || 'Candidate').trim();
-  const grantText = document.getElementById('grantAmount').innerText;
-  const refId = 'AVPU-GRANT-2026-' + Math.floor(1000 + Math.random() * 9000);
-
-  const statusEl = document.getElementById('schSubmitStatus');
-  if (statusEl) {
-    statusEl.style.display = 'block';
-    statusEl.innerHTML = `<i class="fas fa-check-circle"></i> Provisional Fellowship Approved for <strong>${name}</strong> (${refId}). Scroll down to inspect your award letter.`;
-  }
-
-  const card = document.getElementById('awardLetterCard');
-  const refEl = document.getElementById('awardRefId');
-  const bodyEl = document.getElementById('awardLetterBody');
-  if (refEl) refEl.textContent = `REF: ${refId}`;
-  if (bodyEl) {
-    bodyEl.innerHTML = `
-      Dear <strong>${name}</strong>,<br><br>
-      On behalf of the Admissions &amp; Philanthropic Endowment Committee at <strong>Alpaben Vipulbhai Patel University (AVPU)</strong> and <strong>AVP Charitable Trust</strong>, we are pleased to confirm your provisional eligibility for the <strong>${grantText}</strong> package.<br><br>
-      Your grant includes 100% tuition remission along with dedicated cloud compute credits and milestone-linked direct benefit transfers. No collateral, student loan, or income-share agreement is required.
-    `;
-  }
-  if (card) {
-    card.style.display = 'block';
-    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
-}
-
-function downloadAwardLetter() {
-  const name = (document.getElementById('applicantName').value || 'Candidate').trim();
-  const ref = document.getElementById('awardRefId').textContent;
-  const grant = document.getElementById('grantAmount').innerText;
-  const text = `====================================================================
-ALPABEN VIPULBHAI PATEL UNIVERSITY (AVPU) × AVP CHARITABLE TRUST
-PROVISIONAL AI FELLOWSHIP & COMPUTE GRANT AWARD LETTER
-${ref} | Date: ${new Date().toISOString().slice(0, 10)}
-====================================================================
-
-Recipient: ${name}
-Approved Package: ${grant}
-
-Breakdown:
-${document.getElementById('grantBreakdown').innerText}
-
-Terms: 100% Tuition-Free Philanthropic Endowment. Zero Debt / Zero ISA.
-Verify at: https://sevenseed.in/avpu/verify.html
-====================================================================`;
-
-  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `${ref.replace(/[^A-Z0-9-]/gi, '_')}_Award_Letter.txt`;
-  a.click();
-}
-
-window.addEventListener('DOMContentLoaded', calculateGrant);
-</script>
-
-<script>
-(function() {
-  // Theme Toggle Handler
-  var tBtn = document.getElementById('themeToggle');
-  if (tBtn) {
-    function updateIcon(theme) {
-      var ic = tBtn.querySelector('i');
-      if (ic) {
-        ic.className = theme === 'light' ? 'fas fa-sun' : 'fas fa-moon';
+  $('sopBtn').onclick = async function () {
+    var goal = $('sopGoal').value.trim(), need = $('sopNeed').value.trim(), done = $('sopDone').value.trim();
+    if (!goal && !need && !done) { $('sopMsg').textContent = 'Write at least one of the three boxes first.'; return; }
+    var target = st.items.filter(function (it) { return it.id === $('sopFor').value; })[0];
+    var limit = Math.max(80, Math.min(1000, Number($('sopWords').value) || 300));
+    $('sopMsg').textContent = 'Drafting...';
+    var out = '';
+    try {
+      if (typeof Vertex !== 'undefined') {
+        out = await Vertex.ask('Write a first-person scholarship statement of purpose of at most ' + limit + ' words. Use ONLY the facts below. Do not invent marks, awards, names, numbers or experiences. Plain, sincere language.\n\n' +
+          (target ? 'Scholarship: ' + target.name + (target.provider ? ' by ' + target.provider : '') + (target.elig ? '\nEligibility: ' + target.elig : '') + '\n' : '') +
+          'Course and goal: ' + (goal || '-') + '\nWhy support is needed: ' + (need || '-') + '\nWhat I have done: ' + (done || '-'), { temperature: 0.3 });
       }
-    }
-    var cur = document.documentElement.getAttribute('data-theme') || 'dark';
-    updateIcon(cur);
-    tBtn.addEventListener('click', function() {
-      var now = document.documentElement.getAttribute('data-theme') || 'dark';
-      var next = now === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('ss-theme', next);
-      updateIcon(next);
-    });
-  }
+    } catch (e) { out = ''; }
+    if (!out || /AI is not available/i.test(out)) { out = plainDraft(goal, need, done, target); $('sopMsg').textContent = 'AI is unavailable, so your own sentences were arranged into a draft.'; }
+    else $('sopMsg').textContent = 'Draft ready. Check every line is true before you use it.';
+    $('sopOut').value = out.trim(); count();
+  };
+  function count() { var n = words($('sopOut').value), l = Number($('sopWords').value) || 300; $('sopCount').textContent = n ? n + ' words' + (n > l ? ' (over the ' + l + ' word limit)' : '') : ''; }
+  $('sopOut').addEventListener('input', count);
+  $('sopCopy').onclick = function () { var t = $('sopOut').value; if (!t) return; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $('sopMsg').textContent = 'Copied.'; }, function () { $('sopOut').select(); $('sopMsg').textContent = 'Select and copy the text.'; }); };
 
-  // Cursor Ring
-  var ring = document.getElementById('cursorRing');
-  if (ring && !window.matchMedia('(pointer: coarse)').matches) {
-    var mouseX = -100, mouseY = -100;
-    var ringX = -100, ringY = -100;
-    window.addEventListener('mousemove', function(e) {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-    });
-    function renderCursor() {
-      ringX += (mouseX - ringX) * 0.2;
-      ringY += (mouseY - ringY) * 0.2;
-      ring.style.transform = 'translate3d(' + (ringX - 18) + 'px, ' + (ringY - 18) + 'px, 0)';
-      requestAnimationFrame(renderCursor);
-    }
-    requestAnimationFrame(renderCursor);
-  }
+  function dl(name, type, text) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 500); }
+  function cell(v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+  $('expCsv').onclick = function () {
+    var rows = [['Scholarship', 'Provider', 'Link', 'Deadline', 'Amount', 'Status', 'Eligibility', 'Documents']].concat(st.items.map(function (it) { return [it.name, it.provider, it.url, it.deadline, it.amount || '', it.status, it.elig, it.docs.join('; ')]; }));
+    dl('scholarships.csv', 'text/csv', rows.map(function (r) { return r.map(cell).join(','); }).join('\n'));
+  };
+  $('expJson').onclick = function () { dl('scholarships-backup.json', 'application/json', JSON.stringify(st, null, 2)); };
+  $('impJson').onchange = function () {
+    var file = this.files[0]; if (!file) return; var r = new FileReader();
+    r.onload = function () { try { var d = JSON.parse(r.result); if (!Array.isArray(d.items)) throw 0; st = { items: d.items, have: d.have || [] }; save(); ticks('docHave', 'have', st.have); render(); $('schMsg').textContent = 'Backup imported.'; } catch (e) { $('schMsg').textContent = 'That file is not a tracker backup.'; } };
+    r.readAsText(file); this.value = '';
+  };
+  render();
 })();
 </script>
 

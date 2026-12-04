@@ -240,7 +240,8 @@ class Wave14CRMAndDiscoveryTests(unittest.TestCase):
 
         r_sch = client.get("/avpu/scholarships.html")
         self.assertEqual(r_sch.status_code, 200)
-        self.assertIn("githubContributions", r_sch.text)
+        self.assertIn("avpu_scholarships_v1", r_sch.text)
+        self.assertNotIn("AVPU-GRANT-", r_sch.text)
         self.assertIn("disbursementTableBody", r_sch.text)
         self.assertIn("awardLetterCard", r_sch.text)
         self.assertNotIn("alert(", r_sch.text)

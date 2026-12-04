@@ -111,7 +111,7 @@
 
         <div class="field-group">
           <label class="field-label"><span>Lead Inspector &amp; Date</span></label>
-          <input type="text" id="inspectorMeta" class="field-input" value="Er. Vikram Mehta, Lead Structural QA (Chartered Engineer)">
+          <input type="text" id="inspectorMeta" class="field-input" value="" placeholder="Inspector name, role, registration no.">
         </div>
 
         <!-- FMEA RPN Calculator -->
@@ -266,11 +266,12 @@ Inspector: ${meta}
 Environmental Conditions: ${cond}
 Raw Site Observation Notes: ${notes}
 
-Generate a formal ISO 9001 / IS 456 / OSHA-compliant Engineering Site Visit & CAPA Report with Executive Summary, Risk Classification, Root Cause Analysis, Immediate Containment (0-24h), and Long-Term Preventive Engineering Action.`;
+Use ONLY the observations above. Do not invent measurements, readings, names or test results; write "not recorded" where data is missing. Mark it as a draft for the inspector to review and sign.
+Generate an Engineering Site Visit & CAPA Report draft with Executive Summary, Risk Classification, Root Cause Analysis, Immediate Containment (0-24h), and Long-Term Preventive Engineering Action.`;
 
       try {
         const reply = await Vertex.ask(prompt, { temperature: 0.2 });
-        const headerBlock = `FMEA RISK PRIORITY NUMBER: ${currentRpn} / 1000 | INSPECTOR: ${meta}\nFLAGGED CODES: ${checkedClauses.join(' • ') || 'Standard QA/QC'}\nAMBIENT TELEMETRY: ${cond}\n\n`;
+        const headerBlock = `FMEA RISK PRIORITY NUMBER: ${currentRpn} / 1000 | INSPECTOR: ${meta || 'not entered'}\nFLAGGED CODES: ${checkedClauses.join(' • ') || 'Standard QA/QC'}\nSITE CONDITIONS (as entered): ${cond || 'not entered'}\nDRAFT: review and sign before issuing.\n\n`;
         await Vertex.typeInto(out, headerBlock + reply, 1);
       } catch (err) {
         out.textContent = `Project: ${proj}\nFMEA RPN: ${currentRpn}\nObservations: ${notes}`;

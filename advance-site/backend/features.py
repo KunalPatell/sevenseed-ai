@@ -4665,24 +4665,24 @@ def fir_generate(req: FIRGenerateReq):
         ipc_sections = _IPC_SECTIONS_DB[matched] if matched else _DEFAULT_IPC
         ts = datetime.datetime.utcnow().isoformat()
         digest = hashlib.sha256((req.complainant_name + req.incident_date + ts).encode()).hexdigest()[:8]
-        case_number = 'FIR-' + ts.replace(':','-').replace('.','-') + '-' + digest
+        case_number = 'DRAFT-' + ts.replace(':','-').replace('.','-') + '-' + digest
         fir_text = (
-            'FIRST INFORMATION REPORT\n'
-            f'Case Number: {case_number}\n'
+            'DRAFT POLICE COMPLAINT (not an FIR)\n'
+            f'Draft reference: {case_number}\n'
             f'Complainant: {req.complainant_name} ({req.complainant_contact})\n'
             f'Date: {req.incident_date}\n'
             f'Location: {req.incident_location}\n'
             f'Crime Description: {req.crime_description}\n'
             f'BNS Sections: {", ".join(bns_sections)}\n'
             f'IPC Sections: {", ".join(ipc_sections)}\n'
-            'Status: Registered\n'
+            'Status: Draft only. It is not filed with the police. Only the police can register an FIR: take this to the police station, or for cyber fraud call 1930 or report at cybercrime.gov.in.\n'
         )
         with _c() as c:
             cur = c.execute('INSERT INTO fir_cases (case_number, complainant_name, complainant_contact, incident_date, incident_location, crime_description, bns_sections_json, ipc_sections_json, fir_text, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
                 (case_number, req.complainant_name, req.complainant_contact, req.incident_date, req.incident_location, req.crime_description, json.dumps(bns_sections), json.dumps(ipc_sections), fir_text, ts))
             fid = cur.lastrowid
             c.commit()
-        return {'case_number': case_number, 'bns_sections': bns_sections, 'ipc_sections': ipc_sections, 'fir_text': fir_text}
+        return {'case_number': case_number, 'is_registered': False, 'bns_sections': bns_sections, 'ipc_sections': ipc_sections, 'fir_text': fir_text}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

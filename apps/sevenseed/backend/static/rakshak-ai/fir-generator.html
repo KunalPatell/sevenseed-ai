@@ -94,7 +94,7 @@
       
       <div class="form-group">
         <label>Complainant Name &amp; Contact</label>
-        <input type="text" id="cName" class="form-control" value="Rahul Sharma, Gandhinagar, Gujarat (+91 98765 43210)" oninput="generateFIR()">
+        <input type="text" id="cName" class="form-control" value="" placeholder="Your full name, address, phone" oninput="generateFIR()">
       </div>
 
       <div class="form-group">
@@ -104,7 +104,7 @@
 
       <div class="form-group">
         <label>Statement of Facts / Narrative</label>
-        <textarea id="cNarrative" class="form-control" rows="6" placeholder="Describe the factual sequence of events..." oninput="generateFIR()">Two unknown persons on a black motorcycle intercepted my vehicle, verbally threatened me with physical harm, snatched my gold chain and mobile phone, and fled toward Sector 24.</textarea>
+        <textarea id="cNarrative" class="form-control" rows="6" placeholder="Describe the factual sequence of events..." oninput="window._firMatched=false;generateFIR()">Two unknown persons on a black motorcycle intercepted my vehicle, verbally threatened me with physical harm, snatched my gold chain and mobile phone, and fled toward Sector 24.</textarea>
       </div>
 
       <div class="form-group" style="background:rgba(56,189,248,0.06);border:1px solid rgba(56,189,248,0.25);padding:12px 14px;border-radius:10px;">
@@ -118,8 +118,8 @@
         <button class="btn btn-primary" type="button" style="flex:1; justify-content:center; background:#ef4444; border:none;" onclick="generateFIR()">
           <i class="fas fa-file-contract"></i> Draft BNS 2023 Police Complaint
         </button>
-        <button class="btn btn-ghost" type="button" id="btnRegisterFirBackend" onclick="registerFirBackend()" title="Match BNS 2023 sections & generate SHA-256 case reference via API">
-          <i class="fas fa-database"></i> Verify &amp; Register Case
+        <button class="btn btn-ghost" type="button" id="btnRegisterFirBackend" onclick="registerFirBackend()" title="Match BNS 2023 sections to what you wrote and save the draft">
+          <i class="fas fa-database"></i> Match sections &amp; save draft
         </button>
         <button class="btn btn-ghost" type="button" onclick="copyFirText()" title="Copy Complaint">
           <i class="fas fa-copy"></i> <span id="firCopyLabel">Copy</span>
@@ -143,8 +143,9 @@
 
       <div class="fir-doc" id="firDoc">
         <div class="doc-header">
-          <div style="font-size:16px; font-weight:800; color:#fff;">FORMAL POLICE COMPLAINT / ZERO E-FIR</div>
+          <div style="font-size:16px; font-weight:800; color:#fff;">DRAFT POLICE COMPLAINT</div>
           <div style="font-size:11px; color:var(--text-3);">Under Section 173 of Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023</div>
+          <div style="font-size:11px;color:#fbbf24;margin-top:4px;">This is a draft for you to submit. Only the police can register an FIR. Sections shown are a guide, not legal advice.</div>
           <div class="doc-badge-cognizable" id="cognizableBadge">COGNIZABLE OFFENSE DETECTED</div>
         </div>
 
@@ -152,7 +153,7 @@
           <strong>To:</strong> The Station House Officer (SHO), Local Police Station.<br><br>
           <strong>Sub:</strong> Formal complaint regarding commission of cognizable offenses under <strong id="docSubBns">Sections 304 and 309 of Bharatiya Nyaya Sanhita (BNS), 2023</strong>.<br><br>
           <strong>Sir/Madam,</strong><br>
-          I, <span id="outName" style="color:#fff;">Rahul Sharma</span>, resident of Gandhinagar, Gujarat, respectfully report the following incident occurring on <span id="outLoc" style="color:#fff;">September 18, 2026 at 20:30 hrs</span>:<br><br>
+          I, <span id="outName" style="color:#fff;">[Your name]</span>, resident of <span id="outAddr" style="color:#fff;">[your address]</span>, respectfully report the following incident occurring on <span id="outLoc" style="color:#fff;">September 18, 2026 at 20:30 hrs</span>:<br><br>
           <div id="outText" style="background:#090d1e; padding:12px; border-left:3px solid #ef4444; margin:10px 0; font-family:'JetBrains Mono',monospace; font-size:12px;">
             "Two unknown persons on a black motorcycle intercepted my vehicle, verbally threatened me with physical harm, snatched my gold chain and mobile phone, and fled toward Sector 24."
           </div>
@@ -161,8 +162,8 @@
             <strong>ANNEXURE A — SECTION 63 BSA 2023 DIGITAL EVIDENCE DECLARATION:</strong> Electronic records (UPI UTR logs / mobile screenshots / CCTV timestamps) annexed herewith were produced by a regularly operating device in my lawful control without tampering.
           </div>
           <strong>Yours sincerely,</strong><br>
-          <span id="outSign" style="color:#fff;">Rahul Sharma</span><br>
-          Date: <span id="outDate">23-Sep-2026</span>
+          <span id="outSign" style="color:#fff;">[Your name]</span><br>
+          Date: <span id="outDate"></span>
         </div>
       </div>
     </div>
@@ -200,43 +201,43 @@
 <script>
 const CASES = {
   snatching: {
-    name: "Rahul Sharma, Gandhinagar, Gujarat (+91 98765 43210)",
+    name: "",
     loc: "September 18, 2026 at 20:30 hrs near Infocity Circle",
     narrative: "Two unknown persons on a black motorcycle intercepted my vehicle, verbally threatened me with physical harm, snatched my gold chain and mobile phone, and fled toward Sector 24.",
     bns: "Section 304 (Snatching) & Section 309 (Robbery) BNS",
     ipc: "Section 379 & 392 of repealed IPC",
     classification: "Cognizable & Non-Bailable",
-    penalty: "Rigorous Imprisonment up to 7 Years + Fine",
+    penalty: "Snatching (304): up to 3 years + fine. Robbery (309): rigorous imprisonment up to 10 years + fine",
     badge: "COGNIZABLE OFFENSE DETECTED"
   },
   cyber: {
-    name: "Pooja Varma, Ahmedabad, Gujarat (+91 97234 56789)",
+    name: "",
     loc: "September 21, 2026 at 14:15 hrs via WhatsApp/UPI Call",
     narrative: "Received an impersonation call claiming to be electricity department officer threatening disconnection. Was instructed to download remote APK and make a ₹10 recharge. Immediately ₹85,000 was debited via unauthorized UPI transfers to unknown account.",
     bns: "Section 318(4) (Cheating) & Section 319 (Personation) BNS + 66D IT Act",
     ipc: "Section 419 & 420 of repealed IPC",
     classification: "Cognizable & Non-Bailable",
-    penalty: "Imprisonment up to 7 Years + Mandatory Restitution",
+    penalty: "Cheating by personation (319(2)): up to 5 years; cheating (318(4)): up to 7 years + fine; IT Act 66D: up to 3 years + fine",
     badge: "CYBER FINANCIAL FRAUD · COGNIZABLE"
   },
   hitrun: {
-    name: "Dr. Vikram Patel, Vadodara, Gujarat (+91 94260 11223)",
+    name: "",
     loc: "September 22, 2026 at 22:45 hrs at Akota Bridge",
     narrative: "A speeding white SUV with partial registration GJ-06-XX rammed into my parked vehicle, critically injuring an adjacent pedestrian. The driver failed to stop, did not render medical aid, and fled the scene without reporting to police.",
     bns: "Section 106(2) BNS (Hit & Run with failure to report)",
     ipc: "Formerly Section 304A IPC (Aggravated under BNS)",
     classification: "Cognizable & Non-Bailable",
-    penalty: "Strict Imprisonment up to 10 Years + Heavy Fine",
+    penalty: "Up to 10 years + fine",
     badge: "AGGRAVATED HIT & RUN CLAUSE"
   },
   stalking: {
-    name: "Ananya Mehta, Surat, Gujarat (+91 98251 99887)",
+    name: "",
     loc: "Continuous harassment between Sep 10 and Sep 22, 2026",
     narrative: "An unknown individual has been repeatedly tracking my movements, sending threatening messages on social media from burner profiles, and physically waiting outside my workplace despite explicit verbal warnings.",
     bns: "Section 78 (Electronic Stalking) & Section 351 (Criminal Intimidation) BNS",
     ipc: "Section 354D & 506 of repealed IPC",
-    classification: "Cognizable (First offense Bailable, subsequent Non-Bailable)",
-    penalty: "Imprisonment up to 5 Years + Fine",
+    classification: "Cognizable (stalking: bailable on first offence)",
+    penalty: "Stalking: up to 3 years + fine on first conviction, up to 5 years after; intimidation: up to 2 years (7 if threat of death or grievous hurt)",
     badge: "COGNIZABLE PROTECTION MANDATE"
   }
 };
@@ -256,11 +257,11 @@ let currentCaseKey = 'snatching';
 
 function loadCase(key) {
   currentCaseKey = key;
+  window._firMatched = false;
   document.querySelectorAll('.case-chip').forEach(c => c.classList.remove('active'));
   (function(){ var e = window.event, t = e && e.target ? (e.target.closest ? (e.target.closest('button,[onclick]') || e.target) : e.target) : null; if (t && t.classList) t.classList.add('active'); })();
 
   const c = CASES[key];
-  document.getElementById('cName').value = c.name;
   document.getElementById('cLoc').value = c.loc;
   document.getElementById('cNarrative').value = c.narrative;
   generateFIR();
@@ -272,19 +273,31 @@ function generateFIR() {
   const loc = document.getElementById('cLoc').value;
   const narrative = document.getElementById('cNarrative').value;
 
-  document.getElementById('statBns').innerText = c.bns;
-  document.getElementById('statIpc').innerText = c.ipc;
-  document.getElementById('statClass').innerText = c.classification;
-  document.getElementById('statPenalty').innerText = c.penalty;
-  document.getElementById('cognizableBadge').innerText = c.badge;
+  const isExample = narrative.trim() === c.narrative.trim();
+  if (isExample) {
+    document.getElementById('statBns').innerText = c.bns;
+    document.getElementById('statIpc').innerText = c.ipc;
+    document.getElementById('statClass').innerText = c.classification;
+    document.getElementById('statPenalty').innerText = c.penalty;
+    document.getElementById('cognizableBadge').innerText = c.badge + ' (EXAMPLE)';
+  } else if (!window._firMatched) {
+    document.getElementById('statBns').innerText = 'Not matched yet: press "Match sections & save draft" or pick a row in the table below';
+    document.getElementById('statIpc').innerText = '-';
+    document.getElementById('statClass').innerText = '-';
+    document.getElementById('statPenalty').innerText = '-';
+    document.getElementById('cognizableBadge').innerText = 'SECTIONS NOT MATCHED YET';
+  }
 
   const subEl = document.getElementById('docSubBns');
-  if (subEl) subEl.textContent = c.bns;
+  if (subEl && (isExample || !window._firMatched)) subEl.textContent = isExample ? c.bns : 'the relevant sections of the Bharatiya Nyaya Sanhita (BNS), 2023';
 
-  document.getElementById('outName').innerText = name.split(',')[0];
-  document.getElementById('outLoc').innerText = loc;
-  document.getElementById('outText').innerText = `"${narrative}"`;
-  document.getElementById('outSign').innerText = name.split(',')[0];
+  const parts = name.split(',').map(x => x.trim()).filter(Boolean);
+  document.getElementById('outName').innerText = parts[0] || '[Your name]';
+  document.getElementById('outAddr').innerText = parts.slice(1).join(', ') || '[your address]';
+  document.getElementById('outLoc').innerText = loc || '[date, time and place]';
+  document.getElementById('outText').innerText = narrative ? `"${narrative}"` : '[What happened, in your own words]';
+  document.getElementById('outSign').innerText = parts[0] || '[Your name]';
+  document.getElementById('outDate').innerText = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
   const bsaToggle = document.getElementById('includeBsa63Toggle');
   const bsaBlock = document.getElementById('bsa63AppendixBlock');
@@ -303,7 +316,7 @@ async function registerFirBackend() {
   if (btn) btn.disabled = true;
   if (statusEl) {
     statusEl.style.display = 'block';
-    statusEl.textContent = 'Analyzing narrative against BNS 2023 statutory table & registering draft case...';
+    statusEl.textContent = 'Matching your statement against the BNS 2023 table...';
   }
   try {
     const [bnsRes, lookupRes, firRes] = await Promise.all([
@@ -333,10 +346,14 @@ async function registerFirBackend() {
     const lookupData = await lookupRes.json().catch(() => ({}));
     const firData = await firRes.json().catch(() => ({}));
 
+    window._firMatched = true;
     const matchedSections = (firData.bns_sections && firData.bns_sections.length)
       ? firData.bns_sections.join(', ')
       : (bnsData.section || 'See BNS 2023 table');
     document.getElementById('statBns').innerText = matchedSections;
+    document.getElementById('statClass').innerText = 'Check the matched sections';
+    document.getElementById('statPenalty').innerText = 'See the section text';
+    document.getElementById('cognizableBadge').innerText = 'SECTIONS MATCHED FROM YOUR STATEMENT';
     if (firData.ipc_sections && firData.ipc_sections.length) {
       document.getElementById('statIpc').innerText = firData.ipc_sections.join(', ');
     } else if (bnsData.legacy) {
@@ -347,12 +364,12 @@ async function registerFirBackend() {
 
     const dbMatches = (lookupData.matching_sections || []).slice(0, 3).map(m => `${m.bns_section} (${m.section_title})`).join(' · ');
     if (statusEl) {
-      statusEl.innerHTML = `<strong>Registered Draft Case:</strong> <code>${firData.case_number || 'LOCAL'}</code>` +
+      statusEl.innerHTML = (firData.case_number ? `<strong>Draft saved</strong> (not filed with the police): <code>${firData.case_number}</code>` : '<strong>Sections matched.</strong>') +
         (bnsData.found ? `<br>Quick Index Match: <strong>${bnsData.section}</strong> — ${bnsData.desc}` : '') +
         (dbMatches ? `<br>Statutory Matches: ${dbMatches}` : '');
     }
   } catch (err) {
-    if (statusEl) statusEl.textContent = 'Backend verification failed: ' + err.message;
+    if (statusEl) statusEl.textContent = 'Could not match sections right now: ' + err.message;
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -361,6 +378,7 @@ async function registerFirBackend() {
 function applyCrosswalkSection(idx) {
   const row = CROSSWALK_DATA[idx];
   if (!row) return;
+  window._firMatched = true;
   document.getElementById('statBns').innerText = row.bns + ' (' + row.title + ')';
   document.getElementById('statIpc').innerText = row.ipc;
   document.getElementById('statClass').innerText = row.status;

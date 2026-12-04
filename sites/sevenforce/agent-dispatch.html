@@ -687,7 +687,7 @@
         </div>
       </div>
       <div class="terminal-body" id="terminalBody">
-        <div class="t-sys">$ sevenforce-agent-runtime v2.4.1 — ready</div>
+        <div class="t-sys">$ ready</div>
         <div class="t-sys">$ Waiting for dispatch…</div>
         <div class="t-idle"> </div>
         <div class="t-idle">Select an agent and write your brief above, then click Dispatch Agent.</div>
@@ -698,36 +698,7 @@
     <div class="history-section">
       <h3><i class="fas fa-clock-rotate-left" style="color:#06b6d4;margin-right:6px"></i> Recent Task History</h3>
       <div class="history-list" id="historyList">
-        <div class="history-item">
-          <div class="hi-left">
-            <div class="hi-avatar">✍️</div>
-            <div class="hi-info">
-              <div class="hi-task">Write SEO blog outline: "AI Tools for SMBs in 2026"</div>
-              <div class="hi-meta">Maya · Growth AI · 2 min ago · 847 tokens used</div>
-            </div>
-          </div>
-          <span class="hi-badge badge-done"><i class="fas fa-check"></i> Done</span>
-        </div>
-        <div class="history-item">
-          <div class="hi-left">
-            <div class="hi-avatar">🔍</div>
-            <div class="hi-info">
-              <div class="hi-task">Screen 5 resumes for Senior React Developer role</div>
-              <div class="hi-meta">Scout · Agency AI · 8 min ago · 2,341 tokens used</div>
-            </div>
-          </div>
-          <span class="hi-badge badge-done"><i class="fas fa-check"></i> Done</span>
-        </div>
-        <div class="history-item">
-          <div class="hi-left">
-            <div class="hi-avatar">📊</div>
-            <div class="hi-info">
-              <div class="hi-task">Analyse Q3 revenue data and flag top 3 growth levers</div>
-              <div class="hi-meta">Sage · Agency AI · 14 min ago · 1,203 tokens used</div>
-            </div>
-          </div>
-          <span class="hi-badge badge-done"><i class="fas fa-check"></i> Done</span>
-        </div>
+        <div class="hi-meta" id="historyEmpty" style="padding:8px 4px">No tasks yet. Your dispatched tasks will appear here.</div>
       </div>
     </div>
 
@@ -925,92 +896,6 @@
       ],
     };
 
-    const SAMPLE_OUTPUTS = {
-      maya: `## SEO Blog Outline: "Best AI Tools for SMBs in 2026"
-
-**Meta Title:** Best AI Tools for Small Businesses in India 2026 (Free & Paid)
-**Meta Description:** Discover the top AI tools transforming how Indian SMBs operate in 2026 — from AI writing assistants to smart accounting software.
-
-### Introduction
-- Hook: The AI adoption gap between large enterprises and SMBs is closing fast
-- Thesis: 5 categories of AI tools every SMB needs in 2026
-
-### H2: AI Writing & Content Tools
-- **Sevenforce Maya** — AI content employee, BYOK model, free to use
-- **Jasper AI** — Premium copywriting
-- Comparison table: pricing, use-case, Indian language support
-
-### H2: AI Customer Support Tools
-- Chatbot builders, WhatsApp AI integration
-- Cost savings estimate for a 10-person support team
-
-### H2: AI Data & Analytics
-- NL-to-SQL tools (Sage), Google Looker Studio integrations
-- Case study: D2C brand cuts reporting time by 70%
-
-### H2: AI Recruitment
-- Scout vs. traditional ATS — 5x faster screening
-- JD-to-scorecard automation walkthrough
-
-### Conclusion + CTA
-- "Start with 1 AI employee, scale to 7" — link to Sevenforce`,
-
-      scout: `## Scout AI — Candidate Evaluation Report
-
-**Role:** Senior React Developer | **Date:** ${new Date().toLocaleDateString()}
-
----
-### Candidate #1 — Arjun Mehta ★★★★★ 91/100
-**Strengths:** 5y React, TypeScript expert, open-source contributions, system design depth
-**Concern:** No direct fintech experience (role requires it)
-**Interview Focus:** Micro-frontend architecture, state management at scale
-
-### Candidate #2 — Priya Shah ★★★★☆ 78/100
-**Strengths:** Strong UI/UX sensibility, React + Next.js, 3y XP
-**Concern:** Limited backend exposure for a full-stack hybrid role
-**Interview Focus:** API integration patterns, performance optimisation
-
-### Candidate #3 — Rahul Verma ★★★☆☆ 62/100
-**Strengths:** Fast learner, good communication skills, React basics solid
-**Concern:** Only 1.5y experience, no production-scale projects
-**Interview Focus:** Fundamentals depth check, growth mindset assessment
-
----
-**Recommendation:** Proceed with Arjun (final round), Priya (technical screen), Rahul (hold for junior opening).
-
-**Generated Interview Questions (Top 3):**
-1. Walk me through how you'd architect a real-time dashboard with 50k concurrent users.
-2. How do you manage global state in a micro-frontend architecture?
-3. Describe a production bug you debugged — what was your process?`,
-
-      sage: `## Sage Data Analysis — Revenue & CAC Trend Report
-
-**Query:** Revenue grew 12% MoM but CAC rose 18% — identify top 2 levers
-
----
-### Finding #1: Channel Mix Shift 🔴 HIGH IMPACT
-Paid social CAC increased ₹340 → ₹490 (+44%) due to iOS tracking changes.
-Organic search CAC remained flat at ₹120.
-**Recommendation:** Reallocate 30% of paid social budget to SEO content + WhatsApp referral programme.
-
-### Finding #2: Cohort Retention Drop 🟡 MEDIUM IMPACT
-Month-3 retention fell from 68% → 54% in the Q3 cohort.
-LTV:CAC ratio declined from 4.2x → 3.1x.
-**Recommendation:** Launch a 30-day onboarding drip sequence; target activation metric (first meaningful action within 24h).
-
-### SQL Generated:
-\`\`\`sql
-SELECT
-  channel,
-  AVG(acquisition_cost) AS avg_cac,
-  COUNT(user_id) AS new_users,
-  AVG(ltv_90d) AS avg_ltv_90
-FROM user_acquisition
-WHERE acquisition_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)
-GROUP BY channel
-ORDER BY avg_cac DESC;
-\`\`\``,
-    };
 
     // ── Typewriter output ──
     function typewriter(el, text, onDone) {
@@ -1050,7 +935,7 @@ ORDER BY avg_cac DESC;
       const body = document.getElementById('terminalBody');
       body.innerHTML = '';
 
-      const steps = AGENT_STEPS[currentAgent] || AGENT_STEPS.maya;
+      const steps = [['t-info', `[${AGENT_NAMES[currentAgent]}] Sending your brief to the AI model set on the BYOK page…`]];
       const task = taskType || brief.substring(0, 60) + '…';
       const agentName = AGENT_NAMES[currentAgent];
 
@@ -1083,7 +968,7 @@ ORDER BY avg_cac DESC;
 Add a free Groq or Gemini key on the BYOK page, then dispatch again.`;
 
           termLine('t-sys', '');
-          termLine('t-agent', `[${agentName.toUpperCase()}] ✅ Task execution complete. Generating output…`);
+          termLine((data && data.deliverable) ? 't-agent' : 't-sys', (data && data.deliverable) ? `[${agentName.toUpperCase()}] Result:` : `[${agentName.toUpperCase()}] No result.`);
           termLine('t-sys', '');
           const twDiv = document.createElement('div');
           twDiv.className = 't-output';
@@ -1093,7 +978,7 @@ Add a free Groq or Gemini key on the BYOK page, then dispatch again.`;
 
           typewriter(twDiv, output, function () {
             termLine('t-sys', '');
-            termLine('t-success', `✅ Done · ${agentName} · ${((performance.now() - __t0) / 1000).toFixed(1)}s`);
+            termLine((data && data.deliverable) ? 't-success' : 't-sys', `${(data && data.deliverable) ? '✅ Done' : 'Stopped'} · ${agentName} · ${((performance.now() - __t0) / 1000).toFixed(1)}s`);
 
             btn.disabled = false;
             btn.innerHTML = '<i class="fas fa-play"></i> Dispatch Agent';
@@ -1104,19 +989,22 @@ Add a free Groq or Gemini key on the BYOK page, then dispatch again.`;
             const suites = { maya: 'Growth AI', vibe: 'Growth AI', wave: 'Growth AI', nova: 'Agency AI', echo: 'Agency AI', scout: 'Agency AI', sage: 'Agency AI' };
             const item = document.createElement('div');
             item.className = 'history-item';
+            const ok = !!(data && data.deliverable);
+            const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const empty = document.getElementById('historyEmpty'); if (empty) empty.remove();
             item.innerHTML = `
           <div class="hi-left">
             <div class="hi-avatar">${avatars[currentAgent] || '🤖'}</div>
             <div class="hi-info">
-              <div class="hi-task">${task.substring(0, 70)}</div>
+              <div class="hi-task">${esc(task.substring(0, 70))}</div>
               <div class="hi-meta">${agentName} · ${suites[currentAgent] || 'Enterprise AI'} · Just now</div>
             </div>
           </div>
-          <span class="hi-badge badge-done"><i class="fas fa-check"></i> Done</span>`;
+          ${ok ? '<span class="hi-badge badge-done"><i class="fas fa-check"></i> Done</span>' : '<span class="hi-badge" style="background:rgba(239,68,68,.15);color:#fca5a5"><i class="fas fa-xmark"></i> No result</span>'}`;
             hl.prepend(item);
 
             // Update agent performance stats
-            updateStats(currentAgent, Math.round(performance.now() - __t0));
+            updateStats(currentAgent, Math.round(performance.now() - __t0), ok);
           });
         }
       }, 300);
@@ -1140,12 +1028,12 @@ Add a free Groq or Gemini key on the BYOK page, then dispatch again.`;
       try { return JSON.parse(localStorage.getItem('ss_sevenforce_stats') || '{}'); } catch (e) { return {}; }
     }
 
-    function updateStats(agentId, durationMs) {
+    function updateStats(agentId, durationMs, ok) {
       const stats = loadStats();
       if (!stats[agentId]) stats[agentId] = { tasksCompleted: 0, totalMs: 0, successes: 0 };
       stats[agentId].tasksCompleted++;
       stats[agentId].totalMs += durationMs;
-      stats[agentId].successes++;
+      if (ok) stats[agentId].successes++;
       try { localStorage.setItem('ss_sevenforce_stats', JSON.stringify(stats)); } catch (e) { }
       renderStatsPanel();
     }

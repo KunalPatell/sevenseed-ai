@@ -199,31 +199,31 @@
           </div>
           <div class="nt-f">
             <label>Target Executive Title</label>
-            <input type="text" id="inTitle" value="Senior AI Systems Engineer & Full-Stack Architect" oninput="renderResume()">
+            <input type="text" id="inTitle" value="" placeholder="Target role, e.g. Backend Engineer" oninput="renderResume()">
           </div>
         </div>
         <div class="nt-row3">
           <div class="nt-f">
             <label>Email</label>
-            <input type="text" id="inEmail" value="kunal@example.com" oninput="renderResume()">
+            <input type="text" id="inEmail" value="" placeholder="you@example.com" oninput="renderResume()">
           </div>
           <div class="nt-f">
             <label>Phone / WhatsApp</label>
-            <input type="text" id="inPhone" value="+91 98765 43210" oninput="renderResume()">
+            <input type="text" id="inPhone" value="" placeholder="+91 ..." oninput="renderResume()">
           </div>
           <div class="nt-f">
             <label>Location</label>
-            <input type="text" id="inLoc" value="Ahmedabad & GIFT City, India" oninput="renderResume()">
+            <input type="text" id="inLoc" value="" placeholder="City, Country" oninput="renderResume()">
           </div>
         </div>
         <div class="nt-row2">
           <div class="nt-f">
             <label>LinkedIn / Portfolio URL</label>
-            <input type="text" id="inLinkedin" value="linkedin.com/in/kunalpatel" oninput="renderResume()">
+            <input type="text" id="inLinkedin" value="" placeholder="linkedin.com/in/your-profile" oninput="renderResume()">
           </div>
           <div class="nt-f">
             <label>GitHub Profile</label>
-            <input type="text" id="inGithub" value="github.com/kunalpatel" oninput="renderResume()">
+            <input type="text" id="inGithub" value="" placeholder="github.com/your-username" oninput="renderResume()">
           </div>
         </div>
       </div>
@@ -233,7 +233,7 @@
         <h2><i class="fas fa-align-left"></i> Executive Summary</h2>
         <div class="nt-f">
           <label>2-3 Sentence High-Impact Overview</label>
-          <textarea id="inSummary" rows="3" oninput="renderResume()">Pragmatic AI Systems Engineer with 5+ years of experience architecting distributed multi-provider LLM pipelines, autonomous agents, and sub-second computer vision platforms. Proven track record reducing inference costs by 68% while sustaining 99.9% production availability.</textarea>
+          <textarea id="inSummary" rows="3" oninput="renderResume()" placeholder="2-3 lines: your role, what you build, and one result you can prove with a number."></textarea>
         </div>
       </div>
 
@@ -269,11 +269,11 @@
         <div class="nt-row2">
           <div class="nt-f">
             <label>Degree & Field</label>
-            <input type="text" id="inDegree" value="B.Tech in Computer Engineering" oninput="renderResume()">
+            <input type="text" id="inDegree" value="" placeholder="Degree, e.g. B.Tech in Computer Engineering" oninput="renderResume()">
           </div>
           <div class="nt-f">
             <label>Institution & Year</label>
-            <input type="text" id="inSchool" value="Gujarat Technological University (GTU) · 2021" oninput="renderResume()">
+            <input type="text" id="inSchool" value="" placeholder="College / University · Year" oninput="renderResume()">
           </div>
         </div>
       </div>
@@ -285,7 +285,7 @@
       <!-- Toolbar -->
       <div class="preview-actions">
         <div>
-          <span class="ats-badge" id="atsScoreBadge"><i class="fas fa-check-circle"></i> ATS Score: 98% (Workday, Taleo Ready)</span>
+          <span class="ats-badge" id="atsScoreBadge" title="Checks this page can run: contact details, summary, action verb + number + result in each bullet, and no unfilled [placeholders]. It is not a score from any hiring system."><i class="fas fa-list-check"></i> Resume checks: -</span><div id="atsChecksDetail" style="font-size:11px;color:var(--text-3);margin-top:4px;max-width:340px;"></div>
           <div style="font-size:11px;color:var(--text-3);margin-top:4px;">
             Estimated Height: <b id="budgetPages">1.0 Page (Optimal)</b>
           </div>
@@ -313,22 +313,22 @@
 let experiences = [
   {
     role: "Senior AI Systems Engineer",
-    company: "Sevenseed Ecosystem",
+    company: "Example Company",
     location: "Ahmedabad, India",
     dates: "2023 – Present",
     bullets: [
-      "Architected distributed BYOK token routing layer across Groq and Gemini, reducing SaaS API costs by 74% across 8 enterprise applications.",
-      "Engineered real-time OpenCV YuNet face detection and SFace biometric matcher delivering 99.2% accuracy in sub-120ms CPU execution.",
+      "Architected distributed BYOK token routing layer across Groq and Gemini, reducing API costs by [your measured %] across [number] applications.",
+      "Engineered real-time OpenCV YuNet face detection and SFace biometric matcher reaching [measured accuracy] at [measured latency] on CPU.",
       "Built tamper-proof SHA-256 hash-chained audit ledger ensuring Section 63 BSA compliance for digital evidence preservation."
     ]
   },
   {
     role: "Full-Stack AI Developer",
-    company: "Autonomous Agent Studio",
+    company: "Previous Company",
     location: "Remote",
     dates: "2021 – 2023",
     bullets: [
-      "Engineered Kahn's Algorithm topological DAG dependency resolver handling 500+ course prerequisites with zero circular deadlocks.",
+      "Engineered Kahn's Algorithm topological DAG dependency resolver handling [number] course prerequisites with zero circular deadlocks.",
       "Spearheaded SuperMemo SM-2 spaced repetition engine implementation, improving retention by [your measured %] across [number] learners."
     ]
   }
@@ -437,10 +437,10 @@ function deleteBullet(expIdx, bIdx) {
 function addExperience() {
   experiences.push({
     role: "Software Engineer",
-    company: "Tech Enterprise",
+    company: "Company name",
     location: "Ahmedabad, India",
     dates: "2020 – 2022",
-    bullets: ["Implemented core API endpoints resulting in 25% lower response latency."]
+    bullets: ["[Action verb] [what you did], resulting in [measured result]."]
   });
   renderEditor();
   renderResume();
@@ -452,7 +452,27 @@ function deleteExperience(idx) {
   renderResume();
 }
 
+function updateChecks() {
+  const v = id => (document.getElementById(id) || {}).value || '';
+  const bullets = experiences.flatMap(e => e.bullets || []).filter(b => b.trim());
+  const all = [v('inName'), v('inTitle'), v('inSummary'), ...bullets, ...experiences.map(e => (e.role || '') + ' ' + (e.company || ''))].join(' ');
+  const placeholders = (all.match(/\[[^\]]{2,40}\]/g) || []).length + (/^(Your Name|Example Company|Previous Company)$/m.test([v('inName'), ...experiences.map(e => e.company)].join('\n')) ? 1 : 0);
+  const weak = bullets.filter(b => analyzeXYZ(b).score < 80).length;
+  const issues = [];
+  if (!v('inEmail') && !v('inPhone')) issues.push('add an email or phone');
+  if (v('inSummary').trim().length < 60) issues.push('write a 2-3 line summary');
+  if (!bullets.length) issues.push('add experience bullets');
+  if (weak) issues.push(weak + ' bullet' + (weak > 1 ? 's need' : ' needs') + ' an action verb, a number and a result');
+  if (placeholders) issues.push(placeholders + ' placeholder' + (placeholders > 1 ? 's' : '') + ' still to fill in');
+  const total = 5, passed = total - issues.length;
+  const badge = document.getElementById('atsScoreBadge');
+  if (badge) badge.innerHTML = '<i class="fas fa-list-check"></i> Resume checks: ' + Math.max(0, passed) + ' / ' + total + ' passed';
+  const d = document.getElementById('atsChecksDetail');
+  if (d) d.textContent = issues.length ? 'To do: ' + issues.join('; ') + '.' : 'All checks pass. Read it once more for accuracy.';
+}
+
 function renderResume() {
+  setTimeout(updateChecks, 0);
   const name = document.getElementById('inName').value || 'Full Name';
   const title = document.getElementById('inTitle').value || 'Target Executive Role';
   const email = document.getElementById('inEmail').value;
@@ -569,48 +589,48 @@ function loadSample(type) {
     experiences = [
       {
         role: "Principal AI Systems Architect",
-        company: "Sevenseed Ecosystem",
-        location: "Ahmedabad / GIFT City",
+        company: "Example Company",
+        location: "Your city",
         dates: "2023 – Present",
         bullets: [
-          "Architected zero-markup BYOK token vault, reducing SaaS operational overhead by 76% across 8 enterprise applications.",
-          "Designed sub-second CPU OpenCV YuNet and SFace biometric scanner achieving 99.4% accuracy under adverse CCTV lighting.",
+          "Architected zero-markup BYOK token vault, reducing operating cost by [your measured %] across [number] applications.",
+          "Designed sub-second CPU OpenCV YuNet and SFace biometric scanner reaching [measured accuracy] in low light.",
           "Engineered SHA-256 hash-chained immutable audit ledger ensuring Section 63 BSA legal admissibility for digital evidence."
         ]
       },
       {
         role: "Senior AI Engineer",
-        company: "Autonomous Agent Systems",
+        company: "Previous Company",
         location: "Remote",
         dates: "2021 – 2023",
         bullets: [
-          "Developed Kahn's Algorithm topological DAG dependency resolver preventing circular deadlocks across 500+ syllabus modules.",
+          "Developed Kahn's Algorithm topological DAG dependency resolver preventing circular dependencies across [number] syllabus modules.",
           "Implemented SuperMemo SM-2 spaced repetition interval formula, improving retention by [your measured %] across [number] students."
         ]
       }
     ];
   } else {
-    document.getElementById('inName').value = "Aarav Sharma";
+    document.getElementById('inName').value = "Your Name";
     document.getElementById('inTitle').value = "VP of Engineering & Distributed Systems Lead";
     experiences = [
       {
         role: "VP of Engineering",
-        company: "Apex Cloud Technologies",
+        company: "Example Company",
         location: "Bengaluru, India",
         dates: "2022 – Present",
         bullets: [
-          "Spearheaded cloud migration of 14 core microservices to Kubernetes, cutting infrastructure expenditure by $340,000 annually.",
-          "Scaled engineering organization from 12 to 58 developers while maintaining a 94% retention rate and 4.2 sprint velocity."
+          "Spearheaded cloud migration of [number] core services to Kubernetes, cutting infrastructure cost by [amount] a year.",
+          "Scaled engineering organization from [number] to [number] developers while keeping retention at [measured %]."
         ]
       },
       {
         role: "Lead Systems Architect",
-        company: "Fintech Nexus",
+        company: "Previous Company",
         location: "Mumbai, India",
         dates: "2019 – 2022",
         bullets: [
-          "Engineered distributed ledger settlement engine processing $18M in daily transactional volume with zero data loss.",
-          "Reduced p99 database latency from 450ms to 42ms by implementing distributed multi-tier Redis caching."
+          "Engineered distributed ledger settlement engine processing [amount] in daily volume with [measured data-loss rate].",
+          "Reduced p99 database latency from [before] to [after] by implementing distributed multi-tier Redis caching."
         ]
       }
     ];
