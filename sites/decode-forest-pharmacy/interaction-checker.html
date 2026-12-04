@@ -342,7 +342,7 @@ async function scanInteractionsWithAI() {
   `;
 
   const apiKey = getActiveGeminiKey();
-  const prompt = `You are a Senior Clinical Pharmacologist and Drug Safety Specialist at Decode Forest Pharmacy.
+  const prompt = `You give general drug-interaction information to a member of the public. You are not their doctor or pharmacist.
 Patient's current active medication and dietary list:
 ${pills.join(', ')}
 
@@ -357,9 +357,9 @@ Format your response in structured markdown with:
      * Clinical Risk: What happens to the patient physiologically.
 3. **FOOD & ALCOHOL PRECAUTIONS**: (e.g., grapefruit, dairy, alcohol, salt substitutes).
 4. **ORGAN TOXICITY & MONITORING**: (e.g. renal function eGFR, hepatic enzymes ALT/AST, INR blood clotting time).
-5. **ACTIONABLE MITIGATION PROTOCOL**: Exact instructions on dose timing (e.g. "Take Drug A 2 hours before Drug B"), what to tell their doctor, and symptoms requiring emergency attention.
+5. **WHAT TO DO NEXT**: Questions to ask their doctor or pharmacist, and warning symptoms that need urgent care. Do NOT tell them to start, stop, or change any dose or timing on their own.
 
-Keep the tone professional, authoritative, but clear and reassuring.`;
+If you are not sure about an interaction, say so. Never say a combination is "safe"; say no major interaction is known to you. Keep the tone clear and calm.`;
 
   // 1. Built-in list of well-known interactions first
   try {
@@ -374,24 +374,23 @@ Keep the tone professional, authoritative, but clear and reassuring.`;
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-microchip"></i> Run Clinical AI Interaction Audit';
         
-        let alertClass = apiData.highest_severity === 'CRITICAL' ? 'alert-major' : 'alert-mod';
-        let sevColor = apiData.highest_severity === 'CRITICAL' ? 'sev-major' : 'sev-mod';
-
-        pane.innerHTML = `
-          <div class="alert-card ${alertClass}">
-            <div class="alert-severity ${sevColor}">🩺 ${apiData.highest_severity} CONTRAINDICATION DETECTED</div>
-            <h4 class="alert-pair">${apiData.interactions[0].pair}</h4>
+        const escI = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const sevIsMajor = v => ['CRITICAL', 'MAJOR', 'HIGH'].indexOf(String(v).toUpperCase()) >= 0;
+        pane.innerHTML = apiData.interactions.map(ix => `
+          <div class="alert-card ${sevIsMajor(ix.severity) ? 'alert-major' : 'alert-mod'}" style="margin-bottom:12px;">
+            <div class="alert-severity ${sevIsMajor(ix.severity) ? 'sev-major' : 'sev-mod'}">🩺 ${escI(ix.severity)} INTERACTION</div>
+            <h4 class="alert-pair">${escI(ix.pair)}</h4>
             <div style="font-size:14px; color:#fff; line-height:1.7; margin-bottom:12px;">
-              <strong>Clinical Effect:</strong> ${apiData.interactions[0].clinical_effect}<br>
-              <strong>Mechanism:</strong> ${apiData.interactions[0].mechanism}<br>
-              <strong>Advice:</strong> ${apiData.interactions[0].cdsco_advisory}
+              <strong>Effect:</strong> ${escI(ix.clinical_effect)}<br>
+              <strong>Mechanism:</strong> ${escI(ix.mechanism)}<br>
+              ${ix.management ? `<strong>How doctors usually manage it:</strong> ${escI(ix.management)}<br>` : ''}
+              ${ix.food_warning ? `<strong>Food and drink:</strong> ${escI(ix.food_warning)}` : ''}
             </div>
-            <div style="background:rgba(245,158,11,0.12); padding:10px 14px; border-radius:8px; font-size:13px; color:#fbbf24;">
-              <strong>Actionable Protocol:</strong> ${apiData.interactions[0].actionable_protocol}
-            </div>
-          </div>
+            ${ix.actionable_protocol ? `<div style="background:rgba(245,158,11,0.12); padding:10px 14px; border-radius:8px; font-size:13px; color:#fbbf24;"><strong>Options your doctor may consider:</strong> ${escI(ix.actionable_protocol)}</div>` : ''}
+          </div>`).join('') + `
+          <div style="background:rgba(239,68,68,0.1); padding:10px 14px; border-radius:8px; font-size:13px; color:#fecaca; margin-top:4px;">${escI(apiData.disclaimer || "General information only. Don't stop or change a medicine without asking your doctor.")}</div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; font-size:12px; color:var(--text-3);">
-            <span><i class="fas fa-list-check" style="color:#34d399;"></i> From Decode Pharmacy's built-in list of well-known interactions (not complete)</span>
+            <span><i class="fas fa-list-check" style="color:#34d399;"></i> ${apiData.interactions.length} interaction${apiData.interactions.length > 1 ? 's' : ''} from Decode Pharmacy's built-in list of well-known interactions (not complete)</span>
             <span>Check the official label evidence below</span>
           </div>
         `;

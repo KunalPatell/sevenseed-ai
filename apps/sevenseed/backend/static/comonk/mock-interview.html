@@ -155,8 +155,8 @@
           <div class="tele-lbl">Fillers Caught</div>
         </div>
         <div class="tele-stat">
-          <div class="tele-val" id="valEye">94%</div>
-          <div class="tele-lbl">Eye Alignment</div>
+          <div class="tele-val" id="valEye">0</div>
+          <div class="tele-lbl">Words Spoken</div>
         </div>
         <div class="tele-stat">
           <div class="tele-val" id="valScore">--</div>
@@ -408,6 +408,7 @@
     const durationMin = (Date.now() - startTime) / 60000;
     const wpm = durationMin > 0 ? Math.round(words.length / durationMin) : 0;
     document.getElementById('valWpm').innerText = wpm;
+    document.getElementById('valEye').innerText = words.length;
 
     // Fillers
     const lower = text.toLowerCase();

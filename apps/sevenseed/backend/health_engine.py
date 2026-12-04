@@ -241,7 +241,7 @@ def check_drug_interactions(drugs: List[str]) -> Dict[str, Any]:
         return {
             "status": "interaction_flagged",
             "interaction_count": len(detected),
-            "highest_severity": "CRITICAL" if any(d["severity"] == "CRITICAL" for d in detected) else "HIGH",
+            "highest_severity": max((d["severity"] for d in detected), key=lambda v: ["MINOR", "MODERATE", "HIGH", "MAJOR", "CRITICAL"].index(v) if v in ["MINOR", "MODERATE", "HIGH", "MAJOR", "CRITICAL"] else 2),
             "interactions": detected,
             "disclaimer": "General information only, not medical advice. Don't stop or change a medicine without asking your doctor.",
         }

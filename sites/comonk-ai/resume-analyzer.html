@@ -146,8 +146,8 @@
           <div class="metric-label">Quant Metrics</div>
         </div>
         <div class="metric-box">
-          <div class="metric-value" id="formatStatus" style="color:#10b981;">100%</div>
-          <div class="metric-label">ATS Parseable</div>
+          <div class="metric-value" id="formatStatus" style="color:#10b981;">—</div>
+          <div class="metric-label">Format Checks</div>
         </div>
       </div>
 
@@ -249,6 +249,7 @@ function formatChecks(resume) {
   ];
   document.getElementById('formatChecks').innerHTML = rows.map(([ok, txt]) =>
     `<div class="check-item"><span><i class="fas ${ok ? 'fa-check' : 'fa-triangle-exclamation'}" style="color:${ok ? '#34d399' : '#fbbf24'}; margin-right:8px;"></i> ${escH(txt)}</span><span style="color:${ok ? '#34d399' : '#fbbf24'}; font-weight:700; font-size:12px;">${ok ? 'OK' : 'CHECK'}</span></div>`).join('');
+  const fs = document.getElementById('formatStatus'); if (fs) fs.innerText = t.trim() ? rows.filter(r => r[0]).length + ' / ' + rows.length : '—';
   return { words, withNum, lines: lines.length };
 }
 
