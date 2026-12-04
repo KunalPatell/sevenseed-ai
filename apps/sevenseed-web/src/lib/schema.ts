@@ -73,6 +73,33 @@ export function fieldsFor(doc: OpenApiDoc, path: string): Field[] {
   return out;
 }
 
+/** Extract query-string fields for one GET path (e.g. role, city, skills). */
+export function queryFieldsFor(doc: OpenApiDoc, path: string): Field[] {
+  const get = doc.paths?.[path]?.get as
+    | { parameters?: { name: string; in: string; required?: boolean; schema?: OpenApiProp }[] }
+    | undefined;
+  const out: Field[] = [];
+  for (const p of get?.parameters ?? []) {
+    if (p.in !== "query") continue;
+    const f = toField(p.name, { ...(p.schema ?? {}), title: p.schema?.title ?? p.name }, !!p.required);
+    if (!f) continue;
+    if (f.kind === "textarea" || f.kind === "list") f.kind = "text";
+    out.push(f);
+  }
+  return out;
+}
+
+/** Serialise filled GET fields to a query string ("" when empty). */
+export function buildQuery(fields: Field[], values: Record<string, string>): string {
+  const q = new URLSearchParams();
+  for (const f of fields) {
+    const raw = (values[f.name] ?? "").toString().trim();
+    if (raw !== "") q.set(f.name, raw);
+  }
+  const s = q.toString();
+  return s ? "?" + s : "";
+}
+
 /** Serialise a filled form to the request body the backend expects. */
 export function buildBody(fields: Field[], values: Record<string, string>): Record<string, unknown> {
   const body: Record<string, unknown> = {};

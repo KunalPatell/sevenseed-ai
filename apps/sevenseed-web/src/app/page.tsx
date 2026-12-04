@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { GROUPS, TOTAL_TOOLS, type Group, type Tool } from "@/lib/registry";
 import { fetchOpenApi, callTool, PROVIDERS, type OpenApiDoc } from "@/lib/api";
-import { fieldsFor, buildBody, type Field } from "@/lib/schema";
+import { fieldsFor, queryFieldsFor, buildBody, buildQuery, type Field } from "@/lib/schema";
 
 export default function SuperSuite() {
   const [active, setActive] = useState<string>("overview");
@@ -108,7 +108,7 @@ function Overview({ onPick, schemaErr }: { onPick: (id: string) => void; schemaE
           One <span className="grad-text">free AI toolkit</span> for founders.
         </h2>
         <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-[var(--text-2)]">
-          {TOTAL_TOOLS} tools across {GROUPS.length} suites: career, growth, hiring and meetings.
+          {TOTAL_TOOLS} tools across {GROUPS.length} suites: career, growth, hiring, meetings and live data.
           Every tool is a Python FastAPI endpoint, and the forms are generated straight from the API schema.
         </p>
       </div>
@@ -153,7 +153,7 @@ function ToolGrid({ group, doc, schemaErr }: { group: Group; doc: OpenApiDoc | n
 
 function ToolCard({ tool, accent, doc, schemaErr }: { tool: Tool; accent: string; doc: OpenApiDoc | null; schemaErr: boolean }) {
   const fields: Field[] = useMemo(
-    () => (tool.method === "POST" && doc ? fieldsFor(doc, tool.path) : []),
+    () => (!doc ? [] : tool.method === "POST" ? fieldsFor(doc, tool.path) : queryFieldsFor(doc, tool.path)),
     [doc, tool]
   );
   const [values, setValues] = useState<Record<string, string>>({});
@@ -174,7 +174,8 @@ function ToolCard({ tool, accent, doc, schemaErr }: { tool: Tool; accent: string
     setBusy(true); setErr(null); setOut(null);
     try {
       const body = tool.method === "POST" ? buildBody(fields, values) : undefined;
-      const data = await callTool(tool.method, tool.path, body);
+      const path = tool.method === "GET" ? tool.path + buildQuery(fields, values) : tool.path;
+      const data = await callTool(tool.method, path, body);
       setOut(prettyResult(data));
     } catch (e2) {
       setErr(e2 instanceof Error ? e2.message : "Something went wrong.");
@@ -200,7 +201,7 @@ function ToolCard({ tool, accent, doc, schemaErr }: { tool: Tool; accent: string
 
       <form onSubmit={run} className="flex flex-1 flex-col">
         <div className="flex-1 space-y-3">
-          {tool.method === "POST" && fields.length === 0 && !schemaErr && (
+          {fields.length === 0 && !schemaErr && (
             <p className="text-[12px] text-[var(--text-3)]">Runs with no input needed.</p>
           )}
           {fields.map((f) => (

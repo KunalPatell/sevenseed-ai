@@ -121,10 +121,10 @@ class TestPlannedToolsAreHonest:
         ("post", "/api/crm/lead", {"contact_name": "A", "email": "a@example.com"}),
         ("get", "/api/attendance/summary", None),
         ("post", "/api/meetair/create-room", {"room_name": "x"}),
-        ("post", "/api/jobs/match", {}),
         ("post", "/api/wallet/transact", {"user_id": "u", "amount": 1}),
-        ("get", "/api/crypto/prices", None),
         ("post", "/api/ai3d/generate", {"prompt": "x"}),
+        ("post", "/api/taxi/book", {}),
+        ("get", "/api/realestate/properties", None),
     ])
     def test_returns_501_not_built(self, client, method, path, body):
         r = client.post(path, json=body) if method == "post" else client.get(path)
@@ -133,3 +133,52 @@ class TestPlannedToolsAreHonest:
         assert d["status"] == "not_built"
         for fake in ("TechPulse", "Confirmed", "webrtc_url", "125000", "Success"):
             assert fake not in str(d)
+
+
+class TestRealToolsReplacingStubs:
+    """Quiz, exam, support, job match and crypto now do real work (AI or live data)."""
+
+    def test_quiz_without_any_key_says_so(self, client, monkeypatch):
+        import main
+        monkeypatch.setattr(main, "GROQ_API_KEY", None)
+        monkeypatch.setattr(main, "MISTRAL_API_KEY", None)
+        for k in ("GEMINI_API_KEY", "OPENAI_API_KEY"):
+            monkeypatch.delenv(k, raising=False)
+        r = client.post("/api/quiz/generate", json={"topic": "SQL joins"})
+        assert r.status_code == 503 and "key" in r.json()["detail"]
+
+    def test_visitor_key_header_is_used_and_bad_answers_dropped(self, client, monkeypatch):
+        import main, json as _j
+        seen = {}
+
+        async def fake_llm(messages, response_format=None):
+            seen.update(main._REQ_KEYS.get())
+            return _j.dumps({"quiz_set": [
+                {"question": "Which join keeps all left rows?", "options": ["INNER", "LEFT", "CROSS", "SELF"], "correct": "LEFT", "explanation": "x"},
+                {"question": "Broken", "options": ["a", "b"], "correct": "a"},
+            ]})
+        monkeypatch.setattr(main, "call_llm", fake_llm)
+        r = client.post("/api/quiz/generate", json={"topic": "SQL joins", "num_questions": 2},
+                        headers={"X-Groq-API-Key": "gsk_test"})
+        assert r.status_code == 200
+        assert seen == {"groq": "gsk_test"}
+        q = r.json()["quiz_set"]
+        assert len(q) == 1 and q[0]["correct"] == "LEFT"
+
+    def test_job_match_ranks_live_listings_by_skills(self, client, monkeypatch):
+        import main
+
+        async def fake_feed(skills="", limit=20):
+            return {"sources": ["test"], "jobs": [
+                {"title": "Backend Engineer", "company": "A", "description_short": "python fastapi postgres", "url": "u1"},
+                {"title": "Designer", "company": "B", "description_short": "figma", "url": "u2"},
+                {"title": "Data Engineer", "company": "C", "description_short": "python spark", "url": "u3"},
+            ]}
+        monkeypatch.setattr(main, "get_all_jobs", fake_feed)
+        r = client.post("/api/jobs/match", json={"candidate_skills": ["Python", "FastAPI"], "desired_role": ""})
+        d = r.json()
+        assert [m["company"] for m in d["top_matches"]] == ["A", "C"]
+        assert d["top_matches"][0]["skills_matched"] == "2 of 2"
+
+    def test_crypto_rejects_bad_ids(self, client):
+        assert client.get("/api/crypto/prices?coins=;;drop").status_code == 400

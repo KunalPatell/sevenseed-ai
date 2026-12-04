@@ -83,53 +83,73 @@ def get_db_connection():
     conn.row_factory = sqlite3.Row
     return conn
 
-# ─── LLM Helper (Groq → Mistral fallback) ───────────────────────────────────
+# ─── LLM Helper (visitor's own key first, then server keys) ──────────────────
+# The dashboard sends the visitor's own provider keys as request headers
+# (X-Groq-API-Key etc.). They are used for that one request only, never stored.
+import contextvars as _cv
+
+_REQ_KEYS: "_cv.ContextVar[dict]" = _cv.ContextVar("comonk_req_keys", default={})
+_KEY_HEADERS = {"groq": "x-groq-api-key", "gemini": "x-gemini-api-key",
+                "openai": "x-openai-api-key", "mistral": "x-mistral-api-key"}
+_PROVIDERS = {
+    "groq": ("https://api.groq.com/openai/v1/chat/completions", lambda: GROQ_MODEL),
+    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", lambda: os.getenv("GEMINI_MODEL", "gemini-2.0-flash")),
+    "openai": ("https://api.openai.com/v1/chat/completions", lambda: os.getenv("OPENAI_MODEL", "gpt-4o-mini")),
+    "mistral": ("https://api.mistral.ai/v1/chat/completions", lambda: MISTRAL_MODEL),
+}
+
+
+@app.middleware("http")
+async def _byok_keys_middleware(request, call_next):
+    keys = {name: request.headers.get(h, "").strip() for name, h in _KEY_HEADERS.items()}
+    token = _REQ_KEYS.set({k: v for k, v in keys.items() if v and len(v) < 300})
+    try:
+        return await call_next(request)
+    finally:
+        _REQ_KEYS.reset(token)
+
+
+def _llm_candidates() -> list:
+    out = [(name, key, "your key") for name, key in _REQ_KEYS.get().items()]
+    server = {"groq": GROQ_API_KEY, "mistral": MISTRAL_API_KEY,
+              "gemini": os.getenv("GEMINI_API_KEY"), "openai": os.getenv("OPENAI_API_KEY")}
+    out += [(name, key, "server key") for name, key in server.items() if key]
+    return out
+
+
 async def call_llm(messages: list, response_format: Optional[dict] = None) -> str:
-    if GROQ_API_KEY:
+    candidates = _llm_candidates()
+    if not candidates:
+        raise HTTPException(status_code=503, detail="No AI key is set. Open Settings and add a free Groq or Gemini key, then try again.")
+    for name, key, _src in candidates:
+        url, model = _PROVIDERS[name]
+        payload = {"model": model(), "messages": messages, "temperature": 0.3 if response_format else 0.7}
+        if response_format:
+            payload["response_format"] = response_format
         try:
-            headers = {
-                "Authorization": f"Bearer {GROQ_API_KEY}",
-                "Content-Type": "application/json"
-            }
-            payload = {
-                "model": GROQ_MODEL,
-                "messages": messages,
-                "temperature": 0.3 if response_format else 0.7
-            }
-            if response_format:
-                payload["response_format"] = response_format
             async with httpx.AsyncClient(timeout=45.0) as client:
-                response = await client.post("https://api.groq.com/openai/v1/chat/completions", json=payload, headers=headers)
-                if response.status_code == 200:
-                    return response.json()["choices"][0]["message"]["content"]
-                else:
-                    print(f"Groq API error: {response.text}")
+                r = await client.post(url, json=payload, headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+            if r.status_code == 200:
+                return r.json()["choices"][0]["message"]["content"]
+            print(f"{name} API error {r.status_code}")
         except Exception as e:
-            print(f"Failed to connect to Groq: {e}")
+            print(f"{name} connection failed: {type(e).__name__}")
+    raise HTTPException(status_code=502, detail="Every AI provider refused the request. Check that your key is valid in Settings.")
 
-    if MISTRAL_API_KEY:
-        try:
-            headers = {
-                "Authorization": f"Bearer {MISTRAL_API_KEY}",
-                "Content-Type": "application/json"
-            }
-            payload = {
-                "model": MISTRAL_MODEL,
-                "messages": messages,
-                "temperature": 0.3 if response_format else 0.7
-            }
-            if response_format:
-                payload["response_format"] = response_format
-            async with httpx.AsyncClient(timeout=45.0) as client:
-                response = await client.post("https://api.mistral.ai/v1/chat/completions", json=payload, headers=headers)
-                if response.status_code == 200:
-                    return response.json()["choices"][0]["message"]["content"]
-                else:
-                    print(f"Mistral API error: {response.text}")
-        except Exception as e:
-            print(f"Failed to connect to Mistral: {e}")
 
-    raise HTTPException(status_code=500, detail="LLM execution failed on all providers.")
+async def call_llm_json(system: str, user: str) -> dict:
+    raw = await call_llm([{"role": "system", "content": system}, {"role": "user", "content": user}],
+                         response_format={"type": "json_object"})
+    try:
+        return json.loads(raw)
+    except Exception:
+        m = re.search(r"\{.*\}", raw or "", re.S)
+        if m:
+            try:
+                return json.loads(m.group(0))
+            except Exception:
+                pass
+    raise HTTPException(status_code=502, detail="The AI answer could not be read. Please try again.")
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # LANGCHAIN TOOLS
@@ -464,7 +484,7 @@ def get_stats():
         "total_hr_contacts": total_contacts,
         "total_categories": total_categories,
         "top_categories": top_categories,
-        "cities_covered": ["Ahmedabad", "Gandhinagar", "GIFT City"],
+        "cities_covered": [r[0] for r in get_db_connection().execute("SELECT DISTINCT city FROM companies WHERE city != '' ORDER BY city").fetchall()],
         "agent_tools_active": len(TOOLS)
     }
 
@@ -547,6 +567,8 @@ async def parse_resume(file: UploadFile = File(...)):
         parsed_data = json.loads(llm_response)
         return parsed_data
 
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"Error parsing resume: {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -1133,7 +1155,6 @@ async def get_salary_insights(role: str = "AI/ML Engineer", city: str = "Ahmedab
         "fresher_lpa (object with min and max), "
         "experienced_lpa (object with min and max), "
         "top_paying_skills (array of strings), "
-        "companies_paying_most (array of strings — real company names in Gujarat), "
         "negotiation_tips (array of 4 strings), "
         "market_trend (string: Growing/Stable/Declining), "
         "demand_level (string: High/Medium/Low), "
@@ -1146,8 +1167,9 @@ async def get_salary_insights(role: str = "AI/ML Engineer", city: str = "Ahmedab
         response_format={"type": "json_object"}
     )
     data = json.loads(llm_response)
-    data["cost"] = "FREE — AI-powered salary estimation"
-    data["disclaimer"] = "These are AI-estimated ranges based on public market data. Actual salaries vary by company and negotiation."
+    data.pop("companies_paying_most", None)
+    data["cost"] = "Free with your own AI key"
+    data["disclaimer"] = "This is an AI model's estimate, not survey data. Check real offers, Glassdoor, AmbitionBox or Naukri before you rely on these numbers."
     return data
 
 
@@ -2111,6 +2133,134 @@ async def summarize_meeting_transcript(req: MeetingSummarizeReq):
 
 
 
+# ─── Real tools (AI with your key, or live public data) ──────────────────────
+
+class QuizGenRequest(BaseModel):
+    topic: str
+    num_questions: int = 5
+    difficulty: str = "medium"
+
+
+@app.post("/api/quiz/generate")
+async def generate_quiz(req: QuizGenRequest):
+    topic = req.topic.strip()[:200]
+    if not topic:
+        raise HTTPException(status_code=400, detail="Topic required.")
+    n = max(1, min(req.num_questions, 10))
+    data = await call_llm_json(
+        "You write accurate multiple-choice quizzes. Return JSON: {\"quiz_set\": [{\"question\": str, \"options\": [4 strings], "
+        "\"correct\": one of the options exactly, \"explanation\": one sentence}]}. Vary which option is correct. Only include facts you are sure of.",
+        f"Topic: {topic}\nDifficulty: {req.difficulty}\nNumber of questions: {n}")
+    quiz = []
+    for i, q in enumerate(data.get("quiz_set") or []):
+        opts = [str(o) for o in (q.get("options") or [])][:4]
+        if q.get("question") and len(opts) == 4 and q.get("correct") in opts:
+            quiz.append({"id": i + 1, "question": str(q["question"]), "options": opts,
+                         "correct": q["correct"], "explanation": str(q.get("explanation", ""))})
+    if not quiz:
+        raise HTTPException(status_code=502, detail="The AI did not return usable questions. Please try again.")
+    return {"topic": topic, "quiz_set": quiz[:n],
+            "note": "Written by an AI model. Check any answer you are unsure of."}
+
+
+class ExamPracticeRequest(BaseModel):
+    exam_type: str = "IELTS"
+    section: str = "Writing"
+    level: str = "intermediate"
+
+
+@app.post("/api/exam/practice")
+async def generate_exam_practice(req: ExamPracticeRequest):
+    exam, section = req.exam_type.strip()[:40] or "IELTS", req.section.strip()[:40] or "Writing"
+    data = await call_llm_json(
+        "You create original practice tasks in the style of a named exam. Do not copy real past papers. Return JSON: "
+        "{\"task_title\": str, \"instructions\": str, \"task\": str (the full prompt or passage), \"time_limit_minutes\": number, "
+        "\"what_examiners_look_for\": [3-5 strings], \"model_answer_outline\": [3-6 strings]}.",
+        f"Exam: {exam}\nSection: {section}\nLevel: {req.level}")
+    data.update({"exam_type": exam, "section": section,
+                 "note": "Original AI practice task in the style of this exam, not an official question. Scores are not predicted."})
+    return data
+
+
+class SupportTicketRequest(BaseModel):
+    subject: str
+    message: str
+    product: str = ""
+    tone: str = "friendly"
+
+
+@app.post("/api/support/ticket")
+async def draft_support_reply(req: SupportTicketRequest):
+    if not req.subject.strip() or not req.message.strip():
+        raise HTTPException(status_code=400, detail="Subject and message required.")
+    data = await call_llm_json(
+        "You help a support agent. Read the customer's message and return JSON: {\"category\": one of [billing, bug, how-to, account, feature-request, complaint, other], "
+        "\"priority\": one of [urgent, high, normal, low], \"priority_reason\": str, \"customer_sentiment\": one of [angry, upset, neutral, happy], "
+        "\"summary\": one sentence, \"questions_to_ask\": [strings, only what is missing], \"draft_reply\": str}. "
+        "The draft must not promise refunds, dates or fixes the agent has not confirmed; use [square brackets] for facts the agent must fill in.",
+        f"Product: {req.product or 'not stated'}\nTone: {req.tone}\nSubject: {req.subject[:300]}\nMessage:\n{req.message[:6000]}")
+    data["note"] = "Draft only. Nothing was sent or stored; review it before replying."
+    return data
+
+
+class JobMatchRequest(BaseModel):
+    candidate_skills: list[str] = []
+    desired_role: str = ""
+
+
+@app.post("/api/jobs/match")
+async def match_live_jobs(req: JobMatchRequest):
+    skills = [s.strip().lower() for s in req.candidate_skills if s and s.strip()][:15]
+    role_words = [w for w in re.findall(r"[a-z0-9+#.]+", req.desired_role.lower()) if len(w) > 2]
+    if not skills and not role_words:
+        raise HTTPException(status_code=400, detail="Give at least one skill or a desired role.")
+    feed = await get_all_jobs(skills=",".join(skills[:3] or role_words[:1]), limit=60)
+    matches = []
+    for j in feed.get("jobs", []):
+        text = " ".join([j.get("title", ""), j.get("description_short", ""), " ".join(j.get("tags") or [])]).lower()
+        hit = [s for s in skills if s in text]
+        role_hit = [w for w in role_words if w in (j.get("title", "").lower())]
+        if not hit and not role_hit:
+            continue
+        matches.append({**j, "matched_skills": hit, "role_words_in_title": role_hit,
+                        "skills_matched": f"{len(hit)} of {len(skills)}" if skills else "n/a"})
+    matches.sort(key=lambda m: (len(m["matched_skills"]), len(m["role_words_in_title"])), reverse=True)
+    return {"matched_jobs_count": len(matches), "top_matches": matches[:15], "sources": feed.get("sources", []),
+            "note": "Live remote job listings from public job boards, ranked by how many of your skills appear in each listing. Open the link to check details before applying."}
+
+
+_COIN_CACHE: dict = {}
+
+
+@app.get("/api/crypto/prices")
+async def crypto_prices(coins: str = "bitcoin,ethereum,solana", currency: str = "inr"):
+    ids = ",".join([c.strip().lower() for c in coins.split(",") if re.fullmatch(r"[a-z0-9-]{2,40}", c.strip().lower())][:10])
+    cur = currency.strip().lower() if re.fullmatch(r"[a-z]{3}", currency.strip().lower()) else "inr"
+    if not ids:
+        raise HTTPException(status_code=400, detail="Give coin ids such as bitcoin,ethereum.")
+    import time as _t
+    key = (ids, cur)
+    hit = _COIN_CACHE.get(key)
+    if hit and _t.time() - hit[0] < 60:
+        return hit[1]
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            r = await client.get("https://api.coingecko.com/api/v3/simple/price",
+                                 params={"ids": ids, "vs_currencies": cur, "include_24hr_change": "true", "include_last_updated_at": "true"})
+        if r.status_code != 200:
+            raise ValueError(r.status_code)
+        raw = r.json()
+    except Exception:
+        raise HTTPException(status_code=503, detail="Live prices are unavailable right now (CoinGecko did not answer). Try again in a minute.")
+    prices = [{"coin": c, "price": v.get(cur), "currency": cur.upper(),
+               "change_24h_pct": round(v.get(f"{cur}_24h_change") or 0, 2),
+               "last_updated": v.get("last_updated_at")} for c, v in raw.items()]
+    out = {"prices": prices, "unknown_ids": [c for c in ids.split(",") if c not in raw],
+           "source": "CoinGecko public API (cached 60 s)", "note": "Prices only, not advice."}
+    _COIN_CACHE[key] = (_t.time(), out)
+    return out
+
+
 # ─── Planned tools (not built) ───────────────────────────────────────────────
 # These paths used to return invented results (fixed scores, fake bookings,
 # payments, prices, URLs and companies). None of them stored or did anything.
@@ -2123,11 +2273,7 @@ _PLANNED_TOOLS = [
     ('POST', '/api/attendance/check-in'),
     ('GET', '/api/attendance/summary'),
     ('POST', '/api/meetair/create-room'),
-    ('POST', '/api/quiz/generate'),
-    ('POST', '/api/support/ticket'),
     ('GET', '/api/support/tickets'),
-    ('POST', '/api/exam/practice'),
-    ('POST', '/api/jobs/match'),
     ('GET', '/api/deals/radar'),
     ('POST', '/api/beauty/book'),
     ('GET', '/api/beauty/appointments'),
@@ -2151,7 +2297,6 @@ _PLANNED_TOOLS = [
     ('GET', '/api/realestate/properties'),
     ('POST', '/api/grocery/order'),
     ('POST', '/api/tailor/order'),
-    ('GET', '/api/crypto/prices'),
     ('POST', '/api/milk/subscribe'),
     ('GET', '/api/milk/deliveries'),
     ('POST', '/api/rewards/redeem'),
