@@ -218,3 +218,38 @@ class TestFIRPrivacy:
     def test_fir_list_needs_the_admin_key(self, client):
         """FIR_STORE holds complainant names, phones and incident descriptions."""
         assert client.get("/api/fir/list").status_code == 404
+
+
+class TestRealStationFinder:
+    """Stations come from OpenStreetMap near the user, never from an invented list."""
+
+    def test_stations_sorted_by_real_distance(self, client, monkeypatch):
+        import stations
+        monkeypatch.setattr(stations, "_CACHE", {})
+        monkeypatch.setattr(stations, "_fetch", lambda q: {"elements": [
+            {"type": "node", "id": 2, "lat": 23.10, "lon": 72.60, "tags": {"amenity": "police", "name": "Far PS"}},
+            {"type": "node", "id": 1, "lat": 23.03, "lon": 72.58, "tags": {"amenity": "police", "name": "Near PS", "phone": "+91 79 0000 0000"}},
+            {"type": "way", "id": 3, "center": {"lat": 23.05, "lon": 72.59}, "tags": {"amenity": "police"}},
+        ]})
+        d = client.get("/api/stations?lat=23.0225&lon=72.5714").json()
+        names = [s["name"] for s in d["stations"]]
+        assert names == ["Near PS", "Police (name not mapped)", "Far PS"]
+        assert d["stations"][0]["phone"] == "+91 79 0000 0000"
+        assert d["stations"][2]["phone"] == ""            # never guessed
+        assert "OpenStreetMap" in d["source"]
+
+    def test_lookup_failure_is_honest(self, client, monkeypatch):
+        import stations
+
+        def boom(q):
+            raise RuntimeError("down")
+        monkeypatch.setattr(stations, "_CACHE", {})
+        monkeypatch.setattr(stations, "_fetch", boom)
+        monkeypatch.setattr(stations, "_nominatim", lambda *x: boom(None))
+        d = client.get("/api/stations?lat=1&lon=1").json()
+        assert d["success"] is False and d["stations"] == [] and "112" in d["message"]
+
+    def test_analytics_counts_real_rows_only(self, client):
+        a = client.get("/api/analytics").json()["analytics"]
+        assert "1284" not in str(a) and "citizen_satisfaction" not in str(a)
+        assert a["counters"]["total_complaints"] == sum(c["value"] for c in a["crime_categories"])

@@ -111,15 +111,39 @@ export default function Home() {
 
   // Stations & Telemetry states
   const [stations, setStations] = useState<any[]>([]);
+  const [stationMsg, setStationMsg] = useState("Showing stations near central Ahmedabad.");
+  const [stationBusy, setStationBusy] = useState(false);
+
+  const loadStations = (lat?: number, lon?: number) => {
+    setStationBusy(true);
+    const q = lat != null && lon != null ? `?lat=${lat}&lon=${lon}` : "";
+    fetch("/rakshak-ai/api/stations" + q)
+      .then(res => res.json())
+      .then(d => {
+        setStations(d.stations || []);
+        if (!d.success) setStationMsg(d.message || "Station lookup failed. In an emergency dial 112.");
+        else if (!d.stations?.length) setStationMsg("No police stations are mapped in OpenStreetMap within 6 km. Dial 112 in an emergency.");
+        else setStationMsg(lat != null ? "Nearest police stations to your location." : "Showing stations near central Ahmedabad. Tap “Use my location” for yours.");
+      })
+      .catch(() => setStationMsg("Station lookup failed. In an emergency dial 112."))
+      .finally(() => setStationBusy(false));
+  };
+
+  const useMyLocation = () => {
+    if (!navigator.geolocation) { setStationMsg("Your browser cannot share location."); return; }
+    setStationBusy(true);
+    navigator.geolocation.getCurrentPosition(
+      p => loadStations(p.coords.latitude, p.coords.longitude),
+      () => { setStationBusy(false); setStationMsg("Location permission was denied. Showing central Ahmedabad."); },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
   const [analytics, setAnalytics] = useState<any>(null);
   const [telemetryData, setTelemetryData] = useState<any>(null);
   const [auditData, setAuditData] = useState<any>(null);
 
   useEffect(() => {
-    fetch("/rakshak-ai/api/stations")
-      .then(res => res.json())
-      .then(d => setStations(d.stations || []))
-      .catch(() => {});
+    loadStations();
 
     fetch("/rakshak-ai/api/analytics")
       .then(res => res.json())
@@ -885,17 +909,31 @@ export default function Home() {
             {activeTab === "stations" && (
               <div className="text-left space-y-4 font-mono text-xs">
                 <h3 className="text-xl font-bold text-white flex items-center gap-2 font-sans">
-                  <Building2 className="h-5 w-5 text-[#ef4444]" /> Ahmedabad Police Station Locator
+                  <Building2 className="h-5 w-5 text-[#ef4444]" /> Police Station Locator
                 </h3>
+                <div className="flex flex-wrap items-center gap-3 font-sans">
+                  <button onClick={useMyLocation} disabled={stationBusy} className="px-4 py-2 rounded-lg bg-red-600 text-white font-bold disabled:opacity-60">
+                    {stationBusy ? "Finding…" : "📍 Use my location"}
+                  </button>
+                  <span className="text-[#d4c5c8]" role="status" aria-live="polite">{stationMsg}</span>
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {stations.slice(0, 6).map((st: any, idx: number) => (
+                  {stations.slice(0, 9).map((st: any, idx: number) => (
                     <div key={idx} className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-1">
-                      <div className="text-white font-bold">{st.name || st.station_name || `Station #${idx+1}`}</div>
-                      <div className="text-[#7e6f73]">{st.address || st.location || "Ahmedabad Central"}</div>
-                      <div className="text-emerald-400 font-bold">Contact: {st.phone || "079-25630100"}</div>
+                      <div className="text-white font-bold">{st.name}</div>
+                      <div className="text-[#d4c5c8]">{st.distance_km} km away</div>
+                      {st.address && <div className="text-[#7e6f73]">{st.address}</div>}
+                      {st.phone
+                        ? <a href={`tel:${String(st.phone).replace(/[^+0-9]/g, "")}`} className="block text-emerald-400 font-bold">📞 {st.phone}</a>
+                        : <div className="text-[#7e6f73]">No phone number mapped. Dial 100 / 112.</div>}
+                      <div className="flex gap-3 pt-1">
+                        <a href={st.directions_url} target="_blank" rel="noopener" className="text-sky-400 underline">Directions</a>
+                        <a href={st.osm_url} target="_blank" rel="noopener" className="text-[#7e6f73] underline">Map source</a>
+                      </div>
                     </div>
                   ))}
                 </div>
+                <p className="text-[#7e6f73] font-sans">Station data © OpenStreetMap contributors. It can be incomplete or out of date; in an emergency dial 112.</p>
               </div>
             )}
 

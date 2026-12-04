@@ -1,83 +1,19 @@
 # -*- coding: utf-8 -*-
 """
 Rakshak AI - Mock Data Store
-All data here is FAKE / for demo purposes only. No real police records.
+Officer profiles below are clearly labelled samples for the officer-console demo.
+They are not real people. A station using this would load its own roster.
 """
 
 # ---------------------------------------------------------------------------
 # Police stations across Ahmedabad (mock coordinates + services)
 # ---------------------------------------------------------------------------
-POLICE_STATIONS = [
-    {
-        "name": "Satellite Police Station",
-        "area": "Satellite",
-        "address": "Jodhpur Cross Road, Satellite, Ahmedabad",
-        "phone": "079-2692-1100",
-        "distance_km": 1.2,
-        "services": ["FIR", "Cyber Cell", "Women Help Desk"],
-        "open": "24x7",
-        "lat": 23.0305,
-        "lng": 72.5178,
-    },
-    {
-        "name": "SG Highway Police Station",
-        "area": "SG Highway",
-        "address": "Sarkhej-Gandhinagar Highway, Ahmedabad",
-        "phone": "079-2970-2200",
-        "distance_km": 2.8,
-        "services": ["FIR", "Traffic", "Patrol Unit"],
-        "open": "24x7",
-        "lat": 23.0286,
-        "lng": 72.5065,
-    },
-    {
-        "name": "Navrangpura Police Station",
-        "area": "Navrangpura",
-        "address": "Near Law Garden, Navrangpura, Ahmedabad",
-        "phone": "079-2644-3300",
-        "distance_km": 3.5,
-        "services": ["FIR", "Women Help Desk", "Lost & Found"],
-        "open": "24x7",
-        "lat": 23.0350,
-        "lng": 72.5600,
-    },
-    {
-        "name": "Maninagar Police Station",
-        "area": "Maninagar",
-        "address": "Maninagar Cross Road, Ahmedabad",
-        "phone": "079-2546-4400",
-        "distance_km": 6.1,
-        "services": ["FIR", "Cyber Cell"],
-        "open": "24x7",
-        "lat": 22.9975,
-        "lng": 72.6105,
-    },
-    {
-        "name": "Cyber Crime Cell - Ahmedabad",
-        "area": "Gaekwad Haveli",
-        "address": "Police Bhavan, Gaekwad Haveli, Ahmedabad",
-        "phone": "079-2563-9100",
-        "distance_km": 7.4,
-        "services": ["Cybercrime", "Financial Fraud", "Social Media Abuse"],
-        "open": "Mon-Sat 9am-6pm",
-        "lat": 23.0180,
-        "lng": 72.5930,
-    },
-    {
-        "name": "Women Help Center - Abhayam",
-        "area": "Paldi",
-        "address": "Abhayam 181 Center, Paldi, Ahmedabad",
-        "phone": "181",
-        "distance_km": 4.0,
-        "services": ["Women Safety", "Counselling", "Emergency Rescue"],
-        "open": "24x7",
-        "lat": 23.0145,
-        "lng": 72.5615,
-    },
-]
+# Police stations are no longer invented here. /api/stations looks up real
+# stations near the user from OpenStreetMap (see stations.py).
+POLICE_STATIONS: list = []
 
 # ---------------------------------------------------------------------------
-# Emergency contacts
+# National helplines (real, India)
 # ---------------------------------------------------------------------------
 EMERGENCY_CONTACTS = [
     {"label": "Police Control Room", "number": "100", "icon": "shield"},
@@ -93,40 +29,7 @@ EMERGENCY_CONTACTS = [
 # ---------------------------------------------------------------------------
 # Analytics dashboard data (mock)
 # ---------------------------------------------------------------------------
-ANALYTICS = {
-    "counters": {
-        "total_complaints": 1284,
-        "fir_generated": 932,
-        "emergency_requests": 147,
-        "cybercrime_reports": 318,
-        "avg_response_min": 6.4,
-        "citizen_satisfaction": 92,
-    },
-    "weekly_trend": [
-        {"day": "Mon", "complaints": 142, "emergencies": 18},
-        {"day": "Tue", "complaints": 168, "emergencies": 22},
-        {"day": "Wed", "complaints": 155, "emergencies": 19},
-        {"day": "Thu", "complaints": 201, "emergencies": 27},
-        {"day": "Fri", "complaints": 224, "emergencies": 31},
-        {"day": "Sat", "complaints": 198, "emergencies": 24},
-        {"day": "Sun", "complaints": 196, "emergencies": 6},
-    ],
-    "crime_categories": [
-        {"label": "Cybercrime", "value": 318, "color": "#38bdf8"},
-        {"label": "Theft", "value": 274, "color": "#818cf8"},
-        {"label": "Traffic", "value": 221, "color": "#34d399"},
-        {"label": "Harassment", "value": 168, "color": "#fbbf24"},
-        {"label": "Missing Person", "value": 96, "color": "#f472b6"},
-        {"label": "Others", "value": 207, "color": "#94a3b8"},
-    ],
-    "area_hotspots": [
-        {"area": "SG Highway", "level": 82},
-        {"area": "Maninagar", "level": 64},
-        {"area": "Satellite", "level": 58},
-        {"area": "Navrangpura", "level": 47},
-        {"area": "Bopal", "level": 39},
-    ],
-}
+# Analytics are computed from stored complaints in main.py, not invented.
 
 # ---------------------------------------------------------------------------
 # Knowledge base (RAG-style FAQ snippets)
@@ -160,7 +63,7 @@ KNOWLEDGE_BASE = {
 # ---------------------------------------------------------------------------
 OFFICER_PROFILES = [
     {
-        "name": "Insp. R. Patel",
+        "name": "Sample officer A (Inspector)",
         "rank": "Inspector",
         "specialization": "Vehicle Theft",
         "languages": ["English", "Hindi", "Gujarati"],
@@ -172,7 +75,7 @@ OFFICER_PROFILES = [
         "bio": "12 years of experience in Ahmedabad City Police. Specializes in tracking stolen vehicles and dismantling local vehicle theft gangs. Expert in coordinating with local networks."
     },
     {
-        "name": "SI K. Desai",
+        "name": "Sample officer B (Sub-Inspector)",
         "rank": "Sub-Inspector",
         "specialization": "Cyber Fraud",
         "languages": ["English", "Hindi", "Gujarati"],
@@ -184,7 +87,7 @@ OFFICER_PROFILES = [
         "bio": "B.Tech in Computer Science, joined police department as specialized cyber cell sub-inspector. Expert in digital forensics, tracing financial transactions and coordinating with banks for recovery."
     },
     {
-        "name": "Insp. M. Shah",
+        "name": "Sample officer C (Inspector)",
         "rank": "Inspector",
         "specialization": "Burglary / House Break-in",
         "languages": ["Hindi", "Gujarati"],
@@ -196,7 +99,7 @@ OFFICER_PROFILES = [
         "bio": "Senior Inspector specializing in property disputes and burglary. Strong network of local informants and high success rate in recovery of stolen jewellery/cash."
     },
     {
-        "name": "SI A. Chauhan",
+        "name": "Sample officer D (Sub-Inspector)",
         "rank": "Sub-Inspector",
         "specialization": "Assault / Harassment",
         "languages": ["English", "Hindi", "Gujarati"],
@@ -208,7 +111,7 @@ OFFICER_PROFILES = [
         "bio": "Five years in service, deals with physical disputes, street fights, and local law and order situations. Skilled in peaceful resolution and community policing."
     },
     {
-        "name": "Insp. P. Solanki",
+        "name": "Sample officer E (Inspector)",
         "rank": "Inspector",
         "specialization": "Assault / Harassment",
         "languages": ["English", "Hindi", "Gujarati"],
@@ -220,7 +123,7 @@ OFFICER_PROFILES = [
         "bio": "Inspector leading the Women Help Desk. Expert in domestic violence mediation, harassment complaints, and cyberbullying of women. Highly rated for victim-first approach."
     },
     {
-        "name": "SI N. Rathod",
+        "name": "Sample officer F (Sub-Inspector)",
         "rank": "Sub-Inspector",
         "specialization": "Missing Person",
         "languages": ["Hindi", "Gujarati"],

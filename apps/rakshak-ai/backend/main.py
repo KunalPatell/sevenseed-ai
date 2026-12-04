@@ -38,7 +38,8 @@ import ai_engine
 import store
 import pdf_util
 import faceauth
-from mock_data import POLICE_STATIONS, EMERGENCY_CONTACTS, ANALYTICS
+from mock_data import EMERGENCY_CONTACTS
+import stations as station_lookup
 
 def _load_dotenv(path=".env"):
     try:
@@ -492,7 +493,8 @@ def trigger_sos(req: SOSRequest):
         "live_dispatch": False,
         "user_coordinates": {"lat": req.lat, "lon": req.lon},
         "helpline_numbers": EMERGENCY_CONTACTS,
-        "nearest_stations": POLICE_STATIONS[:3],
+        "nearest_stations": [],
+        "station_finder": "/rakshak-ai/api/stations?lat={lat}&lon={lon}",
         "message": (
             "Logged on this server only — Rakshak cannot contact the police and has "
             "not shared your location. Dial 112 now (100 police, 1091 women's "
@@ -501,12 +503,47 @@ def trigger_sos(req: SOSRequest):
     }
 
 @app.get("/api/stations")
-def get_police_stations():
-    return {"success": True, "count": len(POLICE_STATIONS), "stations": POLICE_STATIONS}
+def get_police_stations(lat: Optional[float] = None, lon: Optional[float] = None, radius_km: float = 6.0, place: str = ""):
+    """Real police stations near a point or a place name / PIN code in India, from OpenStreetMap.
+    Defaults to central Ahmedabad."""
+    place_label = ""
+    if place.strip() and (lat is None or lon is None):
+        try:
+            g = station_lookup.geocode(place.strip()[:120])
+        except Exception:
+            g = None
+        if not g:
+            return {"success": False, "count": 0, "stations": [], "helplines": EMERGENCY_CONTACTS,
+                    "message": f"Could not find '{place.strip()[:60]}'. Try a city, area or 6-digit PIN code."}
+        lat, lon, place_label = g
+    used_default = lat is None or lon is None
+    if used_default:
+        lat, lon = station_lookup.AHMEDABAD
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise HTTPException(status_code=400, detail="Invalid coordinates.")
+    try:
+        found = station_lookup.nearby(lat, lon, radius_km)
+    except Exception:
+        return {"success": False, "count": 0, "stations": [], "helplines": EMERGENCY_CONTACTS,
+                "message": "Could not reach OpenStreetMap right now. In an emergency dial 112."}
+    return {"success": True, "count": len(found), "stations": found, "helplines": EMERGENCY_CONTACTS,
+            "searched_from": {"lat": lat, "lon": lon, "place": place_label, "default_city_centre": used_default},
+            "source": "OpenStreetMap contributors (ODbL). Phone numbers appear only where mapped; verify before relying on them."}
 
 @app.get("/api/analytics")
 def get_analytics():
-    return {"success": True, "analytics": ANALYTICS}
+    """Counts from complaints actually stored on this server (includes labelled sample cases)."""
+    rows = store.list_complaints() or []
+    cats: dict = {}
+    for r in rows:
+        k = r.get("crime_type") or r.get("type") or "Other"
+        cats[k] = cats.get(k, 0) + 1
+    st = store.stats()
+    return {"success": True, "analytics": {
+        "counters": {"total_complaints": st["total"], "open": st["open"], "resolved": st["resolved"], "critical_p1": st["p1"]},
+        "crime_categories": [{"label": k, "value": v} for k, v in sorted(cats.items(), key=lambda x: -x[1])],
+        "note": "Counted from complaints stored on this demo server, including cases marked [Sample case]. Not police statistics.",
+    }}
 
 @app.get("/api/track")
 def track_complaint(complaint_id: str = "FIR-101"):

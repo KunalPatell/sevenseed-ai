@@ -14,7 +14,7 @@ import re
 import random
 import datetime
 
-from mock_data import POLICE_STATIONS, EMERGENCY_CONTACTS, KNOWLEDGE_BASE, OFFICER_PROFILES, BNS_LAWS
+from mock_data import EMERGENCY_CONTACTS, KNOWLEDGE_BASE, OFFICER_PROFILES, BNS_LAWS
 
 try:
     import llm  # optional GPT layer; falls back gracefully if unavailable
@@ -321,11 +321,9 @@ def citizen_assistant_node(state):
     state["traces"].append(f"🤖 CitizenAssistantNode: Formulating response in '{lang}' for intent '{intent}'...")
     
     if intent == "station_finder":
-        nearest = sorted(POLICE_STATIONS, key=lambda s: s["distance_km"])[:3]
-        lines = "\n".join(
-            f"• **{s['name']}** — {s['distance_km']} km, {s['phone']}" for s in nearest
-        )
-        reply = f"Here are the nearest police facilities:\n{lines}\n\nOpen the **Police Station Finder** for the full map and directions."
+        reply = ("Open the **Police Station Locator** and tap *Use my location* to see real police stations near you "
+                 "from OpenStreetMap, with distance and directions.\n\nIn an emergency dial **112** (police **100**, "
+                 "women **181**, cyber fraud **1930**).")
         state["reply"] = reply
         state["action"] = "stations"
         state["suggestions"] = SUGGESTIONS["station_finder"]
@@ -650,15 +648,14 @@ def analyze_cybercrime(text):
 # ---------------------------------------------------------------------------
 def trigger_sos(category="General", location="Ahmedabad"):
     now = datetime.datetime.now()
-    nearest = sorted(POLICE_STATIONS, key=lambda s: s["distance_km"])[:3]
     return {
         "alert_id": "SOS-" + now.strftime("%H%M%S") + "-" + str(random.randint(100, 999)),
-        "status": "DISPATCHED (simulated)",
+        "status": "NOT_SENT",
         "category": category,
         "location": location,
         "time": now.strftime("%I:%M:%S %p"),
-        "message": "🚨 Emergency alert raised with HIGH priority. Nearest unit notified (demo).",
-        "nearest_stations": nearest,
+        "message": "Rakshak cannot contact the police. Dial 112 now.",
+        "nearest_stations": [],
         "contacts": EMERGENCY_CONTACTS,
     }
 
@@ -1024,7 +1021,7 @@ Reference Case : {complaint_id or 'N/A'}
         
     report += f"""
 ## 4. INVESTIGATIVE PATHWAY
-Proceed with standard operational procedures. Allocate case file to {case_data.get('officer', 'Insp. R. Patel') if case_data else 'Duty Officer'} for immediate follow-up.
+Proceed with standard operational procedures. Allocate case file to {case_data.get('officer', 'Duty Officer') if case_data else 'Duty Officer'} for immediate follow-up.
 
 *(Note: Generated via offline rule-based report engine)*
 """

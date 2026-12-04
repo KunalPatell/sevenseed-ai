@@ -31,8 +31,8 @@ DB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 DB_PATH = os.path.join(DB_DIR, "complaints.db")
 
 OFFICERS = [
-    "Insp. R. Patel", "Insp. M. Shah", "SI K. Desai", "SI A. Chauhan",
-    "Insp. P. Solanki", "SI N. Rathod",
+    "Sample officer A (Inspector)", "Sample officer C (Inspector)", "Sample officer B (Sub-Inspector)",
+    "Sample officer D (Sub-Inspector)", "Sample officer E (Inspector)", "Sample officer F (Sub-Inspector)",
 ]
 
 STATUS_FLOW = ["Registered", "Under Review", "Officer Assigned", "Investigating", "Resolved"]

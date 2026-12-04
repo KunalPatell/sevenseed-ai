@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Nearest Police Station Locator — India | Rakshak AI</title>
-  <meta name="description" content="Find the nearest police station, emergency services, and legal aid centres in India. Includes helpline numbers, jurisdiction lookup and SOS alert tools.">
+  <meta name="description" content="Find real police stations near you or any Indian city or PIN code, from OpenStreetMap, with distance, directions and national helpline numbers.">
   <meta property="og:title" content="Police Station Locator — Rakshak AI">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🏢%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -158,19 +158,10 @@
   <!-- Search Bar -->
   <div class="ps-search-bar">
     <button class="gps-btn" onclick="useGPS()" title="Use my location"><i class="fas fa-location-crosshairs"></i></button>
-    <input class="ps-search-input" type="text" id="searchInput" placeholder="Search by city, area, or PIN code… e.g. 'Andheri West Mumbai'" oninput="filterStations()">
-    <button class="ps-search-btn" onclick="filterStations()"><i class="fas fa-magnifying-glass"></i> Search</button>
+    <input class="ps-search-input" type="text" id="searchInput" placeholder="City, area or PIN code, e.g. 'Navrangpura Ahmedabad' or 380009" onkeydown="if(event.key==='Enter')searchPlace()">
+    <button class="ps-search-btn" onclick="searchPlace()"><i class="fas fa-magnifying-glass"></i> Search</button>
   </div>
 
-  <!-- Filters -->
-  <div class="ps-filters">
-    <button class="ps-filter active" onclick="setFilter(this,'all')"><i class="fas fa-th"></i> All</button>
-    <button class="ps-filter" onclick="setFilter(this,'police')"><i class="fas fa-shield-halved"></i> Police Stations</button>
-    <button class="ps-filter" onclick="setFilter(this,'women')"><i class="fas fa-venus"></i> Women Helpdesk</button>
-    <button class="ps-filter" onclick="setFilter(this,'cyber')"><i class="fas fa-laptop-file"></i> Cyber Cell</button>
-    <button class="ps-filter" onclick="setFilter(this,'legal')"><i class="fas fa-scale-balanced"></i> Legal Aid</button>
-    <button class="ps-filter" onclick="setFilter(this,'hospital')"><i class="fas fa-hospital"></i> Gov Hospital</button>
-  </div>
 
   <!-- Main Layout -->
   <div class="ps-layout">
@@ -178,8 +169,8 @@
     <!-- Station List -->
     <div>
       <div style="font-size:12px;color:var(--text-3);margin-bottom:12px;display:flex;justify-content:space-between;">
-        <span id="resultCount">Showing 10 stations near you</span>
-        <span style="font-family:'JetBrains Mono';">📍 GPS Active</span>
+        <span id="resultCount" role="status" aria-live="polite">Loading police stations…</span>
+        <span style="font-family:'JetBrains Mono';">Data: OpenStreetMap</span>
       </div>
       <div class="station-list" id="stationList"></div>
     </div>
@@ -191,7 +182,7 @@
           <!-- OpenStreetMap embed — no API key required -->
           <iframe
             id="mapIframe"
-            src="https://www.openstreetmap.org/export/embed.html?bbox=72.8,18.9,73.0,19.1&layer=mapnik&marker=19.076,72.877"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=72.52,22.98,72.62,23.07&layer=mapnik&marker=23.0225,72.5714"
             title="Map showing police stations"
             loading="lazy"
             style="border-radius: 14px 14px 0 0;">
@@ -288,109 +279,95 @@ document.getElementById('themeToggle').addEventListener('click', () => {
   localStorage.setItem('ss-theme', next);
 });
 
-// ── Station Data ──
-const STATIONS = [
-  { name: 'Andheri Police Station', area: 'Andheri West, Mumbai', city: 'Mumbai', dist: '0.4 km', phone: '022-26281111', lat: 19.1136, lng: 72.8697, type: ['police','women','cyber'], hasWomen: true, hasCyber: true, address: 'SV Road, Andheri West, Mumbai - 400058' },
-  { name: 'Bandra Police Station', area: 'Bandra West, Mumbai', city: 'Mumbai', dist: '1.2 km', phone: '022-26512222', lat: 19.0596, lng: 72.8295, type: ['police','women'], hasWomen: true, hasCyber: false, address: 'Turner Road, Bandra West, Mumbai - 400050' },
-  { name: 'Juhu Police Station', area: 'Juhu, Mumbai', city: 'Mumbai', dist: '1.8 km', phone: '022-26207777', lat: 19.0990, lng: 72.8265, type: ['police'], hasWomen: false, hasCyber: false, address: 'JVPD Scheme, Juhu, Mumbai - 400049' },
-  { name: 'Versova Police Station', area: 'Versova, Andheri', city: 'Mumbai', dist: '2.1 km', phone: '022-26362121', lat: 19.1290, lng: 72.8164, type: ['police','cyber'], hasWomen: false, hasCyber: true, address: 'Versova Road, Andheri West, Mumbai - 400061' },
-  { name: 'DLSA District Legal Aid', area: 'District Courts, Mumbai', city: 'Mumbai', dist: '3.2 km', phone: '022-22621410', lat: 18.9322, lng: 72.8352, type: ['legal'], hasWomen: false, hasCyber: false, address: 'City Civil & Sessions Court, Mumbai - 400001' },
-  { name: 'Cyber Crime Cell Mumbai', area: 'Crawford Market Area', city: 'Mumbai', dist: '3.8 km', phone: '022-24946700', lat: 18.9506, lng: 72.8347, type: ['cyber','police'], hasWomen: false, hasCyber: true, address: 'Nagpada Police HQ, Mumbai - 400011' },
-  { name: 'Malad Police Station', area: 'Malad West, Mumbai', city: 'Mumbai', dist: '4.2 km', phone: '022-28880088', lat: 19.1866, lng: 72.8484, type: ['police','women'], hasWomen: true, hasCyber: false, address: 'SV Road, Malad West, Mumbai - 400064' },
-  { name: 'Sahar Police Station', area: 'Sahar, Andheri East', city: 'Mumbai', dist: '4.8 km', phone: '022-28256000', lat: 19.0996, lng: 72.8635, type: ['police'], hasWomen: false, hasCyber: false, address: 'Sahar Road, Andheri East, Mumbai - 400099' },
-  { name: 'Dahisar Police Station', area: 'Dahisar East, Mumbai', city: 'Mumbai', dist: '5.6 km', phone: '022-28916300', lat: 19.2443, lng: 72.8539, type: ['police','women'], hasWomen: true, hasCyber: false, address: 'Station Road, Dahisar East, Mumbai - 400068' },
-  { name: 'KEM Govt Hospital', area: 'Parel, Mumbai', city: 'Mumbai', dist: '6.1 km', phone: '022-24107000', lat: 18.9975, lng: 72.8376, type: ['hospital'], hasWomen: false, hasCyber: false, address: 'Acharya Donde Marg, Parel, Mumbai - 400012' },
-];
-
-let currentFilter = 'all';
+// ── Stations: real data from OpenStreetMap via /rakshak-ai/api/stations ──
+// Nothing here is hard-coded. A phone number is shown only when OpenStreetMap has one.
+let STATIONS = [];
 let selectedStation = null;
+
+function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function telOf(p) { return String(p || '').split(/[;,/]/)[0].replace(/[^+0-9]/g, ''); }
+
+function setStatus(t) { document.getElementById('resultCount').textContent = t; }
+
+async function loadStations(params, label) {
+  setStatus('Looking up police stations…');
+  document.getElementById('stationList').innerHTML = '';
+  try {
+    const r = await fetch('/rakshak-ai/api/stations?' + new URLSearchParams(params));
+    const d = await r.json();
+    STATIONS = d.stations || [];
+    if (!d.success) { setStatus(d.message || 'Station lookup failed. In an emergency dial 112.'); renderStations([]); return; }
+    const where = (d.searched_from && d.searched_from.place) ? d.searched_from.place.split(',').slice(0, 2).join(',') : label;
+    setStatus(STATIONS.length ? `${STATIONS.length} police station${STATIONS.length !== 1 ? 's' : ''} within 6 km of ${where}` :
+      `No police stations are mapped within 6 km of ${where}. Dial 100 or 112.`);
+    renderStations(STATIONS);
+    if (d.searched_from) centreMap(d.searched_from.lat, d.searched_from.lon, 0.05);
+    if (STATIONS.length) selectStation(0);
+  } catch (e) {
+    setStatus('Station lookup failed. In an emergency dial 112.');
+    renderStations([]);
+  }
+}
+
+function centreMap(lat, lng, d) {
+  document.getElementById('mapIframe').src =
+    `https://www.openstreetmap.org/export/embed.html?bbox=${lng-d},${lat-d},${lng+d},${lat+d}&layer=mapnik&marker=${lat},${lng}`;
+}
 
 function renderStations(stations) {
   const list = document.getElementById('stationList');
-  document.getElementById('resultCount').textContent = `Showing ${stations.length} result${stations.length !== 1 ? 's' : ''} near you`;
   list.innerHTML = stations.map((s, i) => `
     <div class="station-card" onclick="selectStation(${i})" id="sc-${i}">
       <div class="station-top">
-        <div class="station-icon"><i class="fas ${getIcon(s.type[0])}"></i></div>
+        <div class="station-icon"><i class="fas fa-shield-halved"></i></div>
         <div class="station-info">
-          <div class="station-name">${s.name}</div>
-          <div class="station-area">${s.area}</div>
+          <div class="station-name">${esc(s.name)}</div>
+          <div class="station-area">${esc(s.address || 'Address not mapped')}</div>
         </div>
-        <div class="station-dist">${s.dist}</div>
+        <div class="station-dist">${esc(s.distance_km)} km</div>
       </div>
       <div class="station-meta">
-        ${s.hasWomen ? '<span class="meta-chip"><i class="fas fa-venus"></i> Women Cell</span>' : ''}
-        ${s.hasCyber ? '<span class="meta-chip"><i class="fas fa-laptop-file"></i> Cyber Cell</span>' : ''}
-        <span class="meta-chip"><i class="fas fa-clock"></i> 24/7 Open</span>
-        <span class="meta-chip"><i class="fas fa-phone"></i> ${s.phone}</span>
+        ${s.phone ? `<span class="meta-chip"><i class="fas fa-phone"></i> ${esc(s.phone)}</span>` : '<span class="meta-chip">No phone mapped: dial 100</span>'}
       </div>
       <div class="station-actions">
-        <a class="station-btn call" href="tel:${s.phone}"><i class="fas fa-phone"></i> Call</a>
-        <a class="station-btn maps" href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}" target="_blank" rel="noopener"><i class="fas fa-route"></i> Directions</a>
-        ${s.type.includes('police') ? '<a class="station-btn fir" href="fir-generator.html"><i class="fas fa-file-shield"></i> File FIR</a>' : ''}
+        ${s.phone ? `<a class="station-btn call" href="tel:${esc(telOf(s.phone))}" onclick="event.stopPropagation()"><i class="fas fa-phone"></i> Call</a>` : '<a class="station-btn call" href="tel:100" onclick="event.stopPropagation()"><i class="fas fa-phone"></i> Call 100</a>'}
+        <a class="station-btn maps" href="${esc(s.directions_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><i class="fas fa-route"></i> Directions</a>
+        <a class="station-btn fir" href="fir-generator.html" onclick="event.stopPropagation()"><i class="fas fa-file-shield"></i> Draft complaint</a>
       </div>
     </div>
   `).join('');
-}
-
-function getIcon(type) {
-  const icons = { police: 'fa-shield-halved', women: 'fa-venus', cyber: 'fa-laptop-file', legal: 'fa-scale-balanced', hospital: 'fa-hospital' };
-  return icons[type] || 'fa-location-dot';
 }
 
 function selectStation(idx) {
   document.querySelectorAll('.station-card').forEach(c => c.classList.remove('active'));
   const card = document.getElementById('sc-' + idx);
   if (card) card.classList.add('active');
-  const s = getFilteredStations()[idx];
+  const s = STATIONS[idx];
   if (!s) return;
   selectedStation = s;
   document.getElementById('selectedStationInfo').innerHTML = `
-    <div class="map-sel-name">${s.name}</div>
-    <div class="map-sel-address">${s.address}</div>
+    <div class="map-sel-name">${esc(s.name)}</div>
+    <div class="map-sel-address">${esc(s.address || '')} · ${esc(s.distance_km)} km · <a href="${esc(s.osm_url)}" target="_blank" rel="noopener">map source</a></div>
   `;
-  document.getElementById('mapCallBtn').href = 'tel:' + s.phone;
-  document.getElementById('mapDirectionsBtn').href = `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`;
-  // Update map
-  const iframe = document.getElementById('mapIframe');
-  const d = 0.02;
-  iframe.src = `https://www.openstreetmap.org/export/embed.html?bbox=${s.lng-d},${s.lat-d},${s.lng+d},${s.lat+d}&layer=mapnik&marker=${s.lat},${s.lng}`;
+  document.getElementById('mapCallBtn').href = 'tel:' + (s.phone ? telOf(s.phone) : '100');
+  document.getElementById('mapDirectionsBtn').href = s.directions_url;
+  centreMap(s.lat, s.lng, 0.012);
 }
 
-function getFilteredStations() {
-  const q = document.getElementById('searchInput').value.toLowerCase();
-  return STATIONS.filter(s => {
-    const matchFilter = currentFilter === 'all' || s.type.includes(currentFilter);
-    const matchSearch = !q || s.name.toLowerCase().includes(q) || s.area.toLowerCase().includes(q) || s.city.toLowerCase().includes(q);
-    return matchFilter && matchSearch;
-  });
-}
-
-function filterStations() { renderStations(getFilteredStations()); }
-
-function setFilter(btn, filter) {
-  document.querySelectorAll('.ps-filter').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  currentFilter = filter;
-  filterStations();
+function searchPlace() {
+  const q = document.getElementById('searchInput').value.trim();
+  if (q.length < 2) { setStatus('Type a city, area or 6-digit PIN code.'); return; }
+  loadStations({ place: q }, q);
 }
 
 function useGPS() {
-  const rc = document.getElementById('resultCount');
-  if (!navigator.geolocation) {
-    if (rc) rc.textContent = 'Geolocation not supported — search by state or city above.';
-    return;
-  }
-  navigator.geolocation.getCurrentPosition(pos => {
-    const { latitude: lat, longitude: lng } = pos.coords;
-    const iframe = document.getElementById('mapIframe');
-    const d = 0.05;
-    iframe.src = `https://www.openstreetmap.org/export/embed.html?bbox=${lng-d},${lat-d},${lng+d},${lat+d}&layer=mapnik&marker=${lat},${lng}`;
-    document.getElementById('resultCount').textContent = `Map centered near ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-    renderStations(STATIONS);
-  }, () => {
-    if (rc) rc.textContent = 'Location permission denied — use the state/city dropdown above instead.';
-  });
+  if (!navigator.geolocation) { setStatus('Your browser cannot share location. Search by city or PIN code instead.'); return; }
+  setStatus('Getting your location…');
+  navigator.geolocation.getCurrentPosition(
+    pos => loadStations({ lat: pos.coords.latitude.toFixed(5), lon: pos.coords.longitude.toFixed(5) }, 'your location'),
+    () => setStatus('Location permission was denied. Search by city or PIN code instead.'),
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
 }
 
 // ── Jurisdiction Lookup ──
@@ -429,7 +406,7 @@ function showJurisdiction() {
 }
 
 // ── Init ──
-renderStations(STATIONS);
+loadStations({}, 'central Ahmedabad');
 
 // Cursor ring
 const ring = document.getElementById('cursorRing');
