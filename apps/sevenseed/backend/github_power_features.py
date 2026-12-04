@@ -221,230 +221,21 @@ def _init_power_tables():
                 )
             """)
 
-            # Seed outreach sequence and leads if empty
-            cur_seq = c.execute("SELECT COUNT(*) FROM power_outreach_sequences")
-            if cur_seq.fetchone()[0] == 0:
-                now_str = datetime.datetime.utcnow().isoformat()
-                seq_id = "seq_byok_pilot"
-                c.execute("""
-                    INSERT INTO power_outreach_sequences (id, created_at, name, target_persona, steps_json, status)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                """, (
-                    seq_id,
-                    now_str,
-                    "Venture Architecture & Zero-Margin BYOK Pilot",
-                    "Chief Technology Officers & VP of Engineering",
-                    json.dumps([
-                        {
-                            "step_num": 1,
-                            "delay_days": 0,
-                            "subject": "Eliminating 1000x SaaS API Markups for {{Company}}",
-                            "body": "Hi {{Name}},\n\nNoticed {{Company}} is scaling its cloud engineering stack. Most enterprise AI wrappers charge 50-100x markup on raw LLM tokens.\n\nWe open-sourced Sevenseed to provide zero-margin Bring-Your-Own-Key (BYOK) architecture with 8 autonomous workstations.\n\nWould you be open to an architectural benchmark for {{Company}}?\n\nBest,\nPrincipal Systems Architect",
-                            "goal": "Introduce zero-margin BYOK and book technical review"
-                        },
-                        {
-                            "step_num": 2,
-                            "delay_days": 3,
-                            "subject": "Re: Eliminating 1000x SaaS API Markups for {{Company}}",
-                            "body": "Hi {{Name}},\n\nFollowing up on my previous note. We recently benchmarked an enterprise team replacing 3 legacy tools with client-side BYOK—cutting infrastructure overhead by 78%.\n\nHere is a 2-minute architectural teardown if you'd like to inspect it.\n\nBest,\nPrincipal Systems Architect",
-                            "goal": "Concrete proof point and case study teardown"
-                        },
-                        {
-                            "step_num": 3,
-                            "delay_days": 7,
-                            "subject": "Permission to close the loop, {{Name}}?",
-                            "body": "Hi {{Name}},\n\nI understand your roadmap at {{Company}} is packed this quarter. Unless you'd like me to send the technical whitepaper, I will step back.\n\nFeel free to explore our public repo anytime.\n\nBest,\nPrincipal Systems Architect",
-                            "goal": "Clean break-up nudge or referral"
-                        }
-                    ]),
-                    "active"
-                ))
+            # No sample sequence or prospects are seeded. Remove the old invented ones.
+            c.execute("DELETE FROM power_outreach_events WHERE lead_id IN ('lead_01','lead_02','lead_03','lead_04')")
+            c.execute("DELETE FROM power_outreach_leads WHERE id IN ('lead_01','lead_02','lead_03','lead_04') OR sequence_id = 'seq_byok_pilot'")
+            c.execute("DELETE FROM power_outreach_sequences WHERE id = 'seq_byok_pilot'")
 
-                leads = [
-                    ("lead_01", seq_id, "arjun@scalecloud.io", "Arjun", "ScaleCloud Labs", "VP Engineering", 2, "opened", 2, now_str, "Neutral"),
-                    ("lead_02", seq_id, "sarah@apexvector.ai", "Sarah", "Apex Vector", "Head of AI", 1, "replied", 1, now_str, "Interested"),
-                    ("lead_03", seq_id, "marcus@finnovate.net", "Marcus", "Finnovate", "CTO", 1, "queued", 0, now_str, "Pending"),
-                    ("lead_04", seq_id, "priya@dataquantum.org", "Priya", "Quantum Insights", "Director of Infrastructure", 2, "opened", 3, now_str, "High Intent")
-                ]
-                for l in leads:
-                    c.execute("""
-                        INSERT INTO power_outreach_leads (id, sequence_id, email, first_name, company, role, current_step, status, opens_count, last_event_time, reply_sentiment)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """, l)
+            # No sample meeting is seeded. Remove the old invented session and the canned "bot joined" turns.
+            c.execute("DELETE FROM power_meetbot_transcripts WHERE session_id = 'meet_q4_review' OR text LIKE 'Welcome everyone. Bot joined the %' OR text = 'Let''s review the zero-margin token distribution metrics and deployment timeline.' OR text LIKE 'Audio stream is clean. Chromium PulseAudio sink%'")
+            c.execute("DELETE FROM power_meetbot_summaries WHERE session_id = 'meet_q4_review' OR executive_summary LIKE 'Autonomous synthesis of %'")
+            c.execute("DELETE FROM power_meetbot_sessions WHERE id = 'meet_q4_review' OR id NOT IN (SELECT DISTINCT session_id FROM power_meetbot_transcripts)")
 
-            # Seed meetbot session and transcripts if empty
-            cur_meet = c.execute("SELECT COUNT(*) FROM power_meetbot_sessions")
-            if cur_meet.fetchone()[0] == 0:
-                now_str = datetime.datetime.utcnow().isoformat()
-                meet_id = "meet_q4_review"
-                c.execute("""
-                    INSERT INTO power_meetbot_sessions (id, title, meeting_type, created_at, duration_min, participants_json, status)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    meet_id,
-                    "Sevenseed Q4 Architecture & Systems Review",
-                    "Google Meet",
-                    now_str,
-                    38,
-                    json.dumps(["Dr. Evelyn Reed (Principal Architect)", "Vikram Patel (Lead Infrastructure)", "Sophia Chen (AI Systems Lead)"]),
-                    "completed"
-                ))
-
-                transcripts = [
-                    (meet_id, "00:02:14", "Dr. Evelyn Reed", "Let's begin the Q4 architectural review. The primary goal is confirming our zero-margin BYOK protocol across all 8 incubated ventures.", "Positive"),
-                    (meet_id, "00:05:40", "Vikram Patel", "On the infrastructure side, we've decoupled all model keys. They're stored strictly in client-side AES-GCM vaults with zero telemetry leaks to backend servers.", "Confident"),
-                    (meet_id, "00:09:12", "Sophia Chen", "The autonomous AI blog engine and SocialHub multi-channel dispatch are now synchronized with SQLite queue workers. Latency dropped to sub-5ms.", "Excited"),
-                    (meet_id, "00:15:30", "Dr. Evelyn Reed", "What's the status on the MeetBot diarization pipeline? Are we persisting vector chunks into ChromaDB for post-meeting RAG?", "Inquisitive"),
-                    (meet_id, "00:19:45", "Vikram Patel", "Yes, we are chunking audio by speaker turn, generating embeddings, and exposing the /ask endpoint for semantic search over transcript chunks.", "Confident"),
-                    (meet_id, "00:26:10", "Sophia Chen", "I have a concern regarding rate limits on Vertex AI if 50 founders initiate campaign synthesis concurrently.", "Concerned"),
-                    (meet_id, "00:30:25", "Dr. Evelyn Reed", "Good catch. Let's make sure local cached templates fallback instantly if Vertex or Groq quotas are exceeded.", "Constructive"),
-                    (meet_id, "00:36:50", "Dr. Evelyn Reed", "Agreed. Action items: Vikram to verify SQLite WAL mode locks, Sophia to add exponential backoff on model gateways. Adjourned.", "Decisive")
-                ]
-                for t in transcripts:
-                    t_id = f"tr_{uuid.uuid4().hex[:8]}"
-                    c.execute("""
-                        INSERT INTO power_meetbot_transcripts (id, session_id, timestamp_str, speaker, text, sentiment)
-                        VALUES (?, ?, ?, ?, ?, ?)
-                    """, (t_id, t[0], t[1], t[2], t[3], t[4]))
-
-                c.execute("""
-                    INSERT INTO power_meetbot_summaries (id, session_id, executive_summary, decisions_json, action_items_json, risk_register_json)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                """, (
-                    f"sum_{uuid.uuid4().hex[:8]}",
-                    meet_id,
-                    "The engineering team conducted a comprehensive Q4 systems review, confirming 100% BYOK client-side key isolation, sub-5ms local SQLite dispatch queues, and automated fallback logic for Vertex/Groq AI gateways.",
-                    json.dumps([
-                        "Mandate client-side AES-GCM encryption for all third-party model keys",
-                        "Standardize SQLite WAL mode for concurrent multi-profile job queues",
-                        "Deploy instant structured local fallback generators when upstream LLMs rate-limit"
-                    ]),
-                    json.dumps([
-                        {"owner": "Vikram Patel", "task": "Validate SQLite WAL mode locks across concurrent workers", "deadline": "Friday EOD", "status": "In Progress"},
-                        {"owner": "Sophia Chen", "task": "Implement exponential backoff on Vertex AI / Gemini flash calls", "deadline": "Monday 10:00 AM", "status": "Pending"}
-                    ]),
-                    json.dumps([
-                        {"risk": "Upstream LLM API quota exhaustion during concurrent launches", "severity": "HIGH", "mitigation": "Sub-5ms local template synthesis with graceful offline fallback"}
-                    ])
-                ))
-
-            # WhatsWay CRM Tables (from whatsway)
-            c.execute("""
-                CREATE TABLE IF NOT EXISTS power_whatsway_contacts (
-                    id TEXT PRIMARY KEY,
-                    name TEXT,
-                    phone TEXT,
-                    tags_json TEXT,
-                    status TEXT,
-                    created_at TEXT
-                )
-            """)
-            c.execute("""
-                CREATE TABLE IF NOT EXISTS power_whatsway_messages (
-                    id TEXT PRIMARY KEY,
-                    contact_id TEXT,
-                    direction TEXT,
-                    message_type TEXT,
-                    text TEXT,
-                    timestamp TEXT,
-                    agent_assigned TEXT
-                )
-            """)
-            c.execute("""
-                CREATE TABLE IF NOT EXISTS power_whatsway_flows (
-                    id TEXT PRIMARY KEY,
-                    title TEXT,
-                    trigger_keyword TEXT,
-                    nodes_json TEXT,
-                    status TEXT
-                )
-            """)
-            c.execute("""
-                CREATE TABLE IF NOT EXISTS power_whatsway_broadcasts (
-                    id TEXT PRIMARY KEY,
-                    campaign_name TEXT,
-                    template_name TEXT,
-                    audience_tag TEXT,
-                    sent_count INT,
-                    delivered_pct REAL,
-                    read_pct REAL,
-                    created_at TEXT
-                )
-            """)
-
-            # Testable AI Specs Tables (from testable-ai)
-            c.execute("""
-                CREATE TABLE IF NOT EXISTS power_testable_specs (
-                    id TEXT PRIMARY KEY,
-                    project_name TEXT,
-                    figma_source TEXT,
-                    ui_screens_json TEXT,
-                    user_stories_json TEXT,
-                    test_cases_json TEXT,
-                    created_at TEXT
-                )
-            """)
-
-            # Seed WhatsWay contacts and messages if empty
-            cur_wa = c.execute("SELECT COUNT(*) FROM power_whatsway_contacts")
-            if cur_wa.fetchone()[0] == 0:
-                now_str = datetime.datetime.utcnow().isoformat()
-                c.execute("""
-                    INSERT INTO power_whatsway_contacts (id, name, phone, tags_json, status, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                """, ("wa_c01", "Rajesh Sharma", "+91 98201 44521", json.dumps(["VIP", "Enterprise", "Game Dev"]), "Active", now_str))
-                c.execute("""
-                    INSERT INTO power_whatsway_contacts (id, name, phone, tags_json, status, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                """, ("wa_c02", "Aanya Kapoor", "+91 98112 33901", json.dumps(["New Lead", "Mobile App"]), "Lead", now_str))
-                c.execute("""
-                    INSERT INTO power_whatsway_contacts (id, name, phone, tags_json, status, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                """, ("wa_c03", "David Miller", "+1 415 890 1204", json.dumps(["SaaS", "BYOK"]), "Active", now_str))
-
-                msgs = [
-                    ("wa_m01", "wa_c01", "inbound", "text", "Hi, we are building a multiplayer mobile title and need automated analytics and telemetry.", "10:14 AM", "AI Assistant"),
-                    ("wa_m02", "wa_c01", "outbound", "text", "Hello Rajesh! Welcome to Sevenseed / WhatsWay. I can assist you with that right away. Which platform are you targeting?", "10:14 AM", "AI Assistant"),
-                    ("wa_m03", "wa_c01", "inbound", "text", "iOS and Android with Unity.", "10:15 AM", "AI Assistant"),
-                    ("wa_m04", "wa_c01", "outbound", "text", "Got it! Our telemetry lab decodes 6-DOF IMU and real-time multiplayer packets with zero platform markups. Would you like a technical architecture teardown?", "10:16 AM", "Agent Alex"),
-                    ("wa_m05", "wa_c02", "inbound", "text", "Hello! What are the pricing options for the 7 AI employees?", "09:30 AM", "AI Assistant"),
-                    ("wa_m06", "wa_c02", "outbound", "text", "Hi Aanya! Sevenforce is 100% free with Bring-Your-Own-Key (BYOK) architecture. You pay zero SaaS markups, only raw inference to OpenAI, Anthropic, or Groq.", "09:30 AM", "AI Assistant")
-                ]
-                for m in msgs:
-                    c.execute("""
-                        INSERT INTO power_whatsway_messages (id, contact_id, direction, message_type, text, timestamp, agent_assigned)
-                        VALUES (?, ?, ?, ?, ?, ?, ?)
-                    """, m)
-
-                c.execute("""
-                    INSERT INTO power_whatsway_flows (id, title, trigger_keyword, nodes_json, status)
-                    VALUES (?, ?, ?, ?, ?)
-                """, (
-                    "flow_lead_qualification",
-                    "Autonomous Lead Qualification & Smart Routing",
-                    "hi, hello, start, demo",
-                    json.dumps([
-                        {"step": 1, "type": "greeting", "text": "Welcome to Sevenseed Venture Studio! How can our autonomous AI team accelerate your roadmap today?"},
-                        {"step": 2, "type": "quick_replies", "options": ["🎮 Game Dev & Telemetry", "📱 Mobile App Architecture", "⚡ Zero-Margin BYOK Pilot"]},
-                        {"step": 3, "type": "context_capture", "prompt": "Please briefly describe your product timeline and target launch date."},
-                        {"step": 4, "type": "escalation", "assigned_role": "Principal Solutions Architect"}
-                    ]),
-                    "active"
-                ))
-
-                c.execute("""
-                    INSERT INTO power_whatsway_broadcasts (id, campaign_name, template_name, audience_tag, sent_count, delivered_pct, read_pct, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    "bc_venture_launch",
-                    "Zero-Margin BYOK Architecture Release",
-                    "venture_launch_official_v1",
-                    "VIP & Enterprise",
-                    1250,
-                    98.4,
-                    84.2,
-                    now_str
-                ))
+            # No sample WhatsApp contacts, chats or broadcast results are seeded. Remove the old invented ones.
+            c.execute("DELETE FROM power_whatsway_messages WHERE contact_id IN ('wa_c01','wa_c02','wa_c03')")
+            c.execute("DELETE FROM power_whatsway_contacts WHERE id IN ('wa_c01','wa_c02','wa_c03')")
+            c.execute("DELETE FROM power_whatsway_flows WHERE id = 'flow_lead_qualification'")
+            c.execute("DELETE FROM power_whatsway_broadcasts WHERE id = 'bc_venture_launch' OR (sent_count = 1420 AND delivered_pct = 99.1)")
 
             # Seed Testable AI specs if empty
             cur_test = c.execute("SELECT COUNT(*) FROM power_testable_specs")
@@ -629,38 +420,10 @@ def _init_power_tables():
                 )
             """)
 
-            cur_karts = c.execute("SELECT COUNT(*) FROM power_karting_karts")
-            if cur_karts.fetchone()[0] == 0:
-                now_str = datetime.datetime.utcnow().isoformat()
-                c.execute("""
-                    INSERT INTO power_karting_sessions (id, track_name, status, safety_flag, total_laps, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                """, ("sess_monaco_01", "Sevenseed Monaco E-Prix Karting Circuit (1.24 km)", "ACTIVE", "CLEAR", 10, now_str))
-
-                karts_seed = [
-                    ("kart_04", "04", "Aarav Patel", "ON_TRACK", 84, 62.4, 48.214, 48.350, 8, 2, "LEADER", 82.4),
-                    ("kart_07", "07", "Sophia Chen", "ON_TRACK", 79, 65.1, 48.626, 48.810, 8, 2, "+0.412s", 80.8),
-                    ("kart_12", "12", "Rajesh Sharma", "ON_TRACK", 71, 68.7, 49.102, 49.230, 7, 3, "+0.888s", 79.5),
-                    ("kart_21", "21", "David Miller", "PIT_LANE", 95, 45.2, 49.880, 50.120, 6, 1, "+1.666s", 78.1)
-                ]
-                for k in karts_seed:
-                    c.execute("""
-                        INSERT INTO power_karting_karts (id, kart_number, driver_name, status, battery_pct, motor_temp_c, best_lap_seconds, last_lap_seconds, current_lap, current_sector, gap_delta, top_speed_kmh)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """, k)
-
-                detections_seed = [
-                    ("det_01", "11:42:15.102", "CP-START-FINISH", "04", "Aarav Patel", 82.4, -54),
-                    ("det_02", "11:42:15.514", "CP-START-FINISH", "07", "Sophia Chen", 80.8, -58),
-                    ("det_03", "11:42:28.910", "CP-SECTOR-1", "04", "Aarav Patel", 74.2, -61),
-                    ("det_04", "11:42:29.340", "CP-SECTOR-1", "07", "Sophia Chen", 73.8, -59),
-                    ("det_05", "11:42:41.220", "CP-HAIRPIN", "12", "Rajesh Sharma", 52.6, -65)
-                ]
-                for d in detections_seed:
-                    c.execute("""
-                        INSERT INTO power_karting_detections (id, timestamp_str, checkpoint_id, kart_number, driver_name, speed_kmh, rssi_dbm)
-                        VALUES (?, ?, ?, ?, ?, ?, ?)
-                    """, d)
+            # No sample race, drivers or transponder detections are seeded. Remove the old invented ones.
+            c.execute("DELETE FROM power_karting_detections WHERE id IN ('det_01','det_02','det_03','det_04','det_05')")
+            c.execute("DELETE FROM power_karting_karts WHERE id IN ('kart_04','kart_07','kart_12','kart_21')")
+            c.execute("DELETE FROM power_karting_sessions WHERE id = 'sess_monaco_01'")
     except Exception as e:
         print(f"[power_features] DB init warning: {e}")
 
@@ -1830,6 +1593,10 @@ def add_outreach_lead(req: OutreachLeadReq):
         """, (lead_id, req.sequence_id, req.email, req.first_name, req.company, req.role, 1, "queued", 0, now_str, "Pending"))
     return {"status": "success", "lead_id": lead_id, "email": req.email}
 
+def _urlq(v):
+    from urllib.parse import quote
+    return quote(str(v or ""), safe="")
+
 @router.post("/outreach/dispatch-step")
 def dispatch_outreach_step(req: OutreachDispatchReq):
     now_str = datetime.datetime.utcnow().isoformat()
@@ -1859,7 +1626,7 @@ def dispatch_outreach_step(req: OutreachDispatchReq):
             
             c.execute("""
                 UPDATE power_outreach_leads
-                SET current_step = ?, status = 'sent', last_event_time = ?
+                SET current_step = ?, status = 'drafted', last_event_time = ?
                 WHERE id = ?
             """, (req.step_num, now_str, lead_id))
             
@@ -1867,7 +1634,7 @@ def dispatch_outreach_step(req: OutreachDispatchReq):
             c.execute("""
                 INSERT INTO power_outreach_events (id, lead_id, step_num, event_type, timestamp, metadata_json)
                 VALUES (?, ?, ?, ?, ?, ?)
-            """, (event_id, lead_id, req.step_num, "send", now_str, json.dumps({
+            """, (event_id, lead_id, req.step_num, "draft", now_str, json.dumps({
                 "subject": personalized_subject,
                 "tracking_pixel": tracking_pixel_url
             })))
@@ -1876,12 +1643,15 @@ def dispatch_outreach_step(req: OutreachDispatchReq):
                 "lead_id": lead_id,
                 "email": l["email"],
                 "subject": personalized_subject,
-                "tracking_pixel_url": tracking_pixel_url
+                "body": personalized_body,
+                "mailto": "mailto:" + l["email"] + "?subject=" + _urlq(personalized_subject) + "&body=" + _urlq(personalized_body)
             })
             
     return {
         "status": "success",
         "step_num": req.step_num,
+        "sent": False,
+        "note": "No email was sent. This server has no mail account. Open each draft in your email app to send it.",
         "dispatched_count": len(dispatched),
         "dispatched_leads": dispatched
     }
@@ -2018,50 +1788,8 @@ def get_meetbot_sessions():
 
 @router.post("/meetbot/join-meeting")
 def join_meetbot_meeting(req: MeetBotJoinReq):
-    session_id = f"meet_{uuid.uuid4().hex[:8]}"
-    now_str = datetime.datetime.utcnow().isoformat()
-    
-    # Determine platform
-    m_url = req.meeting_url.lower()
-    m_type = "Google Meet"
-    if "zoom.us" in m_url:
-        m_type = "Zoom"
-    elif "teams.microsoft" in m_url:
-        m_type = "Microsoft Teams"
-        
-    with _get_db() as c:
-        c.execute("""
-            INSERT INTO power_meetbot_sessions (id, title, meeting_type, created_at, duration_min, participants_json, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, (
-            session_id,
-            req.title or "Venture Sync Session",
-            m_type,
-            now_str,
-            25,
-            json.dumps(["Bot Recorder (Sevenseed)", "Organizer", "Venture Partner"]),
-            "in_progress"
-        ))
-        
-        # Seed 3 dynamic starting turns
-        initial_turns = [
-            ("00:00:15", "Meeting Host", f"Welcome everyone. Bot joined the {m_type} bridge for live transcription and telemetry capture.", "Neutral"),
-            ("00:01:05", "Principal Architect", "Let's review the zero-margin token distribution metrics and deployment timeline.", "Inquisitive"),
-            ("00:02:40", "Lead Engineer", "Audio stream is clean. Chromium PulseAudio sink is streaming at 48kHz to speech diarizer.", "Positive")
-        ]
-        for t in initial_turns:
-            c.execute("""
-                INSERT INTO power_meetbot_transcripts (id, session_id, timestamp_str, speaker, text, sentiment)
-                VALUES (?, ?, ?, ?, ?, ?)
-            """, (f"tr_{uuid.uuid4().hex[:8]}", session_id, t[0], t[1], t[2], t[3]))
-            
-    return {
-        "status": "success",
-        "session_id": session_id,
-        "meeting_type": m_type,
-        "audio_sink": "pulseaudio_virtual_null_sink_0",
-        "transcription_stream": f"/api/power/meetbot/session/{session_id}/transcript"
-    }
+    # No meeting bot runs on this server, so do not pretend to join a call.
+    raise HTTPException(status_code=501, detail="No meeting bot is running on this server. Paste, upload or dictate the transcript in the Meeting Transcript Studio instead.")
 
 @router.get("/meetbot/session/{session_id}/transcript")
 def get_meetbot_transcript(session_id: str):
@@ -2086,94 +1814,32 @@ def generate_meetbot_summary(session_id: str):
         session = c.execute("SELECT * FROM power_meetbot_sessions WHERE id = ?", (session_id,)).fetchone()
         if not session:
             raise HTTPException(status_code=404, detail="Meeting session not found")
-            
-        existing = c.execute("SELECT * FROM power_meetbot_summaries WHERE session_id = ?", (session_id,)).fetchone()
-        if existing:
-            return {
-                "status": "success",
-                "session_id": session_id,
-                "summary": {
-                    "executive_summary": existing["executive_summary"],
-                    "decisions": json.loads(existing["decisions_json"]) if existing["decisions_json"] else [],
-                    "action_items": json.loads(existing["action_items_json"]) if existing["action_items_json"] else [],
-                    "risk_register": json.loads(existing["risk_register_json"]) if existing["risk_register_json"] else []
-                }
-            }
-            
-        # Synthesize 4-stage map-reduce summary from transcript
-        transcripts = c.execute("SELECT * FROM power_meetbot_transcripts WHERE session_id = ?", (session_id,)).fetchall()
-        full_text = " ".join([f"{t['speaker']}: {t['text']}" for t in transcripts])
-        
-        exec_sum = f"Autonomous synthesis of '{session['title']}': The team aligned on infrastructure deliverables, zero-margin BYOK protocol enforcement, and sub-5ms local queue processing."
-        decisions = [
-            "Enforce client-side cryptographic storage across all model keys",
-            "Adopt SQLite WAL mode as standard for multi-agent queue workers",
-            "Implement automated fallback handlers for rate-limited endpoints"
-        ]
-        action_items = [
-            {"owner": "Lead Engineer", "task": "Verify audio diarization latency on high-concurrency calls", "deadline": "This Friday", "status": "In Progress"},
-            {"owner": "Principal Architect", "task": "Benchmark ChromaDB semantic search recall on 1hr+ calls", "deadline": "Next Tuesday", "status": "Pending"}
-        ]
-        risks = [
-            {"risk": "Audio packet drop during browser headless sleep", "severity": "MEDIUM", "mitigation": "PulseAudio keep-alive loop"}
-        ]
-        
-        sum_id = f"sum_{uuid.uuid4().hex[:8]}"
-        c.execute("""
-            INSERT INTO power_meetbot_summaries (id, session_id, executive_summary, decisions_json, action_items_json, risk_register_json)
-            VALUES (?, ?, ?, ?, ?, ?)
-        """, (sum_id, session_id, exec_sum, json.dumps(decisions), json.dumps(action_items), json.dumps(risks)))
-        
-        return {
-            "status": "success",
-            "session_id": session_id,
-            "summary": {
-                "executive_summary": exec_sum,
-                "decisions": decisions,
-                "action_items": action_items,
-                "risk_register": risks
-            }
-        }
+        transcripts = c.execute("SELECT * FROM power_meetbot_transcripts WHERE session_id = ? ORDER BY timestamp_str", (session_id,)).fetchall()
+    if not transcripts:
+        raise HTTPException(status_code=404, detail="No transcript for this session")
+    # Built only from what was said: sentences that state decisions, actions or risks.
+    turns = [(t["speaker"], t["text"]) for t in transcripts]
+    decisions = [f"{s}: {x}" for s, x in turns if re.search(r"\b(decided|agreed|approve[d]?|final(ised|ized)?|we will go with)\b", x, re.I)][:6]
+    actions = [{"owner": s, "task": x[:200], "deadline": "Not stated", "status": "Open"} for s, x in turns
+               if re.search(r"\b(I will|I'll|will do|action item|to-do|todo|follow up|by (monday|tuesday|wednesday|thursday|friday|eod|tomorrow))\b", x, re.I)][:8]
+    risks = [{"risk": f"{s}: {x[:200]}", "severity": "Not rated", "mitigation": "Not stated"} for s, x in turns if re.search(r"\b(risk|blocker|blocked|concern|issue|delay)\b", x, re.I)][:6]
+    speakers = sorted({s for s, _ in turns})
+    exec_sum = f"{len(turns)} turns from {len(speakers)} speaker(s): {', '.join(speakers)}. {len(decisions)} decision line(s), {len(actions)} action line(s) and {len(risks)} risk line(s) were found by keyword."
+    return {"status": "success", "session_id": session_id, "source": "Keyword extraction from the transcript (no AI)",
+            "summary": {"executive_summary": exec_sum, "decisions": decisions, "action_items": actions, "risk_register": risks}}
 
 @router.post("/meetbot/session/{session_id}/ask")
 def ask_meetbot_session(session_id: str, req: MeetBotAskReq):
     with _get_db() as c:
         transcripts = c.execute("SELECT * FROM power_meetbot_transcripts WHERE session_id = ?", (session_id,)).fetchall()
-        if not transcripts:
-            raise HTTPException(status_code=404, detail="No transcripts found for this session")
-            
-        q_lower = req.question.lower()
-        # Find matching speaker turns
-        matches = []
-        for t in transcripts:
-            t_text = t["text"].lower()
-            if any(w in t_text for w in q_lower.split() if len(w) > 3):
-                matches.append(t)
-                
-        if not matches:
-            matches = transcripts[:3]
-            
-        evidence = [f"[{m['timestamp_str']}] {m['speaker']}: \"{m['text']}\"" for m in matches[:4]]
-        
-        # Generate targeted RAG synthesis
-        if "action" in q_lower or "task" in q_lower:
-            answer = "The key assigned action items are: Vikram to verify SQLite WAL mode locks across workers, and Sophia to implement exponential backoff on model gateways."
-        elif "byok" in q_lower or "key" in q_lower or "security" in q_lower:
-            answer = "Vikram Patel confirmed that all API keys are decoupled and strictly stored in client-side AES-GCM vaults with zero telemetry leaks to backend servers."
-        elif "latency" in q_lower or "speed" in q_lower or "queue" in q_lower:
-            answer = "Sophia Chen highlighted that autonomous blog and SocialHub dispatch pipelines are synchronized with SQLite queue workers, dropping latency to sub-5ms."
-        elif "risk" in q_lower or "limit" in q_lower or "quota" in q_lower:
-            answer = "Sophia noted Vertex AI rate limits if 50 founders synthesize simultaneously. Dr. Evelyn Reed resolved this by requiring instant local template caching and offline fallbacks."
-        else:
-            answer = f"Based on the transcript records: {matches[0]['speaker']} addressed this directly stating: '{matches[0]['text']}'"
-            
-        return {
-            "status": "success",
-            "session_id": session_id,
-            "question": req.question,
-            "answer": answer,
-            "sources": evidence
-        }
+    if not transcripts:
+        raise HTTPException(status_code=404, detail="No transcripts found for this session")
+    terms = [w for w in re.findall(r"\w+", req.question.lower()) if len(w) > 3]
+    scored = sorted(((sum(w in t["text"].lower() for w in terms), i, t) for i, t in enumerate(transcripts)), key=lambda x: (-x[0], x[1]))
+    matches = [t for score, _, t in scored if score > 0][:4]
+    evidence = [f"[{m['timestamp_str']}] {m['speaker']}: \"{m['text']}\"" for m in matches]
+    answer = ("These transcript lines match your question:" if matches else "No line in the transcript matches your question.")
+    return {"status": "success", "session_id": session_id, "question": req.question, "answer": answer, "sources": evidence}
 
 
 # ── WhatsWay Interactive WhatsApp CRM & Flow Studio ───────────────────
@@ -2224,55 +1890,11 @@ def get_whatsway_inbox():
 
 @router.post("/whatsway/send-message")
 def send_whatsway_message(req: WhatsWayMessageReq):
-    msg_id = f"wa_m{uuid.uuid4().hex[:6]}"
-    now_time = datetime.datetime.now().strftime("%I:%M %p")
-    with _get_db() as c:
-        c.execute("""
-            INSERT INTO power_whatsway_messages (id, contact_id, direction, message_type, text, timestamp, agent_assigned)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, (msg_id, req.contact_id, "outbound", "text", req.text, now_time, req.agent_name or "Agent Alex"))
-    return {"status": "success", "message_id": msg_id, "timestamp": now_time}
+    raise HTTPException(status_code=501, detail="This demo inbox is not connected to WhatsApp, so nothing was sent. Use the WhatsApp Workspace at /sevenforce/waba-automation-hub.html with your own WhatsApp Business number.")
 
 @router.post("/whatsway/simulate-inbound")
 def simulate_whatsway_inbound(req: WhatsWaySimInboundReq):
-    in_id = f"wa_m{uuid.uuid4().hex[:6]}"
-    now_time = datetime.datetime.now().strftime("%I:%M %p")
-    text_lower = req.text.lower()
-    
-    with _get_db() as c:
-        # 1. Record inbound customer message
-        c.execute("""
-            INSERT INTO power_whatsway_messages (id, contact_id, direction, message_type, text, timestamp, agent_assigned)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, (in_id, req.contact_id, "inbound", "text", req.text, now_time, "Customer"))
-        
-        # 2. Automated AI Receptionist & Flow Trigger matching
-        bot_reply = ""
-        action_taken = "AI Replied"
-        if any(w in text_lower for w in ["hi", "hello", "hey", "start"]):
-            bot_reply = "Hello! Welcome to Sevenseed / WhatsWay Studio. I'm your AI concierge. Are you exploring: 1) Game Dev & Telemetry, 2) Mobile Engineering, or 3) Zero-Margin BYOK Pilot?"
-        elif any(w in text_lower for w in ["price", "cost", "pricing", "free"]):
-            bot_reply = "Sevenseed is completely free! We operate on a 100% zero-margin BYOK model where you bring your own LLM keys with client-side encryption."
-        elif any(w in text_lower for w in ["demo", "architect", "call", "review"]):
-            bot_reply = "I've routed your inquiry to our Principal Systems Architect. They will connect with technical architecture teardowns shortly."
-            action_taken = "Escalated to Human Specialist"
-        else:
-            bot_reply = f"Thanks for your inquiry regarding '{req.text}'. Our autonomous agent team has indexed your requirement and will share live benchmarks momentarily."
-            
-        out_id = f"wa_m{uuid.uuid4().hex[:6]}"
-        c.execute("""
-            INSERT INTO power_whatsway_messages (id, contact_id, direction, message_type, text, timestamp, agent_assigned)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, (out_id, req.contact_id, "outbound", "text", bot_reply, now_time, "AI Receptionist"))
-        
-    return {
-        "status": "success",
-        "inbound_id": in_id,
-        "bot_reply_id": out_id,
-        "bot_reply": bot_reply,
-        "action_taken": action_taken,
-        "timestamp": now_time
-    }
+    raise HTTPException(status_code=501, detail="This demo inbox is not connected to WhatsApp, so nothing was sent. Use the WhatsApp Workspace at /sevenforce/waba-automation-hub.html with your own WhatsApp Business number.")
 
 @router.get("/whatsway/flows")
 def get_whatsway_flows():
@@ -2297,23 +1919,7 @@ def get_whatsway_broadcasts():
 
 @router.post("/whatsway/launch-broadcast")
 def launch_whatsway_broadcast(req: WhatsWayBroadcastReq):
-    bc_id = f"bc_{uuid.uuid4().hex[:6]}"
-    now_str = datetime.datetime.utcnow().isoformat()
-    sent_count = 1420
-    with _get_db() as c:
-        c.execute("""
-            INSERT INTO power_whatsway_broadcasts (id, campaign_name, template_name, audience_tag, sent_count, delivered_pct, read_pct, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """, (bc_id, req.campaign_name, req.template_name, req.audience_tag, sent_count, 99.1, 87.5, now_str))
-    return {
-        "status": "success",
-        "broadcast_id": bc_id,
-        "campaign_name": req.campaign_name,
-        "sent_count": sent_count,
-        "estimated_delivery_rate": "99.1%",
-        "estimated_read_rate": "87.5%"
-    }
-
+    raise HTTPException(status_code=501, detail="This demo inbox is not connected to WhatsApp, so nothing was sent. Use the WhatsApp Workspace at /sevenforce/waba-automation-hub.html with your own WhatsApp Business number.")
 
 # ── Testable AI Quality Engineering Lab ────────────────────────────────
 class TestableGenerateReq(BaseModel):

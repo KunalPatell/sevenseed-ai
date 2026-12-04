@@ -2188,51 +2188,9 @@ _1X1_TRANSPARENT_GIF = (
     b"\x00\x00\x02\x02D\x01\x00;"
 )
 
-_OUTREACH_LEADS = [
-    {"id": "lead-001", "first_name": "Aarav", "email": "aarav.sharma@scaleup.io", "company": "ScaleUp Cloud", "role": "VP Engineering", "current_step": 1, "status": "opened", "opens_count": 3, "reply_sentiment": None, "last_action": "Opened Step 1 (2m ago)"},
-    {"id": "lead-002", "first_name": "Priya", "email": "priya.nair@fintechwave.com", "company": "FintechWave", "role": "CTO", "current_step": 2, "status": "replied", "opens_count": 5, "reply_sentiment": "Meeting Requested", "last_action": "Replied to Step 2"},
-    {"id": "lead-003", "first_name": "Vikram", "email": "vikram.mehta@logixtech.in", "company": "LogixTech", "role": "Head of Product", "current_step": 1, "status": "sent", "opens_count": 0, "reply_sentiment": None, "last_action": "Sent Step 1"},
-    {"id": "lead-004", "first_name": "Elena", "email": "elena.rostova@datadrive.ai", "company": "DataDrive AI", "role": "Founder & CEO", "current_step": 3, "status": "opened", "opens_count": 2, "reply_sentiment": None, "last_action": "Opened Step 3"},
-    {"id": "lead-005", "first_name": "Rohan", "email": "rohan.deshmukh@hypergrowth.co", "company": "HyperGrowth", "role": "COO", "current_step": 2, "status": "queued", "opens_count": 0, "reply_sentiment": None, "last_action": "Queued for Day +3"}
-]
-
-_OUTREACH_SEQUENCES = [
-    {
-        "id": "seq-b2b-saas",
-        "name": "B2B SaaS Growth & Autonomous Workforce Cadence",
-        "target_persona": "Head of Engineering & Growth Leaders",
-        "steps": [
-            {
-                "step_num": 1,
-                "delay_days": 0,
-                "subject": "Quick question regarding {Company}'s automation bottlenecks",
-                "body": "Hi {First_Name},\n\nNoticed {Company}'s rapid scaling in your sector. Most engineering and operations teams lose 20+ hours each week on repetitive sprint chores and context switching.\n\nWe deployed 7 specialized autonomous AI workers running on self-hosted LangGraph pipelines with zero SaaS platform taxes (100% free via Universal BYOK).\n\nOpen to a 3-minute walkthrough this Thursday?",
-                "goal": "Cold Intro & Discovery Call"
-            },
-            {
-                "step_num": 2,
-                "delay_days": 3,
-                "subject": "Re: {Company}'s architecture (Technical teardown inside)",
-                "body": "Hey {First_Name},\n\nFollowing up on my note. We analyzed typical dev friction and engineered an open workstation that automates root-cause code reviews and test writing directly from your GitHub repos.\n\nHere is our interactive live sandbox you can test with your own API key in 60 seconds: /coding-agent-studio.html\n\nWorth a spin for {Company}?",
-                "goal": "Proof of Work & Sandbox Engagement"
-            },
-            {
-                "step_num": 3,
-                "delay_days": 6,
-                "subject": "ROI model for {Company}: $12,400/mo engineering savings",
-                "body": "Hi {First_Name},\n\nRan a quick benchmark against typical team velocity at {Company} â€” replacing fragmented paid point-solutions with Sevenseed's autonomous venture suite saves ~$12,400/mo in software licenses.\n\nShould we align your leads on a pilot, or should I close your file?",
-                "goal": "Business Case & Closing Friction"
-            },
-            {
-                "step_num": 4,
-                "delay_days": 10,
-                "subject": "Permission to close file? ({First_Name} at {Company})",
-                "body": "{First_Name},\n\nI assume automation is not a priority for {Company} right now. I won't follow up again.\n\nIf priorities shift later, here is our full 8-venture open ecosystem: https://sevenseed.onrender.com\n\nWishing you and {Company} continued success!",
-                "goal": "Polite Break-up & Passive Re-engagement"
-            }
-        ]
-    }
-]
+# No sample prospects or sequences: the Outreach studio keeps the user's own data in their browser.
+_OUTREACH_LEADS: list = []
+_OUTREACH_SEQUENCES: list = []
 
 
 @router.get("/api/power/outreach/sequences")
@@ -2263,7 +2221,7 @@ def get_outreach_stats():
         "open_rate_pct": open_rate,
         "total_replies": replied,
         "reply_rate_pct": reply_rate,
-        "pipeline_value_usd": 48500
+        "pipeline_value_usd": None
     }
 
 
@@ -2682,48 +2640,43 @@ def enrich_prospect_intelligence(req: LeadEnrichReq):
     Autonomous intelligence engine for Sevenforce. Analyzes company firmographics,
     identifies operational friction points, and synthesizes 3 high-converting cold outreach hooks.
     """
-    company = (req.company_name or "Target Corp").strip()
-    role = (req.role or "Engineering Leader").strip()
-    industry = (req.industry or "Software").strip()
+    company = (req.company_name or "the company").strip()
+    role = (req.role or "your contact").strip()
+    industry = (req.industry or "their industry").strip()
 
-    # Firmographic Synthesis
-    friction_points = [
-        f"Engineering sprint velocity dragged down by manual PR reviews and repetitive triage tickets at {company}.",
-        f"Multiple fragmented SaaS subscription taxes costing an estimated $9,500 - $18,000/month.",
-        f"Context switching between siloed project trackers, Git repos, and client email workflows."
+    # No company database is connected, so nothing about the company is looked up or guessed.
+    research_questions = [
+        f"What has {company} announced recently (launches, hiring, funding, expansion)? Use it as your opening line.",
+        f"What does a {role} at {company} own day to day, and which of those problems does your offer solve?",
+        f"Who else in {industry} is a customer or a fair comparison you can mention truthfully?",
     ]
-
     icebreakers = [
         {
-            "type": "Pain-Oriented Hook (Cold Email)",
-            "subject": f"Quick question regarding {company}'s automation bottlenecks",
-            "text": f"Hi {{{{First_Name}}}},\n\nSaw {company}'s ongoing expansion in {industry}. Most {role}s we consult are losing 15+ hours weekly coordinating sprint chores between GitHub and team calendars.\n\nWe deployed 7 self-hosted autonomous AI employees that eliminate this friction with zero SaaS platform taxes (100% BYOK). Open to a 3-min walkthrough this Thursday?"
+            "type": "Specific observation (cold email)",
+            "subject": f"Question about {company}",
+            "text": f"Hi {{{{First_Name}}}},\n\nI noticed [one specific, recent thing about {company}]. As {role}, you probably [the problem it creates].\n\nWe help teams in {industry} with [your offer in one line]. Would a short call next week be useful?\n\n[Your name]",
         },
         {
-            "type": "ROI & Efficiency Trigger (LinkedIn / DM)",
-            "subject": f"Engineering velocity benchmark for {company}",
-            "text": f"Hey {{{{First_Name}}}}, love the work you and the team are driving at {company}. We benchmarked developer velocity in {industry} â€” autonomous cyclical agents run root-cause test generation and triage 4x faster while saving ~$12,400/mo in tooling.\n\nWorth sharing the interactive sandbox link?"
+            "type": "Short message (LinkedIn / DM)",
+            "subject": f"{company} and [topic]",
+            "text": f"Hi {{{{First_Name}}}}, I saw [specific detail about {company}]. We work on [problem] for {industry} teams. Open to swapping notes?",
         },
         {
-            "type": "Pattern-Interrupt / Direct Offer",
-            "subject": f"Idea for {company}'s technical workforce",
-            "text": f"{{{{First_Name}}}}, rather than adding more headcount for backlog chores at {company}, have you evaluated deploying autonomous task agents on LangGraph?\n\nZero recurring license cost â€” your team brings their own LLM tokens. Check the live demo: https://sevenseed.onrender.com/coding-agent-studio.html"
-        }
+            "type": "Helpful first (no ask)",
+            "subject": f"Idea for {company}",
+            "text": f"{{{{First_Name}}}}, one idea for {company}: [a concrete, useful suggestion]. Happy to share how we would do it if it helps. No pressure either way.",
+        },
     ]
-
     return {
         "status": "success",
         "company": company,
         "role": role,
         "industry": industry,
-        "firmographics": {
-            "estimated_team_size": "25 - 150 employees",
-            "estimated_saas_spend": "$12,000 - $28,000 / month",
-            "automation_readiness_score": "88/100 (High Potential)"
-        },
-        "friction_diagnosis": friction_points,
+        "firmographics": None,
+        "note": "Company details are not looked up. Fill the [brackets] with facts you have checked yourself.",
+        "friction_diagnosis": research_questions,
         "icebreakers": icebreakers,
-        "recommended_cadence": "4-step B2B SaaS Growth Cadence (Day 0, 3, 6, 10)"
+        "recommended_cadence": "Up to 3 short emails a few days apart; stop when they reply or ask you to stop.",
     }
 
 

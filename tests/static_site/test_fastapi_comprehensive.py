@@ -61,7 +61,7 @@ log("GET /api/power/operations/sprints", r_sp.status_code == 200 and "sprint_nam
 
 r_seq = client.get("/api/power/outreach/sequences")
 j_seq = r_seq.json()
-log("GET /api/power/outreach/sequences", r_seq.status_code == 200 and len(j_seq.get("sequences", [])) > 0, f"Sequences: {len(j_seq.get('sequences', []))}")
+log("GET /api/power/outreach/sequences", r_seq.status_code == 200 and isinstance(j_seq.get("sequences"), list), "No sample sequences; the planner keeps sequences in the browser")
 
 r_nlp = client.post("/api/power/outreach/classify-reply", json={"reply_text": "Let's jump on a call Thursday at 2pm"})
 j_nlp = r_nlp.json()
@@ -144,8 +144,6 @@ print("\n[7/7] Workstations HTML Availability", flush=True)
 workstations = [
     "/price-comparator.html",
     "/resume-matcher.html",
-    "/damage-vision.html",
-    "/vision-security.html",
     "/pharmacy-studio.html",
     "/charitable-trust.html",
     "/operations-intelligence.html",

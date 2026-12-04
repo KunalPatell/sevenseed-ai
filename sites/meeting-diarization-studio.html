@@ -4,86 +4,33 @@
   <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Meeting Intelligence & Diarization Lab — Sevenseed Workstation</title>
-  <meta name="description" content="Automated Playwright meeting bot, Chromium virtual audio capture, real-time speaker diarization, map-reduce executive summary, and RAG Q&A extracted from MeetBot_2.0.">
+  <title>Meeting Transcript Studio | Sevenseed</title>
+  <meta name="description" content="Paste, upload or dictate a meeting transcript: per-speaker talk share, summary with decisions and action items, and search. Saved in your browser.">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <style>
-    :root {
-      --bg-dark: #030712;
-      --card-bg: rgba(15, 23, 42, 0.75);
-      --border-color: rgba(255, 255, 255, 0.08);
-      --accent-purple: #c084fc;
-      --accent-cyan: #38bdf8;
-      --accent-emerald: #10b981;
-    }
-    body { background: var(--bg-dark); color: #f8fafc; font-family: 'Inter', sans-serif; min-height: 100vh; }
-    .hub-container { max-width: 1440px; margin: 0 auto; padding: 88px 24px 60px; }
-
-    /* Top Nav */
-    .top-nav { position: fixed; top: 0; left: 0; right: 0; height: 68px; background: rgba(3, 7, 18, 0.85); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 28px; z-index: 1000; }
-    .nav-brand { display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 800; color: #fff; text-decoration: none; }
-    .nav-brand span { color: #c084fc; }
-    .nav-links { display: flex; gap: 18px; align-items: center; font-size: 13px; font-weight: 600; }
-    .nav-links a { color: #94a3b8; text-decoration: none; transition: color 0.2s; display: flex; align-items: center; gap: 6px; }
-    .nav-links a:hover, .nav-links a.active { color: #c084fc; }
-
-    /* HUD Header */
-    .hud-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); }
-    .hud-title-wrap h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(24px, 3.2vw, 34px); font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 12px; }
-    .hud-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; padding: 4px 10px; border-radius: 99px; background: rgba(192, 132, 252, 0.12); color: #c084fc; border: 1px solid rgba(192, 132, 252, 0.3); }
-
-    /* Session Control HUD */
-    .session-hud { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 14px 20px; margin-bottom: 24px; }
-    .channel-badges { display: flex; gap: 10px; align-items: center; }
-    .ch-badge { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 8px; background: #0f172a; border: 1px solid #1e293b; color: #94a3b8; display: inline-flex; align-items: center; gap: 6px; }
-    .ch-active { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #10b981; }
-
-    /* Main Grid */
-    .grid-layout { display: grid; grid-template-columns: 460px 1fr; gap: 24px; }
-    @media (max-width: 1100px) { .grid-layout { grid-template-columns: 1fr; } }
-
-    .card-panel { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 24px; backdrop-filter: blur(16px); box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
-    .input-group { margin-bottom: 16px; }
-    .input-label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #94a3b8; margin-bottom: 8px; }
-    .styled-input { width: 100%; background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px 14px; color: #f8fafc; font-family: 'Inter', sans-serif; font-size: 13.5px; outline: none; }
-    .styled-input:focus { border-color: #c084fc; }
-
-    /* Buttons */
-    .btn-purple { width: 100%; display: inline-flex; justify-content: center; align-items: center; gap: 10px; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; border: none; background: linear-gradient(135deg, #a855f7, #7e22ce); color: #fff; box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4); transition: all 0.2s; }
-    .btn-purple:hover { transform: translateY(-1px); }
-    .chip { font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 8px; background: #0f172a; border: 1px solid #1e293b; color: #94a3b8; cursor: pointer; transition: all 0.2s; }
-    .chip:hover { border-color: #c084fc; color: #c084fc; }
-
-    /* Tabs */
-    .tab-bar { display: flex; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 14px; margin-bottom: 18px; }
-    .tab-btn { background: #0f172a; border: 1px solid #1e293b; color: #94a3b8; font-size: 12.5px; font-weight: 700; padding: 8px 16px; border-radius: 8px; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
-    .tab-btn.active { background: #c084fc; color: #020617; border-color: #c084fc; }
-
-    /* Diarized Turns Stream */
-    .transcript-feed { max-height: 520px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 6px; }
-    .turn-card { background: #020617; border: 1px solid #1e293b; border-radius: 12px; padding: 14px 16px; transition: border-color 0.2s; }
-    .turn-card:hover { border-color: #38bdf8; }
-    .turn-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 11px; }
-    .speaker-name { font-weight: 800; color: #c084fc; display: flex; align-items: center; gap: 6px; }
-    .turn-time { font-family: 'JetBrains Mono', monospace; color: #64748b; }
-    .turn-text { font-size: 13.5px; color: #e2e8f0; line-height: 1.6; }
-
-    /* Summary Quadrants */
-    .quad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
-    @media (max-width: 900px) { .quad-grid { grid-template-columns: 1fr; } }
-    .quad-card { background: #020617; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; }
-    .quad-title { font-size: 12px; font-weight: 800; text-transform: uppercase; color: #94a3b8; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
-
-    /* Q&A RAG Box */
-    .qa-box { background: #020617; border: 1px solid #1e293b; border-radius: 12px; padding: 18px; }
-    .source-pill { font-size: 11px; font-family: 'JetBrains Mono', monospace; padding: 6px 10px; border-radius: 6px; background: rgba(56, 189, 248, 0.1); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.2); margin-top: 6px; }
+    .care { max-width: 1060px; margin: 0 auto; padding: 100px 20px 60px; }
+    .care h1 { font-size: clamp(26px,4vw,38px); font-weight: 800; margin: 0 0 8px; }
+    .care .lead { color: var(--text-2); max-width: 760px; line-height: 1.65; margin: 0 0 24px; }
+    .care-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 14px; margin-bottom: 26px; }
+    .care-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .care-card h3 { font-size: 15px; margin: 0; display: flex; gap: 8px; align-items: center; }
+    .care-card p { font-size: 13px; color: var(--text-2); line-height: 1.6; margin: 0; flex: 1; }
+    .care-card a.go { font-size: 13px; font-weight: 700; color: #34d399; }
+    .care h2 { font-size: 18px; margin: 26px 0 12px; }
+    .sos { border-color: rgba(248,113,113,.45); }
+    .care label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-2); }
+    .care input, .care select, .care textarea { background: var(--bg-2); border: 1px solid var(--border); color: inherit; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; }
+    .care .row { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 10px; }
+    .care button { cursor: pointer; }
+    .care .note { font-size: 12px; color: var(--text-3); line-height: 1.6; }
+    .care table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .care td, .care th { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
   </style>
 </head>
 <body>
-
 <nav class="top-nav">
   <a class="nav-brand" href="index.html">
     <i class="fas fa-seedling" style="color:#10b981;"></i> Sevenseed <span>Workstation 10</span>
@@ -99,328 +46,245 @@
     <a class="chip" href="index.html">← Back to Main Hub</a>
   </div>
 </nav>
+<main class="care">
+  <style>[data-pane][hidden]{display:none !important} .mt-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px} .mt-tabs button[aria-selected=true]{background:#7c3aed;color:#fff;border-color:#7c3aed} .turn{padding:8px 10px;border-bottom:1px solid var(--border);font-size:13px;line-height:1.55} .turn b{color:#c4b5fd} .turn .ts{color:var(--text-3);font-family:monospace;font-size:11px;margin-right:6px} .bar{height:8px;border-radius:4px;background:#7c3aed} mark{background:rgba(250,204,21,.35);color:inherit}</style>
+  <h1><i class="fas fa-users-viewfinder" style="color:#a78bfa"></i> Meeting Transcript Studio</h1>
+  <p class="lead">Paste, upload or dictate a meeting transcript. See who spoke how much, get a summary with decisions and action items, and search what was said. Sessions are saved only in this browser. This tool does not join calls or record other people; get consent before you transcribe a meeting.</p>
 
-<main class="hub-container">
-  <div class="hud-header">
-    <div class="hud-title-wrap">
-      <span class="hud-tag"><i class="fas fa-robot"></i> Extracted from MeetBot_2.0 (PulseAudio + Diarizer Engine)</span>
-      <h1>Meeting Intelligence & Audio Diarization Lab</h1>
-      <p style="color:#94a3b8; font-size:14px; margin-top:6px; max-width:850px;">
-        Automated Playwright meeting bot joiner, Chromium PulseAudio 48kHz audio capture, speaker diarization pipeline, map-reduce long-form synthesis, and conversational RAG transcript search.
-      </p>
-    </div>
-    <div style="display:flex; gap:8px;">
-      <button class="chip" onclick="refreshSession()" style="color:#c084fc; border-color:rgba(192,132,252,0.3);"><i class="fas fa-rotate"></i> Refresh Feed</button>
-    </div>
+  <div class="row" style="margin-bottom:12px">
+    <label>Session<select id="sessSel"></select></label>
+    <label>Title<input id="sessTitle" maxlength="120" placeholder="e.g. Weekly product sync"></label>
+    <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><button class="btn btn-ghost" type="button" id="sessNew"><i class="fas fa-plus"></i> New</button><button class="btn btn-ghost" type="button" id="sessDel">Delete</button></div>
   </div>
 
-  <!-- Session HUD Bar -->
-  <div class="session-hud">
-    <div style="display:flex; align-items:center; gap:12px;">
-      <span style="font-size:12px; font-weight:700; color:#94a3b8; text-transform:uppercase;"><i class="fas fa-video"></i> Session:</span>
-      <select id="sessionSelect" class="chip" style="padding:6px 12px; font-size:13px; color:#fff;" onchange="changeSession(this.value)">
-        <option value="meet_q4_review" selected>Sevenseed Q4 Architecture & Systems Review</option>
-      </select>
-    </div>
-
-    <div class="channel-badges">
-      <span class="ch-badge ch-active" id="badgePlatform"><i class="fab fa-google"></i> Google Meet</span>
-      <span class="ch-badge ch-active"><i class="fas fa-wave-square"></i> PulseAudio 48kHz PCM</span>
-      <span class="ch-badge ch-active"><i class="fas fa-microphone-lines"></i> Diarizer Active</span>
-      <span class="ch-badge" id="badgeTurnsCount" style="color:#38bdf8; border-color:rgba(56,189,248,0.3);"><i class="fas fa-comment-dots"></i> 8 Turns</span>
-    </div>
+  <div class="mt-tabs" role="tablist">
+    <button class="btn btn-ghost sm" role="tab" data-tab="input" aria-selected="true">1. Transcript</button>
+    <button class="btn btn-ghost sm" role="tab" data-tab="speakers" aria-selected="false">2. Speakers</button>
+    <button class="btn btn-ghost sm" role="tab" data-tab="summary" aria-selected="false">3. Summary</button>
+    <button class="btn btn-ghost sm" role="tab" data-tab="ask" aria-selected="false">4. Search &amp; ask</button>
   </div>
 
-  <div class="grid-layout">
-    <!-- Left Column: Bot Joiner & Summary Generator -->
-    <div class="card-panel">
-      <div class="input-group">
-        <label class="input-label"><i class="fas fa-link"></i> Meeting Bridge URL</label>
-        <input type="text" id="meetUrl" class="styled-input" value="https://meet.google.com/xyz-qwer-vbn">
-      </div>
-
-      <div style="display:flex; gap:6px; margin-bottom:16px;">
-        <span class="chip" onclick="setMeetingUrl('https://meet.google.com/xyz-qwer-vbn', 'Google Meet')">Google Meet</span>
-        <span class="chip" onclick="setMeetingUrl('https://zoom.us/j/9876543210', 'Zoom')">Zoom Bridge</span>
-        <span class="chip" onclick="setMeetingUrl('https://teams.microsoft.com/l/meetup-join/123', 'Microsoft Teams')">MS Teams</span>
-      </div>
-
-      <div class="input-group">
-        <label class="input-label"><i class="fas fa-heading"></i> Session Label</label>
-        <input type="text" id="meetTitle" class="styled-input" value="Ad-hoc BYOK Token Economics Review">
-      </div>
-
-      <button id="btnJoinMeet" class="btn-purple" onclick="joinMeeting()">
-        <i class="fas fa-play"></i> Simulate Bot Join & Diarize
-      </button>
-
-      <!-- Participants Panel -->
-      <div style="background:#020617; border:1px solid #1e293b; border-radius:12px; padding:16px; margin-top:20px;">
-        <span style="font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase;"><i class="fas fa-users"></i> Detected Meeting Attendees</span>
-        <div id="participantsList" style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
-          <!-- Rendered dynamically -->
-        </div>
-      </div>
-
-      <!-- Generate Summary Action -->
-      <div style="margin-top:20px;">
-        <button id="btnGenSummary" class="chip" style="width:100%; padding:12px; background:#0284c7; color:#fff; border:none; font-weight:700;" onclick="generateSummary()">
-          <i class="fas fa-wand-magic-sparkles"></i> Synthesize 4-Quadrant Map-Reduce Summary
-        </button>
-      </div>
+  <section data-pane="input" class="care-card">
+    <p>One line per turn works best: <code>Name: what they said</code>, optionally with a time like <code>[00:04:10] Name: ...</code>. Zoom/Teams/Meet <code>.vtt</code> and <code>.srt</code> caption files are read too.</p>
+    <textarea id="txIn" rows="12" placeholder="Asha: Let's start with the release.&#10;Ravi: The payment fix will be ready by Thursday."></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button class="btn btn-primary" type="button" id="txSave"><i class="fas fa-floppy-disk"></i> Save &amp; analyse</button>
+      <label class="btn btn-ghost" style="flex-direction:row"><i class="fas fa-file-arrow-up"></i>&nbsp;Upload .txt / .vtt / .srt<input type="file" id="txFile" accept=".txt,.vtt,.srt,text/plain" hidden></label>
+      <span class="note" id="txMsg" role="status" aria-live="polite"></span>
     </div>
-
-    <!-- Right Column: Tabs (Transcript, Summary, RAG Q&A) -->
-    <div class="card-panel">
-      <div class="tab-bar">
-        <button class="tab-btn active" onclick="switchTab('tab-transcript', this)"><i class="fas fa-bars-staggered"></i> Live Diarized Transcript</button>
-        <button class="tab-btn" onclick="switchTab('tab-summary', this)"><i class="fas fa-file-invoice"></i> Executive Summary & Action Items</button>
-        <button class="tab-btn" onclick="switchTab('tab-qa', this)"><i class="fas fa-magnifying-glass"></i> Post-Meeting RAG Q&A</button>
-      </div>
-
-      <!-- Tab 1: Transcript Feed -->
-      <div id="tab-transcript" class="tab-view">
-        <div class="transcript-feed" id="transcriptFeed">
-          <!-- Rendered dynamically -->
-        </div>
-      </div>
-
-      <!-- Tab 2: Map-Reduce Summary -->
-      <div id="tab-summary" class="tab-view" style="display:none;">
-        <div style="background:#020617; border:1px solid #1e293b; border-radius:12px; padding:16px;">
-          <span style="font-size:11px; font-weight:800; color:#38bdf8; text-transform:uppercase;"><i class="fas fa-quote-left"></i> Executive Summary</span>
-          <p id="sumExec" style="font-size:13.5px; color:#cbd5e1; line-height:1.6; margin-top:6px;">
-            Loading synthesized summary...
-          </p>
-        </div>
-
-        <div class="quad-grid">
-          <div class="quad-card">
-            <div class="quad-title"><i class="fas fa-check-circle" style="color:#10b981;"></i> Key Decisions</div>
-            <ul id="sumDecisions" style="font-size:12.5px; color:#cbd5e1; padding-left:18px; line-height:1.6; margin-top:4px;">
-            </ul>
-          </div>
-          <div class="quad-card">
-            <div class="quad-title"><i class="fas fa-triangle-exclamation" style="color:#f59e0b;"></i> Risk Register</div>
-            <div id="sumRisks" style="font-size:12px; color:#cbd5e1; line-height:1.5;">
-            </div>
-          </div>
-        </div>
-
-        <div style="background:#020617; border:1px solid #1e293b; border-radius:12px; padding:16px; margin-top:14px;">
-          <div class="quad-title"><i class="fas fa-list-check" style="color:#c084fc;"></i> Action Items & Assigned Owners</div>
-          <div id="sumActions" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab 3: RAG Q&A -->
-      <div id="tab-qa" class="tab-view" style="display:none;">
-        <div class="qa-box">
-          <label class="input-label"><i class="fas fa-circle-question"></i> Query Any Fact, Decision, or Speaker Statement</label>
-          <div style="display:flex; gap:8px;">
-            <input type="text" id="qaQuestion" class="styled-input" value="What did Vikram say about BYOK key encryption?">
-            <button id="btnAsk" class="chip" style="background:#8b5cf6; color:#fff; border:none; padding:0 20px; font-weight:700;" onclick="askMeeting()">
-              Ask Bot
-            </button>
-          </div>
-
-          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;">
-            <span class="chip" onclick="setPresetQuestion('What did Vikram say about BYOK key encryption?')">BYOK Security</span>
-            <span class="chip" onclick="setPresetQuestion('Who is responsible for the SQLite locks?')">Assigned Tasks</span>
-            <span class="chip" onclick="setPresetQuestion('What was the concern regarding Vertex AI rate limits?')">Rate Limits</span>
-          </div>
-
-          <div id="qaResultBox" style="margin-top:16px; padding:16px; background:#0f172a; border:1px solid #1e293b; border-radius:10px; display:none;">
-            <div style="font-weight:700; color:#fff; font-size:13.5px;" id="qaAnswer"></div>
-            <div style="margin-top:10px; font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Transcript Citations:</div>
-            <div id="qaSources"></div>
-          </div>
-        </div>
-      </div>
-
+    <div class="care-card" style="margin-top:10px">
+      <h3><i class="fas fa-microphone" style="color:#f472b6"></i> Dictate</h3>
+      <p>Uses your browser's speech recognition (Chrome or Edge). Type who is speaking, then press Start. Change the name whenever the speaker changes.</p>
+      <div class="row"><label>Current speaker<input id="dicName" value="" placeholder="Speaker name"></label><label>Language<select id="dicLang"><option value="en-IN">English (India)</option><option value="hi-IN">Hindi</option><option value="gu-IN">Gujarati</option><option value="en-US">English (US)</option></select></label></div>
+      <div><button class="btn btn-ghost" type="button" id="dicBtn">Start dictation</button> <span class="note" id="dicMsg"></span></div>
     </div>
-  </div>
+  </section>
+
+  <section data-pane="speakers" class="care-card" hidden>
+    <div class="care-grid" id="spStats"></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Speaker</th><th>Turns</th><th>Words</th><th>Share of words</th><th>Questions</th><th>Longest turn</th></tr></thead><tbody id="spBody"></tbody></table></div>
+    <p class="note">Share is by words spoken, which is a fair stand-in for talk time when the transcript has no timings.</p>
+    <h2>Transcript</h2>
+    <div id="turns" style="max-height:420px;overflow:auto;border:1px solid var(--border);border-radius:10px"></div>
+  </section>
+
+  <section data-pane="summary" class="care-card" hidden>
+    <div><button class="btn btn-primary" type="button" id="sumBtn"><i class="fas fa-wand-magic-sparkles"></i> Summarise this meeting</button> <span class="note" id="sumMsg" role="status" aria-live="polite"></span></div>
+    <div id="sumOut"><p class="note">No summary yet.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost" type="button" id="expMd">Export minutes (.md)</button><button class="btn btn-ghost" type="button" id="expCsv">Export action items (.csv)</button></div>
+  </section>
+
+  <section data-pane="ask" class="care-card" hidden>
+    <div class="row"><label>Search or ask a question<input id="qIn" placeholder="e.g. payment fix, who owns billing?"></label><label>Speaker<select id="qSpk"><option value="">Anyone</option></select></label></div>
+    <div><button class="btn btn-primary" type="button" id="qBtn">Search</button> <button class="btn btn-ghost" type="button" id="qAi">Ask AI (uses only this transcript)</button> <span class="note" id="qMsg"></span></div>
+    <div id="qAiOut" class="care-card" hidden></div>
+    <div id="qOut"></div>
+  </section>
 </main>
-
+<script src="/vertex_client.js"></script>
 <script>
-  let activeSessionId = "meet_q4_review";
+(function () {
+  var KEY = 'meeting_studio_v1';
+  var st = load();
+  function load() { try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.sessions)) return d; } catch (e) {} return { sessions: [], active: null }; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { msg('txMsg', 'Could not save: browser storage is full.'); } }
+  function $(id) { return document.getElementById(id); }
+  function msg(id, t) { $(id).textContent = t; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function cur() { return st.sessions.filter(function (s) { return s.id === st.active; })[0]; }
+  function words(t) { return (t.match(/\S+/g) || []).length; }
 
-  async function loadSessions() {
-    try {
-      const res = await fetch('/api/power/meetbot/sessions');
-      const data = await res.json();
-      if (data.status === 'success' && data.sessions.length > 0) {
-        const sel = document.getElementById('sessionSelect');
-        sel.innerHTML = data.sessions.map(s => `
-          <option value="${s.id}" ${s.id === activeSessionId ? 'selected' : ''}>${escapeHtml(s.title)} (${s.meeting_type})</option>
-        `).join('');
-        loadSessionDetails(activeSessionId);
-      }
-    } catch(err) {
-      console.error(err);
-    }
-  }
-
-  async function loadSessionDetails(sid) {
-    activeSessionId = sid;
-    try {
-      const res = await fetch(`/api/power/meetbot/session/${sid}/transcript`);
-      const data = await res.json();
-      if (data.status === 'success') {
-        document.getElementById('badgeTurnsCount').innerHTML = `<i class="fas fa-comment-dots"></i> ${data.count} Turns`;
-        renderTranscript(data.transcripts);
-      }
-      // Also load summary automatically
-      generateSummary();
-    } catch(err) {
-      console.error(err);
-    }
-  }
-
-  function renderTranscript(turns) {
-    const feed = document.getElementById('transcriptFeed');
-    feed.innerHTML = turns.map(t => `
-      <div class="turn-card">
-        <div class="turn-meta">
-          <span class="speaker-name"><i class="fas fa-user-circle"></i> ${escapeHtml(t.speaker)}</span>
-          <span class="turn-time"><i class="fas fa-clock"></i> ${escapeHtml(t.timestamp_str)}</span>
-        </div>
-        <div class="turn-text">${escapeHtml(t.text)}</div>
-        <div style="margin-top:6px; display:flex; justify-content:flex-end;">
-          <span class="chip" style="font-size:10px; padding:2px 6px;">Sentiment: ${escapeHtml(t.sentiment || 'Neutral')}</span>
-        </div>
-      </div>
-    `).join('');
-
-    // Extract unique speakers
-    const speakers = [...new Set(turns.map(t => t.speaker))];
-    const pList = document.getElementById('participantsList');
-    pList.innerHTML = speakers.map(s => `
-      <div style="display:flex; align-items:center; justify-content:space-between; font-size:12.5px; color:#cbd5e1;">
-        <span style="display:flex; align-items:center; gap:8px;"><i class="fas fa-circle-check" style="color:#10b981; font-size:10px;"></i> ${escapeHtml(s)}</span>
-        <span class="chip" style="font-size:10px; padding:2px 6px;">Active</span>
-      </div>
-    `).join('');
-  }
-
-  async function generateSummary() {
-    try {
-      const res = await fetch(`/api/power/meetbot/session/${activeSessionId}/generate-summary`, { method: 'POST' });
-      const data = await res.json();
-      if (data.status === 'success') {
-        const s = data.summary;
-        document.getElementById('sumExec').textContent = s.executive_summary;
-        document.getElementById('sumDecisions').innerHTML = s.decisions.map(d => `<li>${escapeHtml(d)}</li>`).join('');
-        document.getElementById('sumRisks').innerHTML = s.risk_register.map(r => `
-          <div style="padding:6px; background:#0f172a; border-radius:6px; margin-bottom:6px;">
-            <span style="color:#f59e0b; font-weight:700;">[${escapeHtml(r.severity)}]</span> ${escapeHtml(r.risk)}
-            <div style="font-size:11px; color:#64748b; margin-top:2px;">Mitigation: ${escapeHtml(r.mitigation)}</div>
-          </div>
-        `).join('');
-        document.getElementById('sumActions').innerHTML = s.action_items.map(a => `
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:#0f172a; border-radius:8px; font-size:12px;">
-            <div>
-              <strong style="color:#c084fc;">${escapeHtml(a.owner)}:</strong> ${escapeHtml(a.task)}
-            </div>
-            <span class="chip" style="color:#38bdf8;">Due: ${escapeHtml(a.deadline)}</span>
-          </div>
-        `).join('');
-      }
-    } catch(err) {
-      console.error(err);
-    }
-  }
-
-  function setPresetQuestion(q) {
-    document.getElementById('qaQuestion').value = q;
-    askMeeting();
-  }
-
-  async function askMeeting() {
-    const q = document.getElementById('qaQuestion').value.trim();
-    if (!q) return;
-
-    const btn = document.getElementById('btnAsk');
-    btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i>`;
-    btn.disabled = true;
-
-    try {
-      const res = await fetch(`/api/power/meetbot/session/${activeSessionId}/ask`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ session_id: activeSessionId, question: q })
+  function parse(raw) {
+    var text = String(raw || '').replace(/\r/g, '');
+    var turns = [];
+    if (/^WEBVTT/.test(text) || /\d\d:\d\d:\d\d[,.]\d{3}\s*-->/.test(text)) {
+      text.split(/\n\s*\n/).forEach(function (block) {
+        var lines = block.split('\n').filter(function (l) { return l.trim() && !/^WEBVTT|^NOTE|^\d+$/.test(l.trim()); });
+        var tsLine = lines.filter(function (l) { return /-->/.test(l); })[0];
+        var body = lines.filter(function (l) { return !/-->/.test(l); }).join(' ').trim();
+        if (!body) return;
+        var ts = tsLine ? tsLine.split('-->')[0].trim().replace(',', '.').slice(0, 8) : '';
+        var spk = 'Unknown', m = body.match(/^<v\s+([^>]+)>(.*)$/) || body.match(/^([^:]{1,40}):\s+(.*)$/);
+        if (m) { spk = m[1].trim(); body = m[2].replace(/<\/v>/g, '').trim(); }
+        var last = turns[turns.length - 1];
+        if (last && last.speaker === spk) last.text += ' ' + body; else turns.push({ ts: ts, speaker: spk, text: body });
       });
-      const data = await res.json();
-      if (data.status === 'success') {
-        const box = document.getElementById('qaResultBox');
-        box.style.display = 'block';
-        document.getElementById('qaAnswer').textContent = data.answer;
-        document.getElementById('qaSources').innerHTML = data.sources.map(s => `
-          <div class="source-pill">${escapeHtml(s)}</div>
-        `).join('');
-      }
-    } catch(err) {
-      alert("Q&A Error: " + err);
-    } finally {
-      btn.innerHTML = `Ask Bot`;
-      btn.disabled = false;
+      return turns;
     }
+    text.split('\n').forEach(function (line) {
+      line = line.trim(); if (!line) return;
+      var ts = '', m = line.match(/^\[?(\d{1,2}:\d{2}(?::\d{2})?)\]?\s*[-–]?\s*(.*)$/);
+      if (m) { ts = m[1]; line = m[2]; }
+      var sm = line.match(/^([A-Za-z\u00C0-\u024F\u0900-\u0AFF][^:]{0,40}):\s*(.+)$/);
+      if (sm) turns.push({ ts: ts, speaker: sm[1].trim(), text: sm[2].trim() });
+      else if (turns.length) turns[turns.length - 1].text += ' ' + line;
+      else turns.push({ ts: ts, speaker: 'Unknown', text: line });
+    });
+    return turns;
   }
 
-  function switchTab(tabId, el) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-view').forEach(v => v.style.display = 'none');
-    el.classList.add('active');
-    document.getElementById(tabId).style.display = 'block';
+  function speakers(turns) {
+    var map = {}, total = 0;
+    turns.forEach(function (t) {
+      var w = words(t.text); total += w;
+      var s = map[t.speaker] || (map[t.speaker] = { name: t.speaker, turns: 0, words: 0, q: 0, longest: 0 });
+      s.turns++; s.words += w; s.longest = Math.max(s.longest, w); s.q += (t.text.match(/\?/g) || []).length;
+    });
+    return { list: Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return b.words - a.words; }), total: total };
   }
 
-  function setMeetingUrl(url, type) {
-    document.getElementById('meetUrl').value = url;
-    document.getElementById('badgePlatform').innerHTML = `<i class="fas fa-video"></i> ${type}`;
+  function renderSessions() {
+    $('sessSel').innerHTML = st.sessions.length ? st.sessions.map(function (s) { return '<option value="' + s.id + '"' + (s.id === st.active ? ' selected' : '') + '>' + esc(s.title || 'Untitled') + ' (' + s.created.slice(0, 10) + ')</option>'; }).join('') : '<option value="">No sessions yet</option>';
+    var s = cur();
+    $('sessTitle').value = s ? s.title : '';
+    $('txIn').value = s ? s.raw : '';
+    renderAll();
+  }
+  function renderAll() {
+    var s = cur(), turns = s ? s.turns : [];
+    var sp = speakers(turns);
+    $('spStats').innerHTML = [['Speakers', sp.list.length], ['Turns', turns.length], ['Words', sp.total.toLocaleString('en-IN')], ['Questions asked', sp.list.reduce(function (a, x) { return a + x.q; }, 0)]]
+      .map(function (k) { return '<div class="care-card"><h3>' + k[0] + '</h3><p style="font-size:24px;font-weight:800;color:inherit">' + k[1] + '</p></div>'; }).join('');
+    $('spBody').innerHTML = sp.list.map(function (x) { var pct = sp.total ? Math.round(100 * x.words / sp.total) : 0; return '<tr><td>' + esc(x.name) + '</td><td>' + x.turns + '</td><td>' + x.words + '</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="width:' + pct + 'px;min-width:2px"></div>' + pct + '%</div></td><td>' + x.q + '</td><td>' + x.longest + ' words</td></tr>'; }).join('') || '<tr><td colspan="6" class="note">Add a transcript first.</td></tr>';
+    $('turns').innerHTML = turns.map(function (t) { return '<div class="turn">' + (t.ts ? '<span class="ts">' + esc(t.ts) + '</span>' : '') + '<b>' + esc(t.speaker) + ':</b> ' + esc(t.text) + '</div>'; }).join('') || '<p class="note" style="padding:10px">No transcript yet.</p>';
+    $('qSpk').innerHTML = '<option value="">Anyone</option>' + sp.list.map(function (x) { return '<option>' + esc(x.name) + '</option>'; }).join('');
+    renderSummary();
   }
 
-  async function joinMeeting() {
-    const url = document.getElementById('meetUrl').value.trim();
-    const title = document.getElementById('meetTitle').value.trim();
-    const btn = document.getElementById('btnJoinMeet');
-    btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Joining Bridge...`;
-    btn.disabled = true;
+  function renderSummary() {
+    var s = cur(), sm = s && s.summary;
+    if (!sm) { $('sumOut').innerHTML = '<p class="note">No summary yet.</p>'; return; }
+    var list = function (a, empty) { return a && a.length ? '<ul>' + a.map(function (x) { return '<li>' + esc(typeof x === 'string' ? x : JSON.stringify(x)) + '</li>'; }).join('') + '</ul>' : '<p class="note">' + empty + '</p>'; };
+    $('sumOut').innerHTML = '<h2>Summary</h2><p>' + esc(sm.executive_summary || '') + '</p>' +
+      '<h2>Decisions</h2>' + list(sm.key_decisions, 'No clear decisions found.') +
+      '<h2>Action items</h2>' + ((sm.action_items || []).length ? '<table><thead><tr><th>Task</th><th>Owner</th><th>Due</th></tr></thead><tbody>' + sm.action_items.map(function (a) { return '<tr><td>' + esc(a.task) + '</td><td>' + esc(a.owner || 'Unassigned') + '</td><td>' + esc(a.deadline || 'Not stated') + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="note">No action items found.</p>') +
+      '<h2>Risks and blockers</h2>' + list(sm.unresolved_risks, 'None found.') +
+      '<p class="note">Source: ' + esc(sm._source || '') + '. Check it against the transcript before you send it.</p>';
+  }
 
+  function saveTranscript(raw) {
+    var turns = parse(raw);
+    if (!turns.length) { msg('txMsg', 'Nothing to save: the transcript is empty.'); return; }
+    var s = cur();
+    if (!s) { s = { id: 'm' + Date.now().toString(36), created: new Date().toISOString(), title: '', raw: '', turns: [], summary: null }; st.sessions.unshift(s); st.active = s.id; }
+    s.title = $('sessTitle').value.trim() || s.title || 'Meeting ' + new Date().toLocaleDateString('en-IN');
+    s.raw = raw; s.turns = turns; s.summary = null;
+    save(); renderSessions();
+    var sp = speakers(turns);
+    msg('txMsg', 'Saved: ' + turns.length + ' turns from ' + sp.list.length + ' speaker' + (sp.list.length === 1 ? '' : 's') + '.' + (sp.list.length === 1 && sp.list[0].name === 'Unknown' ? ' No speaker names found; use "Name: text" lines to get a speaker breakdown.' : ''));
+  }
+
+  $('txSave').onclick = function () { saveTranscript($('txIn').value); };
+  $('txFile').onchange = function () { var f = this.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { $('txIn').value = r.result; if (!$('sessTitle').value) $('sessTitle').value = f.name.replace(/\.[^.]+$/, ''); saveTranscript(r.result); }; r.readAsText(f); this.value = ''; };
+  $('sessSel').onchange = function () { st.active = this.value; save(); renderSessions(); };
+  $('sessNew').onclick = function () { st.active = null; $('sessTitle').value = ''; $('txIn').value = ''; renderAll(); msg('txMsg', 'New session: add a transcript and save.'); showTab('input'); };
+  $('sessDel').onclick = function () { var s = cur(); if (!s || !confirm('Delete this session from this browser?')) return; st.sessions = st.sessions.filter(function (x) { return x.id !== s.id; }); st.active = st.sessions[0] ? st.sessions[0].id : null; save(); renderSessions(); };
+  $('sessTitle').onchange = function () { var s = cur(); if (s) { s.title = this.value.trim() || s.title; save(); renderSessions(); } };
+
+  function showTab(name) {
+    document.querySelectorAll('[role=tab]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === name ? 'true' : 'false'); });
+    document.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== name; });
+  }
+  document.querySelectorAll('[role=tab]').forEach(function (b) { b.onclick = function () { showTab(b.getAttribute('data-tab')); }; });
+
+  // Dictation
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null;
+  if (!SR) { $('dicBtn').disabled = true; msg('dicMsg', 'Speech recognition is not available in this browser.'); }
+  $('dicBtn').onclick = function () {
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = $('dicLang').value; rec.continuous = true; rec.interimResults = false;
+    rec.onresult = function (e) {
+      for (var i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) {
+        var who = $('dicName').value.trim() || 'Speaker', ta = $('txIn');
+        var t = new Date().toTimeString().slice(0, 8);
+        ta.value += (ta.value && !/\n$/.test(ta.value) ? '\n' : '') + '[' + t + '] ' + who + ': ' + e.results[i][0].transcript.trim() + '\n';
+      }
+    };
+    rec.onerror = function (e) { msg('dicMsg', 'Dictation stopped: ' + e.error); };
+    rec.onend = function () { rec = null; $('dicBtn').textContent = 'Start dictation'; msg('dicMsg', 'Stopped. Press "Save & analyse" when done.'); };
+    rec.start(); $('dicBtn').textContent = 'Stop dictation'; msg('dicMsg', 'Listening…');
+  };
+
+  // Summary via backend (AI if a key is set, otherwise keyword extraction from the transcript).
+  $('sumBtn').onclick = async function () {
+    var s = cur(); if (!s || !s.turns.length) { msg('sumMsg', 'Save a transcript first.'); return; }
+    msg('sumMsg', 'Summarising…'); this.disabled = true;
     try {
-      const res = await fetch('/api/power/meetbot/join-meeting', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ meeting_url: url, title: title })
-      });
-      const data = await res.json();
-      if (data.status === 'success') {
-        activeSessionId = data.session_id;
-        loadSessions();
-        alert(`MeetBot joined bridge with session ID ${data.session_id}!`);
-      }
-    } catch(err) {
-      alert("Error joining meeting: " + err);
-    } finally {
-      btn.innerHTML = `<i class="fas fa-play"></i> Simulate Bot Join & Diarize`;
-      btn.disabled = false;
-    }
-  }
+      var text = s.turns.map(function (t) { return t.speaker + ': ' + t.text; }).join('\n');
+      var r = await fetch('/api/meeting/summarize', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ meeting_title: s.title, transcript_text: text }) });
+      var d = await r.json().catch(function () { return {}; });
+      if (!r.ok || !d.summary) throw new Error(d.detail || ('HTTP ' + r.status));
+      s.summary = d.summary; s.summary._source = d.source || ''; save(); renderSummary(); msg('sumMsg', d.is_heuristic ? 'AI is not set up, so this is a keyword-based summary.' : 'Done.');
+    } catch (e) { msg('sumMsg', 'Could not summarise right now (' + e.message + ').'); }
+    this.disabled = false;
+  };
+  function dl(name, type, text) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 500); }
+  $('expMd').onclick = function () {
+    var s = cur(); if (!s) return; var sm = s.summary || {}, sp = speakers(s.turns);
+    var md = '# ' + s.title + '\n\nDate: ' + s.created.slice(0, 10) + '\n\n## Attendees (from transcript)\n' + sp.list.map(function (x) { return '- ' + x.name; }).join('\n') +
+      '\n\n## Summary\n' + (sm.executive_summary || '(not generated)') + '\n\n## Decisions\n' + ((sm.key_decisions || []).map(function (x) { return '- ' + x; }).join('\n') || '- none recorded') +
+      '\n\n## Action items\n' + ((sm.action_items || []).map(function (a) { return '- [ ] ' + a.task + ' (' + (a.owner || 'Unassigned') + ', ' + (a.deadline || 'no date') + ')'; }).join('\n') || '- none recorded') +
+      '\n\n## Risks\n' + ((sm.unresolved_risks || []).map(function (x) { return '- ' + x; }).join('\n') || '- none recorded') + '\n';
+    dl((s.title || 'minutes').replace(/[^\w-]+/g, '_') + '.md', 'text/markdown', md);
+  };
+  $('expCsv').onclick = function () {
+    var s = cur(); if (!s || !s.summary) { msg('sumMsg', 'Summarise first.'); return; }
+    var c = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    dl('action-items.csv', 'text/csv', [['Task', 'Owner', 'Due']].concat((s.summary.action_items || []).map(function (a) { return [a.task, a.owner, a.deadline]; })).map(function (r) { return r.map(c).join(','); }).join('\n'));
+  };
 
-  function changeSession(sid) {
-    loadSessionDetails(sid);
+  // Search: real matches from the transcript, ranked by how many query words they contain.
+  var STOP = { the: 1, and: 1, what: 1, who: 1, did: 1, was: 1, about: 1, for: 1, with: 1, that: 1, this: 1, are: 1, is: 1, to: 1, of: 1, a: 1, an: 1, in: 1, on: 1, say: 1, said: 1 };
+  function search() {
+    var s = cur(), q = $('qIn').value.toLowerCase(), who = $('qSpk').value;
+    var terms = (q.match(/[\w\u0900-\u0AFF]+/g) || []).filter(function (w) { return w.length > 2 && !STOP[w]; });
+    if (!s) return [];
+    return s.turns.map(function (t, i) { var low = t.text.toLowerCase(); return { t: t, i: i, score: terms.reduce(function (a, w) { return a + (low.indexOf(w) >= 0 ? 1 : 0); }, 0) }; })
+      .filter(function (x) { return (!who || x.t.speaker === who) && (terms.length ? x.score > 0 : !!who); })
+      .sort(function (a, b) { return b.score - a.score || a.i - b.i; }).slice(0, 12)
+      .map(function (x) { x.terms = terms; return x; });
   }
+  $('qBtn').onclick = function () {
+    var res = search();
+    msg('qMsg', res.length ? res.length + ' matching line' + (res.length > 1 ? 's' : '') + '.' : 'No line in the transcript matches.');
+    $('qOut').innerHTML = res.map(function (x) {
+      var h = esc(x.t.text); x.terms.forEach(function (w) { h = h.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'); });
+      return '<div class="turn">' + (x.t.ts ? '<span class="ts">' + esc(x.t.ts) + '</span>' : '') + '<b>' + esc(x.t.speaker) + ':</b> ' + h + '</div>';
+    }).join('');
+  };
+  $('qIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('qBtn').click(); });
+  $('qAi').onclick = async function () {
+    var s = cur(), q = $('qIn').value.trim(); if (!s || !q) { msg('qMsg', 'Save a transcript and type a question.'); return; }
+    var box = $('qAiOut'); box.hidden = false; box.textContent = 'Thinking…';
+    var ctx = s.turns.map(function (t) { return (t.ts ? '[' + t.ts + '] ' : '') + t.speaker + ': ' + t.text; }).join('\n').slice(0, 14000);
+    var out = '';
+    try { out = typeof Vertex !== 'undefined' ? await Vertex.ask('Answer using ONLY this meeting transcript. Quote the speaker. If the transcript does not answer it, say so.\n\n' + ctx + '\n\nQuestion: ' + q, { temperature: 0.1 }) : ''; } catch (e) {}
+    box.textContent = out && !/AI is not available/i.test(out) ? out : 'AI is not available. Use Search to find the exact lines instead.';
+  };
 
-  function refreshSession() {
-    loadSessionDetails(activeSessionId);
-  }
-
-  function escapeHtml(str) {
-    if (!str) return '';
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
-  window.addEventListener('DOMContentLoaded', loadSessions);
+  if (!st.active && st.sessions[0]) st.active = st.sessions[0].id;
+  renderSessions();
+})();
 </script>
 
 </body>

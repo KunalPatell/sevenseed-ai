@@ -4,88 +4,33 @@
   <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Outreach Sequence & Drip Engine — Sevenseed Workstation</title>
-  <meta name="description" content="Multi-step cold outreach sequences, 1x1 transparent tracking pixel engine, automated reply sentiment classification, and conversion analytics extracted from EmailAutomation.">
+  <title>Outreach Sequence Planner | Sevenseed</title>
+  <meta name="description" content="Plan email sequences, keep your prospect list and see who is due today. Emails open in your own email app; nothing is sent automatically.">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <style>
-    :root {
-      --bg-dark: #030712;
-      --card-bg: rgba(15, 23, 42, 0.75);
-      --border-color: rgba(255, 255, 255, 0.08);
-      --accent-cyan: #06b6d4;
-      --accent-emerald: #10b981;
-      --accent-purple: #a855f7;
-      --accent-amber: #f59e0b;
-      --accent-pink: #ec4899;
-    }
-    body { background: var(--bg-dark); color: #f8fafc; font-family: 'Inter', sans-serif; min-height: 100vh; }
-    .hub-container { max-width: 1440px; margin: 0 auto; padding: 88px 24px 60px; }
-
-    /* Top Navigation */
-    .top-nav { position: fixed; top: 0; left: 0; right: 0; height: 68px; background: rgba(3, 7, 18, 0.85); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 28px; z-index: 1000; }
-    .nav-brand { display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 800; color: #fff; text-decoration: none; }
-    .nav-brand span { color: #38bdf8; }
-    .nav-links { display: flex; gap: 18px; align-items: center; font-size: 13px; font-weight: 600; }
-    .nav-links a { color: #94a3b8; text-decoration: none; transition: color 0.2s; display: flex; align-items: center; gap: 6px; }
-    .nav-links a:hover, .nav-links a.active { color: #38bdf8; }
-
-    /* HUD Header */
-    .hud-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); }
-    .hud-title-wrap h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(24px, 3.2vw, 34px); font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 12px; }
-    .hud-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; padding: 4px 10px; border-radius: 99px; background: rgba(16, 185, 129, 0.12); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
-
-    /* Funnel Metrics Ribbon */
-    .metrics-ribbon { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-bottom: 26px; }
-    .metric-card { background: linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.6)); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px 22px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 4px 20px -2px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06); transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
-    .metric-card:hover { transform: translateY(-3px) scale(1.01); border-color: rgba(56, 189, 248, 0.45); box-shadow: 0 18px 42px -8px rgba(0,0,0,0.65), 0 0 22px -4px rgba(56, 189, 248, 0.22); }
-    .metric-title { font-size: 11px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.8px; color: #94a3b8; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-    .metric-val { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
-    .metric-sub { font-size: 11.5px; color: #64748b; margin-top: 4px; }
-
-    /* Main Grid */
-    .grid-layout { display: grid; grid-template-columns: 480px 1fr; gap: 24px; }
-    @media (max-width: 1100px) { .grid-layout { grid-template-columns: 1fr; } }
-
-    .card-panel { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 24px; backdrop-filter: blur(16px); box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
-    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color); }
-    .panel-title { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
-
-    /* Step Sequence Flow */
-    .step-item { background: #020617; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 14px; transition: border-color 0.2s; position: relative; }
-    .step-item.active { border-color: #38bdf8; box-shadow: 0 0 20px rgba(56, 189, 248, 0.1); }
-    .step-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .step-badge { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
-    .step-delay { font-size: 11px; font-weight: 600; color: #94a3b8; }
-    .step-subj { font-weight: 700; font-size: 13.5px; color: #f1f5f9; margin-bottom: 6px; }
-    .step-body-preview { font-size: 12px; color: #94a3b8; line-height: 1.5; white-space: pre-wrap; font-family: 'JetBrains Mono', monospace; background: rgba(15,23,42,0.6); padding: 10px; border-radius: 8px; max-height: 110px; overflow-y: auto; }
-
-    /* Action Buttons */
-    .btn-gradient { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; border: none; background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; box-shadow: 0 4px 16px rgba(2, 132, 199, 0.4); transition: transform 0.15s; width: 100%; margin-top: 10px; }
-    .btn-gradient:hover { transform: translateY(-1px); }
-    .chip { font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 8px; background: #0f172a; border: 1px solid #1e293b; color: #94a3b8; cursor: pointer; transition: all 0.2s; }
-    .chip:hover { border-color: #38bdf8; color: #38bdf8; }
-
-    /* Leads Table */
-    .leads-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    .leads-table th { text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700; border-bottom: 1px solid #1e293b; }
-    .leads-table td { padding: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); color: #cbd5e1; }
-    .badge-open { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 700; background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
-    .badge-replied { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 700; background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
-    .badge-queued { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 700; background: rgba(148, 163, 184, 0.15); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3); }
-
-    /* Sentiment & Reply Analyzer Drawer */
-    .analyzer-box { background: #020617; border: 1px solid #1e293b; border-radius: 12px; padding: 18px; margin-top: 20px; }
-    .styled-textarea { width: 100%; background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; padding: 10px 12px; color: #f8fafc; font-family: 'Inter', sans-serif; font-size: 12.5px; outline: none; resize: vertical; min-height: 70px; margin-top: 8px; }
-    .styled-textarea:focus { border-color: #38bdf8; }
-
-    .result-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-top: 8px; }
+    .care { max-width: 1060px; margin: 0 auto; padding: 100px 20px 60px; }
+    .care h1 { font-size: clamp(26px,4vw,38px); font-weight: 800; margin: 0 0 8px; }
+    .care .lead { color: var(--text-2); max-width: 760px; line-height: 1.65; margin: 0 0 24px; }
+    .care-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 14px; margin-bottom: 26px; }
+    .care-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .care-card h3 { font-size: 15px; margin: 0; display: flex; gap: 8px; align-items: center; }
+    .care-card p { font-size: 13px; color: var(--text-2); line-height: 1.6; margin: 0; flex: 1; }
+    .care-card a.go { font-size: 13px; font-weight: 700; color: #34d399; }
+    .care h2 { font-size: 18px; margin: 26px 0 12px; }
+    .sos { border-color: rgba(248,113,113,.45); }
+    .care label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-2); }
+    .care input, .care select, .care textarea { background: var(--bg-2); border: 1px solid var(--border); color: inherit; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; }
+    .care .row { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 10px; }
+    .care button { cursor: pointer; }
+    .care .note { font-size: 12px; color: var(--text-3); line-height: 1.6; }
+    .care table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .care td, .care th { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
   </style>
 </head>
 <body>
-
 <nav class="top-nav">
   <a class="nav-brand" href="index.html">
     <i class="fas fa-seedling" style="color:#10b981;"></i> Sevenseed <span>Workstation 9</span>
@@ -102,493 +47,201 @@
     <a class="chip" href="index.html">← Back to Main Hub</a>
   </div>
 </nav>
+<main class="care">
+  <style>[data-pane][hidden]{display:none !important} .ob-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px} .ob-tabs button[aria-selected=true]{background:#2563eb;color:#fff;border-color:#2563eb} .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--bg-2);border:1px solid var(--border)} .st-replied{color:#34d399} .st-unsubscribed,.st-bounced{color:#f87171} .st-sent{color:#60a5fa} pre.draft{white-space:pre-wrap;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:10px;font:inherit;font-size:13px;margin:0}</style>
+  <h1><i class="fas fa-paper-plane" style="color:#60a5fa"></i> Outreach Sequence Planner</h1>
+  <p class="lead">Plan short email sequences, keep your prospect list, and see who is due for the next email today. Each email opens in your own email app to send, so it goes from your address and you stay in control. Nothing is sent automatically and opens are not tracked. Your data stays in this browser.</p>
 
-<main class="hub-container">
-  <div class="hud-header">
-    <div class="hud-title-wrap">
-      <span class="hud-tag"><i class="fas fa-envelope-open-text"></i> Extracted from EmailAutomation (FastAPI & SQLite Engine)</span>
-      <h1>Outreach Sequence & 1x1 Pixel Drip Engine</h1>
-      <p style="color:#94a3b8; font-size:14px; margin-top:6px; max-width:850px;">
-        Multi-step cold email sequences, real-time 1x1 GIF open tracking with bot filtering, automated prospect reply sentiment classification, and conversion analytics.
-      </p>
-    </div>
-    <div style="display:flex; gap:8px;">
-      <button class="chip" onclick="refreshAll()" style="color:#38bdf8; border-color:rgba(56,189,248,0.3);"><i class="fas fa-rotate"></i> Refresh Telemetry</button>
-    </div>
+  <div class="care-grid" id="obStats"></div>
+
+  <div class="ob-tabs" role="tablist">
+    <button class="btn btn-ghost sm" role="tab" data-tab="today" aria-selected="true">Due today</button>
+    <button class="btn btn-ghost sm" role="tab" data-tab="prospects" aria-selected="false">Prospects</button>
+    <button class="btn btn-ghost sm" role="tab" data-tab="sequence" aria-selected="false">Sequence</button>
+    <button class="btn btn-ghost sm" role="tab" data-tab="reply" aria-selected="false">Log a reply</button>
+    <button class="btn btn-ghost sm" role="tab" data-tab="ideas" aria-selected="false">Opening lines</button>
   </div>
 
-  <!-- Funnel Metrics Ribbon -->
-  <div class="metrics-ribbon">
-    <div class="metric-card">
-      <div class="metric-title"><span>Total Prospects</span> <i class="fas fa-users" style="color:#38bdf8;"></i></div>
-      <div class="metric-val" id="metricLeads">4</div>
-      <div class="metric-sub">Imported via CSV parser</div>
-    </div>
-    <div class="metric-card">
-      <div class="metric-title"><span>Open Rate</span> <i class="fas fa-envelope-open" style="color:#10b981;"></i></div>
-      <div class="metric-val" style="color:#10b981;" id="metricOpenRate">75.0%</div>
-      <div class="metric-sub" id="metricOpensCount">3 of 4 unique opens</div>
-    </div>
-    <div class="metric-card">
-      <div class="metric-title"><span>Reply Rate</span> <i class="fas fa-reply" style="color:#c084fc;"></i></div>
-      <div class="metric-val" style="color:#c084fc;" id="metricReplyRate">25.0%</div>
-      <div class="metric-sub">1 positive response recorded</div>
-    </div>
-    <div class="metric-card">
-      <div class="metric-title"><span>Pipeline Value</span> <i class="fas fa-sack-dollar" style="color:#fbbf24;"></i></div>
-      <div class="metric-val" style="color:#fbbf24;" id="metricPipeline">$12,500</div>
-      <div class="metric-sub">Weighted BYOK enterprise interest</div>
-    </div>
-  </div>
+  <section data-pane="today" class="care-card">
+    <p>Prospects whose next step is due. Open the draft, edit it, send it from your email app, then press <b>Mark sent</b>.</p>
+    <div id="dueList"></div>
+  </section>
 
-  <div class="grid-layout">
-    <!-- Left Column: Multi-Step Drip Sequence -->
-    <div class="card-panel">
-      <div class="panel-header">
-        <div class="panel-title"><i class="fas fa-timeline" style="color:#38bdf8;"></i> Active 3-Step Sequence</div>
-        <span class="chip" id="seqPersona" style="color:#38bdf8;">CTOs & VP Eng</span>
-      </div>
+  <section data-pane="prospects" class="care-card" hidden>
+    <form id="pForm" class="row" autocomplete="off">
+      <label>Email<input name="email" type="email" required maxlength="160"></label>
+      <label>First name<input name="first" required maxlength="60"></label>
+      <label>Company<input name="company" maxlength="100"></label>
+      <label>Role<input name="role" maxlength="80"></label>
+      <label>Where you found them<input name="source" maxlength="120" placeholder="e.g. met at event, referral"></label>
+      <div style="display:flex;align-items:flex-end"><button class="btn btn-primary" type="submit"><i class="fas fa-user-plus"></i> Add</button></div>
+    </form>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><label class="btn btn-ghost" style="flex-direction:row">Import CSV<input type="file" id="pCsv" accept=".csv,text/csv" hidden></label><button class="btn btn-ghost" type="button" id="pExport">Export CSV</button><button class="btn btn-ghost" type="button" id="bkExport">Backup (JSON)</button><label class="btn btn-ghost" style="flex-direction:row">Restore<input type="file" id="bkImport" accept="application/json" hidden></label><span class="note" id="pMsg" role="status" aria-live="polite"></span></div>
+    <p class="note">CSV columns: email, first_name, company, role, source. Only contact people who would reasonably expect to hear from you, and honour every opt-out.</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Prospect</th><th>Company / role</th><th>Status</th><th>Step</th><th>Last sent</th><th></th></tr></thead><tbody id="pBody"></tbody></table></div>
+  </section>
 
-      <div id="stepsContainer">
-        <!-- Rendered dynamically -->
-      </div>
+  <section data-pane="sequence" class="care-card" hidden>
+    <p>Placeholders: <code>{First_Name}</code>, <code>{Company}</code>, <code>{Role}</code>. Delay is days after the previous email.</p>
+    <div id="steps"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost" type="button" id="addStep"><i class="fas fa-plus"></i> Add step</button><button class="btn btn-primary" type="button" id="saveSeq">Save sequence</button><span class="note" id="seqMsg" role="status" aria-live="polite"></span></div>
+  </section>
 
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
-        <button id="btnDispatchStep1" class="btn-gradient" onclick="dispatchStep(1)">
-          <i class="fas fa-paper-plane"></i> Dispatch Step 1
-        </button>
-        <button id="btnDispatchStep2" class="btn-gradient" style="background:linear-gradient(135deg, #6366f1, #4f46e5);" onclick="dispatchStep(2)">
-          <i class="fas fa-paper-plane"></i> Dispatch Step 2
-        </button>
-      </div>
+  <section data-pane="reply" class="care-card" hidden>
+    <div class="row"><label>Prospect<select id="rWho"></select></label></div>
+    <label>Their reply<textarea id="rText" rows="4" placeholder="Paste the reply here"></textarea></label>
+    <div><button class="btn btn-primary" type="button" id="rBtn">Classify &amp; update</button> <span class="note" id="rMsg" role="status" aria-live="polite"></span></div>
+    <p class="note">Classification uses simple keyword rules (opt-out, meeting, not now, pricing). Check it and change the status in Prospects if it is wrong. Any reply stops further steps for that person.</p>
+  </section>
 
-      <!-- Add Lead Inline -->
-      <div style="background:#020617; border:1px solid #1e293b; border-radius:12px; padding:14px; margin-top:16px;">
-        <span style="font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase;"><i class="fas fa-user-plus"></i> Quick Enqueue Prospect</span>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
-          <input type="text" id="leadName" class="chip" style="width:100%; text-align:left;" placeholder="First Name (e.g. Liam)">
-          <input type="text" id="leadCompany" class="chip" style="width:100%; text-align:left;" placeholder="Company (e.g. Veloce AI)">
-        </div>
-        <input type="email" id="leadEmail" class="chip" style="width:100%; text-align:left; margin-top:8px;" placeholder="Email (e.g. liam@veloce.io)">
-        <button class="chip" style="width:100%; margin-top:8px; background:#10b981; color:#fff; border:none; padding:8px;" onclick="addLead()">+ Add to Sequence Queue</button>
-      </div>
-    </div>
-
-    <!-- Right Column: Prospects Queue & Reply NLP Classifier -->
-    <div class="card-panel">
-      <div class="panel-header">
-        <div class="panel-title"><i class="fas fa-list-check" style="color:#10b981;"></i> Sequence Prospects Queue</div>
-        <span style="font-size:12px; color:#64748b;">Live SQLite State</span>
-      </div>
-
-      <div style="overflow-x:auto;">
-        <table class="leads-table">
-          <thead>
-            <tr>
-              <th>Prospect</th>
-              <th>Company & Role</th>
-              <th>Step</th>
-              <th>Status</th>
-              <th>Opens (1x1 GIF)</th>
-              <th>Simulate Open</th>
-            </tr>
-          </thead>
-          <tbody id="leadsTableBody">
-            <!-- Rendered dynamically -->
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Reply NLP Sentiment Classifier from EmailAutomation -->
-      <div class="analyzer-box">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:12px; font-weight:800; color:#fff; text-transform:uppercase;"><i class="fas fa-brain" style="color:#c084fc;"></i> Automated Reply Sentiment & Intent Classifier</span>
-          <span class="chip" style="color:#c084fc;">EmailAutomation NLP</span>
-        </div>
-        <p style="font-size:12px; color:#94a3b8; margin-top:4px;">
-          Simulate an incoming email reply to classify intent (High Intent, Objections, Unsubscribe) and trigger automated workflow branches.
-        </p>
-
-        <textarea id="replyText" class="styled-textarea" placeholder="Paste incoming prospect reply here... e.g. 'Hey, we are currently reviewing our AI wrappers. Can you share technical specs and schedule a 15-min call Thursday?'"></textarea>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
-          <div style="display:flex; gap:6px;">
-            <button class="chip" onclick="setPresetReply('Hey! This is super relevant. Can we jump on a call this Thursday at 2pm?')">Meeting Request</button>
-            <button class="chip" onclick="setPresetReply('Please remove me from your mailing list and do not contact again.')">Opt-Out</button>
-            <button class="chip" onclick="setPresetReply('Looks promising, but our roadmap is fully locked until next quarter.')">Timing Objection</button>
-          </div>
-          <button id="btnClassify" class="chip" style="background:#8b5cf6; color:#fff; border:none; padding:8px 16px; font-weight:700;" onclick="classifyReply()">
-            <i class="fas fa-wand-magic-sparkles"></i> Classify Reply
-          </button>
-        </div>
-
-        <div id="classificationResult" style="display:none; margin-top:14px; padding:12px; background:#0f172a; border-radius:10px; border:1px solid #334155;">
-          <!-- Result rendered here -->
-        </div>
-      </div>
-
-      <!-- Autonomous Prospect Intelligence & Icebreaker Studio -->
-      <div class="analyzer-box" style="margin-top:18px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:12px; font-weight:800; color:#fff; text-transform:uppercase;"><i class="fas fa-radar" style="color:#38bdf8;"></i> Autonomous Prospect Intelligence & Icebreakers</span>
-          <span class="chip" style="color:#38bdf8;">Sevenforce AI</span>
-        </div>
-        <p style="font-size:12px; color:#94a3b8; margin-top:4px;">
-          Enrich target company accounts, diagnose operational engineering bottlenecks, and generate 3 personalized cold hooks.
-        </p>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
-          <div>
-            <label style="font-size:11px; text-transform:uppercase; color:#94a3b8; font-weight:700;">Company Name</label>
-            <input type="text" id="enrichCompany" class="styled-input" value="CloudScale Labs" placeholder="e.g. Datadog, Stripe, Postman" style="margin-top:4px; padding:8px 10px; font-size:12px;">
-          </div>
-          <div>
-            <label style="font-size:11px; text-transform:uppercase; color:#94a3b8; font-weight:700;">Target Persona / Role</label>
-            <input type="text" id="enrichRole" class="styled-input" value="VP of Engineering" placeholder="e.g. CTO, Head of Growth" style="margin-top:4px; padding:8px 10px; font-size:12px;">
-          </div>
-        </div>
-
-        <div style="display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;">
-          <button class="chip" onclick="setEnrichPreset('Postman', 'VP of Engineering', 'API Development Platform')">Postman / VP Eng</button>
-          <button class="chip" onclick="setEnrichPreset('Razorpay', 'Director of DevOps', 'FinTech Payments')">Razorpay / DevOps</button>
-          <button class="chip" onclick="setEnrichPreset('ScaleAI', 'Head of AI Infrastructure', 'AI Data Ops')">ScaleAI / AI Infra</button>
-        </div>
-
-        <div style="margin-top:12px;">
-          <button class="btn btn-primary sm" style="width:100%; justify-content:center;" onclick="generateProspectIntelligence()">
-            <i class="fas fa-brain-circuit"></i> Generate Account Intelligence & 3 Icebreakers
-          </button>
-        </div>
-
-        <div id="enrichResult" style="display:none; margin-top:14px; padding:14px; background:#0f172a; border-radius:10px; border:1px solid #334155;">
-          <!-- Populated by JS -->
-        </div>
-      </div>
-    </div>
-  </div>
+  <section data-pane="ideas" class="care-card" hidden>
+    <div class="row"><label>Company<input id="iCo" maxlength="100"></label><label>Their role<input id="iRole" maxlength="80"></label><label>Industry<input id="iInd" maxlength="80"></label></div>
+    <div><button class="btn btn-primary" type="button" id="iBtn">Get opening-line templates</button> <span class="note" id="iMsg"></span></div>
+    <div id="iOut"></div>
+  </section>
 </main>
-
 <script>
-  let activeSequence = null;
+(function () {
+  var KEY = 'outreach_planner_v1';
+  var DEFAULT_STEPS = [
+    { delay: 0, subject: 'Question about {Company}', body: 'Hi {First_Name},\n\n[One specific thing you noticed about {Company}.]\n\n[What you do, in one line, and why it may matter to a {Role}.]\n\nWould a 15-minute call next week be useful?\n\n[Your name]' },
+    { delay: 3, subject: 'Re: Question about {Company}', body: 'Hi {First_Name},\n\nFollowing up in case my last note got buried. [One useful example or resource.]\n\n[Your name]' },
+    { delay: 7, subject: 'Close the loop?', body: 'Hi {First_Name},\n\nI will not follow up again. If [problem] becomes a priority at {Company}, just reply and I will pick it up.\n\n[Your name]' }
+  ];
+  var st = load();
+  function load() { try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.prospects)) return d; } catch (e) {} return { steps: DEFAULT_STEPS.slice(), prospects: [] }; }
+  function save() { localStorage.setItem(KEY, JSON.stringify(st)); }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function today() { return new Date().toISOString().slice(0, 10); }
+  function addDays(d, n) { var x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); }
+  function fill(t, p) { return String(t).replace(/\{First_Name\}/g, p.first || '').replace(/\{Company\}/g, p.company || 'your company').replace(/\{Role\}/g, p.role || 'leader'); }
+  var STOPPED = ['replied', 'unsubscribed', 'bounced', 'meeting booked'];
 
-  async function loadSequences() {
-    try {
-      const res = await fetch('/api/power/outreach/sequences');
-      const data = await res.json();
-      if (data.status === 'success' && data.sequences.length > 0) {
-        activeSequence = data.sequences[0];
-        document.getElementById('seqPersona').textContent = activeSequence.target_persona;
-        renderSteps(activeSequence.steps);
-      }
-    } catch(err) {
-      console.error("Failed to load sequences:", err);
-    }
+  function nextDue(p) {
+    if (STOPPED.indexOf(p.status) >= 0 || p.step >= st.steps.length) return null;
+    var s = st.steps[p.step];
+    return p.lastSent ? addDays(p.lastSent, Number(s.delay) || 0) : today();
   }
-
-  function renderSteps(steps) {
-    const container = document.getElementById('stepsContainer');
-    container.innerHTML = steps.map(s => `
-      <div class="step-item ${s.step_num === 1 ? 'active' : ''}">
-        <div class="step-top">
-          <span class="step-badge">STEP ${s.step_num}</span>
-          <span class="step-delay">${s.delay_days === 0 ? 'Immediately (Day 0)' : 'Day +' + s.delay_days}</span>
-        </div>
-        <div class="step-subj">${escapeHtml(s.subject)}</div>
-        <div class="step-body-preview">${escapeHtml(s.body)}</div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:11px; color:#64748b;">
-          <span><i class="fas fa-bullseye"></i> Goal: ${escapeHtml(s.goal)}</span>
-          <span style="font-family:'JetBrains Mono',monospace; color:#38bdf8;"><i class="fas fa-fingerprint"></i> /api/power/outreach/t/{id}/${s.step_num}</span>
-        </div>
-      </div>
-    `).join('');
+  function stats() {
+    var P = st.prospects, sent = P.filter(function (p) { return p.step > 0; }).length, rep = P.filter(function (p) { return p.status === 'replied' || p.status === 'meeting booked'; }).length;
+    var due = P.filter(function (p) { var d = nextDue(p); return d && d <= today(); }).length;
+    $('obStats').innerHTML = [['Prospects', P.length], ['Due today', due], ['Emailed', sent], ['Replied', rep + (sent ? ' (' + Math.round(100 * rep / sent) + '%)' : '')], ['Opted out', P.filter(function (p) { return p.status === 'unsubscribed'; }).length]]
+      .map(function (k) { return '<div class="care-card"><h3>' + k[0] + '</h3><p style="font-size:24px;font-weight:800;color:inherit">' + k[1] + '</p></div>'; }).join('');
   }
-
-  async function loadLeads() {
-    try {
-      const res = await fetch('/api/power/outreach/leads');
-      const data = await res.json();
-      if (data.status === 'success') {
-        renderLeads(data.leads);
-      }
-    } catch(err) {
-      console.error("Failed to load leads:", err);
-    }
+  function renderDue() {
+    var list = st.prospects.filter(function (p) { var d = nextDue(p); return d && d <= today(); });
+    $('dueList').innerHTML = list.length ? list.map(function (p) {
+      var s = st.steps[p.step], subj = fill(s.subject, p), body = fill(s.body, p);
+      var href = 'mailto:' + p.email + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+      var placeholders = /\[[^\]]+\]/.test(subj + body);
+      return '<div class="care-card" style="margin-bottom:10px"><h3>' + esc(p.first) + ' &lt;' + esc(p.email) + '&gt; <span class="pill">Step ' + (p.step + 1) + ' of ' + st.steps.length + '</span></h3>' +
+        '<div class="note">Subject: ' + esc(subj) + '</div><pre class="draft">' + esc(body) + '</pre>' + (placeholders ? '<div class="note" style="color:#fbbf24">Fill the [brackets] in your email app before sending.</div>' : '') +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-primary sm" href="' + esc(href) + '">Open in email app</a><button class="btn btn-ghost sm" type="button" data-sent="' + p.id + '">Mark sent</button><button class="btn btn-ghost sm" type="button" data-skip="' + p.id + '">Skip this step</button></div></div>';
+    }).join('') : '<p class="note">Nobody is due today.' + (st.prospects.length ? '' : ' Add prospects first.') + '</p>';
   }
-
-  function renderLeads(leads) {
-    const tbody = document.getElementById('leadsTableBody');
-    tbody.innerHTML = leads.map(l => {
-      let statusBadge = `<span class="badge-queued"><i class="fas fa-clock"></i> Queued</span>`;
-      if (l.status === 'opened') {
-        statusBadge = `<span class="badge-open"><i class="fas fa-eye"></i> Opened</span>`;
-      } else if (l.status === 'replied') {
-        statusBadge = `<span class="badge-replied"><i class="fas fa-reply"></i> ${escapeHtml(l.reply_sentiment || 'Replied')}</span>`;
-      } else if (l.status === 'sent') {
-        statusBadge = `<span class="badge-queued" style="color:#38bdf8; border-color:rgba(56,189,248,0.3);"><i class="fas fa-paper-plane"></i> Sent</span>`;
-      } else if (l.status === 'unsubscribed') {
-        statusBadge = `<span class="badge-queued" style="color:#ef4444; border-color:rgba(239,68,68,0.3);"><i class="fas fa-ban"></i> Opt-Out</span>`;
-      }
-
-      return `
-        <tr>
-          <td>
-            <div style="font-weight:700; color:#fff;">${escapeHtml(l.first_name)}</div>
-            <div style="font-size:11px; color:#64748b; font-family:'JetBrains Mono',monospace;">${escapeHtml(l.email)}</div>
-          </td>
-          <td>
-            <div>${escapeHtml(l.company)}</div>
-            <div style="font-size:11px; color:#64748b;">${escapeHtml(l.role)}</div>
-          </td>
-          <td>
-            <span class="step-badge">Step ${l.current_step}</span>
-          </td>
-          <td>${statusBadge}</td>
-          <td>
-            <span style="font-family:'JetBrains Mono',monospace; font-weight:700; color:${l.opens_count > 0 ? '#10b981' : '#64748b'}">
-              <i class="fas fa-bullseye"></i> ${l.opens_count} opens
-            </span>
-          </td>
-          <td>
-            <button class="chip" style="color:#38bdf8; border-color:rgba(56,189,248,0.3);" onclick="triggerTrackingPixel('${l.id}', ${l.current_step})">
-              <i class="fas fa-image"></i> Load Pixel
-            </button>
-          </td>
-        </tr>
-      `;
+  function renderProspects() {
+    $('pBody').innerHTML = st.prospects.map(function (p) {
+      var d = nextDue(p);
+      return '<tr><td>' + esc(p.first) + '<div class="note">' + esc(p.email) + '</div></td><td>' + esc(p.company) + '<div class="note">' + esc(p.role) + (p.source ? ' · ' + esc(p.source) : '') + '</div></td>' +
+        '<td><select data-st="' + p.id + '">' + ['active', 'replied', 'meeting booked', 'unsubscribed', 'bounced'].map(function (s) { return '<option' + (s === p.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></td>' +
+        '<td>' + Math.min(p.step, st.steps.length) + ' / ' + st.steps.length + (d ? '<div class="note">next: ' + d + '</div>' : '') + '</td><td>' + esc(p.lastSent || '-') + '</td>' +
+        '<td><button class="btn btn-ghost sm" type="button" data-del="' + p.id + '">Delete</button></td></tr>';
+    }).join('') || '<tr><td colspan="6" class="note">No prospects yet.</td></tr>';
+    $('rWho').innerHTML = st.prospects.map(function (p) { return '<option value="' + p.id + '">' + esc(p.first + ' <' + p.email + '>') + '</option>'; }).join('') || '<option value="">No prospects</option>';
+  }
+  function renderSteps() {
+    $('steps').innerHTML = st.steps.map(function (s, i) {
+      return '<div class="care-card" style="margin-bottom:10px" data-step="' + i + '"><h3>Step ' + (i + 1) + '</h3><div class="row"><label>Delay (days)<input type="number" min="0" max="60" data-f="delay" value="' + (Number(s.delay) || 0) + '"></label><label>Subject<input data-f="subject" maxlength="150" value="' + esc(s.subject) + '"></label></div><label>Body<textarea rows="6" data-f="body">' + esc(s.body) + '</textarea></label>' + (st.steps.length > 1 ? '<div><button class="btn btn-ghost sm" type="button" data-rm="' + i + '">Remove step</button></div>' : '') + '</div>';
     }).join('');
   }
+  function renderAll() { stats(); renderDue(); renderProspects(); }
 
-  async function loadStats() {
+  function readSteps() { return Array.prototype.map.call(document.querySelectorAll('[data-step]'), function (el) { var g = function (f) { return el.querySelector('[data-f="' + f + '"]').value; }; return { delay: Math.max(0, Number(g('delay')) || 0), subject: g('subject'), body: g('body') }; }); }
+  $('addStep').onclick = function () { st.steps = readSteps(); st.steps.push({ delay: 4, subject: '', body: '' }); renderSteps(); };
+  $('saveSeq').onclick = function () { st.steps = readSteps().filter(function (s) { return s.subject.trim() || s.body.trim(); }); if (!st.steps.length) st.steps = DEFAULT_STEPS.slice(); save(); renderSteps(); renderAll(); $('seqMsg').textContent = 'Saved.'; };
+  $('steps').addEventListener('click', function (e) { var i = e.target.getAttribute('data-rm'); if (i == null) return; st.steps = readSteps(); st.steps.splice(Number(i), 1); renderSteps(); });
+
+  function addProspect(p) {
+    p.email = String(p.email || '').trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) return 'bad';
+    if (st.prospects.some(function (x) { return x.email === p.email; })) return 'dup';
+    st.prospects.push({ id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), email: p.email, first: String(p.first || '').trim() || p.email.split('@')[0], company: String(p.company || '').trim(), role: String(p.role || '').trim(), source: String(p.source || '').trim(), status: 'active', step: 0, lastSent: '', log: [] });
+    return 'ok';
+  }
+  $('pForm').addEventListener('submit', function (e) {
+    e.preventDefault(); var f = new FormData(this);
+    var r = addProspect({ email: f.get('email'), first: f.get('first'), company: f.get('company'), role: f.get('role'), source: f.get('source') });
+    $('pMsg').textContent = r === 'ok' ? 'Added.' : r === 'dup' ? 'That email is already in your list.' : 'Check the email address.';
+    if (r === 'ok') { this.reset(); save(); renderAll(); }
+  });
+  function parseCsv(text) {
+    var rows = [], row = [], cell = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (q) { if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
+      else if (ch === '"') q = true; else if (ch === ',') { row.push(cell); cell = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; } else cell += ch;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (c) { return c.trim(); }); });
+  }
+  $('pCsv').onchange = function () {
+    var file = this.files[0]; if (!file) return; var rd = new FileReader();
+    rd.onload = function () {
+      var rows = parseCsv(String(rd.result)); if (!rows.length) return;
+      var h = rows[0].map(function (x) { return x.trim().toLowerCase().replace(/\s+/g, '_'); });
+      var ix = function (names) { for (var i = 0; i < names.length; i++) { var k = h.indexOf(names[i]); if (k >= 0) return k; } return -1; };
+      var E = ix(['email', 'email_address']), F = ix(['first_name', 'first', 'name']), C = ix(['company', 'organisation', 'organization']), R = ix(['role', 'title', 'job_title']), S = ix(['source']);
+      if (E < 0) { $('pMsg').textContent = 'The CSV needs an "email" column.'; return; }
+      var n = { ok: 0, dup: 0, bad: 0 };
+      rows.slice(1).forEach(function (r) { n[addProspect({ email: r[E], first: F >= 0 ? r[F] : '', company: C >= 0 ? r[C] : '', role: R >= 0 ? r[R] : '', source: S >= 0 ? r[S] : 'CSV import' })]++; });
+      save(); renderAll(); $('pMsg').textContent = 'Imported ' + n.ok + '. Skipped ' + n.dup + ' duplicates and ' + n.bad + ' invalid emails.';
+    };
+    rd.readAsText(file); this.value = '';
+  };
+  function dl(name, type, text) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 500); }
+  function cell(v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+  $('pExport').onclick = function () { dl('prospects.csv', 'text/csv', [['email', 'first_name', 'company', 'role', 'source', 'status', 'step', 'last_sent']].concat(st.prospects.map(function (p) { return [p.email, p.first, p.company, p.role, p.source, p.status, p.step, p.lastSent]; })).map(function (r) { return r.map(cell).join(','); }).join('\n')); };
+  $('bkExport').onclick = function () { dl('outreach-backup.json', 'application/json', JSON.stringify(st, null, 2)); };
+  $('bkImport').onchange = function () { var f = this.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { try { var d = JSON.parse(r.result); if (!Array.isArray(d.prospects) || !Array.isArray(d.steps)) throw 0; st = d; save(); renderSteps(); renderAll(); $('pMsg').textContent = 'Restored.'; } catch (e) { $('pMsg').textContent = 'Not a planner backup.'; } }; r.readAsText(f); this.value = ''; };
+
+  document.body.addEventListener('click', function (e) {
+    var t = e.target, id;
+    if ((id = t.getAttribute('data-sent'))) { st.prospects.forEach(function (p) { if (p.id === id) { p.log.push({ step: p.step + 1, sent: today() }); p.step++; p.lastSent = today(); } }); save(); renderAll(); }
+    else if ((id = t.getAttribute('data-skip'))) { st.prospects.forEach(function (p) { if (p.id === id) { p.step++; p.lastSent = p.lastSent || today(); } }); save(); renderAll(); }
+    else if ((id = t.getAttribute('data-del')) && confirm('Delete this prospect?')) { st.prospects = st.prospects.filter(function (p) { return p.id !== id; }); save(); renderAll(); }
+  });
+  $('pBody').addEventListener('change', function (e) { var id = e.target.getAttribute('data-st'); if (!id) return; st.prospects.forEach(function (p) { if (p.id === id) p.status = e.target.value; }); save(); renderAll(); });
+
+  var RULES = [
+    ['unsubscribed', 'Opt-out: stop all emails to this person.', /unsubscribe|remove me|opt.?out|stop (emailing|contacting)|do not (email|contact)|not interested|take me off/i],
+    ['meeting booked', 'Wants to talk: reply with times or a booking link.', /call|meet|calendar|schedule|demo|let'?s talk|free (on|at)|book a/i],
+    ['replied', 'Not now: note the timing and follow up later by hand.', /not now|next (quarter|month|year)|later|busy|revisit|circle back/i],
+    ['replied', 'Asked about price: answer with your real pricing.', /pric|cost|how much|quote|budget/i]
+  ];
+  $('rBtn').onclick = function () {
+    var id = $('rWho').value, text = $('rText').value.trim(); if (!id || !text) { $('rMsg').textContent = 'Pick a prospect and paste their reply.'; return; }
+    var hit = RULES.filter(function (r) { return r[2].test(text); })[0] || ['replied', 'General reply: read it and answer personally.'];
+    st.prospects.forEach(function (p) { if (p.id === id) { p.status = hit[0]; p.log.push({ reply: text.slice(0, 500), at: today() }); } });
+    save(); renderAll(); $('rMsg').textContent = 'Status set to "' + hit[0] + '". ' + hit[1];
+  };
+
+  $('iBtn').onclick = async function () {
+    $('iMsg').textContent = 'Loading…';
     try {
-      const res = await fetch('/api/power/outreach/stats');
-      const data = await res.json();
-      if (data.status === 'success') {
-        document.getElementById('metricLeads').textContent = data.total_leads;
-        document.getElementById('metricOpenRate').textContent = `${data.open_rate_pct}%`;
-        document.getElementById('metricOpensCount').textContent = `${data.total_opens} of ${data.total_leads} unique opens`;
-        document.getElementById('metricReplyRate').textContent = `${data.reply_rate_pct}%`;
-        document.getElementById('metricPipeline').textContent = `$${data.pipeline_value_usd.toLocaleString()}`;
-      }
-    } catch(err) {
-      console.error("Failed to load stats:", err);
-    }
-  }
+      var r = await fetch('/api/power/outreach/enrich-lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ company_name: $('iCo').value, role: $('iRole').value, industry: $('iInd').value }) });
+      var d = await r.json(); if (!r.ok) throw new Error(d.detail || r.status);
+      $('iOut').innerHTML = '<h2>Research first</h2><ul>' + (d.friction_diagnosis || []).map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul><h2>Templates</h2>' +
+        (d.icebreakers || []).map(function (h) { return '<div class="care-card" style="margin-bottom:8px"><h3>' + esc(h.type) + '</h3><div class="note">Subject: ' + esc(h.subject) + '</div><pre class="draft">' + esc(String(h.text).replace(/\{\{First_Name\}\}/g, '{First_Name}')) + '</pre></div>'; }).join('') + '<p class="note">' + esc(d.note || '') + '</p>';
+      $('iMsg').textContent = '';
+    } catch (e) { $('iMsg').textContent = 'Could not load templates (' + e.message + ').'; }
+  };
 
-  async function triggerTrackingPixel(leadId, stepNum) {
-    try {
-      // Load the 1x1 GIF tracking pixel like an email client
-      const img = new Image();
-      img.src = `/api/power/outreach/t/${leadId}/${stepNum}?_cb=${Date.now()}`;
-      img.onload = () => {
-        setTimeout(refreshAll, 400);
-      };
-    } catch(err) {
-      console.error(err);
-    }
-  }
-
-  async function dispatchStep(stepNum) {
-    const btn = document.getElementById(`btnDispatchStep${stepNum}`);
-    const originalText = btn.innerHTML;
-    btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Dispatching Step ${stepNum}...`;
-    btn.disabled = true;
-
-    try {
-      const res = await fetch('/api/power/outreach/dispatch-step', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sequence_id: activeSequence.id, step_num: stepNum })
-      });
-      const data = await res.json();
-      if (data.status === 'success') {
-        alert(`Successfully dispatched Step ${stepNum} to ${data.dispatched_count} prospect(s)!`);
-        refreshAll();
-      }
-    } catch(err) {
-      alert("Dispatch error: " + err);
-    } finally {
-      btn.innerHTML = originalText;
-      btn.disabled = false;
-    }
-  }
-
-  async function addLead() {
-    const name = document.getElementById('leadName').value.trim();
-    const company = document.getElementById('leadCompany').value.trim();
-    const email = document.getElementById('leadEmail').value.trim();
-
-    if (!name || !company || !email) {
-      alert("Please fill name, company, and email!");
-      return;
-    }
-
-    try {
-      const res = await fetch('/api/power/outreach/add-lead', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sequence_id: activeSequence.id,
-          first_name: name,
-          company: company,
-          email: email,
-          role: "Engineering Lead"
-        })
-      });
-      const data = await res.json();
-      if (data.status === 'success') {
-        document.getElementById('leadName').value = '';
-        document.getElementById('leadCompany').value = '';
-        document.getElementById('leadEmail').value = '';
-        refreshAll();
-      }
-    } catch(err) {
-      alert("Error adding lead: " + err);
-    }
-  }
-
-  function setPresetReply(text) {
-    document.getElementById('replyText').value = text;
-  }
-
-  async function classifyReply() {
-    const text = document.getElementById('replyText').value.trim();
-    if (!text) {
-      alert("Please enter reply text to classify!");
-      return;
-    }
-
-    const btn = document.getElementById('btnClassify');
-    btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Analyzing...`;
-    btn.disabled = true;
-
-    try {
-      const res = await fetch('/api/power/outreach/classify-reply', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          lead_id: 'lead_02',
-          reply_text: text
-        })
-      });
-      const data = await res.json();
-      if (data.status === 'success') {
-        const box = document.getElementById('classificationResult');
-        box.style.display = 'block';
-        box.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:13px; font-weight:800; color:#fff;">NLP Classification Outcome:</span>
-            <span class="chip" style="background:#10b981; color:#fff; border:none;">${escapeHtml(data.sentiment)}</span>
-          </div>
-          <div style="margin-top:8px; font-size:12px; color:#cbd5e1; line-height:1.6;">
-            <div><strong>Detected Intent:</strong> ${escapeHtml(data.detected_intent)}</div>
-            <div><strong>Workflow Action:</strong> <span style="color:#38bdf8;">${escapeHtml(data.suggested_action)}</span></div>
-            <div><strong>Updated Lead Status:</strong> <code style="color:#a855f7;">${escapeHtml(data.updated_lead_status)}</code></div>
-          </div>
-        `;
-        refreshAll();
-      }
-    } catch(err) {
-      alert("Classification error: " + err);
-    } finally {
-      btn.innerHTML = `<i class="fas fa-wand-magic-sparkles"></i> Classify Reply`;
-      btn.disabled = false;
-    }
-  }
-
-  function setEnrichPreset(company, role, industry) {
-    document.getElementById('enrichCompany').value = company;
-    document.getElementById('enrichRole').value = role;
-    if (industry) document.getElementById('enrichCompany').dataset.industry = industry;
-  }
-
-  async function generateProspectIntelligence() {
-    const company = document.getElementById('enrichCompany').value.trim();
-    const role = document.getElementById('enrichRole').value.trim();
-    const industry = document.getElementById('enrichCompany').dataset.industry || "Software & SaaS";
-    const resBox = document.getElementById('enrichResult');
-
-    if (!company) {
-      alert("Please enter target company name.");
-      return;
-    }
-
-    resBox.style.display = 'block';
-    resBox.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:12px; padding:12px;"><i class="fas fa-spinner fa-spin"></i> Synthesizing firmographics & generating cold hooks for ${escapeHtml(company)}...</div>`;
-
-    try {
-      const res = await fetch('/api/power/outreach/enrich-lead', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ company_name: company, role: role, industry: industry })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Enrichment failed");
-
-      const hooksHtml = data.icebreakers.map((h, idx) => `
-        <div style="background:#020617; border:1px solid #1e293b; border-radius:8px; padding:10px; margin-top:8px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:11px; font-weight:800; color:#38bdf8;">Hook ${idx + 1}: ${escapeHtml(h.type)}</span>
-            <button class="chip" style="font-size:10px; padding:2px 8px;" onclick="copyTextToClipboard('${escapeHtml(h.text.replace(/'/g, "\\'").replace(/\n/g, "\\n"))}')">
-              <i class="fas fa-copy"></i> Copy
-            </button>
-          </div>
-          <div style="font-size:11.5px; color:#cbd5e1; margin-top:4px; font-family:'JetBrains Mono',monospace; white-space:pre-wrap; background:#0b1120; padding:8px; border-radius:6px;">${escapeHtml(h.text)}</div>
-        </div>
-      `).join('');
-
-      resBox.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; border-bottom:1px solid #334155; padding-bottom:8px;">
-          <div>
-            <span style="font-size:11px; text-transform:uppercase; color:#94a3b8; font-weight:700;">Account Profile</span>
-            <h4 style="font-size:15px; font-weight:800; color:#fff; margin-top:2px;">${escapeHtml(data.company)} <span style="font-size:12px; color:#a855f7;">(${escapeHtml(data.firmographics.automation_readiness_score)})</span></h4>
-          </div>
-          <span class="chip" style="color:#10b981; border-color:rgba(16,185,129,0.3); font-size:11px;">Est. Spend: ${escapeHtml(data.firmographics.estimated_saas_spend)}</span>
-        </div>
-
-        <div style="font-size:11.5px; color:#94a3b8; margin-bottom:8px;">
-          <strong style="color:#e2e8f0;"><i class="fas fa-bolt" style="color:#f59e0b;"></i> Identified Bottlenecks:</strong>
-          <ul style="padding-left:16px; margin:4px 0 8px;">
-            ${data.friction_diagnosis.map(f => `<li>${escapeHtml(f)}</li>`).join('')}
-          </ul>
-        </div>
-
-        <div>
-          <strong style="color:#e2e8f0; font-size:12px;"><i class="fas fa-sparkles" style="color:#38bdf8;"></i> High-Converting Personalized Hooks:</strong>
-          ${hooksHtml}
-        </div>
-      `;
-    } catch(err) {
-      resBox.innerHTML = `<div style="color:#ef4444; font-size:12px; padding:8px;">⚠️ ${err.message}</div>`;
-    }
-  }
-
-  function copyTextToClipboard(text) {
-    navigator.clipboard.writeText(text).then(() => {
-      alert("Icebreaker copied to clipboard!");
-    }).catch(() => {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      alert("Icebreaker copied to clipboard!");
-    });
-  }
-
-  function refreshAll() {
-    loadSequences();
-    loadLeads();
-    loadStats();
-  }
-
-  function escapeHtml(str) {
-    if (!str) return '';
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
-  window.addEventListener('DOMContentLoaded', refreshAll);
+  document.querySelectorAll('[role=tab]').forEach(function (b) { b.onclick = function () { var n = b.getAttribute('data-tab'); document.querySelectorAll('[role=tab]').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); }); document.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== n; }); }; });
+  renderSteps(); renderAll();
+})();
 </script>
+
 <script src="ws-shell.js"></script>
 </body>
 </html>
