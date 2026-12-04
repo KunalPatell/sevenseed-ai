@@ -825,6 +825,7 @@ async function loadMyRecords() {
     const r = await fetch('/api/certificates/mine', { credentials: 'same-origin' });
     if (r.status === 401) { el.innerHTML = '<p style="color:#9aa0b8;font-size:13px;">Sign in before an assessment to receive records that others can check. <a href="/account/?next=/avpu/certifications.html" style="color:#818cf8;">Sign in</a></p>'; return; }
     data = await r.json();
+    if (!r.ok || !Array.isArray(data.records)) { el.innerHTML = '<p style="color:#9aa0b8;font-size:13px;">Your records could not be loaded right now. Try again later.</p>'; return; }
   } catch (e) { return; }
   if (!data.records.length) { el.innerHTML = '<p style="color:#9aa0b8;font-size:13px;">No records yet. Pass an assessment with 80% or more to receive one.</p>'; return; }
   el.innerHTML = '';
