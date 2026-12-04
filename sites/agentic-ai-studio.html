@@ -498,11 +498,11 @@
     <h1 class="hero-title">LangGraph Multi-Agent<br>Orchestration Studio</h1>
     <p class="hero-sub">Production-grade autonomous AI with stateful LangGraph StateGraph, HITL approval gates, 10 enterprise LangChain tools, Reflexion self-correction loops, and real-time execution telemetry — powering all 9 Sevenseed ventures.</p>
     <div class="compliance-strip">
-      <div class="comp-item"><i class="fas fa-shield-halved"></i><b>DPDP Compliant</b></div>
-      <div class="comp-item"><i class="fas fa-check-circle"></i><b>ISO 27001</b></div>
+      <div class="comp-item"><i class="fas fa-shield-halved"></i><b>PII Masking</b></div>
+      
       <div class="comp-item"><i class="fas fa-user-check"></i><b>HITL Gates</b></div>
       <div class="comp-item"><i class="fas fa-brain"></i><b>LangGraph v3</b></div>
-      <div class="comp-item"><i class="fas fa-lock"></i><b>Guardrails Active</b></div>
+      <div class="comp-item"><i class="fas fa-lock"></i><b>Keyword Guardrails</b></div>
       <div class="comp-item"><i class="fas fa-rotate"></i><b>MemorySaver</b></div>
     </div>
   </div>
@@ -2328,7 +2328,7 @@ async function loadGuardrails() {
           <div class="guard-desc">${g.description}${g.patterns ? ` · ${g.patterns} patterns` : ''}${g.limit ? ` · Limit: ${g.limit}` : ''}</div>
         </div>
         <div class="guard-status">ACTIVE</div>
-      </div>`).join('');
+      </div>`).join('') + (data.note ? `<div class="guard-desc" style="padding:10px 4px;">${data.note}</div>` : '');
   } catch {
     el.innerHTML = '<div style="color:var(--tx3);padding:20px;">Guardrails status unavailable.</div>';
   }

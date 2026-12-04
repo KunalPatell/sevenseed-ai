@@ -1633,16 +1633,14 @@ def agent_guardrails_status():
     """Returns status of all active enterprise guardrail layers."""
     return {
         "guardrails": [
-            {"name": "PII Redaction",         "status": "ACTIVE", "patterns": 5,  "description": "Phone, Aadhaar, PAN, email, credit card number detection and masking"},
-            {"name": "Prompt Injection",       "status": "ACTIVE", "patterns": 10, "description": "Jailbreak, DAN, role-override, instruction-bypass detection and blocking"},
-            {"name": "Toxic Content Filter",   "status": "ACTIVE", "patterns": 5,  "description": "Harmful content classification and automatic request blocking"},
-            {"name": "Token Budget Cap",       "status": "ACTIVE", "limit": 8000,  "description": "Hard token budget enforcement per agent execution session"},
-            {"name": "Output Sanitization",    "status": "ACTIVE", "patterns": 5,  "description": "Post-generation PII redaction on all LLM outputs"},
-            {"name": "HITL Approval Gate",     "status": "ACTIVE", "modes": 3,     "description": "Human-in-the-loop required for security_analyst, clinical_auditor, epc_safety_inspector"},
-            {"name": "DPDP Audit Logging",     "status": "ACTIVE",                 "description": "All agent sessions logged to DPDP-compliant immutable audit trail"},
+            {"name": "PII Redaction",       "status": "ACTIVE", "patterns": 5,  "description": "Regex masking of 10-digit phone, 12-digit Aadhaar, PAN, email and card numbers in input and output. Pattern-based, so it can miss or over-match."},
+            {"name": "Prompt Injection",     "status": "ACTIVE", "patterns": 10, "description": "Flags inputs containing known phrases such as 'ignore previous instructions' or 'jailbreak'. A keyword list, not a full defence."},
+            {"name": "Harmful Request Flag", "status": "ACTIVE", "patterns": 5,  "description": "Flags a short list of harmful phrases. Not a trained content classifier."},
+            {"name": "Token Budget Cap",     "status": "ACTIVE", "limit": 8000,  "description": "Stops an agent run when its estimated token count passes the budget."},
+            {"name": "HITL Approval Gate",   "status": "ACTIVE", "modes": 3,     "description": "Some agent roles wait for a human approval before continuing."},
         ],
-        "compliance_frameworks": ["DPDP Act 2023", "ISO 27001", "RBI Digital Lending Guidelines"],
-        "last_policy_update": "2026-10-01T00:00:00Z"
+        "compliance_frameworks": [],
+        "note": "These are basic safeguards. Sevenseed holds no ISO 27001 or other certification, and they do not by themselves make a deployment DPDP compliant.",
     }
 
 

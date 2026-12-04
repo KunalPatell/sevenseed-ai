@@ -4,8 +4,8 @@
   <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Sevenforce AI Workforce ROI Calculator & Team Licensing — Sevenforce</title>
-  <meta name="description" content="Compare human agency payroll vs Sevenforce 7 AI Employees. Interactive ROI calculator, USD/INR billing switcher, and 100% Free BYOK license provisioning.">
+  <title>Sevenforce Pricing: Free With Your Own Key</title>
+  <meta name="description" content="Sevenforce is free with your own AI key or self-hosted. No paid plans today. Includes a time-saved calculator using your own numbers.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -80,110 +80,80 @@
 </nav>
 
 <header class="sub-hero">
-  <div class="sub-hero-pill"><i class="fas fa-sparkles"></i> Inspired by Sintra.ai, Lindy.ai &amp; Clay.com Token Economics</div>
-  <h1 class="sub-hero-title">Sevenforce Team Seats, BYOK &amp; ROI Simulator</h1>
-  <p class="sub-hero-sub">Run all 7 autonomous AI employees 100% free Forever with your own API key, or provision managed cloud seats for your agency with zero DevOps setup.</p>
+  <div class="sub-hero-pill"><i class="fas fa-key"></i> Free with your own AI key</div>
+  <h1 class="sub-hero-title">Sevenforce Pricing &amp; Time-Saved Calculator</h1>
+  <p class="sub-hero-sub">Sevenforce is free. You use your own AI provider key (Groq and Gemini both have free tiers) and pay that provider only if you go past their free limits. There are no paid plans today.</p>
 </header>
 
 <main class="pricing-wrap">
-  <!-- Currency & Billing Cycle Switcher -->
-  <div class="billing-bar">
-    <button class="bill-pill active" id="currUsdBtn" onclick="setPricingMode('usd')"><i class="fas fa-dollar-sign"></i> USD ($) Global</button>
-    <button class="bill-pill" id="currInrBtn" onclick="setPricingMode('inr')"><i class="fas fa-indian-rupee-sign"></i> INR (₹) India GST</button>
-  </div>
-
-  <!-- 3-Tier Decoy Pricing Grid -->
   <div class="grid-3">
-    <!-- Tier 1: Free BYOK -->
-    <div class="tool-box">
+    <div class="tool-box featured">
       <div>
-        <span style="font-size:12px; font-weight:800; color:#34d399; text-transform:uppercase;">Open-Source Sovereign</span>
-        <h3 style="font-size:22px; font-weight:800; color:#fff; margin-top:4px;">Free BYOK License</h3>
-        <div class="price-big" id="priceTier0">$0 <span style="font-size:14px; color:#94a3b8; font-weight:500;">/ forever</span></div>
-        <p style="font-size:13px; color:#94a3b8;">Unlimited AI employee dispatches using your personal Groq, Gemini, or OpenAI API key.</p>
+        <span style="font-size:12px; font-weight:800; color:#34d399; text-transform:uppercase;">Available now</span>
+        <h3 style="font-size:22px; font-weight:800; color:#fff; margin-top:4px;">Free with your own key</h3>
+        <div class="price-big">$0 / ₹0</div>
+        <p style="font-size:13px; color:#94a3b8;">All Sevenforce tools, using the AI key you add on the BYOK page.</p>
         <ul class="feat-list">
-          <li><i class="fas fa-check-circle"></i> All 7 Autonomous AI Employees (Maya, Vibe, Wave, Nova, Echo, Scout, Sage)</li>
-          <li><i class="fas fa-check-circle"></i> Client-side AES-GCM Encrypted BYOK Vault</li>
-          <li><i class="fas fa-check-circle"></i> Unlimited Lead Validation &amp; Cold Outreach Sequences</li>
-          <li><i class="fas fa-check-circle"></i> Direct CSV / JSON / Markdown Export</li>
+          <li><i class="fas fa-check-circle"></i> All 7 AI employees (Maya, Vibe, Wave, Nova, Echo, Scout, Sage)</li>
+          <li><i class="fas fa-check-circle"></i> Your key stays in your browser's storage on your device</li>
+          <li><i class="fas fa-check-circle"></i> Outreach planner, lead checks, meeting transcripts</li>
+          <li><i class="fas fa-check-circle"></i> CSV / JSON / Markdown export</li>
         </ul>
       </div>
-      <a class="btn btn-ghost" href="index.html#byok" style="width:100%; justify-content:center;">Launch 100% Free BYOK Mode</a>
+      <a class="btn btn-primary" href="index.html#byok" style="width:100%; justify-content:center;">Add your key and start</a>
     </div>
 
-    <!-- Tier 2: Agency Cloud (Recommended) -->
-    <div class="tool-box featured border-beam-card">
-      <span class="pop-badge">🔥 Most Popular</span>
-      <div>
-        <span style="font-size:12px; font-weight:800; color:#c4b5fd; text-transform:uppercase;">Managed Team Pod</span>
-        <h3 style="font-size:22px; font-weight:800; color:#fff; margin-top:4px;">Agency Managed Cloud</h3>
-        <div class="price-big" id="priceTier1">$49 <span style="font-size:14px; color:#94a3b8; font-weight:500;">/ month</span></div>
-        <p style="font-size:13px; color:#94a3b8;">Zero API keys needed. Managed high-speed inference pool + multi-seat agency workspace.</p>
-        <ul class="feat-list">
-          <li><i class="fas fa-check-circle"></i> 2,500,000 Managed Groq LPU &amp; Gemini 2.5 Flash Tokens / mo</li>
-          <li><i class="fas fa-check-circle"></i> 10 Team Seats + Shared Universal CRM Pipeline</li>
-          <li><i class="fas fa-check-circle"></i> Automated WhatsApp &amp; LinkedIn Webhook Triggers</li>
-          <li><i class="fas fa-check-circle"></i> White-Label Client PDF &amp; Pitch Deck Exports</li>
-        </ul>
-      </div>
-      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="provisionPlan('Agency Managed Cloud')">
-        <i class="fas fa-bolt"></i> Provision Agency Cloud Trial
-      </button>
-    </div>
-
-    <!-- Tier 3: Enterprise Swarm -->
     <div class="tool-box">
       <div>
-        <span style="font-size:12px; font-weight:800; color:#38bdf8; text-transform:uppercase;">Dedicated Cluster</span>
-        <h3 style="font-size:22px; font-weight:800; color:#fff; margin-top:4px;">Enterprise Swarm VPC</h3>
-        <div class="price-big" id="priceTier2">$199 <span style="font-size:14px; color:#94a3b8; font-weight:500;">/ month</span></div>
-        <p style="font-size:13px; color:#94a3b8;">Dedicated private cloud deployment with custom brand-voice RAG and unlimited team seats.</p>
+        <span style="font-size:12px; font-weight:800; color:#38bdf8; text-transform:uppercase;">Available now</span>
+        <h3 style="font-size:22px; font-weight:800; color:#fff; margin-top:4px;">Self-host</h3>
+        <div class="price-big">$0</div>
+        <p style="font-size:13px; color:#94a3b8;">Run the open-source code on your own server. You pay only your hosting and AI provider.</p>
         <ul class="feat-list">
-          <li><i class="fas fa-check-circle"></i> Unlimited Seats &amp; Custom Agent Role Definitions</li>
-          <li><i class="fas fa-check-circle"></i> Private Vector RAG over Company Docs &amp; Notion</li>
-          <li><i class="fas fa-check-circle"></i> SOC2 / ISO-27001 Role-Based Audit Trail</li>
-          <li><i class="fas fa-check-circle"></i> Dedicated Solutions Architect &amp; Custom Webhooks</li>
+          <li><i class="fas fa-check-circle"></i> FastAPI + SQLite, your data on your machine</li>
+          <li><i class="fas fa-check-circle"></i> Your own WhatsApp Business credentials</li>
+          <li><i class="fas fa-check-circle"></i> No seat limits</li>
         </ul>
       </div>
-      <button class="btn btn-ghost" style="width:100%; justify-content:center;" onclick="provisionPlan('Enterprise Swarm VPC')">
-        <i class="fas fa-building-shield"></i> Request Enterprise Sandbox
-      </button>
+      <a class="btn btn-ghost" href="https://github.com/KunalPatell/sevenseed-ai" target="_blank" rel="noopener" style="width:100%; justify-content:center;">View the code</a>
+    </div>
+
+    <div class="tool-box">
+      <div>
+        <span style="font-size:12px; font-weight:800; color:#fbbf24; text-transform:uppercase;">Not offered yet</span>
+        <h3 style="font-size:22px; font-weight:800; color:#fff; margin-top:4px;">Managed team plan</h3>
+        <div class="price-big" style="font-size:22px;">Tell us what you need</div>
+        <p style="font-size:13px; color:#94a3b8;">No hosted AI, team seats or support plan is on sale. If your team would pay for one, tell us what it must include.</p>
+      </div>
+      <form id="interestForm" style="display:flex; flex-direction:column; gap:8px;">
+        <input name="name" required maxlength="100" placeholder="Your name" class="form-control" style="padding:8px 10px;border-radius:8px;">
+        <input name="email" type="email" required maxlength="200" placeholder="Work email" class="form-control" style="padding:8px 10px;border-radius:8px;">
+        <textarea name="message" required maxlength="1500" rows="3" placeholder="Team size and what you need" class="form-control" style="padding:8px 10px;border-radius:8px;"></textarea>
+        <input name="website" tabindex="-1" autocomplete="off" style="display:none">
+        <button class="btn btn-ghost" type="submit" style="justify-content:center;">Send</button>
+        <span id="provisionStatusBanner" style="font-size:12.5px;color:#a7f3d0;" role="status" aria-live="polite"></span>
+      </form>
     </div>
   </div>
 
-  <!-- Provisioning Confirmation Banner (Zero Native Alert) -->
-  <div id="provisionStatusBanner" style="display:none; margin-bottom:28px; padding:16px 20px; border-radius:14px; background:rgba(16,185,129,0.14); border:1px solid #10b981; color:#a7f3d0; font-size:14px;"></div>
-
-  <!-- Interactive AI Workforce vs Human Payroll ROI Calculator -->
   <div class="interactive-card">
     <div class="roi-grid">
       <div style="text-align:left;">
-        <span style="font-size:12px; font-weight:800; color:#fbbf24; text-transform:uppercase; letter-spacing:0.06em;"><i class="fas fa-calculator"></i> Sintra &amp; Clay Style Payroll Arbitrage</span>
-        <h3 style="font-size:24px; font-weight:800; color:#fff; margin:6px 0 14px;">AI Workforce vs. Traditional Agency Payroll Calculator</h3>
-        <p style="font-size:13.5px; color:#94a3b8; margin-bottom:20px; line-height:1.6;">Adjust the sliders below to compare the annual cost of hiring full-time SDRs, copywriters, and ops analysts against deploying Sevenforce's 7 autonomous AI agents:</p>
-
-        <div style="margin-bottom:16px;">
-          <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:6px;">
-            <span style="color:#cbd5e1;">Roles Replaced / Augmented (SDR, Content, Dev, QA, Ops)</span>
-            <strong id="roiRolesLabel" style="color:#c4b5fd; font-family:'JetBrains Mono';">4 Full-Time Roles</strong>
-          </div>
-          <input type="range" id="roiTeamSizeSlider" min="1" max="15" value="4" style="width:100%; accent-color:#8b5cf6;" oninput="calcWorkforceROI()">
-        </div>
-
-        <div>
-          <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:6px;">
-            <span style="color:#cbd5e1;">Avg. Monthly Salary / Retainer per Role ($ USD)</span>
-            <strong id="roiSalaryLabel" style="color:#c4b5fd; font-family:'JetBrains Mono';">$2,500 / mo</strong>
-          </div>
-          <input type="range" id="roiSalarySlider" min="500" max="8000" step="250" value="2500" style="width:100%; accent-color:#8b5cf6;" oninput="calcWorkforceROI()">
+        <span style="font-size:12px; font-weight:800; color:#fbbf24; text-transform:uppercase; letter-spacing:0.06em;"><i class="fas fa-calculator"></i> Your numbers</span>
+        <h3 style="font-size:24px; font-weight:800; color:#fff; margin:6px 0 14px;">Time-saved calculator</h3>
+        <p style="font-size:13.5px; color:#94a3b8; margin-bottom:20px; line-height:1.6;">Enter how many people use the tools, how many hours each saves in a typical week (measure it for a week or two), their hourly cost, and what you pay your AI provider.</p>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px;">
+          <label style="font-size:13px;color:#cbd5e1;display:flex;flex-direction:column;gap:4px;">People<input type="number" id="roiTeamSizeSlider" min="1" max="500" value="3" oninput="calcWorkforceROI()" class="form-control" style="padding:8px;border-radius:8px;"></label>
+          <label style="font-size:13px;color:#cbd5e1;display:flex;flex-direction:column;gap:4px;">Hours saved / person / week<input type="number" id="roiHoursInput" min="0" max="40" step="0.5" value="2" oninput="calcWorkforceROI()" class="form-control" style="padding:8px;border-radius:8px;"></label>
+          <label style="font-size:13px;color:#cbd5e1;display:flex;flex-direction:column;gap:4px;">Hourly cost (₹)<input type="number" id="roiSalarySlider" min="0" step="50" value="500" oninput="calcWorkforceROI()" class="form-control" style="padding:8px;border-radius:8px;"></label>
+          <label style="font-size:13px;color:#cbd5e1;display:flex;flex-direction:column;gap:4px;">AI provider bill / month (₹)<input type="number" id="roiAiCost" min="0" step="100" value="0" oninput="calcWorkforceROI()" class="form-control" style="padding:8px;border-radius:8px;"></label>
         </div>
       </div>
-
       <div class="roi-stat-box">
-        <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:#94a3b8; margin-bottom:4px;">Projected Annual Payroll Saved</div>
-        <div id="roiAnnualSavings" style="font-family:'JetBrains Mono'; font-size:40px; font-weight:900; color:#34d399; margin-bottom:8px;">$119,412 / yr</div>
-        <div id="roiHoursSaved" style="font-size:13px; color:#cbd5e1; margin-bottom:14px;">Automates <strong>7,680 hours/year</strong> of repetitive outreach, research &amp; QA</div>
-        <a href="agent-dispatch.html" class="btn btn-primary sm" style="justify-content:center;"><i class="fas fa-paper-plane"></i> Dispatch All 7 Agents Now →</a>
+        <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:#94a3b8; margin-bottom:4px;">Net value per year</div>
+        <div id="roiAnnualSavings" style="font-family:'JetBrains Mono'; font-size:36px; font-weight:900; color:#34d399; margin-bottom:8px;">-</div>
+        <div id="roiHoursSaved" style="font-size:13px; color:#cbd5e1; margin-bottom:14px;"></div>
+        <a href="agent-dispatch.html" class="btn btn-primary sm" style="justify-content:center;"><i class="fas fa-paper-plane"></i> Try an AI employee</a>
       </div>
     </div>
   </div>
@@ -209,41 +179,25 @@
 
 <script src="app.js"></script>
 <script>
-function setPricingMode(mode) {
-  document.getElementById('currUsdBtn').classList.toggle('active', mode === 'usd');
-  document.getElementById('currInrBtn').classList.toggle('active', mode === 'inr');
-  if (mode === 'inr') {
-    document.getElementById('priceTier0').innerHTML = '₹0 <span style="font-size:14px; color:#94a3b8; font-weight:500;">/ forever</span>';
-    document.getElementById('priceTier1').innerHTML = '₹3,999 <span style="font-size:14px; color:#94a3b8; font-weight:500;">/ month</span>';
-    document.getElementById('priceTier2').innerHTML = '₹15,999 <span style="font-size:14px; color:#94a3b8; font-weight:500;">/ month</span>';
-  } else {
-    document.getElementById('priceTier0').innerHTML = '$0 <span style="font-size:14px; color:#94a3b8; font-weight:500;">/ forever</span>';
-    document.getElementById('priceTier1').innerHTML = '$49 <span style="font-size:14px; color:#94a3b8; font-weight:500;">/ month</span>';
-    document.getElementById('priceTier2').innerHTML = '$199 <span style="font-size:14px; color:#94a3b8; font-weight:500;">/ month</span>';
-  }
-}
-
-function provisionPlan(planName) {
-  const banner = document.getElementById('provisionStatusBanner');
-  if (banner) {
-    banner.style.display = 'block';
-    banner.innerHTML = `<i class="fas fa-check-circle"></i> <strong>${planName}:</strong> All 7 AI Employees are unlocked in your browser session. You can also configure your own free Groq/Gemini API key anytime in the <a href="index.html#byok" style="color:#fff;text-decoration:underline;">BYOK Vault</a>.`;
-  }
-}
-
 function calcWorkforceROI() {
-  const roles = parseInt(document.getElementById('roiTeamSizeSlider').value, 10);
-  const salary = parseInt(document.getElementById('roiSalarySlider').value, 10);
-  const annualHuman = roles * salary * 12;
-  const annualSevenforce = 49 * 12;
-  const netSaved = Math.max(0, annualHuman - annualSevenforce);
-  const hours = roles * 160 * 12;
-
-  document.getElementById('roiRolesLabel').textContent = `${roles} Full-Time Role${roles > 1 ? 's' : ''}`;
-  document.getElementById('roiSalaryLabel').textContent = `$${salary.toLocaleString()} / mo`;
-  document.getElementById('roiAnnualSavings').textContent = `$${netSaved.toLocaleString()} / yr`;
-  document.getElementById('roiHoursSaved').innerHTML = `Automates <strong>${hours.toLocaleString()} hours/year</strong> of repetitive outreach, research &amp; QA`;
+  const v = id => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+  const people = v('roiTeamSizeSlider'), hrs = v('roiHoursInput'), rate = v('roiSalarySlider'), ai = v('roiAiCost');
+  const hoursYear = people * hrs * 48;
+  const net = hoursYear * rate - ai * 12;
+  document.getElementById('roiAnnualSavings').textContent = (net < 0 ? '-' : '') + '₹' + Math.abs(Math.round(net)).toLocaleString('en-IN') + ' / yr';
+  document.getElementById('roiHoursSaved').innerHTML = '<strong>' + Math.round(hoursYear).toLocaleString('en-IN') + ' hours a year</strong> (48 working weeks) minus ₹' + Math.round(ai * 12).toLocaleString('en-IN') + ' of AI provider cost. This is only as accurate as the hours you enter.';
 }
+document.getElementById('interestForm').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  const f = new FormData(this), m = document.getElementById('provisionStatusBanner');
+  m.textContent = 'Sending...';
+  try {
+    const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: f.get('name'), email: f.get('email'), subject: 'Sevenforce managed plan interest', message: f.get('message'), website: f.get('website') || '' }) });
+    if (!r.ok) throw new Error(r.status);
+    m.textContent = 'Sent. Thank you.'; this.reset();
+  } catch (err) { m.textContent = 'Could not send right now. Please try again later.'; }
+});
+calcWorkforceROI();
 </script>
 
 <script>

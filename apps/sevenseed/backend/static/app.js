@@ -1574,7 +1574,7 @@ window.checkQuickBYOKStatus = function(providerId, statusId) {
   if (existing) {
     st.innerHTML = '<span style="color:#34d399;"><i class="fas fa-key"></i> ' + provider.toUpperCase() + ' key is configured & active.</span>';
   } else {
-    st.innerHTML = '<span style="color:var(--text-3,#94a3b8);"><i class="fas fa-shield-halved" style="color:#10b981;"></i> AES-GCM Client Vault: No key saved yet for ' + provider.toUpperCase() + '.</span>';
+    st.innerHTML = '<span style="color:var(--text-3,#94a3b8);"><i class="fas fa-shield-halved" style="color:#10b981;"></i> Browser key storage: no key saved yet for ' + provider.toUpperCase() + '.</span>';
   }
 };
 
