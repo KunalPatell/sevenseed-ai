@@ -4,7 +4,7 @@
   <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Alex Mercer Lead Deliverability & Outreach Engine — Sevenforce</title>
+  <title>Lead Email Checker & Cold Email Writer — Sevenforce</title>
   <meta name="description" content="Deep 4-tier email validation (MX DNS lookup, disposable burner filters) and automated high-converting cold B2B outreach. 100% Free BYOK.">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -74,10 +74,10 @@
   <!-- HUD Header -->
   <div class="hud-header">
     <div class="hud-title-wrap">
-      <span class="hud-tag"><i class="fas fa-shield-check"></i> Email-Validator & EmailAutomation Stack</span>
-      <h1>Alex Mercer Lead Hygiene & Cold Outreach Engine</h1>
+      <span class="hud-tag"><i class="fas fa-shield-check"></i> Check before you send</span>
+      <h1>Lead Email Checker & Cold Email Writer</h1>
       <p style="color:#94a3b8; font-size:14px; margin-top:6px; max-width:700px;">
-        Perform deep 4-tier email deliverability verification (DNS MX checks, disposable inboxes) and generate personalized, non-spammy cold B2B outreach.
+        Check whether an address can receive mail (syntax, throwaway domains, live DNS mail servers, shared inboxes) and draft a short cold email from your own facts. Nothing is ever sent.
       </p>
     </div>
   </div>
@@ -85,10 +85,10 @@
   <!-- Mode Switcher -->
   <div class="nav-tabs-bar">
     <button class="tab-pill active" id="pillVal" onclick="switchMode('val')">
-      <i class="fas fa-envelope-circle-check"></i> 4-Tier Email Deliverability Verifier
+      <i class="fas fa-envelope-circle-check"></i> Email checker
     </button>
     <button class="tab-pill" id="pillOut" onclick="switchMode('out')">
-      <i class="fas fa-paper-plane"></i> Personalized B2B Cold Outreach Generator
+      <i class="fas fa-paper-plane"></i> Cold email writer
     </button>
   </div>
 
@@ -97,60 +97,60 @@
     <div class="card-panel">
       <div class="input-group">
         <label class="input-label"><i class="fas fa-at"></i> Lead Email Address</label>
-        <input type="email" id="inputEmail" class="styled-input" value="contact@sevenseed.in" placeholder="prospect@company.com">
+        <input type="email" id="inputEmail" class="styled-input" placeholder="prospect@company.com" onkeydown="if(event.key==='Enter')verifyEmail()">
       </div>
 
       <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px;">
-        <span class="chip" onclick="setEmail('satya@microsoft.com')">Microsoft (B2B)</span>
-        <span class="chip" onclick="setEmail('fake@tempmail.com')">Burner (TempMail)</span>
-        <span class="chip" onclick="setEmail('user@gmail.com')">Gmail (Consumer)</span>
+        <span class="chip" onclick="setEmail('info@example.org')">Shared inbox</span>
+        <span class="chip" onclick="setEmail('someone@mailinator.com')">Throwaway domain</span>
+        <span class="chip" onclick="setEmail('someone@gmail.com')">Free mailbox</span>
         <span class="chip" onclick="setEmail('broken-syntax@@domain..com')">Syntax Error</span>
       </div>
 
       <button class="btn-green" id="btnVerifyEmail" onclick="verifyEmail()">
-        <i class="fas fa-shield-check"></i> Run 4-Tier Verification
+        <i class="fas fa-shield-check"></i> Check address
       </button>
 
       <div style="margin-top:16px; padding:12px; background:#070d1e; border:1px solid #1e293b; border-radius:10px; font-size:11.5px; color:#94a3b8;">
-        <i class="fas fa-server" style="color:#38bdf8;"></i> <b>Verification Pipeline:</b> RFC 5322 regex → Disposable domain blacklist → Live DNS MX query → Bounce hazard assessment.
+        <i class="fas fa-server" style="color:#38bdf8;"></i> <b>What is checked:</b> address format → throwaway-domain list → live DNS mail servers (MX) → shared inbox (info@, sales@…). It cannot confirm the exact mailbox exists without sending mail.
       </div>
     </div>
 
     <div class="card-panel">
       <div class="tele-grid">
         <div class="tele-card">
-          <div class="tele-num" id="valScore">98</div>
-          <div class="tele-lbl">Deliverability Index</div>
+          <div class="tele-num" id="valScore">–</div>
+          <div class="tele-lbl">Checks passed</div>
         </div>
         <div class="tele-card">
-          <div class="tele-num" id="valMxCount" style="color:#38bdf8;">1</div>
+          <div class="tele-num" id="valMxCount" style="color:#38bdf8;">–</div>
           <div class="tele-lbl">Active MX Servers</div>
         </div>
         <div class="tele-card">
-          <div class="tele-num" id="valRisk" style="color:#10b981; font-size:16px; margin-top:6px;">&lt; 1.5%</div>
-          <div class="tele-lbl">Bounce Risk</div>
+          <div class="tele-num" id="valRisk" style="color:#10b981; font-size:16px; margin-top:6px;">–</div>
+          <div class="tele-lbl">Domain</div>
         </div>
       </div>
 
       <div class="result-row">
         <div class="result-label"><i class="fas fa-check-circle" style="color:#10b981;"></i> RFC 5322 Syntax Compliance</div>
-        <div class="result-value" id="resSyntax" style="color:#10b981;">VALID</div>
+        <div class="result-value" id="resSyntax">–</div>
       </div>
       <div class="result-row">
         <div class="result-label"><i class="fas fa-ban" style="color:#f59e0b;"></i> Disposable Burner Blacklist</div>
-        <div class="result-value" id="resDisposable" style="color:#10b981;">CLEAN (Not Disposable)</div>
+        <div class="result-value" id="resDisposable">–</div>
       </div>
       <div class="result-row">
         <div class="result-label"><i class="fas fa-network-wired" style="color:#38bdf8;"></i> Primary MX DNS Exchange</div>
-        <div class="result-value" id="resMxHost" style="font-size:11px;">mail.sevenseed.in</div>
+        <div class="result-value" id="resMxHost" style="font-size:11px;">–</div>
       </div>
       <div class="result-row">
         <div class="result-label"><i class="fas fa-building" style="color:#ec4899;"></i> Mailbox Classification</div>
-        <div class="result-value" id="resType">B2B Corporate Domain</div>
+        <div class="result-value" id="resType">–</div>
       </div>
       <div class="result-row" style="background:#070d1e; border-color:rgba(16,185,129,0.3);">
         <div class="result-label"><i class="fas fa-gavel" style="color:#10b981;"></i> Sending Verdict</div>
-        <div class="result-value" id="resVerdict" style="color:#10b981; font-size:14px;">SAFE_TO_SEND</div>
+        <div class="result-value" id="resVerdict" style="font-size:14px;">Enter an address</div>
       </div>
     </div>
   </div>
@@ -160,54 +160,54 @@
     <div class="card-panel">
       <div class="input-group">
         <label class="input-label"><i class="fas fa-user"></i> Prospect Name</label>
-        <input type="text" id="prospectName" class="styled-input" value="Dr. Arvind Mehta" placeholder="First Name">
+        <input type="text" id="prospectName" class="styled-input" placeholder="First name">
       </div>
       <div class="input-group">
         <label class="input-label"><i class="fas fa-building"></i> Prospect Company</label>
-        <input type="text" id="prospectCompany" class="styled-input" value="MediCare Hospital Group" placeholder="Company Name">
+        <input type="text" id="prospectCompany" class="styled-input" placeholder="Their company">
       </div>
       <div class="input-group">
         <label class="input-label"><i class="fas fa-industry"></i> Industry Sector</label>
-        <input type="text" id="prospectIndustry" class="styled-input" value="Healthcare & Clinical Care" placeholder="e.g. HealthTech, Construction">
+        <input type="text" id="prospectIndustry" class="styled-input" placeholder="e.g. HealthTech, Construction">
       </div>
       <div class="input-group">
-        <label class="input-label"><i class="fas fa-fire"></i> Core Pain Point / Bottleneck</label>
-        <input type="text" id="prospectPain" class="styled-input" value="manual prescription errors and slow generic medicine matching" placeholder="What keeps them up at night?">
+        <label class="input-label"><i class="fas fa-fire"></i> Their problem</label>
+        <input type="text" id="prospectPain" class="styled-input" placeholder="The problem you can help with">
       </div>
 
-      <button class="btn-green" id="btnGenOutreach" onclick="generateOutreach()">
-        <i class="fas fa-wand-magic-sparkles"></i> Synthesize Cold Email
+      <div class="input-group">
+          <label class="input-label"><i class="fas fa-signature"></i> Your name and company</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><input type="text" id="senderName" class="styled-input" placeholder="Your name"><input type="text" id="senderCompany" class="styled-input" placeholder="Your company"></div>
+        </div>
+        <div class="input-group">
+          <label class="input-label"><i class="fas fa-gift"></i> What you offer (one line)</label>
+          <input type="text" id="senderOffer" class="styled-input" placeholder="e.g. set up WhatsApp order alerts for clinics">
+        </div>
+        <div class="input-group">
+          <label class="input-label"><i class="fas fa-medal"></i> True proof you can mention (optional)</label>
+          <input type="text" id="senderProof" class="styled-input" placeholder="e.g. used by 3 clinics in Ahmedabad since 2025">
+        </div>
+        <button class="btn-green" id="btnGenOutreach" onclick="generateOutreach()">
+        <i class="fas fa-wand-magic-sparkles"></i> Write draft
       </button>
     </div>
 
     <div class="card-panel">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <span style="font-size:12px; font-weight:700; color:#10b981;"><i class="fas fa-envelope-open-text"></i> Personalized Cold Draft (Under 120 Words)</span>
+        <span style="font-size:12px; font-weight:700; color:#10b981;"><i class="fas fa-envelope-open-text"></i> Draft (aim for under 120 words)</span>
         <button class="btn btn-ghost sm" onclick="copyEmail()"><i class="fas fa-copy"></i> Copy Draft</button>
       </div>
 
-      <div class="email-preview" id="emailDraftBox">Subject: quick idea regarding MediCare Hospital Group's manual prescription errors
-
-Hi Dr. Arvind Mehta,
-
-Noticed MediCare Hospital Group is actively expanding clinical operations in Healthcare & Clinical Care. Most medical leaders we speak with find that manual prescription errors and slow generic medicine matching consumes hours of doctor time and increases patient costs.
-
-We deployed a zero-margin autonomous AI stack that automates prescription OCR and matches Jan Aushadhi generic alternatives in real time, cutting turnaround by 75% with zero subscription markups.
-
-Open to a 3-minute video walkthrough showing how we solved this for a similar hospital?
-
-Best,
-Alex Mercer
-Sevenforce AI Workforce</div>
+      <div class="email-preview" id="emailDraftBox">Your draft will appear here.</div>
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px;">
         <div style="background:#020617; border:1px solid #1e293b; border-radius:10px; padding:12px; font-size:12px;">
-          <div style="color:#64748b; font-weight:700; text-transform:uppercase; font-size:10px;">Spam Hazard Score</div>
-          <div style="color:#10b981; font-weight:800; font-family:'JetBrains Mono',monospace; margin-top:4px;" id="spamScore">0.1 (Extremely Low Risk)</div>
+          <div style="color:#64748b; font-weight:700; text-transform:uppercase; font-size:10px;">Spam-word check</div>
+          <div style="color:#10b981; font-weight:800; font-family:'JetBrains Mono',monospace; margin-top:4px;" id="spamScore">–</div>
         </div>
         <div style="background:#020617; border:1px solid #1e293b; border-radius:10px; padding:12px; font-size:12px;">
-          <div style="color:#64748b; font-weight:700; text-transform:uppercase; font-size:10px;">Send Window Recommendation</div>
-          <div style="color:#38bdf8; font-weight:600; margin-top:4px;" id="sendWindow">Tuesday or Thursday 9:15 AM recipient local time</div>
+          <div style="color:#64748b; font-weight:700; text-transform:uppercase; font-size:10px;">Before you send</div>
+          <div style="color:#38bdf8; font-weight:600; margin-top:4px;" id="sendWindow">Fill every [bracket] and make sure each claim is true.</div>
         </div>
       </div>
     </div>
@@ -233,99 +233,70 @@ Sevenforce AI Workforce</div>
     document.getElementById('inputEmail').value = e;
   }
 
+  function showLvNotice(msg, err) {
+    let n = document.getElementById('lvInlineNotice');
+    const anchor = document.getElementById(document.getElementById('sectionOutreach').style.display === 'none' ? 'btnVerifyEmail' : 'btnGenOutreach');
+    if (!n) { n = document.createElement('div'); n.id = 'lvInlineNotice'; n.setAttribute('role', 'status'); n.style.cssText = 'margin:8px 0;padding:8px 12px;border-radius:8px;font-size:12.5px;'; }
+    anchor.insertAdjacentElement('afterend', n);
+    n.style.background = err ? 'rgba(239,68,68,0.14)' : 'rgba(16,185,129,0.14)';
+    n.style.border = err ? '1px solid rgba(239,68,68,0.4)' : '1px solid rgba(16,185,129,0.4)';
+    n.style.color = err ? '#fecaca' : '#a7f3d0';
+    n.textContent = msg;
+  }
+  function setRes(id, text, ok) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.style.color = ok === true ? '#10b981' : ok === false ? '#f43f5e' : '';
+  }
+
   async function verifyEmail() {
     const email = document.getElementById('inputEmail').value.trim();
-    const emailDraftBox = document.getElementById('emailDraftBox');
-    function showLvNotice(msg, err) {
-      let n = document.getElementById('lvInlineNotice');
-      const anchor = emailDraftBox || document.getElementById('inputEmail');
-      if (!n && anchor && anchor.parentElement) {
-        n = document.createElement('div');
-        n.id = 'lvInlineNotice';
-        n.style.cssText = 'margin:8px 0;padding:8px 12px;border-radius:8px;font-size:12.5px;';
-        anchor.parentElement.appendChild(n);
-      }
-      if (n) {
-        n.style.background = err ? 'rgba(239,68,68,0.14)' : 'rgba(16,185,129,0.14)';
-        n.style.border = err ? '1px solid rgba(239,68,68,0.4)' : '1px solid rgba(16,185,129,0.4)';
-        n.style.color = err ? '#fecaca' : '#a7f3d0';
-        n.textContent = msg;
-      }
-    }
-    if (!email) {
-      showLvNotice('Please enter an email address first.', true);
-      return;
-    }
-
+    if (!email) { showLvNotice('Please enter an email address first.', true); return; }
     const btn = document.getElementById('btnVerifyEmail');
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking DNS & MX...';
-
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking DNS…';
     try {
-      const resp = await fetch('/api/sales/validate-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email })
-      });
-      const data = await resp.json();
-
-      document.getElementById('valScore').innerText = data.deliverability_score ?? 0;
-      document.getElementById('valMxCount').innerText = data.mx_count ?? 0;
-      document.getElementById('valRisk').innerText = data.bounce_risk || (data.deliverable ? '< 2%' : '> 90%');
-
-      document.getElementById('resSyntax').innerText = data.status === 'INVALID' ? 'FAILED' : 'VALID';
-      document.getElementById('resSyntax').style.color = data.status === 'INVALID' ? '#f43f5e' : '#10b981';
-
-      document.getElementById('resDisposable').innerText = data.status === 'DISPOSABLE' ? 'DISPOSABLE BURNER' : 'CLEAN';
-      document.getElementById('resDisposable').style.color = data.status === 'DISPOSABLE' ? '#f43f5e' : '#10b981';
-
-      document.getElementById('resMxHost').innerText = data.primary_mx_server || data.reason || 'None';
-      document.getElementById('resType').innerText = data.mailbox_type || 'Unknown';
-      document.getElementById('resVerdict').innerText = data.verdict || data.status;
-      document.getElementById('resVerdict').style.color = data.deliverable ? '#10b981' : '#f43f5e';
-
+      const resp = await fetch('/api/sales/validate-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+      if (!resp.ok) throw new Error('server returned ' + resp.status);
+      const d = await resp.json(), c = d.checks || {};
+      document.getElementById('valScore').textContent = (d.checks_passed ?? 0) + ' / ' + (d.checks_total ?? 4);
+      document.getElementById('valMxCount').textContent = d.mx_count ?? 0;
+      document.getElementById('valRisk').textContent = d.domain || '–';
+      setRes('resSyntax', c.syntax ? 'Written correctly' : 'Not a valid address', !!c.syntax);
+      setRes('resDisposable', c.not_disposable == null ? 'Not checked' : c.not_disposable ? 'Not a throwaway domain' : 'Throwaway domain', c.not_disposable);
+      setRes('resMxHost', d.primary_mx_server || (c.domain_accepts_mail === false ? 'No mail servers found' : 'Not checked'), c.domain_accepts_mail);
+      setRes('resType', d.mailbox_type || '–');
+      setRes('resVerdict', (d.verdict || d.status || '').replace(/_/g, ' '), !!d.deliverable);
+      showLvNotice((d.reason ? d.reason + ' ' : '') + (d.note || ''), !d.deliverable);
     } catch (err) {
-      console.error('Validation error:', err);
-      showLvNotice('Email verification failed: ' + err.message, true);
+      showLvNotice('Could not check the address: ' + err.message, true);
     } finally {
       btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-shield-check"></i> Run 4-Tier Verification';
+      btn.innerHTML = '<i class="fas fa-shield-check"></i> Check address';
     }
   }
 
   async function generateOutreach() {
-    const name = document.getElementById('prospectName').value.trim();
-    const company = document.getElementById('prospectCompany').value.trim();
-    const ind = document.getElementById('prospectIndustry').value.trim();
-    const pain = document.getElementById('prospectPain').value.trim();
-
+    const v = id => document.getElementById(id).value.trim();
+    if (!v('prospectName') || !v('prospectCompany')) { showLvNotice('Enter the prospect\'s name and company first.', true); return; }
     const btn = document.getElementById('btnGenOutreach');
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Synthesizing Outreach...';
-
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Writing…';
     try {
-      const resp = await fetch('/api/sales/generate-outreach', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          prospect_name: name,
-          company_name: company,
-          industry: ind,
-          pain_point: pain
-        })
-      });
-      const data = await resp.json();
-      if (data && data.email_draft) {
-        document.getElementById('emailDraftBox').innerText = data.email_draft;
-        if (data.spam_score) document.getElementById('spamScore').innerText = data.spam_score;
-        if (data.recommended_send_window) document.getElementById('sendWindow').innerText = data.recommended_send_window;
-      }
+      const resp = await fetch('/api/sales/generate-outreach', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prospect_name: v('prospectName'), company_name: v('prospectCompany'), industry: v('prospectIndustry'), pain_point: v('prospectPain'),
+                               sender_name: v('senderName'), sender_company: v('senderCompany'), offer: v('senderOffer'), proof: v('senderProof') }) });
+      const d = await resp.json();
+      if (!resp.ok) throw new Error(d.detail || ('server returned ' + resp.status));
+      document.getElementById('emailDraftBox').innerText = d.email_draft;
+      const sc = d.spam_check || {};
+      document.getElementById('spamScore').textContent = sc.issues && sc.issues.length ? sc.issues.join(' · ') : (sc.summary || '–');
+      showLvNotice((d.source === 'template' ? 'AI was not available, so this is a fill-in template. ' : '') + (d.note || ''), false);
     } catch (err) {
-      console.error('Outreach generation error:', err);
-      showLvNotice('Outreach synthesis failed: ' + err.message, true);
+      showLvNotice('Could not write the draft: ' + err.message, true);
     } finally {
       btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i> Synthesize Cold Email';
+      btn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i> Write draft';
     }
   }
 

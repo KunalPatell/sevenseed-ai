@@ -1,0 +1,60 @@
+"""Lead email checker and cold email writer must never invent results."""
+import os, sys
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "apps", "sevenseed", "backend"))
+
+
+@pytest.fixture()
+def client(monkeypatch):
+    for k in ("GROQ_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY", "MISTRAL_API_KEY", "OPENROUTER_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    import frontier_ventures as fv
+    app = FastAPI()
+    app.include_router(fv.router)
+    return TestClient(app)
+
+
+def test_invalid_and_disposable_addresses(client):
+    assert client.post("/api/sales/validate-email", json={"email": "bad@@x"}).json()["verdict"] == "DO_NOT_SEND"
+    d = client.post("/api/sales/validate-email", json={"email": "a@mailinator.com"}).json()
+    assert d["status"] == "DISPOSABLE" and "deliverability_score" not in d
+
+
+def test_valid_domain_reports_checks_not_invented_scores(client, monkeypatch):
+    import dns.resolver
+
+    class MX:
+        def __init__(self, h, p): self.exchange, self.preference = h + ".", p
+    monkeypatch.setattr(dns.resolver, "resolve", lambda d, t, lifetime=6: [MX("mx2.example.com", 20), MX("mx1.example.com", 10)])
+    d = client.post("/api/sales/validate-email", json={"email": "info@example.com"}).json()
+    assert d["primary_mx_server"] == "mx1.example.com" and d["mx_count"] == 2
+    assert d["verdict"] == "OK_BUT_SHARED_INBOX" and d["checks"]["personal_address"] is False
+    assert "bounce_risk" not in d and "cannot confirm" in d["note"]
+
+
+def test_outreach_without_ai_is_a_template_with_no_invented_claims(client):
+    d = client.post("/api/sales/generate-outreach", json={"prospect_name": "Asha", "company_name": "Acme"}).json()
+    assert d["source"] == "template"
+    body = d["email_draft"]
+    assert "Alex Mercer" not in body and "%" not in body and "Synthesis" not in body
+    assert "[Your name]" in body and "Nothing was sent" in d["note"]
+
+
+def test_outreach_requires_prospect(client):
+    assert client.post("/api/sales/generate-outreach", json={"prospect_name": "", "company_name": ""}).status_code == 400
+
+
+def test_visitor_key_is_used(client, monkeypatch):
+    import llm_gateway
+    seen = {}
+
+    def fake(provider, key, messages, temperature, cap, byok, model_override=None):
+        seen["k"] = (provider, key, byok)
+        return "Subject: hi\n\nHi Asha."
+    monkeypatch.setattr(llm_gateway, "_call", fake)
+    d = client.post("/api/sales/generate-outreach", json={"prospect_name": "Asha", "company_name": "Acme"},
+                    headers={"X-Groq-API-Key": "gsk_test"}).json()
+    assert d["source"] == "ai" and seen["k"] == ("groq", "gsk_test", True)

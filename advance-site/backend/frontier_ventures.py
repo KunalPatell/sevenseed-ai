@@ -50,7 +50,19 @@ _MODEL_CANDIDATES = [
 ]
 MODEL_ONNX_PATH = next((p for p in _MODEL_CANDIDATES if p and p.exists()), _MODEL_CANDIDATES[1])
 
-router = APIRouter(tags=["Frontier Multi-Venture Features"])
+import contextvars as _ctxv
+from fastapi import Depends as _Depends
+
+# The current request, so _call_llm can use the visitor's own AI key (BYOK headers or
+# saved keys) through llm_gateway, exactly like the rest of the hub.
+_CURRENT_REQUEST: "_ctxv.ContextVar" = _ctxv.ContextVar("frontier_request", default=None)
+
+
+async def _remember_request(request: Request):
+    _CURRENT_REQUEST.set(request)
+
+
+router = APIRouter(tags=["Frontier Multi-Venture Features"], dependencies=[_Depends(_remember_request)])
 
 # ── SQLite Database Helpers ───────────────────────────────────────────────────
 def _get_db():
@@ -173,6 +185,16 @@ def _llm_configured() -> bool:
 
 def _call_llm(system_prompt: str, user_prompt: str, temperature: float = 0.4) -> Optional[str]:
     """Helper to query available LLM providers (Groq, Gemini, OpenAI) with graceful fallback."""
+    req = _CURRENT_REQUEST.get()
+    if req is not None:
+        try:
+            import llm_gateway
+        except Exception:
+            llm_gateway = None
+        if llm_gateway is not None:
+            r = llm_gateway.try_complete(req, [{"role": "system", "content": system_prompt},
+                                               {"role": "user", "content": user_prompt}], temperature=temperature)
+            return r["text"] if r else None
     if os.environ.get("GROQ_API_KEY", "").strip():
         try:
             from langchain_groq import ChatGroq
@@ -212,7 +234,8 @@ def _call_llm(system_prompt: str, user_prompt: str, temperature: float = 0.4) ->
         except Exception:
             pass
 
-    return f"[Deterministic Synthesis | {system_prompt[:72]}] Deliverable executed for: {user_prompt[:180]}"
+    # No provider answered. Callers show an honest fallback; never echo the input as if it were AI output.
+    return None
 
 
 # ==============================================================================
@@ -1587,109 +1610,121 @@ DISPOSABLE_DOMAINS = {
 class EmailValidateReq(BaseModel):
     email: str
 
+_FREE_MAIL = {"gmail.com", "googlemail.com", "yahoo.com", "yahoo.co.in", "hotmail.com", "outlook.com", "live.com",
+              "icloud.com", "rediffmail.com", "protonmail.com", "proton.me", "aol.com", "zoho.com", "gmx.com"}
+_ROLE_PREFIXES = {"info", "sales", "support", "admin", "contact", "hello", "hr", "careers", "jobs", "office",
+                  "billing", "noreply", "no-reply", "team", "marketing", "help", "enquiry", "enquiries"}
+
+
 @router.post("/api/sales/validate-email")
 def validate_lead_email(req: EmailValidateReq):
-    """
-    Applies Email-Existence-Validator's 4-tier hygiene verification:
-    1. RFC 5322 regex syntax compliance
-    2. Disposable / temporary inbox blacklist filter
-    3. Real DNS MX server resolution
-    4. Deliverability score (0-100) & spam hazard score
-    """
+    """Checks that can honestly be done without sending mail: syntax, disposable domain,
+    DNS MX records, free-mail and role-address flags. It does NOT confirm the mailbox exists."""
     import re
-    email = req.email.strip().lower()
-
-    # Syntax check
-    if not re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', email):
-        return {
-            "email": email,
-            "status": "INVALID",
-            "deliverable": False,
-            "deliverability_score": 0,
-            "reason": "Malformed email syntax fails RFC 5322 specifications."
-        }
-
-    domain = email.split("@")[1]
-
-    # Disposable check
-    if domain in DISPOSABLE_DOMAINS:
-        return {
-            "email": email,
-            "domain": domain,
-            "status": "DISPOSABLE",
-            "deliverable": False,
-            "deliverability_score": 10,
-            "reason": "Detected temporary / burner email domain. High fraud risk."
-        }
-
-    # DNS MX Resolution
-    mx_servers = []
+    email = req.email.strip().lower()[:254]
+    checks = {"syntax": False, "not_disposable": None, "domain_accepts_mail": None, "personal_address": None}
+    base = {"email": email, "checks": checks,
+            "note": "No email was sent. These checks show whether the domain can receive mail; they cannot confirm that this exact mailbox exists."}
+    if not re.match(r'^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$', email) or ".." in email:
+        return {**base, "status": "INVALID", "deliverable": False, "checks_passed": 0, "checks_total": 4,
+                "verdict": "DO_NOT_SEND", "reason": "The address is not written correctly."}
+    checks["syntax"] = True
+    local, domain = email.split("@", 1)
+    checks["not_disposable"] = domain not in DISPOSABLE_DOMAINS
+    if not checks["not_disposable"]:
+        return {**base, "domain": domain, "status": "DISPOSABLE", "deliverable": False, "checks_passed": 1, "checks_total": 4,
+                "verdict": "DO_NOT_SEND", "reason": "This is a throwaway (temporary) email service."}
+    mx = []
     try:
         import dns.resolver
-        answers = dns.resolver.resolve(domain, 'MX')
-        mx_servers = [str(r.exchange).rstrip('.') for r in answers]
-    except Exception as e:
-        return {
-            "email": email,
-            "domain": domain,
-            "status": "NO_MX_RECORDS",
-            "deliverable": False,
-            "deliverability_score": 25,
-            "reason": f"No active mail exchange (MX) DNS records found for domain '{domain}'."
-        }
-
-    is_corp = not any(free in domain for free in ["gmail.com", "yahoo.com", "hotmail.com", "outlook.com"])
-
-    return {
-        "email": email,
-        "domain": domain,
-        "status": "VALID",
-        "deliverable": True,
-        "deliverability_score": 98 if is_corp else 88,
-        "mailbox_type": "B2B Corporate Domain" if is_corp else "Public Consumer Mailbox",
-        "primary_mx_server": mx_servers[0] if mx_servers else "Verified",
-        "mx_count": len(mx_servers),
-        "bounce_risk": "Low (< 1.5%)",
-        "verdict": "SAFE_TO_SEND"
-    }
+        answers = dns.resolver.resolve(domain, "MX", lifetime=6)
+        mx = [str(r.exchange).rstrip(".") for r in sorted(answers, key=lambda r: r.preference)]
+    except Exception:
+        mx = []
+    checks["domain_accepts_mail"] = bool(mx)
+    if not mx:
+        return {**base, "domain": domain, "status": "NO_MX_RECORDS", "deliverable": False, "checks_passed": 2, "checks_total": 4,
+                "mx_count": 0, "verdict": "DO_NOT_SEND", "reason": f"The domain '{domain}' has no mail servers (MX records), so mail to it will bounce."}
+    role = local.split("+")[0] in _ROLE_PREFIXES
+    checks["personal_address"] = not role
+    free = domain in _FREE_MAIL
+    passed = sum(1 for v in checks.values() if v)
+    return {**base, "domain": domain, "status": "VALID", "deliverable": True,
+            "checks_passed": passed, "checks_total": 4,
+            "mailbox_type": ("Free personal mailbox" if free else "Company domain") + (" · shared role address" if role else ""),
+            "primary_mx_server": mx[0], "mx_count": len(mx),
+            "verdict": "OK_TO_SEND" if not role else "OK_BUT_SHARED_INBOX",
+            "reason": "The domain accepts mail." + (" This is a shared inbox (like info@ or sales@), so replies are less likely." if role else "")}
 
 
 class OutreachGenReq(BaseModel):
     prospect_name: str
     company_name: str
-    industry: str
-    pain_point: str
+    industry: str = ""
+    pain_point: str = ""
+    sender_name: str = ""
+    sender_company: str = ""
+    offer: str = ""
+    proof: str = ""
+
+
+_SPAM_WORDS = ["free", "guarantee", "guaranteed", "risk-free", "act now", "limited time", "100%", "winner", "urgent",
+               "click here", "buy now", "no cost", "cash", "earn", "$$$", "!!!", "best price", "order now"]
+
+
+def _spam_check(text: str) -> dict:
+    low = text.lower()
+    hits = [w for w in _SPAM_WORDS if w in low]
+    words = len(text.split())
+    links = low.count("http")
+    caps = sum(1 for w in text.split() if len(w) > 3 and w.isupper())
+    issues = [f"Contains '{h}'" for h in hits]
+    if words > 150: issues.append(f"{words} words: cold emails under 120 words get more replies")
+    if links > 1: issues.append(f"{links} links: keep it to one or none in a first email")
+    if caps > 2: issues.append(f"{caps} words in ALL CAPS")
+    return {"issues": issues, "word_count": words,
+            "summary": "No common spam triggers found." if not issues else f"{len(issues)} thing(s) to fix before sending."}
+
 
 @router.post("/api/sales/generate-outreach")
 def generate_cold_outreach(req: OutreachGenReq):
-    """
-    Generates personalized cold B2B outreach with Pain Point Hook, Value Proposition,
-    Social Proof, and Low-Friction Call-To-Action (inspired by EmailAutomation).
-    """
+    """Drafts a short cold email from the user's own details. Never invents results, numbers or customers."""
+    if not req.prospect_name.strip() or not req.company_name.strip():
+        raise HTTPException(status_code=400, detail="Prospect name and company are required.")
+    sender = req.sender_name.strip() or "[Your name]"
+    sender_co = req.sender_company.strip() or "[Your company]"
+    offer = req.offer.strip() or "[what you offer, in one line]"
+    proof = req.proof.strip()
     sys_p = (
-        "You are Alex Mercer, Head of Outbound Sales at Sevenforce (powered by EmailAutomation). "
-        "Draft a high-converting, non-spammy cold email under 120 words. "
-        "Structure: Short subject line (under 6 words), relevant observation, value proposition, low-friction CTA (asking for permission, not a 30-min demo)."
+        "You write short, honest B2B cold emails (under 120 words). Structure: subject line under 6 words, "
+        "one specific observation, how the sender's offer helps with the stated problem, a low-friction question as the call to action. "
+        "Use ONLY facts given by the user. Do not invent statistics, percentages, customer names, case studies or results. "
+        "If no proof is given, do not claim any. Keep [square-bracket] placeholders exactly as given."
     )
-    user_p = f"Prospect: {req.prospect_name}\nCompany: {req.company_name}\nIndustry: {req.industry}\nCore Pain: {req.pain_point}"
+    user_p = (f"Prospect: {req.prospect_name}\nCompany: {req.company_name}\nIndustry: {req.industry or 'not given'}\n"
+              f"Their problem: {req.pain_point or 'not given'}\nSender: {sender}, {sender_co}\nOffer: {offer}\n"
+              f"Proof the sender can truthfully cite: {proof or 'none'}")
     ai_raw = _call_llm(sys_p, user_p, temperature=0.5)
-
+    source = "ai"
     if not ai_raw:
+        source = "template"
+        pain = req.pain_point.strip() or "[the problem you solve]"
         ai_raw = (
-            f"Subject: quick idea regarding {req.company_name}'s {req.pain_point}\n\n"
+            f"Subject: {req.company_name} and {pain[:40]}\n\n"
             f"Hi {req.prospect_name},\n\n"
-            f"Noticed {req.company_name} is actively scaling operations in {req.industry}. Most leaders we speak with find that tackling {req.pain_point} drains engineering velocity.\n\n"
-            f"We deployed a zero-margin autonomous AI stack that automates this workflow end-to-end, cutting cycle times by 65% with zero subscription markups.\n\n"
-            f"Open to a 3-minute video walkthrough showing how we solved this for a similar team?\n\n"
-            f"Best,\nAlex Mercer\nSevenforce AI Workforce"
+            f"I noticed [something specific about {req.company_name}]. Teams in {req.industry or '[their industry]'} often tell us that dealing with {pain} takes more time than it should.\n\n"
+            f"At {sender_co} we {offer}." + (f" {proof}" if proof else "") + "\n\n"
+            f"Would it be worth a short reply to see if this fits?\n\n"
+            f"Best,\n{sender}\n{sender_co}"
         )
-
     return {
         "prospect": req.prospect_name,
         "company": req.company_name,
         "email_draft": ai_raw,
-        "spam_score": "0.1 (Extremely Low Risk)",
-        "recommended_send_window": "Tuesday or Thursday 9:15 AM recipient local time"
+        "source": source,
+        "spam_check": _spam_check(ai_raw),
+        "spam_score": _spam_check(ai_raw)["summary"],
+        "note": "Draft only. Nothing was sent. Fill any [brackets] and check every claim is true before sending.",
     }
 
 
