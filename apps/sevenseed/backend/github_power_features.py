@@ -237,54 +237,8 @@ def _init_power_tables():
             c.execute("DELETE FROM power_whatsway_flows WHERE id = 'flow_lead_qualification'")
             c.execute("DELETE FROM power_whatsway_broadcasts WHERE id = 'bc_venture_launch' OR (sent_count = 1420 AND delivered_pct = 99.1)")
 
-            # Seed Testable AI specs if empty
-            cur_test = c.execute("SELECT COUNT(*) FROM power_testable_specs")
-            if cur_test.fetchone()[0] == 0:
-                now_str = datetime.datetime.utcnow().isoformat()
-                c.execute("""
-                    INSERT INTO power_testable_specs (id, project_name, figma_source, ui_screens_json, user_stories_json, test_cases_json, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    "spec_sevenseed_core",
-                    "Sevenseed Zero-Margin Workstation Suite",
-                    "https://www.figma.com/file/sevenseed-workstations-v2",
-                    json.dumps([
-                        {"name": "Executive Hub Dashboard", "components": ["Metric Ribbon", "10 Workstation Cards", "Benchmark Filter Tabs"]},
-                        {"name": "SocialHub Studio", "components": ["Profile Dropdown", "Vault Modal", "Multi-Platform Copy Tabs", "Contextual Image Planner"]},
-                        {"name": "Outreach Drip Pipeline", "components": ["3-Step Sequence Flow", "Prospects Table", "1x1 Pixel Tracker", "Reply NLP Classifier"]},
-                        {"name": "MeetBot Diarizer Console", "components": ["Audio Sink Status", "Speaker Turn Cards", "Map-Reduce Summary", "RAG Q&A"]}
-                    ]),
-                    json.dumps([
-                        {
-                            "id": "US-01",
-                            "title": "Client-Side Zero-Margin Key Security",
-                            "story": "As a venture founder, I want to store third-party model keys locally so that no telemetry is leaked to intermediary servers.",
-                            "acceptance_criteria": [
-                                "Given founder enters Groq/OpenAI key in BYOK Vault",
-                                "When founder clicks 'Save Vault'",
-                                "Then key is encrypted using AES-GCM and stored only in client browser LocalStorage"
-                            ]
-                        },
-                        {
-                            "id": "US-02",
-                            "title": "Sub-5ms Local SQLite Dispatch",
-                            "story": "As an engineering leader, I want instant local campaign scheduling without external cloud dependencies.",
-                            "acceptance_criteria": [
-                                "Given a campaign topic and selected channels",
-                                "When user clicks 'Queue Post'",
-                                "Then post is registered in power_socialhub_scheduled_posts table in <5ms"
-                            ]
-                        }
-                    ]),
-                    json.dumps([
-                        {"id": "TC-01", "category": "Security & Encryption", "title": "AES-GCM key encryption in client LocalStorage", "status": "PASSED", "duration_ms": 12},
-                        {"id": "TC-02", "category": "Functional Boundary", "title": "Character count limit validation for X (280) and Threads (500)", "status": "PASSED", "duration_ms": 18},
-                        {"id": "TC-03", "category": "Behavioral Heuristic", "title": "1x1 GIF tracking hit under 2s classified as scanner bot", "status": "PASSED", "duration_ms": 25},
-                        {"id": "TC-04", "category": "Audio Telemetry", "title": "PulseAudio virtual sink packet loss resilience during tab blur", "status": "PASSED", "duration_ms": 42},
-                        {"id": "TC-05", "category": "NLP Intent Analysis", "title": "Reply sentiment classifier accurately flags Opt-Out on unsubscribe keywords", "status": "PASSED", "duration_ms": 15}
-                    ]),
-                    now_str
-                ))
+            # No sample test spec is seeded. Remove the old invented one.
+            c.execute("DELETE FROM power_testable_specs WHERE id = 'spec_sevenseed_core'")
 
             # ── Coding Agent Studio Tables (from CodingAgent2.0) ─────────────
             c.execute("""
@@ -2066,7 +2020,15 @@ def get_coding_agent_models():
             "recommended": False
         }
     ]
-    return {"status": "success", "models": models, "active_count": len(models)}
+    env_for = {"groq": ["GROQ_API_KEY"], "gemini": ["GEMINI_API_KEY", "GOOGLE_API_KEY"], "openai": ["OPENAI_API_KEY"],
+               "anthropic": ["ANTHROPIC_API_KEY"], "ollama": ["OLLAMA_HOST", "OLLAMA_BASE_URL"], "vertex": ["GOOGLE_CLOUD_PROJECT", "VERTEX_PROJECT"]}
+    for m in models:
+        prov = m["id"].split(":")[0]
+        on_server = any(os.environ.get(k, "").strip() for k in env_for.get(prov, []))
+        m["status"] = "SERVER_KEY" if on_server else "NEEDS_YOUR_KEY"
+        m["speedTier"] = re.sub(r"\s*\(\d+ t/s\)", "", m.get("speedTier", ""))
+    return {"status": "success", "models": models, "active_count": sum(m["status"] == "SERVER_KEY" for m in models),
+            "note": "NEEDS_YOUR_KEY means add your own key on the BYOK page to use that model."}
 
 @router.get("/coding-agent/skills")
 def get_coding_skills():
@@ -2220,48 +2182,22 @@ def synthesize_code_agent(req: SynthesizeCodeReq):
     latency_ms = int((time.perf_counter() - start_t) * 1000)
 
     if not ai_resp:
-        ai_resp = f"""```python
-# Generated by Autonomous Coding Agent ({req.model})
-# Skill: {req.skill_id or 'General'}
-
-import asyncio
-from typing import Dict, Any
-
-async def process_autonomous_pipeline(payload: Dict[str, Any]) -> Dict[str, Any]:
-    \"\"\"
-    High-throughput zero-margin execution worker.
-    Validated under strict client-side encryption contracts.
-    \"\"\"
-    await asyncio.sleep(0.01) # Sub-5ms event dispatch
-    return {{
-        "status": "COMPLETED",
-        "input_keys": list(payload.keys()),
-        "latency_target_met": True
-    }}
-
-if __name__ == "__main__":
-    test_data = {{"venture": "Sevenseed", "task": "{req.prompt[:30]}"}}
-    result = asyncio.run(process_autonomous_pipeline(test_data))
-    print(f"Pipeline Result: {{result}}")
-```
-
-### Architectural Notes
-1. **Async Non-Blocking Core:** Utilizes standard Python `asyncio` loop ensuring zero execution stall.
-2. **Schema Safety:** Enforces typed dictionary inputs for predictable deserialization.
-3. **Zero-Margin Telemetry:** Compatible with bare-metal or local Ollama runners without intermediary fees.
-"""
+        return {
+            "status": "unavailable",
+            "message": "No AI model answered. Add a free Groq or Gemini key on the BYOK page, then try again. No code was generated.",
+            "latency_ms": latency_ms,
+        }
 
     token_est = len(user_payload.split()) + len(ai_resp.split())
-    cost_inr = round((token_est / 1000.0) * 0.05, 4)
-
     return {
         "status": "success",
-        "model": req.model,
+        "model": "server AI (first available of Groq, Gemini)",
+        "requested_model": req.model,
         "skill_id": req.skill_id,
         "output_markdown": ai_resp,
         "tokens_estimated": token_est,
         "latency_ms": latency_ms,
-        "cost_inr": f"₹{cost_inr}"
+        "cost_inr": "depends on your provider",
     }
 
 

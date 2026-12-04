@@ -438,10 +438,11 @@ if __name__ == "__main__":
           document.getElementById('metricLatency').innerText = data.latency_ms + ' ms';
           document.getElementById('metricCost').innerText = data.cost_inr;
 
-          document.getElementById('consoleOutput').innerText = `[Agent Synthesis Complete]\nSynthesized via: ${model}\nSkill Specialization: ${activeSkill}\nCode loaded into editor. Ready to run.`;
+          document.getElementById('consoleOutput').innerText = `[Agent Synthesis Complete]\nSynthesized via: ${data.model || model}\nSkill Specialization: ${activeSkill}\nCode loaded into editor. Ready to run.`;
           document.getElementById('consoleStatus').innerText = 'CODE READY';
         } else {
-          alert('Error: ' + (data.message || 'Failed to synthesize'));
+          document.getElementById('consoleOutput').innerText = (data.message || 'Code generation failed.');
+          document.getElementById('consoleStatus').innerText = 'NO AI';
         }
       } catch (e) {
         alert('Network error during synthesis: ' + e.message);

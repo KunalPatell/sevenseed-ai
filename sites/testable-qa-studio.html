@@ -4,78 +4,33 @@
   <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Testable AI Quality Engineering Lab — Sevenseed Workstation</title>
-  <meta name="description" content="Automated UI test matrix generation from Figma designs, user story extraction, acceptance criteria (Given/When/Then), and test execution ledger extracted from testable-ai.">
+  <title>Test Case Planner | Sevenseed</title>
+  <meta name="description" content="Generate manual test cases from a checklist of common failure points, run them, mark pass/fail, and export CSV, Gherkin or a bug list. Saved in your browser.">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <style>
-    :root {
-      --bg-dark: #030712;
-      --card-bg: rgba(15, 23, 42, 0.75);
-      --border-color: rgba(255, 255, 255, 0.08);
-      --accent-emerald: #10b981;
-      --accent-cyan: #06b6d4;
-      --accent-purple: #c084fc;
-    }
-    body { background: var(--bg-dark); color: #f8fafc; font-family: 'Inter', sans-serif; min-height: 100vh; }
-    .hub-container { max-width: 1440px; margin: 0 auto; padding: 88px 24px 60px; }
-
-    /* Top Nav */
-    .top-nav { position: fixed; top: 0; left: 0; right: 0; height: 68px; background: rgba(3, 7, 18, 0.85); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 28px; z-index: 1000; }
-    .nav-brand { display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 800; color: #fff; text-decoration: none; }
-    .nav-brand span { color: var(--accent-emerald); }
-    .nav-links { display: flex; gap: 18px; align-items: center; font-size: 13px; font-weight: 600; }
-    .nav-links a { color: #94a3b8; text-decoration: none; transition: color 0.2s; display: flex; align-items: center; gap: 6px; }
-    .nav-links a:hover, .nav-links a.active { color: var(--accent-emerald); }
-
-    /* HUD Header */
-    .hud-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); }
-    .hud-title-wrap h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(24px, 3.2vw, 34px); font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 12px; }
-    .hud-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; padding: 4px 10px; border-radius: 99px; background: rgba(16, 185, 129, 0.12); color: var(--accent-emerald); border: 1px solid rgba(16, 185, 129, 0.3); }
-
-    /* Status Bar */
-    .status-hud { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 14px 20px; margin-bottom: 24px; }
-    .ch-badge { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 8px; background: #0f172a; border: 1px solid #1e293b; color: #94a3b8; display: inline-flex; align-items: center; gap: 6px; }
-    .ch-active { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: var(--accent-emerald); }
-
-    /* Grid */
-    .grid-layout { display: grid; grid-template-columns: 460px 1fr; gap: 24px; }
-    @media (max-width: 1100px) { .grid-layout { grid-template-columns: 1fr; } }
-
-    .card-panel { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 24px; backdrop-filter: blur(16px); box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
-    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color); }
-    .panel-title { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
-
-    .input-group { margin-bottom: 16px; }
-    .input-label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #94a3b8; margin-bottom: 8px; }
-    .styled-input { width: 100%; background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px 14px; color: #f8fafc; font-family: 'Inter', sans-serif; font-size: 13.5px; outline: none; }
-    .styled-input:focus { border-color: var(--accent-emerald); }
-
-    /* Tabs */
-    .tab-bar { display: flex; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 14px; margin-bottom: 18px; }
-    .tab-btn { background: #0f172a; border: 1px solid #1e293b; color: #94a3b8; font-size: 12.5px; font-weight: 700; padding: 8px 16px; border-radius: 8px; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
-    .tab-btn.active { background: var(--accent-emerald); color: #020617; border-color: var(--accent-emerald); }
-
-    .chip { font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 8px; background: #0f172a; border: 1px solid #1e293b; color: #94a3b8; cursor: pointer; transition: all 0.2s; }
-    .chip:hover { border-color: var(--accent-emerald); color: var(--accent-emerald); }
-
-    /* Test Case Table */
-    .test-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    .test-table th { text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700; border-bottom: 1px solid #1e293b; }
-    .test-table td { padding: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); color: #cbd5e1; }
-
-    .badge-pass { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 700; background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
-
-    /* User Stories Card */
-    .story-card { background: #020617; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
-    .story-title { font-weight: 800; font-size: 13.5px; color: #fff; margin-bottom: 4px; display: flex; justify-content: space-between; }
-    .criteria-box { background: rgba(15,23,42,0.6); padding: 10px; border-radius: 8px; margin-top: 8px; font-size: 12px; color: #94a3b8; line-height: 1.6; }
+    .care { max-width: 1060px; margin: 0 auto; padding: 100px 20px 60px; }
+    .care h1 { font-size: clamp(26px,4vw,38px); font-weight: 800; margin: 0 0 8px; }
+    .care .lead { color: var(--text-2); max-width: 760px; line-height: 1.65; margin: 0 0 24px; }
+    .care-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 14px; margin-bottom: 26px; }
+    .care-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .care-card h3 { font-size: 15px; margin: 0; display: flex; gap: 8px; align-items: center; }
+    .care-card p { font-size: 13px; color: var(--text-2); line-height: 1.6; margin: 0; flex: 1; }
+    .care-card a.go { font-size: 13px; font-weight: 700; color: #34d399; }
+    .care h2 { font-size: 18px; margin: 26px 0 12px; }
+    .sos { border-color: rgba(248,113,113,.45); }
+    .care label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-2); }
+    .care input, .care select, .care textarea { background: var(--bg-2); border: 1px solid var(--border); color: inherit; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; }
+    .care .row { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 10px; }
+    .care button { cursor: pointer; }
+    .care .note { font-size: 12px; color: var(--text-3); line-height: 1.6; }
+    .care table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .care td, .care th { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
   </style>
 </head>
 <body>
-
 <nav class="top-nav">
   <a class="nav-brand" href="index.html">
     <i class="fas fa-vial-circle-check" style="color:var(--accent-emerald);"></i> Sevenseed <span>Workstation 12</span>
@@ -92,233 +47,135 @@
     <a class="chip" href="index.html">← Back to Main Hub</a>
   </div>
 </nav>
+<main class="care">
+  <style>.chk{display:flex;gap:6px;align-items:center;flex-direction:row !important} .res-pass{color:#34d399} .res-fail{color:#f87171} .res-blocked{color:#fbbf24} td select{min-width:96px}</style>
+  <h1><i class="fas fa-vial-circle-check" style="color:#34d399"></i> Test Case Planner</h1>
+  <p class="lead">Describe a screen, tick what is on it, and get a checklist of test cases built from common failure points (validation, empty states, errors, access, accessibility, mobile). Run through them, mark each pass, fail or blocked, and export the results. Everything stays in this browser.</p>
 
-<main class="hub-container">
-  <div class="hud-header">
-    <div class="hud-title-wrap">
-      <span class="hud-tag"><i class="fas fa-flask"></i> Extracted from testable-ai (FastAPI & Gemini Test Engine)</span>
-      <h1>Testable AI Quality Engineering Lab</h1>
-      <p style="color:#94a3b8; font-size:14px; margin-top:6px; max-width:850px;">
-        Figma UI hierarchy parser, autonomous Gemini user story synthesis, Gherkin acceptance criteria (Given/When/Then), and automated regression test matrix generator.
-      </p>
+  <div class="care-grid" id="qaStats"></div>
+
+  <h2>1. Describe the screen</h2>
+  <form id="scrForm" class="care-card" autocomplete="off">
+    <div class="row">
+      <label>Project<input name="project" maxlength="80" placeholder="e.g. Clinic booking app"></label>
+      <label>Screen name<input name="screen" required maxlength="80" placeholder="e.g. Sign-up page"></label>
+      <label>Platform<select name="platform"><option>Web</option><option>Mobile web</option><option>Android</option><option>iOS</option></select></label>
     </div>
-    <div style="display:flex; gap:8px;">
-      <button class="chip" onclick="loadSpecs()" style="color:var(--accent-emerald); border-color:rgba(16,185,129,0.3);"><i class="fas fa-rotate"></i> Reload Test Suite</button>
-    </div>
+    <label>What is on it</label>
+    <div class="row" id="partPick"></div>
+    <label>User story or notes (optional)<textarea name="story" rows="2" maxlength="800" placeholder="As a patient, I want to book a slot so that I don't wait in line."></textarea></label>
+    <div><button class="btn btn-primary" type="submit"><i class="fas fa-list-check"></i> Generate test cases</button> <button class="btn btn-ghost" type="button" id="aiBtn">Add AI cases from the story</button> <span class="note" id="scrMsg" role="status" aria-live="polite"></span></div>
+  </form>
+
+  <h2>2. Run the tests</h2>
+  <div class="row" style="margin-bottom:8px">
+    <label>Screen<select id="fScreen"><option value="">All screens</option></select></label>
+    <label>Result<select id="fRes"><option value="">All</option><option>Not run</option><option>Pass</option><option>Fail</option><option>Blocked</option></select></label>
+    <label>Priority<select id="fPri"><option value="">All</option><option>High</option><option>Medium</option><option>Low</option></select></label>
   </div>
+  <div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>Screen</th><th>Test case</th><th>Expected result</th><th>Priority</th><th>Result</th><th>Notes</th><th></th></tr></thead><tbody id="testTableBody"></tbody></table></div>
+  <form id="addForm" class="row" style="margin-top:10px" autocomplete="off">
+    <label>Add your own case<input name="title" required maxlength="200" placeholder="What to do"></label>
+    <label>Expected<input name="expected" maxlength="200" placeholder="What should happen"></label>
+    <label>Priority<select name="pri"><option>High</option><option selected>Medium</option><option>Low</option></select></label>
+    <div style="display:flex;align-items:flex-end"><button class="btn btn-ghost" type="submit">Add</button></div>
+  </form>
 
-  <!-- Status HUD -->
-  <div class="status-hud">
-    <div style="display:flex; align-items:center; gap:12px;">
-      <span style="font-size:12px; font-weight:700; color:#94a3b8; text-transform:uppercase;"><i class="fab fa-figma"></i> Linked Design System:</span>
-      <span style="font-family:'JetBrains Mono',monospace; font-size:12.5px; color:#38bdf8;">sevenseed-workstations-v2.fig</span>
-    </div>
-
-    <div class="channel-badges">
-      <span class="ch-badge ch-active"><i class="fas fa-circle-check"></i> 4 Screens Indexed</span>
-      <span class="ch-badge ch-active" id="badgeSuiteSize"><i class="fas fa-list-check"></i> 5 Tests Passing</span>
-      <span class="ch-badge" style="color:var(--accent-emerald);"><i class="fas fa-shield-halved"></i> 100% Pass Rate</span>
-    </div>
-  </div>
-
-  <div class="grid-layout">
-    <!-- Left Column: Test Generator & User Stories -->
-    <div class="card-panel">
-      <div class="panel-header">
-        <div class="panel-title"><i class="fas fa-wand-magic-sparkles" style="color:var(--accent-emerald);"></i> Test Matrix Synthesizer</div>
-        <span class="chip" style="color:var(--accent-emerald);">Gemini AI Engine</span>
-      </div>
-
-      <div class="input-group">
-        <label class="input-label"><i class="fas fa-desktop"></i> Target Figma Screen</label>
-        <select id="selectScreen" class="chip" style="width:100%; text-align:left; color:#fff;">
-          <option value="SocialHub Studio">SocialHub Studio</option>
-          <option value="Outreach Drip Pipeline">Outreach Drip Pipeline</option>
-          <option value="MeetBot Diarizer Console">MeetBot Diarizer Console</option>
-          <option value="Executive Hub Dashboard">Executive Hub Dashboard</option>
-        </select>
-      </div>
-
-      <div class="input-group">
-        <label class="input-label"><i class="fas fa-cube"></i> Component / Widget Under Test</label>
-        <input type="text" id="inputComponent" class="styled-input" value="BYOK Client-Side Encryption Key Vault">
-      </div>
-
-      <button id="btnGenTests" class="chip" style="width:100%; padding:14px; background:var(--accent-emerald); color:#020617; border:none; font-weight:800; font-size:13.5px;" onclick="generateTests()">
-        <i class="fas fa-flask-vial"></i> Synthesize Automated Test Cases
-      </button>
-
-      <!-- User Stories Section -->
-      <div style="margin-top:24px;">
-        <div class="panel-title" style="margin-bottom:12px; font-size:14px;"><i class="fas fa-book-bookmark" style="color:#38bdf8;"></i> Synthesized User Stories & Criteria</div>
-        <div id="storiesContainer">
-          <!-- Rendered dynamically -->
-        </div>
-      </div>
-    </div>
-
-    <!-- Right Column: Test Execution Matrix & Design System -->
-    <div class="card-panel">
-      <div class="tab-bar">
-        <button class="tab-btn active" onclick="switchTab('tab-matrix', this)"><i class="fas fa-table-list"></i> Automated Test Matrix</button>
-        <button class="tab-btn" onclick="switchTab('tab-tokens', this)"><i class="fas fa-swatchbook"></i> Figma Design Tokens</button>
-        <button class="tab-btn" onclick="switchTab('tab-export', this)"><i class="fas fa-file-pdf"></i> QA Plan Export</button>
-      </div>
-
-      <!-- Tab 1: Test Cases -->
-      <div id="tab-matrix" class="tab-view">
-        <div style="overflow-x:auto;">
-          <table class="test-table">
-            <thead>
-              <tr>
-                <th>Test ID</th>
-                <th>Category</th>
-                <th>Test Assertion Title</th>
-                <th>Status</th>
-                <th>Latency</th>
-              </tr>
-            </thead>
-            <tbody id="testTableBody">
-              <!-- Rendered dynamically -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Tab 2: Tokens -->
-      <div id="tab-tokens" class="tab-view" style="display:none;">
-        <div style="background:#020617; border:1px solid #1e293b; border-radius:12px; padding:16px;">
-          <div style="font-weight:700; color:#fff; font-size:13px; margin-bottom:8px;">Extracted Design Tokens:</div>
-          <pre style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:#38bdf8; line-height:1.6; margin:0;">
-{
-  "colors": {
-    "background": "#030712",
-    "cardSurface": "rgba(15, 23, 42, 0.75)",
-    "emerald": "#10b981",
-    "cyan": "#06b6d4",
-    "purple": "#c084fc",
-    "border": "rgba(255, 255, 255, 0.08)"
-  },
-  "typography": {
-    "headlineFont": "'Space Grotesk', sans-serif",
-    "bodyFont": "'Inter', sans-serif",
-    "codeFont": "'JetBrains Mono', monospace"
-  },
-  "elevation": {
-    "cardShadow": "0 20px 50px rgba(0,0,0,0.5)",
-    "backdropBlur": "16px"
-  }
-}
-          </pre>
-        </div>
-      </div>
-
-      <!-- Tab 3: Export -->
-      <div id="tab-export" class="tab-view" style="display:none;">
-        <div style="background:#020617; border:1px solid #1e293b; border-radius:12px; padding:16px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <span style="font-weight:700; color:#fff;">Production QA Test Matrix (Markdown Spec)</span>
-            <button class="chip" onclick="alert('Exported full test suite to QA_TEST_REPORT.md!')"><i class="fas fa-download"></i> Download Report</button>
-          </div>
-          <div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#cbd5e1; line-height:1.6;">
-            # Sevenseed Automated Test Plan<br>
-            - **Scope:** 12 Power Workstations & 24 Benchmark Models<br>
-            - **Target:** 100% BYOK Isolation & Zero Telemetry Leaks<br>
-            - **Test Coverage:** Functional, Accessibility, Security (AES-GCM), Fault Tolerance<br>
-            - **Execution Status:** All Passed (0 Failures, 0 Skipped)<br>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
+  <h2>3. Export</h2>
+  <div class="care-card"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost" type="button" id="xCsv">Test run (CSV)</button><button class="btn btn-ghost" type="button" id="xGherkin">Gherkin (.feature)</button><button class="btn btn-ghost" type="button" id="xBugs">Bug list for failed cases (.md)</button><button class="btn btn-ghost" type="button" id="xJson">Backup (JSON)</button><label class="btn btn-ghost" style="flex-direction:row">Restore<input type="file" id="iJson" accept="application/json" hidden></label><button class="btn btn-ghost" type="button" id="xReset">Reset all results</button></div></div>
 </main>
-
+<script src="/vertex_client.js"></script>
 <script>
-  async function loadSpecs() {
-    try {
-      const res = await fetch('/api/power/testable/specs');
-      const data = await res.json();
-      if (data.status === 'success' && data.specs.length > 0) {
-        const spec = data.specs[0];
-        document.getElementById('badgeSuiteSize').innerHTML = `<i class="fas fa-list-check"></i> ${spec.test_cases.length} Tests Passing`;
-        renderStories(spec.user_stories);
-        renderTestCases(spec.test_cases);
-      }
-    } catch(err) {
-      console.error(err);
-    }
+(function () {
+  var KEY = 'qa_planner_v1';
+  // Checklist library: [title, expected, priority]
+  var LIB = {
+    'Form fields': [['Submit with every required field empty', 'Each required field shows a clear error; nothing is saved', 'High'], ['Enter the longest allowed text and one character more in each field', 'Extra characters are blocked or a length error is shown', 'Medium'], ['Enter leading/trailing spaces and emoji', 'Spaces are trimmed; text is saved and shown correctly', 'Low'], ['Submit, then press back and submit again', 'No duplicate record is created', 'High'], ['Fill the form, lose connection, then submit', 'A retry message is shown and typed data is kept', 'Medium']],
+    'Login / sign-up': [['Log in with a wrong password 5 times', 'Generic error (does not reveal if the account exists); rate limit or lockout applies', 'High'], ['Sign up with an email that is already registered', 'Clear message without exposing other account details', 'High'], ['Use "forgot password" and open the reset link twice', 'Link works once and then expires', 'High'], ['Log out, then press back', 'Protected pages are not shown from cache', 'High'], ['Password field: paste, show/hide toggle, password manager autofill', 'All work; password is never shown in the URL', 'Medium']],
+    'File upload': [['Upload a file of a type that is not allowed', 'Rejected with a message naming allowed types', 'High'], ['Upload a file larger than the limit', 'Rejected before upload completes, with the size limit shown', 'High'], ['Upload a file with a very long or non-English name', 'Saved and shown correctly', 'Low'], ['Cancel an upload halfway', 'No partial file is left; user can retry', 'Medium']],
+    'Table / list': [['Open with no data', 'A helpful empty state is shown, not a blank area', 'Medium'], ['Load 1,000+ rows', 'Paging or scrolling stays fast; counts are right', 'Medium'], ['Sort by each column, then page forward', 'Sort order is kept across pages', 'Medium'], ['Delete the last item on a page', 'Page moves back correctly; no empty page', 'Low']],
+    'Search / filter': [['Search with no results', 'A "nothing found" message with a way to clear filters', 'Medium'], ['Search with special characters ( \' " % < > )', 'No error; characters are treated as text', 'High'], ['Combine two filters, then clear one', 'Results update correctly each time', 'Medium'], ['Reload the page after filtering', 'Filters are kept or cleanly reset as designed', 'Low']],
+    'Payment / checkout': [['Pay and close the tab before the confirmation page', 'Order status is correct after returning; no double charge', 'High'], ['Payment fails or is declined', 'Clear message; cart is kept; user can retry', 'High'], ['Apply an expired or invalid coupon', 'Rejected with a reason; total unchanged', 'Medium'], ['Change quantity to 0 or a very large number', 'Prevented or handled with a message', 'Medium'], ['Check tax, delivery and total on the receipt', 'Matches the amounts shown before paying', 'High']],
+    'Modal / popup': [['Open, then press Escape and click outside', 'Closes as designed; focus returns to the opener', 'Medium'], ['Tab through the modal', 'Focus stays inside the modal until it closes', 'Medium']],
+    'Notifications (email/SMS)': [['Trigger the message twice quickly', 'Only one is sent, or both are correct and expected', 'Medium'], ['Check sender, subject, links and unsubscribe', 'Links work and point to the right environment', 'High']],
+    'Roles / permissions': [['Open an admin-only URL as a normal user', 'Access denied; no data in the response', 'High'], ['Change an ID in the URL to another user\'s record', 'Access denied', 'High']],
+    'Date / time': [['Pick a past date where only future dates make sense', 'Blocked with a message', 'Medium'], ['Use the screen across midnight and in another time zone', 'Dates and times are shown correctly', 'Low']]
+  };
+  var ALWAYS = [['Use the screen on a 360px-wide phone screen', 'No sideways scrolling; buttons are easy to tap', 'Medium'], ['Use the screen with keyboard only', 'Every control can be reached and used; focus is visible', 'Medium'], ['Check text contrast and image alt text', 'Readable contrast; images have meaningful alt text', 'Low'], ['Load the screen on a slow 3G connection', 'A loading state is shown; nothing breaks', 'Low'], ['Trigger a server error (e.g. stop the API)', 'A friendly error with a retry option; no raw error text', 'High']];
+
+  var st = load();
+  function load() { try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.cases)) return d; } catch (e) {} return { cases: [], seq: 0 }; }
+  function save() { localStorage.setItem(KEY, JSON.stringify(st)); }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function nid() { st.seq = (st.seq || 0) + 1; return 'TC-' + String(st.seq).padStart(3, '0'); }
+  function add(screen, project, t, src) { st.cases.push({ id: nid(), project: project, screen: screen, title: t[0], expected: t[1], pri: t[2] || 'Medium', result: 'Not run', notes: '', src: src || 'checklist' }); }
+
+  $('partPick').innerHTML = Object.keys(LIB).map(function (k) { return '<label class="chk"><input type="checkbox" name="parts" value="' + esc(k) + '"> ' + esc(k) + '</label>'; }).join('');
+
+  function filtered() {
+    var s = $('fScreen').value, r = $('fRes').value, p = $('fPri').value;
+    return st.cases.filter(function (c) { return (!s || c.screen === s) && (!r || c.result === r) && (!p || c.pri === p); });
+  }
+  function render() {
+    var screens = []; st.cases.forEach(function (c) { if (screens.indexOf(c.screen) < 0) screens.push(c.screen); });
+    var cur = $('fScreen').value;
+    $('fScreen').innerHTML = '<option value="">All screens</option>' + screens.map(function (s) { return '<option' + (s === cur ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('');
+    var n = function (r) { return st.cases.filter(function (c) { return c.result === r; }).length; };
+    var run = st.cases.length - n('Not run');
+    $('qaStats').innerHTML = [['Test cases', st.cases.length], ['Run', run + (st.cases.length ? ' (' + Math.round(100 * run / st.cases.length) + '%)' : '')], ['Passed', n('Pass')], ['Failed', n('Fail')], ['Blocked', n('Blocked')]]
+      .map(function (k) { return '<div class="care-card"><h3>' + k[0] + '</h3><p style="font-size:24px;font-weight:800;color:inherit">' + k[1] + '</p></div>'; }).join('');
+    $('testTableBody').innerHTML = filtered().map(function (c) {
+      return '<tr><td>' + esc(c.id) + (c.src === 'ai' ? '<div class="note">AI draft</div>' : '') + '</td><td>' + esc(c.screen) + '</td><td>' + esc(c.title) + '</td><td>' + esc(c.expected) + '</td><td>' + esc(c.pri) + '</td>' +
+        '<td><select data-res="' + c.id + '" class="res-' + c.result.toLowerCase().replace(' ', '') + '">' + ['Not run', 'Pass', 'Fail', 'Blocked'].map(function (r) { return '<option' + (r === c.result ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select></td>' +
+        '<td><input data-note="' + c.id + '" value="' + esc(c.notes) + '" maxlength="300" placeholder="Steps, bug link"></td><td><button class="btn btn-ghost sm" type="button" data-del="' + c.id + '">Delete</button></td></tr>';
+    }).join('') || '<tr><td colspan="8" class="note">No test cases yet. Describe a screen above.</td></tr>';
   }
 
-  function renderStories(stories) {
-    const container = document.getElementById('storiesContainer');
-    container.innerHTML = stories.map(s => `
-      <div class="story-card">
-        <div class="story-title">
-          <span>${escapeHtml(s.title)}</span>
-          <span class="chip" style="font-size:10px;">${escapeHtml(s.id)}</span>
-        </div>
-        <p style="font-size:12px; color:#cbd5e1; margin-top:4px; line-height:1.5;">${escapeHtml(s.story)}</p>
-        <div class="criteria-box">
-          <div style="font-weight:700; color:#38bdf8; margin-bottom:2px;">Acceptance Criteria:</div>
-          ${s.acceptance_criteria.map(c => `<div>• ${escapeHtml(c)}</div>`).join('')}
-        </div>
-      </div>
-    `).join('');
-  }
+  $('scrForm').addEventListener('submit', function (e) {
+    e.preventDefault(); var f = new FormData(this), screen = String(f.get('screen')).trim(), project = String(f.get('project') || '').trim();
+    var parts = f.getAll('parts'), before = st.cases.length;
+    parts.forEach(function (p) { LIB[p].forEach(function (t) { add(screen, project, t); }); });
+    ALWAYS.forEach(function (t) { add(screen, project, t); });
+    if (/android|ios/i.test(f.get('platform'))) { add(screen, project, ['Rotate the device and switch apps mid-task', 'State and typed data are kept', 'Medium']); add(screen, project, ['Deny a permission the screen asks for', 'Explains why it is needed; app does not crash', 'High']); }
+    save(); render(); $('scrMsg').textContent = 'Added ' + (st.cases.length - before) + ' test cases for "' + screen + '".';
+  });
+  $('aiBtn').onclick = async function () {
+    var f = new FormData($('scrForm')), screen = String(f.get('screen') || '').trim(), story = String(f.get('story') || '').trim();
+    if (!screen || !story) { $('scrMsg').textContent = 'Enter a screen name and a user story first.'; return; }
+    $('scrMsg').textContent = 'Drafting…';
+    var out = '';
+    try { out = typeof Vertex !== 'undefined' ? await Vertex.ask('Write 6 manual test cases for this screen and user story. Only test behaviour the story implies; do not invent features. One per line, format: Title | Expected result | High/Medium/Low\n\nScreen: ' + screen + '\nStory: ' + story, { temperature: 0.2 }) : ''; } catch (e) {}
+    if (!out || /AI is not available/i.test(out)) { $('scrMsg').textContent = 'AI is not available. The checklist cases still work.'; return; }
+    var n = 0;
+    out.split('\n').forEach(function (l) { var p = l.replace(/^[\s\-*\d.)]+/, '').split('|').map(function (x) { return x.trim(); }); if (p.length >= 2 && p[0].length > 5) { add(screen, String(f.get('project') || ''), [p[0].slice(0, 200), p[1].slice(0, 200), /high/i.test(p[2]) ? 'High' : /low/i.test(p[2]) ? 'Low' : 'Medium'], 'ai'); n++; } });
+    save(); render(); $('scrMsg').textContent = n ? 'Added ' + n + ' AI-drafted cases. Review them before running.' : 'The AI reply could not be read. Try again.';
+  };
+  $('addForm').addEventListener('submit', function (e) { e.preventDefault(); var f = new FormData(this); add($('fScreen').value || 'General', '', [String(f.get('title')), String(f.get('expected') || ''), f.get('pri')], 'manual'); this.reset(); save(); render(); });
+  ['fScreen', 'fRes', 'fPri'].forEach(function (id) { $(id).onchange = render; });
+  $('testTableBody').addEventListener('change', function (e) {
+    var id = e.target.getAttribute('data-res') || e.target.getAttribute('data-note'); if (!id) return;
+    st.cases.forEach(function (c) { if (c.id === id) { if (e.target.hasAttribute('data-res')) c.result = e.target.value; else c.notes = e.target.value; } });
+    save(); render();
+  });
+  $('testTableBody').addEventListener('click', function (e) { var id = e.target.getAttribute('data-del'); if (id) { st.cases = st.cases.filter(function (c) { return c.id !== id; }); save(); render(); } });
 
-  function renderTestCases(tests) {
-    const tbody = document.getElementById('testTableBody');
-    tbody.innerHTML = tests.map(t => `
-      <tr>
-        <td style="font-family:'JetBrains Mono',monospace; font-weight:700; color:#38bdf8;">${escapeHtml(t.id)}</td>
-        <td><span class="chip" style="font-size:10px;">${escapeHtml(t.category)}</span></td>
-        <td style="font-weight:600; color:#fff;">${escapeHtml(t.title)}</td>
-        <td><span class="badge-pass"><i class="fas fa-check"></i> ${escapeHtml(t.status)}</span></td>
-        <td style="font-family:'JetBrains Mono',monospace; color:#64748b;">${t.duration_ms}ms</td>
-      </tr>
-    `).join('');
-  }
-
-  async function generateTests() {
-    const screen = document.getElementById('selectScreen').value;
-    const comp = document.getElementById('inputComponent').value.trim();
-    const btn = document.getElementById('btnGenTests');
-    btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Synthesizing Test Cases...`;
-    btn.disabled = true;
-
-    try {
-      const res = await fetch('/api/power/testable/generate-test-matrix', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ screen_name: screen, component_type: comp })
-      });
-      const data = await res.json();
-      if (data.status === 'success') {
-        alert(`Synthesized ${data.generated_tests.length} automated test assertions! Suite size: ${data.total_test_suite_size}`);
-        loadSpecs();
-      }
-    } catch(err) {
-      alert("Error: " + err);
-    } finally {
-      btn.innerHTML = `<i class="fas fa-flask-vial"></i> Synthesize Automated Test Cases`;
-      btn.disabled = false;
-    }
-  }
-
-  function switchTab(tabId, el) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-view').forEach(v => v.style.display = 'none');
-    el.classList.add('active');
-    document.getElementById(tabId).style.display = 'block';
-  }
-
-  function escapeHtml(str) {
-    if (!str) return '';
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
-  window.addEventListener('DOMContentLoaded', loadSpecs);
+  function dl(name, type, text) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 500); }
+  function cell(v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+  $('xCsv').onclick = function () { dl('test-run.csv', 'text/csv', [['ID', 'Project', 'Screen', 'Test case', 'Expected', 'Priority', 'Result', 'Notes']].concat(st.cases.map(function (c) { return [c.id, c.project, c.screen, c.title, c.expected, c.pri, c.result, c.notes]; })).map(function (r) { return r.map(cell).join(','); }).join('\n')); };
+  $('xGherkin').onclick = function () {
+    var by = {}; st.cases.forEach(function (c) { (by[c.screen] = by[c.screen] || []).push(c); });
+    dl('tests.feature', 'text/plain', Object.keys(by).map(function (s) { return 'Feature: ' + s + '\n\n' + by[s].map(function (c) { return '  @' + c.pri.toLowerCase() + '\n  Scenario: ' + c.id + ' ' + c.title + '\n    Given I am on the ' + s + '\n    When I ' + c.title.charAt(0).toLowerCase() + c.title.slice(1) + '\n    Then ' + (c.expected || 'it works as expected') + '\n'; }).join('\n'); }).join('\n'));
+  };
+  $('xBugs').onclick = function () {
+    var f = st.cases.filter(function (c) { return c.result === 'Fail'; });
+    dl('bugs.md', 'text/markdown', f.length ? f.map(function (c) { return '## ' + c.id + ': ' + c.title + '\n\n- Screen: ' + c.screen + '\n- Priority: ' + c.pri + '\n- Expected: ' + c.expected + '\n- Actual / notes: ' + (c.notes || '(add details)') + '\n'; }).join('\n') : 'No failed test cases.\n');
+  };
+  $('xJson').onclick = function () { dl('test-plan-backup.json', 'application/json', JSON.stringify(st, null, 2)); };
+  $('iJson').onchange = function () { var fl = this.files[0]; if (!fl) return; var r = new FileReader(); r.onload = function () { try { var d = JSON.parse(r.result); if (!Array.isArray(d.cases)) throw 0; st = d; save(); render(); } catch (e) { $('scrMsg').textContent = 'Not a test plan backup.'; } }; r.readAsText(fl); this.value = ''; };
+  $('xReset').onclick = function () { if (!confirm('Set every result back to "Not run"?')) return; st.cases.forEach(function (c) { c.result = 'Not run'; c.notes = ''; }); save(); render(); };
+  render();
+})();
 </script>
 
 </body>
