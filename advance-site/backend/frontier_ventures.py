@@ -395,7 +395,7 @@ HEALTH_CAMPS_DATABASE = [
         "title": "Mega Free Eye Checkup & Cataract Surgery Camp",
         "city": "Ahmedabad",
         "venue": "Community Hall, Satellite Road, Ahmedabad",
-        "dates": "October 10 - 12, 2026 (9:00 AM - 5:00 PM)",
+        "dates": "Date to be announced",
         "organizer": "AVP Charitable Trust (proposed)",
         "services": [
             "Comprehensive Vision Testing",
@@ -404,16 +404,16 @@ HEALTH_CAMPS_DATABASE = [
             "Free Reading Glasses for Seniors",
             "Diabetic Retinopathy Screening"
         ],
-        "helpline": "1800-419-7001",
+        "helpline": "",
         "registered_count": 0,
-        "status": "OPEN_FOR_REGISTRATION"
+        "status": "COLLECTING_INTEREST"
     },
     {
         "id": "camp-bengaluru-blood",
         "title": "Statewide Voluntary Blood Donation Drive & Health Expo",
         "city": "Bengaluru",
         "venue": "Freedom Park & MG Road Metro Concourse, Bengaluru",
-        "dates": "October 15, 2026 (8:00 AM - 6:00 PM)",
+        "dates": "Date to be announced",
         "organizer": "Decode Forest Pharmacy (proposed)",
         "services": [
             "Free Complete Blood Count (CBC) Panel",
@@ -422,16 +422,16 @@ HEALTH_CAMPS_DATABASE = [
             "Free Thalassemia Screening",
             "Nutritional Counseling Session"
         ],
-        "helpline": "+91-80-22264424",
+        "helpline": "",
         "registered_count": 0,
-        "status": "OPEN_FOR_REGISTRATION"
+        "status": "COLLECTING_INTEREST"
     },
     {
         "id": "camp-mumbai-diabetes",
         "title": "Diabetes & Hypertension Free Screening & Medicine Distribution",
         "city": "Mumbai",
         "venue": "Dadar Community Centre, Parel, Mumbai",
-        "dates": "October 18 - 20, 2026 (8:30 AM - 4:00 PM)",
+        "dates": "Date to be announced",
         "organizer": "AVP Charitable Trust (proposed)",
         "services": [
             "Free Fasting & Post-Prandial Blood Sugar (HbA1c)",
@@ -439,16 +439,16 @@ HEALTH_CAMPS_DATABASE = [
             "Free 30-Day Supply of Generic Metformin / Telmisartan",
             "Clinical Nutrition & Diabetic Foot Care Guidance"
         ],
-        "helpline": "1800-180-8080",
+        "helpline": "",
         "registered_count": 0,
-        "status": "OPEN_FOR_REGISTRATION"
+        "status": "COLLECTING_INTEREST"
     },
     {
         "id": "camp-delhi-pediatric",
         "title": "Free Child Wellness & Vaccination Drive",
         "city": "New Delhi",
         "venue": "MCD Community Centre, Rohini Sector 9, New Delhi",
-        "dates": "October 24 - 25, 2026 (9:00 AM - 3:00 PM)",
+        "dates": "Date to be announced",
         "organizer": "Decode Forest Pharmacy (proposed)",
         "services": [
             "Pediatric Growth & Developmental Screening",
@@ -456,9 +456,9 @@ HEALTH_CAMPS_DATABASE = [
             "Free Vitamin A & Deworming Doses",
             "Child Nutrition & Dental Hygiene Kits"
         ],
-        "helpline": "+91-11-27551020",
+        "helpline": "",
         "registered_count": 0,
-        "status": "OPEN_FOR_REGISTRATION"
+        "status": "COLLECTING_INTEREST"
     }
 ]
 
@@ -479,13 +479,13 @@ CLINICAL_INTERACTIONS_MATRIX = {
         "severity": "HIGH",
         "mechanism": "Both inhibit hepatic gluconeogenesis and increase peripheral lactate accumulation, triggering life-threatening lactic acidosis.",
         "precautions": "Strictly refrain from excessive alcohol intake during Metformin therapy.",
-        "generic_alternative": "Jan Aushadhi Generic Metformin 500mg SR (PMBJP00112) with zero alcohol."
+        "generic_alternative": "Generic Metformin (available at Jan Aushadhi Kendras); avoid alcohol."
     },
     ("atorvastatin", "grapefruit"): {
         "severity": "MODERATE",
         "mechanism": "Grapefruit furanocoumarins irreversibly inhibit intestinal CYP3A4, causing 3-fold to 5-fold higher Atorvastatin plasma concentrations and rhabdomyolysis risk.",
         "precautions": "Avoid consuming grapefruit juice or whole fruit during statin therapy.",
-        "generic_alternative": "Jan Aushadhi Atorvastatin 10mg (PMBJP00219)."
+        "generic_alternative": "Jan Aushadhi Atorvastatin 10mg."
     },
     ("ciprofloxacin", "antacid"): {
         "severity": "HIGH",
@@ -497,7 +497,7 @@ CLINICAL_INTERACTIONS_MATRIX = {
         "severity": "HIGH",
         "mechanism": "Ibuprofen competitively blocks Aspirin's access to COX-1 serine-530, nullifying Aspirin's irreversible cardioprotective antiplatelet effect and elevating GI ulceration risk.",
         "precautions": "If both are needed, take immediate-release Aspirin at least 30 minutes before Ibuprofen.",
-        "generic_alternative": "Consider Paracetamol 650mg (PMBJP00045) for analgesia without antiplatelet interference."
+        "generic_alternative": "Consider Paracetamol 650mg for analgesia without antiplatelet interference."
     }
 }
 

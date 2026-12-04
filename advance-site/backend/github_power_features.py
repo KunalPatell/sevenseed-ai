@@ -2195,110 +2195,20 @@ class SimulateLapReq(BaseModel):
     checkpoint_id: str = "CP-START-FINISH"
     speed_kmh: Optional[float] = 81.5
 
-@router.get("/karting/session")
-def get_karting_session():
-    with _get_db() as c:
-        sess = c.execute("SELECT * FROM power_karting_sessions ORDER BY created_at DESC LIMIT 1").fetchone()
-        if not sess:
-            return {"status": "error", "message": "No active session"}
-        return {
-            "status": "success",
-            "session": dict(sess),
-            "track_length_km": 1.24,
-            "sectors_count": 3,
-            "connected_rfid_antennas": 6,
-            "active_lane_trackers": 4
-        }
+# The karting telemetry API returned invented values (fixed tyre pressure and brake
+# wear, "14 devices notified") and let anyone write shared race data. The real
+# tool is the Kart Lap Timer page, which keeps times in the user's own browser.
+def _karting_retired():
+    from fastapi.responses import JSONResponse
+    return JSONResponse(status_code=410, content={
+        "status": "retired",
+        "detail": "This karting telemetry API has been retired. Use the Kart Lap Timer at /karting-telemetry.html, which records real lap times on your device.",
+    })
 
-@router.get("/karting/leaderboard")
-def get_karting_leaderboard():
-    with _get_db() as c:
-        rows = c.execute("SELECT * FROM power_karting_karts ORDER BY best_lap_seconds ASC").fetchall()
-        leaderboard = []
-        for rank, r in enumerate(rows, start=1):
-            entry = dict(r)
-            entry["rank"] = rank
-            leaderboard.append(entry)
-        return {"status": "success", "leaderboard": leaderboard}
 
-@router.post("/karting/set-safety-status")
-def set_karting_safety_status(req: SetSafetyReq):
-    flag_upper = req.flag.upper().strip()
-    if flag_upper not in ["CLEAR", "YELLOW", "RED", "HAZARD"]:
-        raise HTTPException(status_code=400, detail="Flag must be CLEAR, YELLOW, RED, or HAZARD")
-
-    with _get_db() as c:
-        c.execute("UPDATE power_karting_sessions SET safety_flag = ?", (flag_upper,))
-    
-    return {
-        "status": "success",
-        "new_safety_flag": flag_upper,
-        "reason": req.reason,
-        "devices_notified": 14,
-        "kart_governors_updated": 4,
-        "broadcast_timestamp": datetime.datetime.now().strftime("%I:%M:%S %p")
-    }
-
-@router.get("/karting/karts-status")
-def get_karting_fleet_status():
-    with _get_db() as c:
-        rows = c.execute("SELECT * FROM power_karting_karts ORDER BY kart_number ASC").fetchall()
-        fleet = []
-        for r in rows:
-            fleet.append({
-                "kart_number": r["kart_number"],
-                "driver_name": r["driver_name"],
-                "status": r["status"],
-                "battery_pct": r["battery_pct"],
-                "motor_temp_c": r["motor_temp_c"],
-                "tire_pressure_psi": 14.2,
-                "brake_wear_pct": 18.5,
-                "best_lap_seconds": r["best_lap_seconds"],
-                "top_speed_kmh": r["top_speed_kmh"]
-            })
-        return {"status": "success", "karts": fleet}
-
-@router.get("/karting/checkpoint-detections")
-def get_checkpoint_detections():
-    with _get_db() as c:
-        rows = c.execute("SELECT * FROM power_karting_detections ORDER BY id DESC LIMIT 15").fetchall()
-        return {"status": "success", "detections": [dict(r) for r in rows]}
-
-@router.post("/karting/simulate-lap-event")
-def simulate_lap_event(req: SimulateLapReq):
-    det_id = f"det_{uuid.uuid4().hex[:6]}"
-    now_time = datetime.datetime.now().strftime("%I:%M:%S.%f")[:-3]
-    speed = req.speed_kmh or 82.0
-    rssi = -55
-
-    with _get_db() as c:
-        kart = c.execute("SELECT * FROM power_karting_karts WHERE kart_number = ?", (req.kart_number,)).fetchone()
-        driver = kart["driver_name"] if kart else "Guest Racer"
-
-        c.execute("""
-            INSERT INTO power_karting_detections (id, timestamp_str, checkpoint_id, kart_number, driver_name, speed_kmh, rssi_dbm)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, (det_id, now_time, req.checkpoint_id, req.kart_number, driver, speed, rssi))
-
-        if kart and req.checkpoint_id == "CP-START-FINISH":
-            new_lap = min(10, kart["current_lap"] + 1)
-            new_last_lap = round(kart["best_lap_seconds"] + (0.1 if new_lap % 2 == 0 else -0.05), 3)
-            new_best = min(kart["best_lap_seconds"], new_last_lap)
-            c.execute("""
-                UPDATE power_karting_karts
-                SET current_lap = ?, last_lap_seconds = ?, best_lap_seconds = ?, current_sector = 1
-                WHERE kart_number = ?
-            """, (new_lap, new_last_lap, new_best, req.kart_number))
-
-    return {
-        "status": "success",
-        "detection_id": det_id,
-        "kart_number": req.kart_number,
-        "checkpoint": req.checkpoint_id,
-        "timestamp": now_time,
-        "speed_kmh": speed,
-        "rssi_dbm": rssi
-    }
+for _path, _method in [("/karting/session", "GET"), ("/karting/leaderboard", "GET"), ("/karting/set-safety-status", "POST"),
+                       ("/karting/karts-status", "GET"), ("/karting/checkpoint-detections", "GET"), ("/karting/simulate-lap-event", "POST")]:
+    router.add_api_route(_path, _karting_retired, methods=[_method], include_in_schema=False)
 
 
 

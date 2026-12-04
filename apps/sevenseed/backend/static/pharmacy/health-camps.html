@@ -689,11 +689,9 @@
           '<ul class="service-list">' + sHtml + '</ul>' +
           '<div class="card-footer">' +
             '<button class="nav-btn btn-primary" onclick="openRegisterModal(\'' + c.title.replace(/'/g, "\\'") + '\', \'' + c.city + '\')" style="flex:1;">' +
-              '<i class="fas fa-user-plus"></i> Register Free' +
+              '<i class="fas fa-user-plus"></i> Tell me when it's confirmed' +
             '</button>' +
-            '<a href="tel:' + c.helpline + '" class="nav-btn btn-ghost" style="padding:8px 12px;" title="Call Helpline">' +
-              '<i class="fas fa-phone"></i>' +
-            '</a>' +
+            (c.helpline ? '<a href="tel:' + c.helpline + '" class="nav-btn btn-ghost" style="padding:8px 12px;" title="Call Helpline"><i class="fas fa-phone"></i></a>' : '') +
           '</div>' +
         '</div>';
       }).join('');
@@ -863,7 +861,7 @@
         var rn = document.getElementById('hcRegNotice') || document.createElement('div');
         rn.id = 'hcRegNotice';
         rn.style.cssText = 'margin-top:10px;padding:10px 14px;border-radius:8px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.4);color:#fecaca;font-size:13px;';
-        rn.textContent = 'Registration submission failed. Please retry or use camp helpline.';
+        rn.textContent = 'Registration failed. Please try again later. For medical advice call 104.';
         if (btn && btn.parentElement && !rn.parentElement) btn.parentElement.appendChild(rn);
       });
     }
