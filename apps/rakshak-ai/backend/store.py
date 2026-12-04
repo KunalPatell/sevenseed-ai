@@ -436,7 +436,9 @@ def list_complaints(priority=None, ctype=None, status=None):
             query += " AND LOWER(status) = LOWER(?)"
             params.append(status)
             
-        query += " ORDER BY rowid DESC"
+        # rowid exists only in SQLite; the hub runs this on Postgres. IDs start with
+        # the date (AHM-YYYYMMDD-NNNN), so ordering by id keeps newest first on both.
+        query += " ORDER BY id DESC"
         cursor.execute(query, params)
         rows = cursor.fetchall()
         conn.close()
@@ -495,6 +497,16 @@ def stats():
         "open": open_cases,
         "resolved": resolved
     }
+
+def category_counts():
+    """Complaints per crime type, counted in the database (no personal fields read)."""
+    with _lock:
+        conn = _ss_connect("rakshak", DB_PATH)
+        cur = conn.cursor()
+        cur.execute("SELECT COALESCE(NULLIF(crime_type, ''), type, 'Other') AS k, COUNT(*) FROM complaints GROUP BY k ORDER BY 2 DESC")
+        rows = [(r[0], r[1]) for r in cur.fetchall()]
+        conn.close()
+    return rows
 
 # --- Telemetry Database Operations ---
 

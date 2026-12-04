@@ -533,11 +533,7 @@ def get_police_stations(lat: Optional[float] = None, lon: Optional[float] = None
 @app.get("/api/analytics")
 def get_analytics():
     """Counts from complaints actually stored on this server (includes labelled sample cases)."""
-    rows = store.list_complaints() or []
-    cats: dict = {}
-    for r in rows:
-        k = r.get("crime_type") or r.get("type") or "Other"
-        cats[k] = cats.get(k, 0) + 1
+    cats = dict(store.category_counts())
     st = store.stats()
     return {"success": True, "analytics": {
         "counters": {"total_complaints": st["total"], "open": st["open"], "resolved": st["resolved"], "critical_p1": st["p1"]},
