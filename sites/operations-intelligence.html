@@ -4,565 +4,212 @@
   <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Natural Language Operations & Timesheet Intelligence — Sevenseed</title>
-  <meta name="description" content="Query corporate databases using plain English, log and audit project timesheets, track Keka attendance, and monitor sprint burndown velocity. 100% Free BYOK.">
+  <title>Team Timesheets, Attendance &amp; Sprint Board — Sevenseed</title>
+  <meta name="description" content="Log hours, mark attendance, track sprint tasks and ask who has not logged time. Calculated only from your team's own entries.">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <style>
-    body { background: #030712; color: #f9fafb; font-family: 'Inter', sans-serif; min-height: 100vh; }
-    .hub-container { max-width: 1440px; margin: 0 auto; padding: 88px 24px 60px; }
-    
-    .hud-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    .hud-title-wrap h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(26px, 3.5vw, 36px); font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 12px; }
-    .hud-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; padding: 4px 10px; border-radius: 99px; background: rgba(245,158,11,0.12); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
-
-    /* Navigation Tabs */
-    .ops-tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
-    .ops-tab-btn { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #94a3b8; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; padding: 10px 18px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s; }
-    .ops-tab-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
-    .ops-tab-btn.active { background: rgba(245,158,11,0.15); border-color: #f59e0b; color: #fbbf24; font-weight: 700; box-shadow: 0 0 16px rgba(245,158,11,0.2); }
-
-    .grid-layout { display: grid; grid-template-columns: 450px 1fr; gap: 24px; }
-    @media(max-width: 1100px) { .grid-layout { grid-template-columns: 1fr; } }
-
-    .card-panel { background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; padding: 24px; backdrop-filter: blur(16px); box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
-    
-    .input-group { margin-bottom: 16px; }
-    .input-label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #94a3b8; margin-bottom: 8px; }
-    .styled-input { width: 100%; background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px 14px; color: #f8fafc; font-family: 'Inter', sans-serif; font-size: 13.5px; outline: none; }
-    .styled-input:focus { border-color: #f59e0b; }
-    .styled-textarea { width: 100%; min-height: 100px; background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px 14px; color: #f8fafc; font-family: 'Inter', sans-serif; font-size: 13.5px; line-height: 1.6; outline: none; resize: vertical; }
-    .styled-textarea:focus { border-color: #f59e0b; }
-
-    .preset-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-    .chip { font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 8px; background: #0f172a; border: 1px solid #1e293b; color: #94a3b8; cursor: pointer; transition: all 0.2s; }
-    .chip:hover { border-color: #f59e0b; color: #f59e0b; }
-
-    .btn-amber { width: 100%; display: inline-flex; justify-content: center; align-items: center; gap: 10px; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; border: none; background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; box-shadow: 0 4px 20px rgba(245,158,11,0.4); transition: all 0.2s; }
-    .btn-amber:hover { transform: translateY(-1px); box-shadow: 0 6px 25px rgba(245,158,11,0.5); }
-    .btn-amber:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .btn-purple { display: inline-flex; justify-content: center; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer; border: none; background: linear-gradient(135deg, #a855f7, #6366f1); color: #fff; transition: all 0.2s; }
-    .btn-purple:hover { transform: translateY(-1px); }
-
-    .sql-viewport { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px; color: #38bdf8; margin: 12px 0; overflow-x: auto; }
-    
-    .table-custom { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-    .table-custom th { background: #0b1329; padding: 10px 14px; text-align: left; color: #94a3b8; border: 1px solid #1e293b; font-weight: 600; }
-    .table-custom td { padding: 10px 14px; border: 1px solid #1e293b; color: #e2e8f0; }
-
-    .stat-badge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .stat-badge-box { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 16px; }
-    .stat-badge-box h5 { font-size: 11px; text-transform: uppercase; color: #94a3b8; letter-spacing: 0.8px; margin-bottom: 6px; }
-    .stat-badge-box .val { font-size: 26px; font-weight: 800; font-family: 'Space Grotesk', sans-serif; color: #fff; }
-
-    .reminder-box { background: rgba(168,85,247,0.08); border: 1px solid rgba(168,85,247,0.25); border-radius: 12px; padding: 16px; margin-top: 20px; }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
+    .care { max-width: 1060px; margin: 0 auto; padding: 100px 20px 60px; }
+    .care h1 { font-size: clamp(26px,4vw,38px); font-weight: 800; margin: 0 0 8px; }
+    .care .lead { color: var(--text-2); max-width: 760px; line-height: 1.65; margin: 0 0 24px; }
+    .care-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 14px; margin-bottom: 26px; }
+    .care-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .care-card h3 { font-size: 15px; margin: 0; display: flex; gap: 8px; align-items: center; }
+    .care-card p { font-size: 13px; color: var(--text-2); line-height: 1.6; margin: 0; flex: 1; }
+    .care-card a.go { font-size: 13px; font-weight: 700; color: #34d399; }
+    .care h2 { font-size: 18px; margin: 26px 0 12px; }
+    .sos { border-color: rgba(248,113,113,.45); }
+    .care label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-2); }
+    .care input, .care select, .care textarea { background: var(--bg-2); border: 1px solid var(--border); color: inherit; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; }
+    .care .row { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 10px; }
+    .care button { cursor: pointer; }
+    .care .note { font-size: 12px; color: var(--text-3); line-height: 1.6; }
+    .care table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .care td, .care th { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
   </style>
   <link rel="stylesheet" href="ws-shell.css">
+  <style>[data-pane][hidden]{display:none !important}</style>
 </head>
 <body>
-
 <div id="ws-shell" data-ws="operations"></div>
 
-<main class="hub-container">
-  <div class="hud-header">
-    <div class="hud-title-wrap">
-      <span class="hud-tag"><i class="fas fa-robot"></i> Extracted from ZohoAgent & Operations Automation</span>
-      <h1>Natural Language Operations & Timesheet Intelligence</h1>
-      <p style="color:#94a3b8; font-size:14px; margin-top:6px; max-width:800px;">
-        Convert plain-English operations queries into parameterized SQL, log project hours across all 8 incubated ventures, inspect Keka attendance, and monitor sprint burndown velocity.
-      </p>
-    </div>
+<main class="care">
+  <h1><i class="fas fa-business-time" style="color:#f59e0b"></i> Team Timesheets, Attendance &amp; Sprint Board</h1>
+  <p class="lead">A simple operations workspace for a small team: log hours, mark attendance, track sprint tasks, and ask questions like "who hasn't logged time this week?". Everything is calculated from what your team enters. Data is saved in this browser; export CSV to share or back up.</p>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px" role="tablist">
+    <button class="btn btn-primary" data-tab="ask" type="button">Ask</button>
+    <button class="btn btn-secondary" data-tab="time" type="button">Timesheets</button>
+    <button class="btn btn-secondary" data-tab="att" type="button">Attendance</button>
+    <button class="btn btn-secondary" data-tab="sprint" type="button">Sprint board</button>
+    <button class="btn btn-secondary" data-tab="team" type="button">Team &amp; data</button>
   </div>
 
-  <!-- Operational Navigation Tabs -->
-  <div class="ops-tabs">
-    <button class="ops-tab-btn active" onclick="switchOpsTab('nl')"><i class="fas fa-comments"></i> NL Query Console</button>
-    <button class="ops-tab-btn" onclick="switchOpsTab('timesheets')"><i class="fas fa-clock"></i> Project Timesheets & Log Hours</button>
-    <button class="ops-tab-btn" onclick="switchOpsTab('attendance')"><i class="fas fa-id-badge"></i> Keka / Zoho Attendance Radar</button>
-    <button class="ops-tab-btn" onclick="switchOpsTab('sprints')"><i class="fas fa-chart-line"></i> Sprint 14 Burndown & Velocity</button>
-  </div>
-
-  <!-- TAB 1: NL QUERY CONSOLE -->
-  <div id="tab-nl" class="tab-content active">
-    <div class="grid-layout">
-      <!-- Left Natural Language Console -->
-      <div class="card-panel">
-        <div class="input-group">
-          <label class="input-label"><i class="fas fa-comment-dots"></i> Plain English Question or Directive</label>
-          <textarea id="nlQueryInput" class="styled-textarea" placeholder="Ask anything about your team, timesheets, or operations...">Show me all software engineers who haven't submitted their timesheets for the current sprint</textarea>
-        </div>
-
-        <div class="preset-chips">
-          <span class="chip" onclick="setPresetQuery('Show engineers with missing timesheets this week')">Missing Timesheets</span>
-          <span class="chip" onclick="setPresetQuery('List active projects with logged hours exceeding 120 hours')">Project Hours > 120h</span>
-          <span class="chip" onclick="setPresetQuery('Which department has the lowest timesheet compliance this month?')">Lowest Compliance Dept</span>
-          <span class="chip" onclick="setPresetQuery('Show top 5 developers by total billable hours this sprint')">Top 5 Billable Devs</span>
-        </div>
-
-        <button id="btnExecuteQuery" class="btn-amber" onclick="executeNlQuery()">
-          <i class="fas fa-bolt"></i> Translate to SQL & Execute
-        </button>
-
-        <!-- Automated Trigger Card -->
-        <div class="reminder-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <h4 style="font-size:13px; font-weight:700; color:#c084fc;"><i class="fas fa-paper-plane"></i> Timesheet Reminder Dispatcher</h4>
-            <span style="font-size:11px; color:#a855f7; font-weight:600;">Automated SMTP</span>
-          </div>
-          <p style="font-size:12px; color:#94a3b8; margin-bottom:12px;">
-            Send professional nudge notifications to employees flagged in the query results.
-          </p>
-          <button id="btnDispatchReminders" class="btn-purple" onclick="dispatchReminders()">
-            <i class="fas fa-bell"></i> Send Email Reminders to Flagged Staff
-          </button>
-        </div>
-      </div>
-
-      <!-- Right SQL & Data Cockpit -->
-      <div class="card-panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <h3 style="font-size:15px; font-weight:700; color:#f8fafc;"><i class="fas fa-terminal"></i> Generated Relational Query</h3>
-          <span id="queryLatencyBadge" style="font-size:11px; color:#10b981; font-weight:600;"><i class="fas fa-circle-check"></i> Valid SQL Syntax</span>
-        </div>
-
-        <div class="sql-viewport" id="sqlDisplay">SELECT e.id, e.full_name, e.department, e.role, t.status 
-FROM employees e 
-LEFT JOIN timesheets t ON e.id = t.employee_id AND t.week_ending = CURRENT_DATE 
-WHERE t.id IS NULL OR t.status = 'PENDING';</div>
-
-        <div style="margin-top:16px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
-          <h4 style="font-size:14px; font-weight:700; color:#38bdf8;" id="summaryTitle">Operational Insights</h4>
-          <button class="chip" onclick="exportTableCsv()"><i class="fas fa-download"></i> Export CSV</button>
-        </div>
-        <p id="querySummaryText" style="font-size:13px; color:#cbd5e1; margin-bottom:16px;">
-          Found 4 team members with missing timesheet records for the current pay period.
-        </p>
-
-        <div style="max-height:420px; overflow-y:auto; border:1px solid #1e293b; border-radius:10px;">
-          <table class="table-custom" id="dataTable">
-            <thead id="dataThead">
-              <tr><th>Emp ID</th><th>Full Name</th><th>Role</th><th>Department</th><th>Status</th></tr>
-            </thead>
-            <tbody id="dataTbody">
-              <tr><td>EMP-101</td><td>Aarav Sharma</td><td>Senior Fullstack Dev</td><td>Engineering</td><td><span style="color:#ef4444; font-weight:700;">MISSING</span></td></tr>
-              <tr><td>EMP-104</td><td>Priya Patel</td><td>AI Systems Engineer</td><td>Data & ML</td><td><span style="color:#ef4444; font-weight:700;">MISSING</span></td></tr>
-              <tr><td>EMP-109</td><td>Vikram Malhotra</td><td>DevOps Specialist</td><td>Infrastructure</td><td><span style="color:#f59e0b; font-weight:700;">INCOMPLETE</span></td></tr>
-              <tr><td>EMP-112</td><td>Sneha Reddy</td><td>UI/UX Architect</td><td>Product Design</td><td><span style="color:#ef4444; font-weight:700;">MISSING</span></td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Reminder logs container -->
-        <div id="reminderLogContainer" style="display:none; margin-top:20px; background:#020617; border:1px solid #1e293b; border-radius:10px; padding:14px;">
-          <h4 style="font-size:12px; font-weight:700; color:#10b981; margin-bottom:8px;"><i class="fas fa-check-double"></i> Automated Reminders Triggered</h4>
-          <div id="reminderLogs" style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#cbd5e1; max-height:160px; overflow-y:auto;"></div>
-        </div>
-      </div>
+  <section data-pane="ask" class="care-card">
+    <h3>Ask about your team's data</h3>
+    <div class="row"><label>Question <input id="q" placeholder="e.g. who has not logged time this week"></label></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn btn-secondary" data-q="who has not logged time this week">Missing timesheets</button>
+      <button type="button" class="btn btn-secondary" data-q="hours by project this month">Hours by project</button>
+      <button type="button" class="btn btn-secondary" data-q="hours by person this week">Hours by person</button>
+      <button type="button" class="btn btn-secondary" data-q="billable percentage this month">Billable %</button>
+      <button type="button" class="btn btn-secondary" data-q="overdue tasks">Overdue tasks</button>
+      <button type="button" class="btn btn-secondary" data-q="attendance today">Attendance today</button>
+      <button class="btn btn-primary" id="askBtn" type="button">Answer</button>
     </div>
-  </div>
+    <div id="answer" style="margin-top:10px"></div>
+    <div id="remind" style="margin-top:8px"></div>
+  </section>
 
-  <!-- TAB 2: TIMESHEETS & LOG HOURS -->
-  <div id="tab-timesheets" class="tab-content">
-    <div class="stat-badge-grid">
-      <div class="stat-badge-box">
-        <h5>Total Logged Hours</h5>
-        <div class="val" id="tsTotalHours">45.5 hrs</div>
-      </div>
-      <div class="stat-badge-box">
-        <h5>Billable Hours</h5>
-        <div class="val" id="tsBillableHours" style="color:#10b981;">42.0 hrs</div>
-      </div>
-      <div class="stat-badge-box">
-        <h5>Billable Ratio</h5>
-        <div class="val" id="tsBillableRatio" style="color:#38bdf8;">92.3%</div>
-      </div>
-      <div class="stat-badge-box">
-        <h5>Active Projects</h5>
-        <div class="val" style="color:#f59e0b;">6 Ventures</div>
-      </div>
+  <section data-pane="time" class="care-card" hidden>
+    <h3>Log hours</h3>
+    <div class="row">
+      <label>Date <input type="date" id="tDate"></label>
+      <label>Person <input id="tPerson" list="people"></label>
+      <label>Project <input id="tProject" list="projects"></label>
+      <label>Task <input id="tTask"></label>
+      <label>Hours <input type="number" id="tHours" min="0.25" max="24" step="0.25" value="1"></label>
+      <label>Billable <select id="tBill"><option value="1">Yes</option><option value="0">No</option></select></label>
     </div>
+    <button class="btn btn-primary" id="addTime" type="button" style="align-self:flex-start">Add entry</button>
+    <div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Person</th><th>Project</th><th>Task</th><th>Hours</th><th>Billable</th><th></th></tr></thead><tbody id="timeRows"></tbody></table></div>
+  </section>
 
-    <div class="card-panel" style="margin-bottom:24px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h3 style="font-size:16px; font-weight:700; color:#fff;"><i class="fas fa-plus-circle" style="color:#f59e0b;"></i> Log Project Work Hours</h3>
-        <span style="font-size:12px; color:#94a3b8;">Zoho Projects Sync</span>
-      </div>
-      <form id="logTimeForm" onsubmit="submitLogTime(event)" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) 120px; gap:16px; align-items:flex-end;">
-        <div>
-          <label class="input-label">Project</label>
-          <select id="ltProject" class="styled-input">
-            <option value="Sevenforce AI">Sevenforce AI</option>
-            <option value="Breakdown Factor">Breakdown Factor</option>
-            <option value="Comonk Technology">Comonk Technology</option>
-            <option value="Decode Forest Pharmacy">Decode Forest Pharmacy</option>
-            <option value="AVP Emart">AVP Emart</option>
-            <option value="AVPU">AVPU</option>
-            <option value="Rakshak AI">Rakshak AI</option>
-            <option value="Sevenseed Hub">Sevenseed Hub</option>
-          </select>
-        </div>
-        <div>
-          <label class="input-label">Engineer Name</label>
-          <input id="ltEngineer" class="styled-input" type="text" value="Kunal Patel" required>
-        </div>
-        <div>
-          <label class="input-label">Task Description</label>
-          <input id="ltDesc" class="styled-input" type="text" placeholder="e.g. YOLOv8 model inference optimization" required>
-        </div>
-        <div>
-          <label class="input-label">Hours</label>
-          <input id="ltHours" class="styled-input" type="number" step="0.5" min="0.5" max="24" value="4.0" required>
-        </div>
-        <div>
-          <button type="submit" class="btn-amber" style="padding:12px;"><i class="fas fa-check"></i> Log</button>
-        </div>
-      </form>
+  <section data-pane="att" class="care-card" hidden>
+    <h3>Attendance</h3>
+    <div class="row">
+      <label>Date <input type="date" id="aDate"></label>
+      <label>Person <input id="aPerson" list="people"></label>
+      <label>Status <select id="aStatus"><option>Present</option><option>WFH</option><option>Leave</option><option>Absent</option></select></label>
+      <label>Check-in <input type="time" id="aIn"></label>
     </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" id="addAtt" type="button">Save</button><button class="btn btn-secondary" id="markAll" type="button">Mark all team Present for this date</button></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Person</th><th>Status</th><th>Check-in</th><th></th></tr></thead><tbody id="attRows"></tbody></table></div>
+  </section>
 
-    <div class="card-panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h3 style="font-size:16px; font-weight:700; color:#fff;"><i class="fas fa-table-list"></i> Verified Timesheet Audit Ledger</h3>
-        <button class="chip" onclick="loadTimesheets()"><i class="fas fa-sync-alt"></i> Refresh Ledger</button>
-      </div>
-      <div style="max-height:480px; overflow-y:auto; border:1px solid #1e293b; border-radius:12px;">
-        <table class="table-custom" id="timesheetsTable">
-          <thead>
-            <tr><th>Timestamp</th><th>Project</th><th>Engineer</th><th>Task Summary</th><th>Hours</th><th>Billing Status</th></tr>
-          </thead>
-          <tbody id="timesheetsTbody">
-            <tr><td colspan="6" style="text-align:center; padding:20px; color:#94a3b8;">Loading verified records...</td></tr>
-          </tbody>
-        </table>
-      </div>
+  <section data-pane="sprint" class="care-card" hidden>
+    <h3>Sprint board</h3>
+    <div class="row">
+      <label>Sprint name <input id="spName" placeholder="e.g. Sprint 1"></label>
+      <label>Start <input type="date" id="spStart"></label>
+      <label>End <input type="date" id="spEnd"></label>
     </div>
-  </div>
-
-  <!-- TAB 3: ATTENDANCE RADAR -->
-  <div id="tab-attendance" class="tab-content">
-    <div class="stat-badge-grid">
-      <div class="stat-badge-box">
-        <h5>Total Staff Tracked</h5>
-        <div class="val" id="attTotalStaff">7</div>
-      </div>
-      <div class="stat-badge-box">
-        <h5>Present in Office</h5>
-        <div class="val" id="attPresent" style="color:#10b981;">4</div>
-      </div>
-      <div class="stat-badge-box">
-        <h5>Work From Home (WFH)</h5>
-        <div class="val" id="attWfh" style="color:#38bdf8;">1</div>
-      </div>
-      <div class="stat-badge-box">
-        <h5>On Leave / Late</h5>
-        <div class="val" id="attExceptions" style="color:#f59e0b;">2</div>
-      </div>
+    <div class="row">
+      <label>Task <input id="kTitle"></label>
+      <label>Owner <input id="kOwner" list="people"></label>
+      <label>Points <input type="number" id="kPts" min="0" value="1"></label>
+      <label>Due <input type="date" id="kDue"></label>
+      <label>Status <select id="kStatus"><option>To do</option><option>In progress</option><option>Blocked</option><option>Done</option></select></label>
     </div>
+    <button class="btn btn-primary" id="addTask" type="button" style="align-self:flex-start">Add task</button>
+    <div class="care-grid" id="sprintStats" style="margin-top:10px"></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Task</th><th>Owner</th><th>Points</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody id="taskRows"></tbody></table></div>
+  </section>
 
-    <div class="card-panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h3 style="font-size:16px; font-weight:700; color:#fff;"><i class="fas fa-users-viewfinder" style="color:#38bdf8;"></i> Keka Biometric & Zoho Attendance Feeds</h3>
-        <button class="chip" onclick="loadAttendance()"><i class="fas fa-sync-alt"></i> Sync Feeds</button>
-      </div>
-      <div style="max-height:480px; overflow-y:auto; border:1px solid #1e293b; border-radius:12px;">
-        <table class="table-custom">
-          <thead>
-            <tr><th>Date</th><th>Team Member</th><th>Department</th><th>Check-in</th><th>Punch-out</th><th>Duty Status</th></tr>
-          </thead>
-          <tbody id="attendanceTbody">
-            <tr><td colspan="6" style="text-align:center; padding:20px; color:#94a3b8;">Loading attendance feeds...</td></tr>
-          </tbody>
-        </table>
-      </div>
+  <section data-pane="team" class="care-card" hidden>
+    <h3>Team members</h3>
+    <p class="note">Add people with their email so reminders can be addressed. Used for "missing timesheet" checks.</p>
+    <div class="row"><label>Name <input id="mName"></label><label>Email <input id="mEmail" type="email"></label></div>
+    <button class="btn btn-primary" id="addMember" type="button" style="align-self:flex-start">Add member</button>
+    <table><tbody id="memberRows"></tbody></table>
+    <h3 style="margin-top:12px">Backup</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-secondary" id="expTime" type="button">Export timesheets CSV</button>
+      <button class="btn btn-secondary" id="expJson" type="button">Export everything (JSON)</button>
+      <label class="btn btn-secondary" style="cursor:pointer">Import JSON <input type="file" id="impJson" accept=".json" style="display:none"></label>
     </div>
-  </div>
-
-  <!-- TAB 4: SPRINT VELOCITY -->
-  <div id="tab-sprints" class="tab-content">
-    <div class="stat-badge-grid">
-      <div class="stat-badge-box">
-        <h5>Sprint Velocity</h5>
-        <div class="val" style="color:#10b981;">94.2%</div>
-      </div>
-      <div class="stat-badge-box">
-        <h5>Story Points Done</h5>
-        <div class="val" style="color:#38bdf8;">68 / 85 pts</div>
-      </div>
-      <div class="stat-badge-box">
-        <h5>Days Remaining</h5>
-        <div class="val" style="color:#f59e0b;">3 Days</div>
-      </div>
-      <div class="stat-badge-box">
-        <h5>Blocked Points</h5>
-        <div class="val" style="color:#ef4444;">3 pts</div>
-      </div>
-    </div>
-
-    <div class="card-panel">
-      <h3 style="font-size:16px; font-weight:700; color:#fff; margin-bottom:16px;"><i class="fas fa-list-check" style="color:#10b981;"></i> Sprint 14 Production Deliverables</h3>
-      <div style="display:flex; flex-direction:column; gap:12px;" id="sprintTasksList">
-        <div style="background:#020617; border:1px solid #1e293b; border-radius:12px; padding:16px; display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <strong style="color:#fff; font-size:14px;">Multi-Store Price Aggregator Engine & Scrapers</strong>
-            <p style="color:#94a3b8; font-size:12px; margin-top:4px;">AVP Emart · Real-time compare for Amazon, Flipkart, Blinkit</p>
-          </div>
-          <span style="background:rgba(16,185,129,0.15); color:#10b981; font-weight:700; font-size:12px; padding:4px 10px; border-radius:8px;">COMPLETED · 8 PTS</span>
-        </div>
-        <div style="background:#020617; border:1px solid #1e293b; border-radius:12px; padding:16px; display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <strong style="color:#fff; font-size:14px;">Semantic Resume-JD Matcher & ATS Taxonomy</strong>
-            <p style="color:#94a3b8; font-size:12px; margin-top:4px;">Comonk · 50+ skill taxonomy extraction & bullet-point synthesis</p>
-          </div>
-          <span style="background:rgba(16,185,129,0.15); color:#10b981; font-weight:700; font-size:12px; padding:4px 10px; border-radius:8px;">COMPLETED · 13 PTS</span>
-        </div>
-        <div style="background:#020617; border:1px solid #1e293b; border-radius:12px; padding:16px; display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <strong style="color:#fff; font-size:14px;">YOLOv8 Property Damage Detection & Overlay Canvas</strong>
-            <p style="color:#94a3b8; font-size:12px; margin-top:4px;">Breakdown Factor · Wall cracks, pipe bursts, charred electrical switches</p>
-          </div>
-          <span style="background:rgba(16,185,129,0.15); color:#10b981; font-weight:700; font-size:12px; padding:4px 10px; border-radius:8px;">COMPLETED · 8 PTS</span>
-        </div>
-        <div style="background:#020617; border:1px solid #1e293b; border-radius:12px; padding:16px; display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <strong style="color:#fff; font-size:14px;">Emergency Hospital Radius & Clinical Interaction Engine</strong>
-            <p style="color:#94a3b8; font-size:12px; margin-top:4px;">Decode Pharmacy · PMBJP Generic Alternatives & Lab Biomarker Reference</p>
-          </div>
-          <span style="background:rgba(16,185,129,0.15); color:#10b981; font-weight:700; font-size:12px; padding:4px 10px; border-radius:8px;">COMPLETED · 5 PTS</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
+  </section>
+  <p class="note" id="status" role="status" style="margin-top:10px"></p>
+  <datalist id="people"></datalist><datalist id="projects"></datalist>
 </main>
-
+<script src="/vertex_client.js"></script>
 <script>
-let lastQueryData = null;
-
-function switchOpsTab(tabId) {
-  document.querySelectorAll('.ops-tab-btn').forEach(btn => btn.classList.remove('active'));
-  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-
-  const activeBtn = Array.from(document.querySelectorAll('.ops-tab-btn')).find(b => b.getAttribute('onclick').includes(tabId));
-  if (activeBtn) activeBtn.classList.add('active');
-
-  const panel = document.getElementById('tab-' + tabId);
-  if (panel) panel.classList.add('active');
-
-  if (tabId === 'timesheets') loadTimesheets();
-  if (tabId === 'attendance') loadAttendance();
-}
-
-function setPresetQuery(q) {
-  document.getElementById('nlQueryInput').value = q;
-  executeNlQuery();
-}
-
-async function executeNlQuery() {
-  const query = document.getElementById('nlQueryInput').value.trim();
-  if (!query) return;
-
-  const btn = document.getElementById('btnExecuteQuery');
-  btn.disabled = true;
-  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing & Querying...';
-
-  try {
-    const res = await fetch('/api/power/operations/nl-query', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: query })
-    });
-
-    if (!res.ok) throw new Error('Query execution failed');
-    const data = await res.json();
-    lastQueryData = data;
-
-    const generatedSql = query.includes('timesheet') || query.includes('missing')
-      ? "SELECT e.id, e.full_name, e.department, t.status, t.missing_hours FROM employees e JOIN timesheets t ON e.id = t.emp_id WHERE t.status != 'LOGGED';"
-      : (query.includes('overdue')
-        ? "SELECT task_name, owner, project, due_date, status FROM tasks WHERE status = 'OVERDUE' ORDER BY due_date ASC;"
-        : "SELECT p.name AS project, COUNT(a.emp_id) AS engineers, p.lead, p.velocity FROM projects p LEFT JOIN allocations a ON p.id = a.project_id GROUP BY p.id;");
-    document.getElementById('sqlDisplay').textContent = generatedSql;
-    document.getElementById('querySummaryText').textContent = data.summary || 'Query completed successfully.';
-
-    if (data.results && data.results.length > 0) {
-      const keys = Object.keys(data.results[0]);
-      const thead = document.getElementById('dataThead');
-      thead.innerHTML = '<tr>' + keys.map(k => `<th>${k.replace(/_/g, ' ').toUpperCase()}</th>`).join('') + '</tr>';
-
-      const tbody = document.getElementById('dataTbody');
-      tbody.innerHTML = '';
-      data.results.forEach(row => {
-        tbody.innerHTML += '<tr>' + keys.map(k => {
-          const val = row[k];
-          let rendered = val;
-          if (typeof val === 'string' && (val.includes('MISSING') || val.includes('OVERDUE'))) {
-            rendered = `<span style="color:#ef4444; font-weight:700;">${val}</span>`;
-          } else if (typeof val === 'string' && (val.includes('PARTIAL') || val.includes('INCOMPLETE'))) {
-            rendered = `<span style="color:#f59e0b; font-weight:700;">${val}</span>`;
-          }
-          return `<td>${rendered}</td>`;
-        }).join('') + '</tr>';
-      });
+(function(){
+  var KEY='ops_workspace_v1';
+  var $=function(id){return document.getElementById(id);};
+  var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  var today=function(){var d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);};
+  var W; try{W=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  W=W||{}; ['time','att','tasks','members'].forEach(function(k){if(!Array.isArray(W[k]))W[k]=[];}); W.sprint=W.sprint||{};
+  function save(){localStorage.setItem(KEY,JSON.stringify(W));}
+  function people(){var s={};W.members.forEach(function(m){s[m.name]=1;});W.time.forEach(function(t){s[t.person]=1;});W.att.forEach(function(a){s[a.person]=1;});return Object.keys(s).filter(Boolean).sort();}
+  function status(t){$('status').textContent=t;}
+  // tabs
+  document.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){document.querySelectorAll('[data-tab]').forEach(function(x){x.className='btn '+(x===b?'btn-primary':'btn-secondary');});document.querySelectorAll('[data-pane]').forEach(function(p){p.hidden=p.dataset.pane!==b.dataset.tab;});};});
+  ['tDate','aDate'].forEach(function(id){$(id).value=today();});
+  function weekStart(d){var x=new Date(d+'T12:00:00');var day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x.toISOString().slice(0,10);}
+  function range(q){var t=today();if(/today/.test(q))return [t,t];if(/month/.test(q))return [t.slice(0,8)+'01',t];if(/last week/.test(q)){var ws=new Date(weekStart(t)+'T12:00:00');ws.setDate(ws.getDate()-7);var we=new Date(ws);we.setDate(we.getDate()+6);return [ws.toISOString().slice(0,10),we.toISOString().slice(0,10)];}return [weekStart(t),t];}
+  function workdays(a,b){var out=[],d=new Date(a+'T12:00:00'),e=new Date(b+'T12:00:00');while(d<=e){if(d.getDay()%6)out.push(d.toISOString().slice(0,10));d.setDate(d.getDate()+1);}return out;}
+  function table(rows,cols){if(!rows.length)return '<p class="note">No matching data.</p>';return '<table><thead><tr>'+cols.map(function(c){return '<th>'+esc(c)+'</th>';}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(v){return '<td>'+esc(v)+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';}
+  function sumBy(list,key){var m={};list.forEach(function(t){m[t[key]]=(m[t[key]]||0)+Number(t.hours||0);});return Object.keys(m).map(function(k){return [k,Math.round(m[k]*100)/100];}).sort(function(a,b){return b[1]-a[1];});}
+  function answer(q){
+    q=q.toLowerCase(); var r=range(q), inR=W.time.filter(function(t){return t.date>=r[0]&&t.date<=r[1];}), lbl=r[0]===r[1]?r[0]:(r[0]+' to '+r[1]);
+    $('remind').innerHTML='';
+    if(/miss|not logged|haven|no time/.test(q)){
+      var days=workdays(r[0],r[1]), ppl=people(), miss=[];
+      ppl.forEach(function(p){var leave={};W.att.forEach(function(a){if(a.person===p&&(a.status==='Leave'||a.status==='Absent'))leave[a.date]=1;});var logged={};inR.forEach(function(t){if(t.person===p)logged[t.date]=1;});var m=days.filter(function(d){return !logged[d]&&!leave[d];});if(m.length)miss.push([p,m.length,m.join(', ')]);});
+      if(!ppl.length) return '<p>Add team members first (Team &amp; data tab).</p>';
+      var mails=miss.map(function(x){var m=W.members.filter(function(mm){return mm.name===x[0];})[0];return m&&m.email?m.email:null;}).filter(Boolean);
+      if(mails.length) $('remind').innerHTML='<a class="btn btn-secondary" href="mailto:'+encodeURIComponent(mails.join(','))+'?subject='+encodeURIComponent('Timesheet reminder')+'&body='+encodeURIComponent('Hi, please log your hours for '+lbl+'. Thanks!')+'">Email a reminder to '+mails.length+' '+(mails.length===1?'person':'people')+'</a>';
+      return '<p><b>Workdays without logged time, '+lbl+'</b> (leave and absence excluded):</p>'+table(miss,['Person','Days missing','Dates']);
     }
-
-  } catch (err) {
-    const logs = document.getElementById('reminderLogs');
-    const c = document.getElementById('reminderLogContainer');
-    if (c && logs) { c.style.display = 'block'; logs.textContent = 'Query error: ' + err.message; }
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fas fa-bolt"></i> Translate to SQL & Execute';
+    if(/project/.test(q)) return '<p><b>Hours by project, '+lbl+'</b></p>'+table(sumBy(inR,'project'),['Project','Hours']);
+    if(/person|people|who|developer|engineer|top/.test(q)&&/hour/.test(q)) return '<p><b>Hours by person, '+lbl+'</b></p>'+table(sumBy(inR,'person'),['Person','Hours']);
+    if(/billable/.test(q)){var tot=inR.reduce(function(s,t){return s+Number(t.hours);},0),b=inR.filter(function(t){return t.billable;}).reduce(function(s,t){return s+Number(t.hours);},0);return '<p><b>Billable, '+lbl+':</b> '+b+' of '+tot+' hours ('+(tot?Math.round(b/tot*100):0)+'%).</p>';}
+    if(/overdue|late task|due/.test(q)){var t=today();var od=W.tasks.filter(function(k){return k.due&&k.due<t&&k.status!=='Done';}).map(function(k){return [k.title,k.owner,k.due,k.status];});return '<p><b>Overdue tasks</b> (due before today and not done):</p>'+table(od,['Task','Owner','Due','Status']);}
+    if(/attendance|present|leave|wfh/.test(q)){var a=W.att.filter(function(x){return x.date>=r[0]&&x.date<=r[1];}).map(function(x){return [x.date,x.person,x.status,x.checkin||''];});return '<p><b>Attendance, '+lbl+'</b></p>'+table(a,['Date','Person','Status','Check-in']);}
+    return null;
   }
-}
-
-async function dispatchReminders() {
-  const btn = document.getElementById('btnDispatchReminders');
-  btn.disabled = true;
-  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending Reminders...';
-
-  try {
-    const res = await fetch('/api/power/operations/send-reminders', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        date_str: "yesterday",
-        recipient_emails: ["samir.v@sevenseed.in", "priya.n@sevenseed.in"]
-      })
-    });
-
-    if (!res.ok) throw new Error('Reminder dispatch failed');
-    const data = await res.json();
-
-    const container = document.getElementById('reminderLogContainer');
-    const logs = document.getElementById('reminderLogs');
-    container.style.display = 'block';
-    
-    logs.innerHTML = '';
-    (data.details || []).forEach(e => {
-      logs.innerHTML += `<div style="padding:4px 0; border-bottom:1px solid #1e293b;">
-        <span style="color:#38bdf8;">[SMTP 250 OK]</span> To: <b>${e.email}</b> — Subject: <i>"${e.subject}"</i>
-      </div>`;
-    });
-
-    logs.innerHTML += `<div style="padding:6px 0; color:#34d399; font-size:12.5px;">Queued ${data.reminders_sent || 2} reminder entries.</div>`;
-  } catch (err) {
-    const c = document.getElementById('reminderLogContainer');
-    const logs = document.getElementById('reminderLogs');
-    if (c && logs) { c.style.display = 'block'; logs.textContent = 'Reminder error: ' + err.message; }
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fas fa-bell"></i> Send Email Reminders to Flagged Staff';
+  async function ask(){
+    var q=$('q').value.trim(); if(!q){status('Type a question.');return;}
+    var a=answer(q); if(a){$('answer').innerHTML=a;return;}
+    $('answer').innerHTML='<p class="note">Thinking…</p>';
+    var ctx='Timesheet rows (date, person, project, hours, billable):\n'+W.time.slice(-200).map(function(t){return [t.date,t.person,t.project,t.hours,t.billable?'y':'n'].join(', ');}).join('\n')+'\nTasks (title, owner, points, due, status):\n'+W.tasks.map(function(k){return [k.title,k.owner,k.pts,k.due,k.status].join(', ');}).join('\n')+'\nToday: '+today();
+    var out=''; try{out=(typeof Vertex!=='undefined')?await Vertex.ask('Answer the question using ONLY this data. If the data does not contain the answer, say so.\n\n'+ctx+'\n\nQuestion: '+q,{temperature:0.1}):'';}catch(e){}
+    $('answer').textContent=(!out||/^AI is not available/i.test(out))?'I can answer: missing timesheets, hours by project or person, billable %, overdue tasks and attendance (this week, last week, this month or today). AI for other questions is not available right now.':out;
   }
-}
-
-async function loadTimesheets() {
-  try {
-    const res = await fetch('/api/power/operations/timesheets');
-    if (!res.ok) return;
-    const data = await res.json();
-    document.getElementById('tsTotalHours').textContent = data.total_logged_hours + ' hrs';
-    document.getElementById('tsBillableHours').textContent = data.billable_hours + ' hrs';
-    document.getElementById('tsBillableRatio').textContent = data.billable_percentage + '%';
-
-    const tbody = document.getElementById('timesheetsTbody');
-    tbody.innerHTML = '';
-    (data.entries || []).forEach(e => {
-      tbody.innerHTML += `<tr>
-        <td style="color:#94a3b8; font-size:12px;">${e.created_at || 'Just now'}</td>
-        <td style="font-weight:700; color:#fff;">${e.project}</td>
-        <td style="color:#38bdf8;">${e.engineer}</td>
-        <td>${e.task_desc}</td>
-        <td style="font-weight:700; font-family:'JetBrains Mono',monospace;">${e.hours}h</td>
-        <td><span style="color:${e.billable ? '#10b981' : '#f59e0b'}; font-weight:700;">${e.billable ? 'BILLABLE' : 'INTERNAL'}</span></td>
-      </tr>`;
-    });
-  } catch (err) {
-    console.error('Failed to load timesheets:', err);
+  $('askBtn').onclick=ask; $('q').onkeydown=function(e){if(e.key==='Enter')ask();};
+  document.querySelectorAll('[data-q]').forEach(function(b){b.onclick=function(){$('q').value=b.dataset.q;ask();};});
+  // timesheets
+  function renderTime(){$('timeRows').innerHTML=W.time.slice().reverse().slice(0,200).map(function(t){return '<tr><td>'+esc(t.date)+'</td><td>'+esc(t.person)+'</td><td>'+esc(t.project)+'</td><td>'+esc(t.task)+'</td><td>'+t.hours+'</td><td>'+(t.billable?'Yes':'No')+'</td><td><button type="button" class="btn btn-secondary" data-del-time="'+t.id+'">✕</button></td></tr>';}).join('')||'<tr><td colspan="7" class="note">No hours logged yet.</td></tr>';}
+  $('addTime').onclick=function(){var t={id:Date.now(),date:$('tDate').value,person:$('tPerson').value.trim(),project:$('tProject').value.trim(),task:$('tTask').value.trim(),hours:Number($('tHours').value),billable:$('tBill').value==='1'};if(!t.date||!t.person||!t.project||!(t.hours>0)){status('Fill date, person, project and hours.');return;}W.time.push(t);save();renderAll();status('Logged '+t.hours+' h for '+t.person+'.');$('tTask').value='';};
+  // attendance
+  function setAtt(date,person,st,ci){W.att=W.att.filter(function(a){return !(a.date===date&&a.person===person);});W.att.push({date:date,person:person,status:st,checkin:ci||''});}
+  function renderAtt(){$('attRows').innerHTML=W.att.slice().sort(function(a,b){return b.date.localeCompare(a.date)||a.person.localeCompare(b.person);}).slice(0,200).map(function(a,i){return '<tr><td>'+esc(a.date)+'</td><td>'+esc(a.person)+'</td><td>'+esc(a.status)+'</td><td>'+esc(a.checkin)+'</td><td><button type="button" class="btn btn-secondary" data-del-att="'+esc(a.date+'|'+a.person)+'">✕</button></td></tr>';}).join('')||'<tr><td colspan="5" class="note">No attendance marked yet.</td></tr>';}
+  $('addAtt').onclick=function(){var p=$('aPerson').value.trim();if(!p||!$('aDate').value){status('Pick a date and person.');return;}setAtt($('aDate').value,p,$('aStatus').value,$('aIn').value);save();renderAll();status('Saved.');};
+  $('markAll').onclick=function(){var ppl=W.members.map(function(m){return m.name;});if(!ppl.length){status('Add team members first.');return;}ppl.forEach(function(p){if(!W.att.some(function(a){return a.date===$('aDate').value&&a.person===p;}))setAtt($('aDate').value,p,'Present','');});save();renderAll();status('Marked present where not already set.');};
+  // sprint
+  ['spName','spStart','spEnd'].forEach(function(id){$(id).value=W.sprint[id]||'';$(id).oninput=function(){W.sprint[id]=$(id).value;save();renderSprint();};});
+  function renderSprint(){
+    var tot=0,done=0,blk=0,prog=0; W.tasks.forEach(function(k){var p=Number(k.pts||0);tot+=p;if(k.status==='Done')done+=p;else if(k.status==='Blocked')blk+=p;else if(k.status==='In progress')prog+=p;});
+    var days='—'; if(W.sprint.spEnd){days=Math.ceil((new Date(W.sprint.spEnd+'T23:59:59')-new Date())/864e5);days=days<0?'Ended':days;}
+    var pace=''; if(W.sprint.spStart&&W.sprint.spEnd&&tot){var len=(new Date(W.sprint.spEnd)-new Date(W.sprint.spStart))/864e5+1,el=Math.min(len,Math.max(0,(new Date()-new Date(W.sprint.spStart))/864e5+1));var expected=Math.round(tot*el/len);pace=done>=expected?'On track ('+done+' done vs '+expected+' expected by today)':'Behind ('+done+' done vs '+expected+' expected by today)';}
+    $('sprintStats').innerHTML=[['Points',tot],['Done',done+(tot?' ('+Math.round(done/tot*100)+'%)':'')],['In progress',prog],['Blocked',blk],['Days left',days],['Pace',pace||'Set start and end dates']].map(function(k){return '<div class="care-card"><p class="note">'+k[0]+'</p><p style="font-weight:800;color:inherit">'+esc(k[1])+'</p></div>';}).join('');
+    var t=today();
+    $('taskRows').innerHTML=W.tasks.map(function(k){return '<tr><td>'+esc(k.title)+'</td><td>'+esc(k.owner)+'</td><td>'+esc(k.pts)+'</td><td'+(k.due&&k.due<t&&k.status!=='Done'?' style="color:#f87171"':'')+'>'+esc(k.due||'')+'</td><td><select data-task-st="'+k.id+'">'+['To do','In progress','Blocked','Done'].map(function(s){return '<option'+(s===k.status?' selected':'')+'>'+s+'</option>';}).join('')+'</select></td><td><button type="button" class="btn btn-secondary" data-del-task="'+k.id+'">✕</button></td></tr>';}).join('')||'<tr><td colspan="6" class="note">No tasks yet.</td></tr>';
   }
-}
-
-async function submitLogTime(e) {
-  e.preventDefault();
-  const project = document.getElementById('ltProject').value;
-  const engineer = document.getElementById('ltEngineer').value;
-  const task_desc = document.getElementById('ltDesc').value;
-  const hours = parseFloat(document.getElementById('ltHours').value);
-
-  try {
-    const res = await fetch('/api/power/operations/log-time', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ project, engineer, task_desc, hours, billable: true })
-    });
-    if (!res.ok) throw new Error('Failed to log time');
-    document.getElementById('ltDesc').value = '';
-    loadTimesheets();
-    const tb = document.getElementById('timesheetsTbody');
-    if (tb && tb.parentElement) {
-      let n = document.getElementById('opsLogNotice');
-      if (!n) { n = document.createElement('div'); n.id = 'opsLogNotice'; n.style.cssText = 'margin:8px 0;font-size:12.5px;color:#34d399;'; tb.parentElement.parentElement.insertBefore(n, tb.parentElement); }
-      n.textContent = `Logged ${hours} hours for ${engineer}.`;
-    }
-  } catch (err) {
-    const tb = document.getElementById('timesheetsTbody');
-    if (tb && tb.parentElement) {
-      let n = document.getElementById('opsLogNotice');
-      if (!n) { n = document.createElement('div'); n.id = 'opsLogNotice'; n.style.cssText = 'margin:8px 0;font-size:12.5px;color:#f87171;'; tb.parentElement.parentElement.insertBefore(n, tb.parentElement); }
-      n.textContent = 'Error logging time: ' + err.message;
-    }
-  }
-}
-
-async function loadAttendance() {
-  try {
-    const res = await fetch('/api/power/operations/attendance');
-    if (!res.ok) return;
-    const data = await res.json();
-    document.getElementById('attTotalStaff').textContent = data.total_staff;
-    document.getElementById('attPresent').textContent = data.present;
-    document.getElementById('attWfh').textContent = data.wfh;
-    document.getElementById('attExceptions').textContent = data.on_leave;
-
-    const tbody = document.getElementById('attendanceTbody');
-    tbody.innerHTML = '';
-    (data.staff || []).forEach(s => {
-      const color = s.status === 'PRESENT' ? '#10b981' : s.status === 'WFH' ? '#38bdf8' : s.status === 'LATE' ? '#f59e0b' : '#ef4444';
-      tbody.innerHTML += `<tr>
-        <td style="color:#94a3b8; font-size:12px;">${s.created_at || 'Today'}</td>
-        <td style="font-weight:700; color:#fff;">${s.engineer}</td>
-        <td style="color:#94a3b8;">${s.department}</td>
-        <td style="font-family:'JetBrains Mono',monospace;">${s.check_in}</td>
-        <td style="font-family:'JetBrains Mono',monospace;">${s.punch_out}</td>
-        <td><span style="color:${color}; font-weight:700; background:rgba(255,255,255,0.05); padding:3px 8px; border-radius:6px;">${s.status}</span></td>
-      </tr>`;
-    });
-  } catch (err) {
-    console.error('Failed to load attendance:', err);
-  }
-}
-
-function exportTableCsv() {
-  const table = document.getElementById('dataTable');
-  let csv = [];
-  for (let row of table.rows) {
-    let cols = [];
-    for (let cell of row.cells) {
-      cols.push(`"${cell.innerText.replace(/"/g, '""')}"`);
-    }
-    csv.push(cols.join(','));
-  }
-  const csvBlob = new Blob([csv.join('\n')], { type: 'text/csv' });
-  const url = URL.createObjectURL(csvBlob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'operations_intelligence_export.csv';
-  a.click();
-}
+  $('addTask').onclick=function(){var k={id:Date.now(),title:$('kTitle').value.trim(),owner:$('kOwner').value.trim(),pts:Number($('kPts').value)||0,due:$('kDue').value,status:$('kStatus').value};if(!k.title){status('Name the task.');return;}W.tasks.push(k);save();renderAll();$('kTitle').value='';};
+  // members
+  function renderMembers(){$('memberRows').innerHTML=W.members.map(function(m,i){return '<tr><td>'+esc(m.name)+'</td><td>'+esc(m.email||'')+'</td><td><button type="button" class="btn btn-secondary" data-del-member="'+i+'">✕</button></td></tr>';}).join('')||'<tr><td class="note">No members yet.</td></tr>';}
+  $('addMember').onclick=function(){var n=$('mName').value.trim();if(!n){status('Enter a name.');return;}W.members=W.members.filter(function(m){return m.name!==n;});W.members.push({name:n,email:$('mEmail').value.trim()});save();renderAll();$('mName').value='';$('mEmail').value='';};
+  document.addEventListener('click',function(e){var d=e.target.dataset||{};
+    if(d.delTime){W.time=W.time.filter(function(t){return String(t.id)!==d.delTime;});}
+    else if(d.delAtt){var p=d.delAtt.split('|');W.att=W.att.filter(function(a){return !(a.date===p[0]&&a.person===p.slice(1).join('|'));});}
+    else if(d.delTask){W.tasks=W.tasks.filter(function(k){return String(k.id)!==d.delTask;});}
+    else if(d.delMember){W.members.splice(+d.delMember,1);}
+    else return; save(); renderAll();});
+  document.addEventListener('change',function(e){var id=e.target.dataset&&e.target.dataset.taskSt;if(!id)return;W.tasks.forEach(function(k){if(String(k.id)===id)k.status=e.target.value;});save();renderSprint();});
+  function dl(name,text,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();}
+  $('expTime').onclick=function(){var q=function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};dl('timesheets.csv','date,person,project,task,hours,billable\n'+W.time.map(function(t){return [t.date,t.person,t.project,t.task,t.hours,t.billable?'yes':'no'].map(q).join(',');}).join('\n'),'text/csv');};
+  $('expJson').onclick=function(){dl('operations-workspace.json',JSON.stringify(W,null,2),'application/json');};
+  $('impJson').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!confirm('Replace this browser\'s data with the imported file?'))return;W=d;['time','att','tasks','members'].forEach(function(k){if(!Array.isArray(W[k]))W[k]=[];});W.sprint=W.sprint||{};save();renderAll();status('Imported.');}catch(e){status('That file is not a workspace export.');}};r.readAsText(f);};
+  function renderAll(){var p=people();$('people').innerHTML=p.map(function(x){return '<option value="'+esc(x)+'">';}).join('');var pr={};W.time.forEach(function(t){pr[t.project]=1;});$('projects').innerHTML=Object.keys(pr).map(function(x){return '<option value="'+esc(x)+'">';}).join('');renderTime();renderAtt();renderSprint();renderMembers();}
+  renderAll();
+})();
 </script>
+
 <script src="ws-shell.js"></script>
 </body>
 </html>

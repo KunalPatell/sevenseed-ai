@@ -53,11 +53,11 @@ log("POST /api/power/operations/log-time", r_log.status_code == 200 and j_log.ge
 
 r_att = client.get("/api/power/operations/attendance")
 j_att = r_att.json()
-log("GET /api/power/operations/attendance", r_att.status_code == 200 and j_att.get("total_staff", 0) > 0, f"Total staff: {j_att.get('total_staff')}, Present: {j_att.get('present')}")
+log("GET /api/power/operations/attendance", r_att.status_code == 200 and "total_staff" in j_att, f"Total staff: {j_att.get('total_staff')} (no sample staff)")
 
 r_sp = client.get("/api/power/operations/sprints")
 j_sp = r_sp.json()
-log("GET /api/power/operations/sprints", r_sp.status_code == 200 and "sprint_name" in j_sp, f"Sprint: {j_sp.get('sprint_name')}, Velocity: {j_sp.get('velocity_pct')}%")
+log("GET /api/power/operations/sprints", r_sp.status_code == 200 and "sprint_name" in j_sp, "Sprints are kept in the browser workspace")
 
 r_seq = client.get("/api/power/outreach/sequences")
 j_seq = r_seq.json()

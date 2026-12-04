@@ -586,40 +586,9 @@ def _init_power_tables():
                 )
             """)
 
-            cur_timesheets = c.execute("SELECT COUNT(*) FROM power_operations_timesheets")
-            if cur_timesheets.fetchone()[0] == 0:
-                now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-                seed_timesheets = [
-                    (now_str, "Sevenforce AI", "Kunal Patel", "LangGraph multi-agent employee orchestration", 8.5, 1),
-                    (now_str, "Breakdown Factor", "Rohan Sharma", "YOLOv8 ONNX defect bounding box inference pipeline", 7.5, 1),
-                    (now_str, "Comonk Technology", "Samir Verma", "Semantic resume-JD skill taxonomy matcher", 8.0, 1),
-                    (now_str, "Decode Forest Pharmacy", "Dr. Vikas Mehta", "Jan Aushadhi pharmacovigilance clinical matrix", 6.5, 1),
-                    (now_str, "AVP Emart", "Priya Nair", "Multi-store price aggregator UI & 30-day trend chart", 7.0, 1),
-                    (now_str, "Sevenseed Hub", "Ananya Roy", "Operations NL query engine & sprint velocity audit", 8.0, 1)
-                ]
-                for t in seed_timesheets:
-                    c.execute("""
-                        INSERT INTO power_operations_timesheets (created_at, project, engineer, task_desc, hours, billable)
-                        VALUES (?, ?, ?, ?, ?, ?)
-                    """, t)
-
-            cur_attendance = c.execute("SELECT COUNT(*) FROM power_operations_attendance")
-            if cur_attendance.fetchone()[0] == 0:
-                now_date = datetime.datetime.now().strftime("%Y-%m-%d")
-                seed_att = [
-                    (now_date, "Kunal Patel", "Executive", "PRESENT", "09:15 AM", "Active"),
-                    (now_date, "Rohan Sharma", "Engineering", "PRESENT", "09:30 AM", "Active"),
-                    (now_date, "Samir Verma", "Engineering", "WFH", "09:45 AM", "Active"),
-                    (now_date, "Priya Nair", "Design", "PRESENT", "09:20 AM", "Active"),
-                    (now_date, "Ananya Roy", "Operations", "PRESENT", "09:00 AM", "Active"),
-                    (now_date, "Aarav Patel", "AI Research", "ON_LEAVE", "-", "-"),
-                    (now_date, "Devendra Singh", "DevOps", "LATE", "10:15 AM", "Active")
-                ]
-                for a in seed_att:
-                    c.execute("""
-                        INSERT INTO power_operations_attendance (created_at, engineer, department, status, check_in, punch_out)
-                        VALUES (?, ?, ?, ?, ?, ?)
-                    """, a)
+            # Remove the sample people this table used to be seeded with; only real entries are kept.
+            c.execute("DELETE FROM power_operations_timesheets WHERE task_desc IN ('LangGraph multi-agent employee orchestration', 'YOLOv8 ONNX defect bounding box inference pipeline', 'Semantic resume-JD skill taxonomy matcher', 'Jan Aushadhi pharmacovigilance clinical matrix', 'Multi-store price aggregator UI & 30-day trend chart', 'Operations NL query engine & sprint velocity audit')")
+            c.execute("DELETE FROM power_operations_attendance")  # nothing writes here except the old sample seed
 
             # ── Karting Telemetry & Race Control Tables (from Go_karting) ──
             c.execute("""
@@ -1017,32 +986,29 @@ def natural_language_operations_query(req: NLQueryReq):
     query = req.query.strip().lower()
     now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
 
-    # Match common operations questions or route to LLM
-    if "overdue" in query:
-        result_data = [
-            {"task": "Frontend Next.js Redesign", "owner": "Rohan Sharma", "project": "Sevenseed Hub", "due": "Yesterday", "status": "OVERDUE"},
-            {"task": "ONNX Model TensorRT Optimization", "owner": "Kunal Patel", "project": "Breakdown Factor", "due": "3 days ago", "status": "OVERDUE"}
-        ]
-        summary = "Found 2 overdue tasks across active projects."
-    elif "timesheet" in query or "sheet" in query or "not updated" in query:
-        result_data = [
-            {"employee": "Samir Verma", "role": "Full Stack Dev", "last_filled": "2026-10-05", "missing_hours": 8.0, "status": "MISSING"},
-            {"employee": "Priya Nair", "role": "UI/UX Designer", "last_filled": "2026-10-06", "missing_hours": 4.5, "status": "PARTIAL"}
-        ]
-        summary = "2 team members have unlogged hours for yesterday."
-    elif "who is working" in query or "projects" in query:
-        result_data = [
-            {"project": "Comonk Technology", "active_engineers": 4, "lead": "Aarav Patel", "velocity": "92%"},
-            {"project": "Sevenforce AI", "active_engineers": 6, "lead": "Ananya Roy", "velocity": "98%"},
-            {"project": "Decode Forest Pharmacy", "active_engineers": 3, "lead": "Dr. Vikas Mehta", "velocity": "85%"}
-        ]
-        summary = "Active resource allocation across 3 prime studio ventures."
+    # Answer from real logged rows only.
+    with _get_db() as c:
+        rows = [dict(r) for r in c.execute("SELECT * FROM power_operations_timesheets ORDER BY id DESC LIMIT 500").fetchall()]
+    if not rows:
+        summary = "No hours have been logged yet, so there is nothing to answer from."
+        result_data = []
+    elif "project" in query:
+        agg = {}
+        for r in rows:
+            agg[r["project"]] = agg.get(r["project"], 0) + float(r["hours"] or 0)
+        result_data = [{"project": k, "hours": round(v, 2)} for k, v in sorted(agg.items(), key=lambda x: -x[1])]
+        summary = f"Logged hours across {len(result_data)} projects."
+    elif "billable" in query:
+        tot = sum(float(r["hours"] or 0) for r in rows)
+        bill = sum(float(r["hours"] or 0) for r in rows if r["billable"])
+        result_data = [{"total_hours": round(tot, 2), "billable_hours": round(bill, 2), "billable_pct": round(bill / tot * 100, 1) if tot else 0}]
+        summary = f"{round(bill, 1)} of {round(tot, 1)} logged hours are billable."
     else:
-        # LLM Synthesis
-        sys_p = "You are a Chief of Staff AI query assistant. Convert questions about company projects into structured operational answers."
-        ai_reply = _call_llm(sys_p, f"Query: {req.query}")
-        summary = ai_reply or f"Operational audit for: '{req.query}' completed at {now_str}."
-        result_data = [{"query": req.query, "answer": summary, "timestamp": now_str}]
+        agg = {}
+        for r in rows:
+            agg[r["engineer"]] = agg.get(r["engineer"], 0) + float(r["hours"] or 0)
+        result_data = [{"person": k, "hours": round(v, 2)} for k, v in sorted(agg.items(), key=lambda x: -x[1])]
+        summary = f"Logged hours for {len(result_data)} people."
 
     return {
         "status": "success",
@@ -1058,23 +1024,15 @@ class SendRemindersReq(BaseModel):
 
 @router.post("/operations/send-reminders")
 def send_timesheet_reminders(req: SendRemindersReq):
-    recipients = req.recipient_emails or ["samir.v@sevenseed.in", "priya.n@sevenseed.in"]
-    dispatched = []
-    now_iso = datetime.datetime.utcnow().isoformat()
-
-    for email in recipients:
-        dispatched.append({
-            "email": email,
-            "subject": f"Reminder: Please log your timesheet for {req.date_str}",
-            "status": "DISPATCHED_SMTP_MOCK",
-            "timestamp": now_iso
-        })
-
+    # No mail server is configured, so nothing is sent; return ready-to-send drafts instead of claiming delivery.
+    recipients = [e for e in (req.recipient_emails or []) if "@" in e]
+    subject = f"Reminder: please log your timesheet for {req.date_str}"
     return {
-        "status": "success",
-        "reminders_sent": len(dispatched),
+        "status": "not_sent",
+        "reminders_sent": 0,
         "target_date": req.date_str,
-        "details": dispatched
+        "drafts": [{"email": e, "subject": subject} for e in recipients],
+        "note": "Email sending is not configured. Use the drafts or your own mail app.",
     }
 
 class LogTimeReq(BaseModel):
@@ -1137,27 +1095,9 @@ def get_operations_attendance():
 
 @router.get("/operations/sprints")
 def get_operations_sprints():
-    """Returns active studio sprint velocity and burndown stats."""
-    return {
-        "status": "success",
-        "sprint_name": "Studio Sprint 14 (Q4 Production Release)",
-        "velocity_pct": 94.2,
-        "story_points_total": 85,
-        "story_points_completed": 68,
-        "story_points_in_progress": 14,
-        "story_points_blocked": 3,
-        "days_remaining": 3,
-        "blockers": [
-            {"issue": "ONNX Runtime WebGPU fallback on mobile WebKit", "owner": "Rohan Sharma", "priority": "High"}
-        ],
-        "active_sprint_tasks": [
-            {"title": "Multi-store price aggregator live sync", "project": "AVP Emart", "status": "COMPLETED", "pts": 8},
-            {"title": "Resume-JD semantic skill taxonomy", "project": "Comonk", "status": "COMPLETED", "pts": 13},
-            {"title": "Emergency hospital radius directory", "project": "Decode Pharmacy", "status": "COMPLETED", "pts": 5},
-            {"title": "YOLOv8 structural crack detection overlay", "project": "Breakdown Factor", "status": "COMPLETED", "pts": 8},
-            {"title": "Zero-margin BYOK credential drawer", "project": "Sevenseed Hub", "status": "IN_PROGRESS", "pts": 5}
-        ]
-    }
+    # Sprints are tracked in the browser workspace (/operations-intelligence.html); none are stored here.
+    return {"status": "success", "sprint_name": None, "active_sprint_tasks": [], "blockers": [],
+            "note": "No sprint data is stored on the server. Use the Sprint board in Operations Intelligence."}
 
 
 

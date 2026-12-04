@@ -581,8 +581,8 @@ I'd love to share the 60-second Loom recording walk-through if you're exploring 
 Zero obligation—keep building either way!
 
 Best,
-Kunal Patel
-GitHub: github.com/kunal | Portfolio: kunal.dev`;
+[Your Name]
+[Your GitHub] | [Your portfolio]`;
   } else if (persona === 'eng_lead') {
     subject = `Architectural notes for ${company}'s ${role} role`;
     body = `Hi Engineering Team,
@@ -601,7 +601,7 @@ Attached a 2-page system design breakdown here: [Demo Link]
 Are you open to a brief 10-minute technical chat this Thursday at 3 PM?
 
 Best,
-Kunal Patel`;
+[Your Name]`;
   } else {
     subject = `Candidate for ${role} at ${company} (Proof of Work attached)`;
     body = `Hi Recruiter Team,
@@ -618,7 +618,7 @@ Here is my 1-page PDF resume and GitHub proof of work: [Link]
 Would love to be put in touch with the hiring manager!
 
 Warmly,
-Kunal Patel`;
+[Your Name]`;
   }
 
   document.getElementById('templateText').textContent = `Subject: ${subject}\n\n${body}`;

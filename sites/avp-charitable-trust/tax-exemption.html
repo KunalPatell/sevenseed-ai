@@ -4,7 +4,7 @@
   <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Section 80G Tax Exemption &amp; Form 10BE Generator — AVP Charitable Trust</title>
+  <title>Section 80G Tax Saving Estimator — AVP Charitable Trust</title>
   <meta name="description" content="Generate instant verified 80G tax exemption certificates, calculate Income Tax saved under Old vs New Tax Regime, and export CBDT Form 10BE JSON.">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -91,7 +91,7 @@
       
       <div class="form-group">
         <label><span>Donor Full Legal Name</span><span style="font-size:11px;color:#94a3b8;">As per Income Tax PAN</span></label>
-        <input type="text" id="donorName" class="form-control" value="Kunal Patel" oninput="updateReceipt()">
+        <input type="text" id="donorName" class="form-control" value="" placeholder="Your name" oninput="updateReceipt()">
       </div>
 
       <div class="form-group">
@@ -99,7 +99,7 @@
           <span>Donor PAN Number</span>
           <span id="panValidBadge" style="font-size:11px;color:#34d399;font-family:'JetBrains Mono',monospace;">✓ Valid 10-Char Format</span>
         </label>
-        <input type="text" id="donorPan" class="form-control" value="ABCDE1234F" maxlength="10" oninput="updateReceipt()">
+        <input type="text" id="donorPan" class="form-control" value="" placeholder="ABCDE1234F" maxlength="10" oninput="updateReceipt()">
       </div>
 
       <div class="form-group">
@@ -154,15 +154,15 @@
         <div class="cert-seal-bar">
           <div>
             <div class="trust-name">AVP Charitable Trust</div>
-            <div class="reg-details">80G Reg: AACTA1234F20231 · CSR-1: CSR00049281 · URN: 10BE-2026-AVP-7741</div>
+            <div class="reg-details">Estimate only · not a receipt or certificate</div>
           </div>
-          <span style="font-size:12px; color:#34d399; font-weight:700;"><i class="fas fa-check-circle"></i> 100% Tax Compliant</span>
+          <span style="font-size:12px; color:#fbbf24; font-weight:700;"><i class="fas fa-calculator"></i> Your estimate</span>
         </div>
 
         <div class="cert-body">
-          Received with gratitude from <strong id="previewName" style="color:#fff;">Kunal Patel</strong> (PAN: <strong id="previewPan" style="color:#fff;">ABCDE1234F</strong>) the sum of:
+          If <strong id="previewName" style="color:#fff;">you</strong> (PAN: <strong id="previewPan" style="color:#fff;">—</strong>) donate:
           <div class="cert-highlight" id="previewAmount">₹25,000.00</div>
-          allocated specifically toward <strong id="previewCause" style="color:#fff;">AI Higher Education &amp; Student Scholarships</strong>.
+          towards <strong id="previewCause" style="color:#fff;">AI Higher Education &amp; Student Scholarships</strong>.
           <br><br>
           Eligible deduction under Section 80G of the Income Tax Act, 1961: <strong id="previewDeduction" style="color:#f472b6;">₹12,500.00 (50% Exemption)</strong>.
         </div>
@@ -183,17 +183,13 @@
           </div>
         </div>
 
-        <div id="humanitarianImpactUnits" style="margin-top:14px;padding:10px 14px;border-radius:10px;background:rgba(236,72,153,0.08);border:1px solid rgba(236,72,153,0.22);font-size:12px;color:#fbcfe8;">
-          <i class="fas fa-heart" style="color:#ec4899;"></i> <strong>Real-World Impact:</strong> Your contribution directly funds <strong>500+</strong> midday meals or <strong>25</strong> rural cataract &amp; generic medicine kits.
+        <div id="humanitarianImpactUnits" style="margin-top:14px;padding:10px 14px;border-radius:10px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.25);font-size:12px;color:var(--text-2);">
+          <strong>Check before you count on it:</strong> 80G deductions are available only under the <strong>old tax regime</strong>; the new regime (the default) gives no 80G deduction. Most 50% donations are also capped at 10% of your adjusted gross total income. Cash donations above ₹2,000 get no deduction.
         </div>
       </div>
 
       <div class="cert-footer-row">
-        <div>
-          <div style="font-size:11px; color:var(--text-3); margin-bottom:2px;">Digital Signature Token (CBDT e-Filing Ready):</div>
-          <div id="certHashToken" style="font-family:'JetBrains Mono',monospace; font-size:11px; color:#94a3b8;">SHA-256: 8f9b4c10e53a2d71</div>
-        </div>
-        <div class="qr-mock"><i class="fas fa-qrcode"></i></div>
+        <div style="font-size:11px; color:var(--text-3);">Your official 80G certificate is <strong>Form 10BE</strong>, which the trust downloads from the Income Tax portal after filing Form 10BD (due 31 May). It is not generated here.</div>
       </div>
     </div>
   </div>
@@ -209,8 +205,8 @@ function setPresetDonation(val) {
 }
 
 function updateReceipt() {
-  const name = document.getElementById('donorName').value || 'Donor Name';
-  const pan = (document.getElementById('donorPan').value || '').toUpperCase() || 'XXXXXXXXXX';
+  const name = document.getElementById('donorName').value || 'you';
+  const pan = (document.getElementById('donorPan').value || '').toUpperCase() || '—';
   const amt = Math.max(0, parseFloat(document.getElementById('donorAmount').value) || 0);
   const cause = document.getElementById('donorCause').value;
   const slabEl = document.getElementById('donorTaxSlab');
@@ -245,35 +241,21 @@ function updateReceipt() {
   if (savEl) savEl.textContent = '₹' + taxSaved.toLocaleString('en-IN');
   if (netEl) netEl.textContent = '₹' + netCost.toLocaleString('en-IN');
 
-  const impEl = document.getElementById('humanitarianImpactUnits');
-  if (impEl) {
-    const meals = Math.max(1, Math.round(amt / 35));
-    const kits = Math.max(1, Math.round(amt / 850));
-    impEl.innerHTML = `<i class="fas fa-heart" style="color:#ec4899;"></i> <strong>Real-World Impact:</strong> Your ₹${amt.toLocaleString('en-IN')} contribution funds <strong>${meals.toLocaleString('en-IN')} nutritious meals</strong> or <strong>${kits} rural medical camp kits</strong> with 0% admin fee.`;
-  }
-
-  const seed = name + pan + amt;
-  let token = '';
-  for (let i = 0; i < 16; i++) {
-    token += '0123456789abcdef'[(seed.charCodeAt(i % seed.length) * (i + 7)) % 16];
-  }
-  const hashEl = document.getElementById('certHashToken');
-  if (hashEl) hashEl.textContent = 'SHA-256: ' + token;
 }
 
 function downloadForm10BEJson() {
-  const name = document.getElementById('donorName').value || 'Donor Name';
-  const pan = (document.getElementById('donorPan').value || 'ABCDE1234F').toUpperCase();
+  const name = document.getElementById('donorName').value || 'you';
+  const pan = (document.getElementById('donorPan').value || '').toUpperCase();
   const amt = parseFloat(document.getElementById('donorAmount').value) || 0;
   const cause = document.getElementById('donorCause').value;
 
   const payload = {
-    formType: "CBDT_FORM_10BE_AY_2026_27",
+    formType: "DONOR_RECORD_FOR_80G (not an official form)",
     doneeInstitution: {
       name: "AVP Charitable Trust",
-      pan: "AACTA1234F",
-      section80GUniqueRegNo: "AACTA1234F20231",
-      csrRegistrationNo: "CSR00049281"
+      pan: null,
+      section80GUniqueRegNo: null,
+      note: "Filled in by the trust on Form 10BD. This file is your own donation record, not Form 10BE."
     },
     donor: {
       fullName: name,

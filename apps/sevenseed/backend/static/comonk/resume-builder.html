@@ -195,7 +195,7 @@
         <div class="nt-row2">
           <div class="nt-f">
             <label>Full Name</label>
-            <input type="text" id="inName" value="Kunal Patel" oninput="renderResume()">
+            <input type="text" id="inName" value="" placeholder="Your name" oninput="renderResume()">
           </div>
           <div class="nt-f">
             <label>Target Executive Title</label>
@@ -564,7 +564,7 @@ function renderResume() {
 
 function loadSample(type) {
   if(type === 'ai') {
-    document.getElementById('inName').value = "Kunal Patel";
+    document.getElementById('inName').value = "Your Name";
     document.getElementById('inTitle').value = "AI Systems Architect & Full-Stack Lead";
     experiences = [
       {

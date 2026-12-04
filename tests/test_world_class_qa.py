@@ -156,6 +156,8 @@ class WorldClassQATestSuite(unittest.TestCase):
     # 5. OPERATIONS SUITE (Timesheets, Attendance, Sprints)
     # ──────────────────────────────────────────────────────────────────────────
     def test_operations_suite(self):
+        r_log = client.post("/api/power/operations/log-time", json={"project": "QA", "engineer": "QA Bot", "task_desc": "qa-suite entry", "hours": 1.5, "billable": True})
+        self.assertEqual(r_log.status_code, 200)
         r_ts = client.get("/api/power/operations/timesheets")
         self.assertEqual(r_ts.status_code, 200)
         self.assertGreater(r_ts.json()["total_logged_hours"], 0)
