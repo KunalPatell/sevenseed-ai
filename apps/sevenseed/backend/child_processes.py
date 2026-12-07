@@ -74,6 +74,11 @@ MAX_CONCURRENT_CHILDREN = 1
 
 _procs: Dict[str, subprocess.Popen] = {}
 _last_used: Dict[str, float] = {}
+# Requests currently waiting on / being served by each child. The reaper must
+# never stop a child with a request in flight: on Render a cold child needs
+# ~50-60s to boot, longer than IDLE_TIMEOUT_SECONDS, so without this it was
+# killed mid-startup on every first request and the venture never came up.
+_inflight: Dict[str, int] = {}
 _locks: Dict[str, asyncio.Lock] = {prefix: asyncio.Lock() for prefix in CHILDREN}
 _reaper_task: asyncio.Task | None = None
 
@@ -145,6 +150,8 @@ async def _reap_idle_children() -> None:
         await asyncio.sleep(REAPER_INTERVAL_SECONDS)
         now = time.monotonic()
         for prefix in list(_procs):
+            if _inflight.get(prefix):
+                continue
             if now - _last_used.get(prefix, now) > IDLE_TIMEOUT_SECONDS:
                 async with _locks[prefix]:
                     _stop(prefix)
@@ -203,10 +210,21 @@ def _attach_identity(request: Request, headers: Dict[str, str]) -> None:
 
 
 async def proxy_to_child(request: Request, prefix: str, tail: str) -> Response:
+    """Forward a request to a child, keeping the child safe from the idle reaper
+    for as long as the request is waiting on it or being served."""
+    _inflight[prefix] = _inflight.get(prefix, 0) + 1
+    try:
+        return await _proxy_to_child(request, prefix, tail)
+    finally:
+        _inflight[prefix] -= 1
+        _last_used[prefix] = time.monotonic()
+
+
+async def _proxy_to_child(request: Request, prefix: str, tail: str) -> Response:
     """Forward one incoming request to a child's own /api/<tail> and relay its response.
 
     Starts the child on first use, then retries on connection failure for up to
-    ~90s - long enough for a cold child to finish importing onnxruntime/insightface
+    ~150s - long enough for a cold child to finish importing onnxruntime/insightface
     style dependencies. A child that's already warm answers on the first attempt,
     so this only costs time for the actual first request after an idle period.
     A genuine 4xx/5xx response from the child is returned as-is, never retried.
@@ -239,7 +257,7 @@ async def proxy_to_child(request: Request, prefix: str, tail: str) -> Response:
 
     last_error: Exception | None = None
     async with httpx.AsyncClient(timeout=60) as client:
-        for attempt in range(45):
+        for attempt in range(75):
             try:
                 resp = await client.request(
                     request.method,

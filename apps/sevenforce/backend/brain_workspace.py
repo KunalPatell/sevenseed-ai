@@ -16,6 +16,7 @@ import json
 import math
 import os
 import re
+import safe_fetch
 import secrets
 import socket
 import sqlite3
@@ -181,23 +182,10 @@ def _hash(s: str) -> str:
 
 def _is_public_url(url: str) -> bool:
     try:
-        u = urlparse(url.strip())
-    except Exception:
+        safe_fetch.check_url(url)
+        return True
+    except safe_fetch.UnsafeURL:
         return False
-    if u.scheme not in ("http", "https") or not u.hostname:
-        return False
-    host = u.hostname.lower()
-    if host in ("localhost", "127.0.0.1", "0.0.0.0", "::1") or host.endswith((".local", ".internal")):
-        return False
-    try:
-        infos = socket.getaddrinfo(host, None)
-        for info in infos:
-            ip = ipaddress.ip_address(info[4][0])
-            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
-                return False
-    except Exception:
-        return False
-    return True
 
 
 def _resolve_employee(name: str) -> Dict[str, str]:
@@ -524,7 +512,7 @@ def add_brain_doc(req: BrainDocReq, x_sf_workspace: Optional[str] = Header(defau
         if not _is_public_url(u):
             raise HTTPException(400, "URL must be a valid public http(s) URL (private/internal networks are blocked).")
         try:
-            r = requests.get(u, headers={"User-Agent": "Sevenforce-BrainAI/1.0"}, timeout=10)
+            r = safe_fetch.fetch(u, headers={"User-Agent": "Sevenforce-BrainAI/1.0"}, timeout=10)
             r.raise_for_status()
             raw_html = r.text[:150000]
             clean = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", raw_html, flags=re.S | re.I)
@@ -780,7 +768,7 @@ def analyze_company_intel(req: CompanyIntelReq, request: Request):
     live_signals: Dict[str, Any] = {"url": url, "fetched": False}
     if _is_public_url(url):
         try:
-            r = requests.get(url, headers={"User-Agent": "Sevenforce-Intel/1.0"}, timeout=8, allow_redirects=True)
+            r = safe_fetch.fetch(url, headers={"User-Agent": "Sevenforce-Intel/1.0"}, timeout=8)
             html = r.text[:120000]
             title_m = re.search(r"<title[^>]*>(.*?)</title>", html, re.S | re.I)
             desc_m = re.search(r'<meta[^>]+name=["\']description["\'][^>]+content=["\'](.*?)["\']', html, re.S | re.I)

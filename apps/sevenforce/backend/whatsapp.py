@@ -37,6 +37,7 @@ import json
 import math
 import os
 import re
+import safe_fetch
 import secrets
 import socket
 import sqlite3
@@ -1482,12 +1483,12 @@ def add_url(r: UrlReq, x_sf_workspace: str = Header(None)):
     _owner_only()
     url = _public_url(r.url.strip())
     try:
-        resp = requests.get(url, timeout=20, headers={"User-Agent": "Mozilla/5.0 (Sevenforce knowledge fetch)"},
-                            allow_redirects=True)
+        resp = safe_fetch.fetch(url, timeout=20, headers={"User-Agent": "Mozilla/5.0 (Sevenforce knowledge fetch)"})
         resp.raise_for_status()
+    except safe_fetch.UnsafeURL as e:
+        raise HTTPException(400, str(e))
     except Exception as e:
         raise HTTPException(400, f"Could not fetch the page: {e}")
-    _public_url(resp.url)                                   # re-check after redirects
     ctype = resp.headers.get("content-type", "")
     if "html" in ctype:
         title, text = _html_text(resp.text)
