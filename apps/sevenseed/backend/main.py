@@ -356,13 +356,40 @@ _OWNER_COOKIE = "ss_owner"
 _OWNER_RE = re.compile(r"[0-9a-f]{32}")
 
 
-def _owner_of(request: Request) -> str:
+def _signed_in_owner(request: Request) -> str:
+    """'user:<id>' for a valid login (Bearer header or the shared access_token cookie)."""
+    auth = request.headers.get("authorization", "")
+    token = auth.split(" ", 1)[1].strip() if auth.startswith("Bearer ") else ""
+    token = token or request.cookies.get("access_token", "").strip()
+    if not token:
+        return ""
+    try:
+        from features import _verify
+        user = _verify(token)
+    except Exception:
+        return ""
+    return f"user:{user['id']}" if user else ""
+
+
+def _browser_owner(request: Request) -> str:
     v = request.cookies.get(_OWNER_COOKIE, "")
     return v if _OWNER_RE.fullmatch(v) else ""
 
 
+def _owner_of(request: Request) -> str:
+    return _signed_in_owner(request) or _browser_owner(request)
+
+
 def _ensure_owner(request: Request, response: Response) -> str:
-    owner = _owner_of(request)
+    user_owner = _signed_in_owner(request)
+    if user_owner:
+        # Signing in claims whatever this browser created anonymously, so the
+        # history then follows the account to other devices.
+        anon = _browser_owner(request)
+        if anon:
+            db.reassign_owner(anon, user_owner)
+        return user_owner
+    owner = _browser_owner(request)
     if not owner:
         owner = uuid.uuid4().hex
         https = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"

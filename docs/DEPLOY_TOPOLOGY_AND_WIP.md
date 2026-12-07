@@ -119,8 +119,10 @@ a foreign session id passed to `/api/founder` starts a fresh session instead of
 appending to someone else's. Rows saved before this have no owner and are visible
 to nobody. `/api/history/contacts` is gated by `ADMIN_KEY` and fails closed.
 
-Remaining limitation: history follows the browser, not a person. A hub login
-(`require_user` pattern used by the child apps) would make it follow the user.
+When the visitor is signed in (the shared `access_token` login cookie or a Bearer
+token), history belongs to the account instead: the first signed-in chat or pitch
+claims everything that browser created anonymously, so it then appears on any
+device they sign in on. After sign-out the browser no longer sees those rows.
 
 Two other apps had the same shape of problem and were fixed by building the
 missing login UI — `decode-forest-pharmacy` and `avp-emart` both had working

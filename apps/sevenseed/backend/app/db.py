@@ -391,3 +391,30 @@ def list_contact_messages(limit: int = 50) -> list[dict]:
             return [dict(r) for r in rows]
     except Exception:
         return []
+
+
+def reassign_owner(old_owner: str, new_owner: str) -> int:
+    """Move every session and pitch from one owner to another (claim anonymous
+    browser history into a signed-in account). Returns rows moved."""
+    if not _available or not old_owner or not new_owner or old_owner == new_owner:
+        return 0
+    moved = 0
+    if _pg_engine:
+        try:
+            from sqlalchemy import text
+            with _pg_engine.connect() as conn:
+                for tbl in ("founder_sessions", "ideated_pitches"):
+                    moved += conn.execute(text(f"UPDATE {tbl} SET owner = :n WHERE owner = :o"),
+                                          {"n": new_owner, "o": old_owner}).rowcount or 0
+                conn.commit()
+                return moved
+        except Exception as e:
+            log.warning("PostgreSQL reassign_owner failed (%s), trying SQLite fallback", e)
+    try:
+        with _lock, _conn() as c:
+            for tbl in ("founder_sessions", "ideated_pitches"):
+                moved += c.execute(f"UPDATE {tbl} SET owner = ? WHERE owner = ?", (new_owner, old_owner)).rowcount
+        return moved
+    except Exception as e:
+        log.warning("Failed to reassign owner: %s", e)
+        return 0

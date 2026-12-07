@@ -142,3 +142,29 @@ def test_studio_history_is_private_per_browser(monkeypatch):
 
     assert alice.delete(f"/api/history/sessions/{sid}").status_code == 200
     assert alice.delete(f"/api/history/pitches/{pid}").status_code == 200
+
+
+def test_signed_in_history_follows_the_account(monkeypatch):
+    import sys, uuid
+    from fastapi.testclient import TestClient
+    from conftest import load_isolated_app
+    app = load_isolated_app("sevenseed")
+    main = sys.modules["main"]
+    monkeypatch.setattr(main, "run_founder_assistant", lambda msg, sid="": {"reply": "ok", "session_id": sid})
+    email = f"hist-{uuid.uuid4().hex[:8]}@example.com"
+
+    laptop = TestClient(app)
+    sid = laptop.post("/api/founder", json={"message": "drafted before signing in"}).json()["session_id"]
+    reg = laptop.post("/api/auth/register", json={"email": email, "password": "Str0ng-pass-123", "full_name": "T"})
+    assert reg.status_code == 200, reg.text
+    # First signed-in use claims the anonymous history into the account.
+    laptop.post("/api/founder", json={"message": "after signing in"})
+
+    phone = TestClient(app)
+    assert phone.get("/api/history/sessions").json()["sessions"] == []
+    assert phone.post("/api/auth/login", json={"email": email, "password": "Str0ng-pass-123"}).status_code == 200
+    ids = [s["session_id"] for s in phone.get("/api/history/sessions").json()["sessions"]]
+    assert sid in ids and len(ids) == 2
+
+    stranger = TestClient(app)
+    assert stranger.get("/api/history/sessions").json()["sessions"] == []
