@@ -13,7 +13,7 @@ export const profile = {
   phone: "+91 84908 61586",
   location: "Ahmedabad, Gujarat, India",
   resumeUrl: "/resume.pdf",
-  resumeAvailable: true,
+  resumeAvailable: false,
   executiveSummary:
     "AI Engineer with proven track record of architecting 9+ production AI applications and SaaS platforms. Experienced in designing autonomous agent workforces, real-time computer vision workstations (PyTorch, YOLOv8, OpenCV), high-throughput FastAPI backends, and low-latency LLM inference architectures.",
   socials: {
