@@ -168,3 +168,27 @@ def test_signed_in_history_follows_the_account(monkeypatch):
 
     stranger = TestClient(app)
     assert stranger.get("/api/history/sessions").json()["sessions"] == []
+
+
+def test_no_endpoint_executes_snippets_outside_the_sandbox():
+    # Behaviour of safe_exec itself is covered in test_safe_exec.py. Here: every
+    # route that runs user snippets must go through it, never a bare exec().
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    for rel in ("apps/sevenseed/backend/features.py", "apps/sevenseed/backend/automusk_router.py",
+                "advance-site/backend/features.py", "apps/avpu/backend/app/code_executor.py"):
+        src = (root / rel).read_text(encoding="utf-8")
+        assert not re.search(r"^\s*(?:\w+\s*=\s*)?exec\(", src, re.M), rel
+        assert "safe_exec" in src, rel
+
+
+def test_spec_verify_blocks_escape_in_tests():
+    from fastapi.testclient import TestClient
+    from conftest import load_isolated_app
+    client = TestClient(load_isolated_app("sevenseed"))
+    spec = client.post("/api/automusk/specs", json={"title": "t", "goal": "g"}).json()
+    sid = spec.get("id") or spec.get("spec_id") or (spec.get("spec") or {}).get("id")
+    probe = "w=[c for c in ().__class__.__base__.__subclasses__()]"
+    r = client.post(f"/api/automusk/specs/{sid}/verify", json={"code": "x=1", "tests": [probe]}).json()
+    assert r["passed"] is False and "private attribute" in " ".join(r["errors"])

@@ -4797,19 +4797,13 @@ def code_self_verify(req: SelfVerifyReq):
             fixed = re.sub(r"\bexec\s*\([^)]*\)", "'removed_exec'", fixed)
             fixed = re.sub(r"(password|secret)\s*=\s*['\"][^'\"]+['\"]", r"\1='REDACTED'", fixed, flags=re.IGNORECASE)
             final_output = fixed
-        ns = {}
-        passed = True
-        try:
-            exec(final_output, ns)
-        except Exception:
-            passed = False
-        else:
-            for t in (req.tests or []):
-                try:
-                    exec(t, ns)
-                except Exception:
-                    passed = False
-                    break
+        # Checked, then run in an isolated, time-limited child process.
+        import safe_exec
+        run = safe_exec.run(final_output, req.tests or [])
+        passed = run["ok"]
+        if run["violation"]:
+            findings.append({"issue": run["violation"], "severity": "high",
+                             "suggestion": "Sandbox allows plain Python plus the math module only"})
         now = datetime.datetime.utcnow().isoformat()
         with _c() as c:
             c.execute("CREATE TABLE IF NOT EXISTS self_verify_runs (id INTEGER PRIMARY KEY AUTOINCREMENT, challenge_id TEXT, code TEXT, self_review_findings_json TEXT, auto_fix_applied INTEGER, final_passed INTEGER, final_output TEXT, created_at TEXT)")

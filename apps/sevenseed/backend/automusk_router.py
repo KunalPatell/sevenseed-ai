@@ -239,52 +239,27 @@ def verify_spec_code(spec_id: str, req: VerifyCodeReq):
     if not code:
         raise HTTPException(400, "code is required.")
 
-    # Static safety check + AST parse + restricted execution
-    forbidden = ("os.system", "subprocess", "__import__", "eval(", "exec(", "open(")
-    hits = [f for f in forbidden if f in code]
-    if hits:
-        res = {
-            "passed": False,
-            "syntax_ok": True,
-            "errors": [f"Blocked unsafe construct: {', '.join(hits)}"],
-            "assertions_run": 0,
-        }
+    # Checked, then run in an isolated, time-limited child process (safe_exec).
+    import safe_exec
+    r = safe_exec.run(code, req.tests[:15])
+    errors: List[str] = []
+    if r["violation"]:
+        errors.append(r["violation"])
+    elif r["load_error"]:
+        errors.append(r["load_error"])
     else:
-        try:
-            ast.parse(code)
-            safe_globals: Dict[str, Any] = {
-                "__builtins__": {
-                    "len": len, "range": range, "min": min, "max": max, "sum": sum,
-                    "abs": abs, "round": round, "sorted": sorted, "enumerate": enumerate,
-                    "list": list, "dict": dict, "set": set, "tuple": tuple, "str": str,
-                    "int": int, "float": float, "bool": bool, "isinstance": isinstance,
-                    "ValueError": ValueError, "TypeError": TypeError, "KeyError": KeyError,
-                    "AssertionError": AssertionError,
-                }
-            }
-            exec(compile(code, "<automusk-verify>", "exec"), safe_globals, safe_globals)
-            assertions_passed = 0
-            errors: List[str] = []
-            for idx, test_expr in enumerate(req.tests[:15], 1):
-                t = test_expr.strip()
-                if not t:
-                    continue
-                try:
-                    exec(compile(t, f"<test-{idx}>", "exec"), safe_globals, safe_globals)
-                    assertions_passed += 1
-                except Exception as exc:
-                    errors.append(f"Assertion {idx} ({t[:60]}): {type(exc).__name__}: {exc}")
-            res = {
-                "passed": len(errors) == 0,
-                "syntax_ok": True,
-                "assertions_run": assertions_passed + len(errors),
-                "assertions_passed": assertions_passed,
-                "errors": errors,
-            }
-        except SyntaxError as exc:
-            res = {"passed": False, "syntax_ok": False, "errors": [f"SyntaxError line {exc.lineno}: {exc.msg}"], "assertions_run": 0}
-        except Exception as exc:
-            res = {"passed": False, "syntax_ok": True, "errors": [f"{type(exc).__name__}: {exc}"], "assertions_run": 0}
+        errors = [f"Assertion {i} ({t.strip()[:60]}): {x['detail']}"
+                  for i, (t, x) in enumerate(zip([t for t in req.tests[:15] if t.strip()], r["results"]), 1)
+                  if not x["passed"]]
+    passed_n = sum(1 for x in r["results"] if x["passed"])
+    res = {
+        "passed": r["ok"],
+        "syntax_ok": r["syntax_ok"],
+        "assertions_run": len(r["results"]),
+        "assertions_passed": passed_n,
+        "errors": errors,
+        "timed_out": r["timed_out"],
+    }
 
     run_id = "run_" + uuid.uuid4().hex[:10]
     now = _now()
@@ -1060,46 +1035,23 @@ def run_avpu_code_lab(req: CodeLabRunReq):
             "results": [{"name": c["name"], "passed": False, "detail": violation} for c in suite],
         }
 
-    def _safe_import(name, globals=None, locals=None, fromlist=(), level=0):
-        if name == "math":
-            return math
-        raise ImportError(f"Module '{name}' is blocked in AVPU sandbox.")
-
-    safe_builtins = {
-        "__import__": _safe_import,
-        "len": len, "range": range, "min": min, "max": max, "sum": sum,
-        "abs": abs, "round": round, "sorted": sorted, "reversed": reversed,
-        "enumerate": enumerate, "zip": zip, "map": map, "filter": filter,
-        "any": any, "all": all, "list": list, "dict": dict, "set": set,
-        "tuple": tuple, "str": str, "int": int, "float": float, "bool": bool,
-        "isinstance": isinstance, "ValueError": ValueError, "TypeError": TypeError,
-        "KeyError": KeyError, "IndexError": IndexError, "AssertionError": AssertionError,
-        "ZeroDivisionError": ZeroDivisionError,
-    }
-    env: Dict[str, Any] = {"__builtins__": safe_builtins, "math": math}
-
-    try:
-        exec(compile(code, f"<avpu-{cid}>", "exec"), env, env)
-    except Exception as exc:
+    import safe_exec
+    r = safe_exec.run(code, [c["test"] for c in suite])
+    load_problem = r["violation"] or r["load_error"]
+    if load_problem:
         return {
             "status": "ok",
             "challenge_id": cid,
             "passed": False,
-            "syntax_ok": True,
+            "syntax_ok": r["syntax_ok"],
             "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
-            "error": f"Runtime error loading code: {type(exc).__name__}: {exc}",
-            "results": [{"name": c["name"], "passed": False, "detail": f"{type(exc).__name__}: {exc}"} for c in suite],
+            "error": f"Runtime error loading code: {load_problem}" if r["load_error"] else load_problem,
+            "results": [{"name": c["name"], "passed": False, "detail": load_problem} for c in suite],
         }
 
-    case_results = []
-    passed_count = 0
-    for idx, case in enumerate(suite, 1):
-        try:
-            exec(compile(case["test"], f"<avpu-{cid}-test-{idx}>", "exec"), env, env)
-            passed_count += 1
-            case_results.append({"name": case["name"], "passed": True, "detail": "Assertion passed"})
-        except Exception as exc:
-            case_results.append({"name": case["name"], "passed": False, "detail": f"{type(exc).__name__}: {exc}"})
+    case_results = [{"name": c["name"], "passed": x["passed"], "detail": x["detail"]}
+                    for c, x in zip(suite, r["results"])]
+    passed_count = sum(1 for x in case_results if x["passed"])
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     return {
