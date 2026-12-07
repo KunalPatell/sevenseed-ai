@@ -37,7 +37,7 @@ const emartEngines = [
     icon: SlidersHorizontal,
     badge: "Spec Score Engine",
     color: "#10b981",
-    href: "/avp-emart/spec-compare",
+    href: "/avp-emart/spec-compare.html",
   },
   {
     id: "price-tracker",
@@ -47,7 +47,7 @@ const emartEngines = [
     icon: TrendingDown,
     badge: "Price Telemetry",
     color: "#06b6d4",
-    href: "/avp-emart/price-tracker",
+    href: "/avp-emart/price-tracker.html",
   },
   {
     id: "coupon-tester",
@@ -130,14 +130,14 @@ export default function AVPEmartHubPage() {
 
             <div className="flex items-center gap-3">
               <Link
-                href="/avp-emart/spec-compare"
+                href="/avp-emart/spec-compare.html"
                 className="text-xs font-mono text-slate-300 hover:text-white px-3 py-1.5 rounded-full bg-emerald-950/60 border border-emerald-800/50 flex items-center gap-1.5 hover:border-emerald-500/50 transition-all"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-400" />
                 <span>Compare Specs</span>
               </Link>
               <Link
-                href="/avp-emart/price-tracker"
+                href="/avp-emart/price-tracker.html"
                 className="text-xs font-mono text-cyan-300 px-3 py-1.5 rounded-full bg-cyan-950/40 border border-cyan-500/40 flex items-center gap-1.5"
               >
                 <TrendingDown className="w-3.5 h-3.5 text-cyan-400" />
@@ -182,10 +182,10 @@ export default function AVPEmartHubPage() {
             </p>
 
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
-              <CyberButton href="/avp-emart/spec-compare" icon={SlidersHorizontal} className="from-emerald-500 via-teal-600 to-cyan-600 border-emerald-400/30 shadow-emerald-500/25">
+              <CyberButton href="/avp-emart/spec-compare.html" icon={SlidersHorizontal} className="from-emerald-500 via-teal-600 to-cyan-600 border-emerald-400/30 shadow-emerald-500/25">
                 Compare Hardware Specs
               </CyberButton>
-              <CyberButton href="/avp-emart/price-tracker" icon={TrendingDown} className="from-blue-500 via-indigo-600 to-violet-600 border-blue-400/30 shadow-blue-500/25">
+              <CyberButton href="/avp-emart/price-tracker.html" icon={TrendingDown} className="from-blue-500 via-indigo-600 to-violet-600 border-blue-400/30 shadow-blue-500/25">
                 Track Price Drops
               </CyberButton>
             </div>

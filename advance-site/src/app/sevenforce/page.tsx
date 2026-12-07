@@ -107,10 +107,10 @@ export default function SevenforcePage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
-              <CyberButton href="/sevenforce/workflows" icon={GitBranch} className="from-amber-600 via-orange-600 to-yellow-600 border-amber-400/30 shadow-amber-500/25">
+              <CyberButton href="/sevenforce/workflows.html" icon={GitBranch} className="from-amber-600 via-orange-600 to-yellow-600 border-amber-400/30 shadow-amber-500/25">
                 LangGraph State Machine
               </CyberButton>
-              <CyberButton href="/sevenforce/devin-terminal" icon={Terminal} className="from-slate-800 via-zinc-800 to-amber-900 border-amber-600/40 shadow-amber-950/50">
+              <CyberButton href="/sevenforce/devin-terminal.html" icon={Terminal} className="from-slate-800 via-zinc-800 to-amber-900 border-amber-600/40 shadow-amber-950/50">
                 Devin Virtual Terminal
               </CyberButton>
               <CyberButton href="/sevenforce/marketplace" icon={Store} className="from-orange-600 via-amber-600 to-yellow-600 border-orange-400/30 shadow-orange-500/25">

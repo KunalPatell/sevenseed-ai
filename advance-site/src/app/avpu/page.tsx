@@ -38,7 +38,7 @@ const avpuModules = [
     icon: Network,
     badge: "Curriculum Graph",
     color: "#38bdf8",
-    href: "/avpu/learn-dag",
+    href: "/avpu/learn-dag.html",
   },
   {
     id: "code-lab",
@@ -58,7 +58,7 @@ const avpuModules = [
     icon: Flame,
     badge: "Duolingo Mechanics",
     color: "#f59e0b",
-    href: "/avpu/duo-league",
+    href: "/avpu/duo-league.html",
   },
   {
     id: "laws-of-ux",
@@ -151,14 +151,14 @@ export default function AVPUHubPage() {
 
             <div className="flex items-center gap-3">
               <Link
-                href="/avpu/learn-dag"
+                href="/avpu/learn-dag.html"
                 className="text-xs font-mono text-slate-300 hover:text-white px-3 py-1.5 rounded-full bg-sky-950/60 border border-sky-800/40 hover:border-sky-500/50 flex items-center gap-1.5 transition-all"
               >
                 <Network className="w-3.5 h-3.5 text-sky-400" />
                 <span>Knowledge Graph</span>
               </Link>
               <Link
-                href="/avpu/duo-league"
+                href="/avpu/duo-league.html"
                 className="text-xs font-mono text-amber-300 px-3 py-1.5 rounded-full bg-amber-950/40 border border-amber-500/40 flex items-center gap-1.5"
               >
                 <Flame className="w-3.5 h-3.5 text-amber-400 fill-amber-400 animate-pulse" />
@@ -188,10 +188,10 @@ export default function AVPUHubPage() {
             </p>
 
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
-              <CyberButton href="/avpu/learn-dag" icon={Network}>
+              <CyberButton href="/avpu/learn-dag.html" icon={Network}>
                 Explore Knowledge DAG
               </CyberButton>
-              <CyberButton href="/avpu/duo-league" icon={Flame} className="from-amber-500 via-orange-600 to-red-600 border-amber-400/30 shadow-amber-500/25">
+              <CyberButton href="/avpu/duo-league.html" icon={Flame} className="from-amber-500 via-orange-600 to-red-600 border-amber-400/30 shadow-amber-500/25">
                 Daily Streak Arena
               </CyberButton>
             </div>

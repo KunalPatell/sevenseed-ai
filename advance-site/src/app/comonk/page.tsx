@@ -119,10 +119,10 @@ export default function ComonkAIPage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
-              <CyberButton href="/comonk/resume-analyzer" icon={FileText} className="from-purple-600 via-fuchsia-600 to-pink-600 border-purple-400/30 shadow-purple-500/25">
+              <CyberButton href="/comonk/resume-analyzer.html" icon={FileText} className="from-purple-600 via-fuchsia-600 to-pink-600 border-purple-400/30 shadow-purple-500/25">
                 Analyze ATS Resume
               </CyberButton>
-              <CyberButton href="/comonk/interview-arena" icon={Mic} className="from-indigo-600 via-purple-600 to-fuchsia-600 border-indigo-400/30 shadow-indigo-500/25">
+              <CyberButton href="/comonk/interview-arena.html" icon={Mic} className="from-indigo-600 via-purple-600 to-fuchsia-600 border-indigo-400/30 shadow-indigo-500/25">
                 Start Mock Interview
               </CyberButton>
               <CyberButton href="/comonk/interview-experiences" icon={MessageSquareQuote} className="from-fuchsia-600 via-pink-600 to-rose-600 border-fuchsia-400/30 shadow-fuchsia-500/25">
@@ -272,7 +272,7 @@ export default function ComonkAIPage() {
             </div>
 
             <Link
-              href="/comonk/interview-arena"
+              href="/comonk/interview-arena.html"
               className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white font-bold text-xs font-mono flex items-center justify-center gap-2 hover:opacity-95 transition-opacity"
             >
               <Mic className="w-3.5 h-3.5" />

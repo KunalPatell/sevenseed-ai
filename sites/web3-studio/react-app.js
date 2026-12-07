@@ -4,7 +4,7 @@
 // BuyHatke (Price Graph + Auto-Coupon + Spend Lens), Xerve NEFT,
 // Learn-Anything.xyz + Obsidian + LearnAnythingAI.in, FreeCodeCamp, Duolingo,
 // 100DaysOfNoCode/AI, LawsOfUX, Fs.blog,
-// Canva Vector Studio, Framer Motion Physics, 1mg/DrugBank, SkyCiv, Levels.fyi, Devin.ai
+// Vector Design Studio, Framer Motion Physics, 1mg/DrugBank, SkyCiv, Levels.fyi, Devin.ai
 // ============================================================================
 
 (function () {
@@ -738,7 +738,7 @@
           [
             { id: "graph", label: "🕸️ Learn-Anything.xyz + Obsidian + LearnAnythingAI.in" },
             { id: "fcc", label: "💻 FreeCodeCamp.org Live Code IDE" },
-            { id: "duolingo", label: "🦉 Duolingo League + 100DaysOfNoCode/AI" },
+            { id: "duolingo", label: "🦉 XP League + 100DaysOfNoCode/AI" },
             { id: "ux-growth", label: "📐 LawsOfUX + Fs.blog" }
           ].map((t) =>
             h("button", {
@@ -1427,7 +1427,7 @@ export function QuantumSpotlightCard() {
       { id: "emart", label: "🛍️ AVP Emart (Smartprix + BuyHatke + Xerve + ?udm=28)" },
       { id: "avpu", label: "🎓 AVPU (Learn-Anything + Obsidian + FCC + Duolingo + UX)" },
       { id: "langgraph", label: "🕸️ LangChain + LangGraph Studio (Live Python API)" },
-      { id: "canva-framer", label: "🎨 Canva Vector Studio + ✨ Framer & 21st.dev Lab" },
+      { id: "canva-framer", label: "🎨 Vector Design Studio + ✨ Framer & 21st.dev Lab" },
       { id: "ventures", label: "🏛️ 6 Competitor Workstations (SkyCiv / 1mg / Levels.fyi / Devin)" }
     ];
 

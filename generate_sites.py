@@ -1390,7 +1390,6 @@ def render_html(c):
             {"label": "Live Demo", "hash": "#sandbox"} if sandbox_section else None,
             {"label": "Process", "hash": "#process"},
             {"label": "Impact", "hash": "#impact"},
-            {"label": "Reviews", "hash": "#testimonials"},
             {"label": "FAQ", "hash": "#faq"},
             {"label": "Enterprise", "hash": "#enterprise"},
             {"label": "Contact", "hash": "#contact"},
@@ -1561,18 +1560,6 @@ def render_html(c):
   </div>
 </section>
 
-<section class="section" id="testimonials">
-  <div class="eyebrow center">WHAT PEOPLE SAY</div>
-  <h2 class="sec-title">Trusted by the people we serve</h2>
-  <div class="tcarousel">
-    <button class="tnav tprev" id="tPrev" type="button" aria-label="Previous reviews"><i class="fas fa-chevron-left"></i></button>
-    <div class="tgrid" id="tTrack">
-        {render_testimonials(testimonials_list)}
-    </div>
-    <button class="tnav tnext" id="tNext" type="button" aria-label="Next reviews"><i class="fas fa-chevron-right"></i></button>
-  </div>
-  <div class="tdots" id="tDots" aria-hidden="true"></div>
-</section>
 
 <section class="section faq-sec" id="faq">
   <div class="eyebrow center">FAQ</div>

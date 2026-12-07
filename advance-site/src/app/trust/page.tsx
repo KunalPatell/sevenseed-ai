@@ -162,7 +162,7 @@ Verify this certificate at sevenseed.onrender.com/trust using Certificate ID ${r
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
-              <CyberButton href="/trust/tax-exemption" icon={FileCheck} className="from-amber-500 via-yellow-600 to-emerald-600 border-amber-400/30 shadow-amber-500/25">
+              <CyberButton href="/trust/tax-exemption.html" icon={FileCheck} className="from-amber-500 via-yellow-600 to-emerald-600 border-amber-400/30 shadow-amber-500/25">
                 Generate 80G Form 10BE
               </CyberButton>
               <CyberButton href="/trust/campaigns" icon={HandCoins} className="from-emerald-500 via-teal-600 to-amber-500 border-emerald-400/30 shadow-emerald-500/25">

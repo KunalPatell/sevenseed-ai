@@ -129,10 +129,10 @@ export default function PharmacyPage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
-              <CyberButton href="/pharmacy/generic-finder" icon={Pill} className="from-teal-600 via-emerald-600 to-cyan-600 border-teal-400/30 shadow-teal-500/25">
+              <CyberButton href="/pharmacy/generic-finder.html" icon={Pill} className="from-teal-600 via-emerald-600 to-cyan-600 border-teal-400/30 shadow-teal-500/25">
                 Find Generic Equivalent
               </CyberButton>
-              <CyberButton href="/pharmacy/interaction-checker" icon={AlertTriangle} className="from-rose-600 via-pink-600 to-orange-600 border-rose-400/30 shadow-rose-500/25">
+              <CyberButton href="/pharmacy/interaction-checker.html" icon={AlertTriangle} className="from-rose-600 via-pink-600 to-orange-600 border-rose-400/30 shadow-rose-500/25">
                 Check Drug Interactions
               </CyberButton>
               <CyberButton href="/pharmacy/hospital-finder" icon={Hospital} className="from-cyan-600 via-sky-600 to-blue-600 border-cyan-400/30 shadow-cyan-500/25">

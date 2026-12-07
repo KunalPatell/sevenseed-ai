@@ -123,7 +123,7 @@
       title: 'Infinite System Canvas', source: 'Advance Site · M/M/1 Queueing', badge: 'New',
       desc: 'Interactive system architecture whiteboard with queueing latency telemetry.' },
     { slug: 'canva-studio', cat: 'build', href: '/canva-studio/', icon: 'fa-bezier-curve',
-      title: 'Canva Vector Studio', source: 'Advance Site · Design Engine',
+      title: 'Vector Design Studio', source: 'Advance Site · Design Engine',
       desc: 'Interactive multi-layer vector layout and visual composition studio.' },
     { slug: 'framer-studio', cat: 'build', href: '/framer-studio/', icon: 'fa-layer-group',
       title: 'Framer Motion Studio', source: 'Advance Site · Physics UI',

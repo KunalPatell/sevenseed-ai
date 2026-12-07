@@ -7,11 +7,11 @@ export default function VenturesPage() {
     { name: "Comonk Technology", href: "/comonk", tag: "AI Career Intelligence", desc: "Multi-agent career platform, ATS scoring, and FAANG technical interview simulations." },
     { name: "Sevenforce", href: "/sevenforce", tag: "Autonomous Workforce", desc: "7 Autonomous AI employees executing marketing, engineering, and sales pipelines." },
     { name: "AVPU", href: "/avpu", tag: "AI University", desc: "Interactive DAG graphs, Duolingo arena, in-browser code labs, and Laws of UX." },
-    { name: "Decode Forest Pharmacy", href: "/pharmacy", tag: "Clinical AI", desc: "Jan Aushadhi generic salt finder, contraindication matrix, and hospital bed radar." },
+    { name: "Decode Forest Pharmacy", href: "/pharmacy", tag: "Clinical AI", desc: "Jan Aushadhi generic finder, drug interaction checker, and lab report decoder." },
     { name: "Breakdown Factor", href: "/breakdown", tag: "Construction AI", desc: "CPWD DSR 2023 BOQ takeoff estimator and computer vision site safety monitoring." },
-    { name: "AVP Charitable Trust", href: "/trust", tag: "Social Impact", desc: "Section 80G Form 10BE tax exemption and Charity Navigator 4-star financial ledger." },
-    { name: "AVP E-Mart", href: "/avp-emart", tag: "AI Shopping", desc: "Smartprix 3-way smartphone specs, quick commerce cart optimizer, and price history." },
-    { name: "Rakshak AI", href: "/rakshak-ai", tag: "Legal & Defense", desc: "Bharatiya Nyaya Sanhita (BNS 2023) auto-FIR drafter and threat radar." },
+    { name: "AVP Charitable Trust", href: "/trust", tag: "Social Impact", desc: "Section 80G tax-saving calculator and Form 10BE donation receipt helper." },
+    { name: "AVP E-Mart", href: "/avp-emart", tag: "AI Shopping", desc: "Side-by-side spec compare, live price search across stores, and price watch alerts." },
+    { name: "Rakshak AI", href: "/rakshak-ai", tag: "Legal & Defense", desc: "Bharatiya Nyaya Sanhita (BNS 2023) complaint drafter and cyber incident playbooks." },
     { name: "AgenticOS", href: "/agenticos", tag: "Agent Kernel OS", desc: "Operating system kernel for coordinating autonomous enterprise multi-agent clusters." }
   ];
 

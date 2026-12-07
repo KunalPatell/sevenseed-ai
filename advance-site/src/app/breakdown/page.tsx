@@ -127,7 +127,7 @@ export default function BreakdownFactorPage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
-              <CyberButton href="/breakdown/boq-estimator" icon={Calculator} className="from-amber-600 via-orange-600 to-yellow-600 border-amber-400/30 shadow-amber-500/25">
+              <CyberButton href="/breakdown/boq-estimator.html" icon={Calculator} className="from-amber-600 via-orange-600 to-yellow-600 border-amber-400/30 shadow-amber-500/25">
                 Launch BOQ Estimator
               </CyberButton>
               <CyberButton href="/breakdown/project-timeline" icon={CalendarRange} className="from-red-600 via-rose-600 to-amber-600 border-red-400/30 shadow-red-500/25">

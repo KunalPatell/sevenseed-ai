@@ -63,7 +63,7 @@ const ventures: Venture[] = [
     name: "Alpaben Vipulbhai Patel University",
     sector: "EdTech & Higher Education",
     desc: "AI-powered university education adapting to every learner with adaptive DAG knowledge trees and gamified leagues.",
-    metrics: "20+ Programs · 90% Placement",
+    metrics: "Adaptive Lessons · Code Lab",
     tech: "LangGraph · EdgeDB · Canvas DAG",
     href: "/avpu",
     icon: GraduationCap,
@@ -74,8 +74,8 @@ const ventures: Venture[] = [
     name: "AVP E-Mart",
     sector: "Q-Commerce & Price Intelligence",
     desc: "AI shopping engine comparing live prices across Amazon, Flipkart, Reliance & Snapdeal with 10-min fulfillment.",
-    metrics: "4 Platforms · 10k+ Products · ₹1Cr GMV",
-    tech: "Smartprix Scraper · Buyhatke Radar",
+    metrics: "Live Price Search · Price Watch",
+    tech: "Google Shopping Search · Price History",
     href: "/avp-emart",
     icon: ShoppingBag,
     color: "#10b981"
@@ -85,8 +85,8 @@ const ventures: Venture[] = [
     name: "Comonk Technology",
     sector: "Career & Talent Intelligence",
     desc: "AI career copilot for tech jobs featuring ATS resume scoring, FAANG mock interview rooms, and salary insights.",
-    metrics: "2,000+ Companies · 100% Free",
-    tech: "Jobscan Engine · Judge0 Sandbox",
+    metrics: "ATS Resume Scoring · Mock Interviews",
+    tech: "Resume Parser · Judge0 Sandbox",
     href: "/comonk",
     icon: Cpu,
     color: "#a855f7"
@@ -96,7 +96,7 @@ const ventures: Venture[] = [
     name: "Sevenforce",
     sector: "Autonomous Enterprise Workforce",
     desc: "Team of specialized AI employees for marketing, sales, hiring, meetings, and code execution running 24/7.",
-    metrics: "7 AI Employees · 450k Tasks/Day",
+    metrics: "7 AI Employees · Bring Your Own Key",
     tech: "LangGraph Studio · Devin Shell",
     href: "/sevenforce",
     icon: Zap,
@@ -107,7 +107,7 @@ const ventures: Venture[] = [
     name: "Decode Forest Pharmacy",
     sector: "HealthTech & Tele-Pharmacy",
     desc: "AI prescription OCR scanner, Jan Aushadhi generic alternative finder, and critical drug-drug interaction matrix.",
-    metrics: "12,000+ Salts · 75% Savings",
+    metrics: "Generic Finder · Lab Report Decoder",
     tech: "Tesseract OCR · RxNorm Clinical RAG",
     href: "/pharmacy",
     icon: HeartPulse,
@@ -118,7 +118,7 @@ const ventures: Venture[] = [
     name: "Breakdown Factor",
     sector: "Civil Engineering & Safety",
     desc: "AI-driven construction management with CPWD DSR BOQ estimation, computer-vision site PPE monitoring, and defect audit.",
-    metrics: "99.4% CV Accuracy · DSR 2023",
+    metrics: "Defect Scanner · BOQ Estimator",
     tech: "YOLOv8 Vision · CPWD BOQ Engine",
     href: "/breakdown",
     icon: Wrench,
@@ -129,7 +129,7 @@ const ventures: Venture[] = [
     name: "AVP Charitable Trust",
     sector: "Social Impact & Philanthropy",
     desc: "Non-profit platform using AI for rural community needs assessment, mobile health camps, and instant 80G tax receipts.",
-    metrics: "50,000+ Beneficiaries · 100% Transparent",
+    metrics: "80G Calculator · Donation Receipts",
     tech: "Form 10BE Generator · QR Verification",
     href: "/trust",
     icon: Building2,
@@ -162,7 +162,7 @@ const ventures: Venture[] = [
     name: "LangChain + LangGraph Cyclic Studio",
     sector: "Multi-Agent StateGraph & RAG",
     desc: "Interactive 5-node Python StateGraph orchestrator with LangChain PromptTemplates, hybrid vector retrieval, and conditional critic reflection loops.",
-    metrics: "5 Stateful Nodes · <15ms Latency",
+    metrics: "5 Stateful Nodes · Cyclic Graphs",
     tech: "LangGraph v0.2 · LangChain Core · Groq 70B",
     href: "/langgraph-studio",
     icon: Cpu,
@@ -170,11 +170,11 @@ const ventures: Venture[] = [
   },
   {
     id: "canva-studio",
-    name: "Canva Multi-Layer Vector Studio",
+    name: "Multi-Layer Vector Studio",
     sector: "Interactive Design & Brand Kit",
     desc: "Real-time SVG/Canvas multi-layer poster editor with Spline 3D halo orbs, Brand Kit palettes, coordinate sliders, and 1-click vector SVG export.",
     metrics: "6 Vector Layers · 60fps Canvas",
-    tech: "Canva Scene Graph · SVG Serializer",
+    tech: "Scene Graph · SVG Serializer",
     href: "/canva-studio",
     icon: Sparkles,
     color: "#f59e0b"
@@ -195,7 +195,7 @@ const ventures: Venture[] = [
     name: "AngularJS 1.8 Enterprise Command Grid",
     sector: "Two-Way Bound Telemetry & RAM Guard",
     desc: "Reactive two-way bound venture telemetry dashboard monitoring RPS, P99 latency, ARR, and Render Free-Tier 72.4MB / 512MB RAM safety.",
-    metrics: "72.4 MB / 512 MB RAM · Zero OOM",
+    metrics: "Command Grid · FastAPI Backend",
     tech: "AngularJS 1.8 · FastAPI · Render Safe",
     href: "/angular-enterprise",
     icon: Activity,
@@ -481,7 +481,7 @@ export default function SevenseedHomePage() {
       let reply = "Sevenseed is an AI-first venture studio. You can explore all our interactive subpages: AVP University (/avpu), AVP E-Mart (/avp-emart), Comonk Career (/comonk), and Sevenforce Enterprise (/sevenforce). How can we assist your venture?";
       const lower = userMsg.toLowerCase();
       if (lower.includes("avpu") || lower.includes("university")) {
-        reply = "AVPU features interactive learning tools like the Knowledge DAG (/avpu/learn-dag), Duolingo Leagues (/avpu/duo-league), and Code Lab (/avpu/code-lab).";
+        reply = "AVPU features interactive learning tools like the Knowledge DAG (/avpu/learn-dag), XP Leagues (/avpu/duo-league), and Code Lab (/avpu/code-lab).";
       } else if (lower.includes("emart") || lower.includes("shopping") || lower.includes("price")) {
         reply = "AVP E-Mart offers our 3-Way Flagship Spec Comparator (/avp-emart/spec-compare) and 90-day price tracker across Amazon, Flipkart, and Reliance.";
       } else if (lower.includes("comonk") || lower.includes("job") || lower.includes("resume")) {

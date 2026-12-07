@@ -104,7 +104,7 @@ export default function RakshakAIPage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
-              <CyberButton href="/rakshak-ai/fir-generator" icon={Scale} className="from-red-600 via-rose-600 to-orange-600 border-red-400/30 shadow-red-500/25">
+              <CyberButton href="/rakshak-ai/fir-generator.html" icon={Scale} className="from-red-600 via-rose-600 to-orange-600 border-red-400/30 shadow-red-500/25">
                 Draft BNS Auto-FIR
               </CyberButton>
               <CyberButton href="/rakshak-ai/threat-radar" icon={Radar} className="from-slate-800 via-blue-900 to-red-900 border-red-500/30 shadow-red-950/50">
