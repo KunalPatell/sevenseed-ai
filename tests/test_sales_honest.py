@@ -89,3 +89,23 @@ def test_interview_journal_has_no_invented_debriefs():
             assert "var SEED_EXPERIENCES = [];" in txt
             for bad in ("Razorpay", "DeepMind", "Scale AI", "Verified Community"):
                 assert bad not in txt, f"{base}/{rel}: {bad}"
+
+
+def test_reference_registry_does_not_claim_integrations():
+    src = (__import__("pathlib").Path(__file__).resolve().parents[1] / "apps/sevenseed/backend/advance_site_router.py").read_text(encoding="utf-8")
+    assert "total_reference_sites_integrated" not in src
+    assert "not integrated, partnered or affiliated" in src
+
+
+def test_contact_submissions_are_never_public(monkeypatch):
+    from fastapi.testclient import TestClient
+    import sys
+    from conftest import load_isolated_app
+    client = TestClient(load_isolated_app("sevenseed"))
+    main = sys.modules["main"]
+    monkeypatch.setattr(main, "ADMIN_KEY", "")
+    assert client.get("/api/history/contacts").status_code == 404
+    monkeypatch.setattr(main, "ADMIN_KEY", "k-123")
+    assert client.get("/api/history/contacts").status_code == 404
+    assert client.get("/api/history/contacts", headers={"X-Admin-Key": "wrong"}).status_code == 404
+    assert client.get("/api/history/contacts", headers={"X-Admin-Key": "k-123"}).status_code == 200

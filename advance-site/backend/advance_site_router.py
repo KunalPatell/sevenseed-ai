@@ -588,7 +588,8 @@ async def api_roadmap_sh_progress(request: Request):
 async def api_reference_sites_registry():
     return {
         "status": "ok",
-        "total_reference_sites_integrated": 64,
+        "total_reference_sites": 64,
+        "note": "Public sites the team studied for design and feature ideas. Sevenseed is not integrated, partnered or affiliated with any of them.",
         "ventures": {
             "sevenseed_hub": ["ycombinator.com", "carta.com", "angellist.com", "crunchbase.com", "producthunt.com", "pitchbook.com", "stripe.com/atlas"],
             "avpu": ["learn-anything.xyz", "learnanything.com", "learnanythingai.in", "obsidian.md", "freecodecamp.org", "duolingo.com", "100daysofnocode.com", "100daysai.com", "lawsofux.com", "fs.blog/mental-models", "marketingexamples.com", "growthinreverse.com", "roadmap.sh", "brilliant.org", "ankiweb.net"],

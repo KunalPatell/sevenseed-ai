@@ -4,7 +4,7 @@ Sevenseed — Combined backend (RAG + Agents + FastAPI) with SQLite persistence.
 Serves Next.js static site and AI venture ideation + founder counseling APIs.
 """
 from __future__ import annotations
-import os, sys, math, re, uuid, time, platform
+import os, sys, math, re, uuid, time, platform, hmac
 from typing import List, Dict, Any
 import operator
 
@@ -456,7 +456,8 @@ def delete_pitch(item_id: int):
 
 @app.get("/api/history/contacts")
 def get_contacts(limit: int = 50, x_admin_key: str = Header(default="")):
-    if ADMIN_KEY and x_admin_key != ADMIN_KEY:
+    # Fail closed: with no ADMIN_KEY configured, nobody can read submissions.
+    if not ADMIN_KEY or not hmac.compare_digest(x_admin_key or "", ADMIN_KEY):
         raise HTTPException(status_code=404)  # don't reveal existence
     return {"messages": db.list_contact_messages(limit)}
 

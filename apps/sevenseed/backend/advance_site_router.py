@@ -806,7 +806,6 @@ async def api_reference_sites_registry():
             "aura.build/browse/components", "canva.com", "framer.com",
         ],
     }
-    # Add web3_stack to hit exact 108 integrated reference sites
     ventures["web3_stack"] = [
         "ethereum.org (ERC-4337 / EAS)", "polygon.technology", "base.org",
         "solana.com", "allo.gitcoin.co",
@@ -815,7 +814,8 @@ async def api_reference_sites_registry():
     return {
         "status": "ok",
         "version": "7.0",
-        "total_reference_sites_integrated": total,
+        "total_reference_sites": total,
+        "note": "Public sites the team studied for design and feature ideas. Sevenseed is not integrated, partnered or affiliated with any of them.",
         "ventures": ventures,
     }
 
