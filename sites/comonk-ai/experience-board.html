@@ -4,8 +4,8 @@
   <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Real Tech Interview Experience Board & Questions Radar — Comonk AI</title>
-  <meta name="description" content="Verified interview debriefs from FAANG, Unicorns, and AI startups. Round-by-round questions, compensation data, and difficulty ratings. 100% Free with BYOK.">
+  <title>Interview Debrief Journal — Comonk AI</title>
+  <meta name="description" content="Log your own interview rounds, questions, difficulty and outcome. Saved privately in your browser, searchable, and linked to practice in the Interview Arena.">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -85,18 +85,18 @@
 
   <main class="exp-container">
     <div class="exp-header">
-      <div class="exp-badge"><i class="fas fa-comments"></i> Real Technical Interview Debriefs</div>
-      <h1 class="exp-title">Tech Interview Experience Board & Questions Radar</h1>
-      <p class="exp-sub">Crowdsourced interview questions, round breakdowns, difficulty ratings, and offer compensations from Tier-1 tech giants and AI frontier startups.</p>
+      <div class="exp-badge"><i class="fas fa-book"></i> Your private interview journal</div>
+      <h1 class="exp-title">Interview Debrief Journal</h1>
+      <p class="exp-sub">Write down every interview while it is fresh: rounds, questions, difficulty, outcome and what you learned. Entries stay in this browser only &mdash; nothing is uploaded or shared.</p>
     </div>
 
     <!-- Action Bar -->
     <div class="action-bar">
       <div class="search-box">
         <i class="fas fa-search"></i>
-        <input type="text" id="searchInput" placeholder="Search by company (e.g. Google, Anthropic, Razorpay) or role..." oninput="handleSearch()">
+        <input type="text" id="searchInput" placeholder="Search your debriefs by company, role or takeaway..." oninput="handleSearch()">
       </div>
-      <button class="btn btn-primary" onclick="openShareModal()"><i class="fas fa-pen"></i> Share Your Experience</button>
+      <button class="btn btn-primary" onclick="openShareModal()"><i class="fas fa-pen"></i> Log an Interview</button>
     </div>
 
     <!-- Filter Pills -->
@@ -119,13 +119,13 @@
   <div id="shareModal" class="modal-box">
     <div class="modal-inner">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
-        <h3 style="margin:0; font-size:18px; font-weight:800; color:#fff;">Share Interview Experience</h3>
+        <h3 style="margin:0; font-size:18px; font-weight:800; color:#fff;">Log Interview Debrief</h3>
         <button onclick="closeShareModal()" style="background:none; border:none; color:#94a3b8; font-size:20px; cursor:pointer;">&times;</button>
       </div>
       <form id="expForm" onsubmit="submitExperience(event)">
         <div class="form-group">
           <label>Company Name</label>
-          <input type="text" id="formCompany" class="form-ctrl" placeholder="e.g. Google, Uber, Scale AI" required>
+          <input type="text" id="formCompany" class="form-ctrl" placeholder="Company name" required>
         </div>
         <div class="form-group">
           <label>Target Role</label>
@@ -173,67 +173,7 @@
   </footer>
 
   <script>
-    var SEED_EXPERIENCES = [
-      {
-        id: "exp-1",
-        company: "Google DeepMind",
-        role: "Staff AI Systems Engineer",
-        difficulty: 5,
-        outcome: "Offer",
-        compensation: "₹92 LPA CTC ($260k Base + Equity)",
-        rounds: [
-          { name: "R1: Distributed Training", desc: "Pipeline vs Tensor parallelism; Megatron-LM memory overhead calculation." },
-          { name: "R2: LangGraph Orchestration", desc: "Live coding multi-agent state graph with human-in-the-loop rollback checkpoints." },
-          { name: "R3: Low-Level CUDA/Triton", desc: "Write a fused kernel for flash-attention softmax reduction." },
-          { name: "R4: Googliness & Leadership", desc: "Handling disagreements on architectural technical debt under tight deadlines." }
-        ],
-        takeaway: "Know your distributed checkpointing tradeoffs cold. They care far more about how you isolate network partition failures than happy-path agent completions.",
-        date: "October 2026"
-      },
-      {
-        id: "exp-2",
-        company: "Sevenseed AI Labs",
-        role: "Autonomous Agent Architect",
-        difficulty: 4,
-        outcome: "Offer",
-        compensation: "₹65 LPA CTC + Founder Pool",
-        rounds: [
-          { name: "R1: Multi-Agent Consensus", desc: "Design a decentralized 7-agent supervisor loop with negative constraints." },
-          { name: "R2: Client BYOK Security", desc: "Cryptographic AES-GCM client token vault with zero server-side logging." },
-          { name: "R3: Live Code Build", desc: "Construct a full FastAPI async microservice with streaming SSE within 45 mins." }
-        ],
-        takeaway: "Practical builder mindset. They asked me to debug an actual stuck async task queue live in the console.",
-        date: "September 2026"
-      },
-      {
-        id: "exp-3",
-        company: "Razorpay",
-        role: "Senior Full-Stack Engineer",
-        difficulty: 3,
-        outcome: "Rejected",
-        compensation: "Target: ₹42 LPA",
-        rounds: [
-          { name: "R1: System Design", desc: "High-throughput UPI payment gateway with idempotency key locking." },
-          { name: "R2: DSA & Concurrency", desc: "Rate limiter with sliding window counter in Redis." }
-        ],
-        takeaway: "Strong on design, but tripped on Postgres pessimistic row locking deadlock scenarios. The bar for financial correctness is non-negotiable.",
-        date: "August 2026"
-      },
-      {
-        id: "exp-4",
-        company: "Scale AI",
-        role: "LLM Evaluation Engineer",
-        difficulty: 4,
-        outcome: "Offer",
-        compensation: "₹55 LPA ($140k Remote)",
-        rounds: [
-          { name: "R1: RLHF & DPO Math", desc: "Derive the Bradley-Terry preference loss equation from first principles." },
-          { name: "R2: Synthetic Benchmark", desc: "Design a red-teaming adversarial jailbreak harness for tool-calling agents." }
-        ],
-        takeaway: "Brush up on mathematical reward modeling. The take-home dataset audit required real statistical significance proofs.",
-        date: "July 2026"
-      }
-    ];
+    var SEED_EXPERIENCES = [];
 
     var state = {
       experiences: SEED_EXPERIENCES.slice(),
@@ -266,7 +206,7 @@
       });
 
       if (!filtered.length) {
-        grid.innerHTML = '<div style="text-align:center; padding:40px; color:#94a3b8; font-style:italic;">No debriefs matching your query. Be the first to share one!</div>';
+        grid.innerHTML = '<div style="text-align:center; padding:40px; color:#94a3b8; font-style:italic;">' + (state.experiences.length ? 'No debriefs match your search.' : 'No debriefs yet. Click <strong>Log an Interview</strong> to record your first one.') + '</div>';
         return;
       }
 
@@ -279,41 +219,50 @@
         else if (exp.outcome === 'Ghosted') outcomeCls = 'outcome-ghosted';
         else if (exp.outcome === 'In Process') outcomeCls = 'outcome-process';
 
+        var e = function(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
         var stars = '★'.repeat(exp.difficulty) + '☆'.repeat(5 - exp.difficulty);
 
         var roundsHtml = '';
         if (Array.isArray(exp.rounds)) {
           roundsHtml = '<div class="exp-rounds-box">' + exp.rounds.map(function(r){
-            return '<div class="round-tag"><div class="round-title"><i class="fas fa-code-branch" style="color:#a855f7;"></i> ' + r.name + '</div><div class="round-desc">' + r.desc + '</div></div>';
+            return '<div class="round-tag"><div class="round-title"><i class="fas fa-code-branch" style="color:#a855f7;"></i> ' + e(r.name) + '</div><div class="round-desc">' + e(r.desc) + '</div></div>';
           }).join('') + '</div>';
         } else if (typeof exp.rounds === 'string') {
-          roundsHtml = '<div style="font-size:13px; color:#cbd5e1; margin-bottom:12px;"><strong>Rounds:</strong> ' + exp.rounds + '</div>';
+          roundsHtml = '<div style="font-size:13px; color:#cbd5e1; margin-bottom:12px;"><strong>Rounds:</strong> ' + e(exp.rounds) + '</div>';
         }
 
         card.innerHTML = 
           '<div class="exp-card-top">' +
             '<div>' +
-              '<div class="exp-company"><i class="fas fa-building" style="color:#c084fc;"></i> ' + exp.company + '</div>' +
-              '<div class="exp-role">' + exp.role + '</div>' +
+              '<div class="exp-company"><i class="fas fa-building" style="color:#c084fc;"></i> ' + e(exp.company) + '</div>' +
+              '<div class="exp-role">' + e(exp.role) + '</div>' +
             '</div>' +
             '<div style="display:flex; align-items:center; gap:10px;">' +
-              '<span class="outcome-pill ' + outcomeCls + '">' + exp.outcome + '</span>' +
+              '<span class="outcome-pill ' + outcomeCls + '">' + e(exp.outcome) + '</span>' +
             '</div>' +
           '</div>' +
           '<div class="exp-meta-bar">' +
             '<span><i class="fas fa-signal" style="color:#fbbf24;"></i> Difficulty: <strong style="color:#fbbf24;">' + stars + '</strong> (' + exp.difficulty + '/5)</span>' +
-            '<span><i class="fas fa-calendar" style="color:#38bdf8;"></i> ' + exp.date + '</span>' +
-            (exp.compensation ? '<span><i class="fas fa-money-bill-wave" style="color:#34d399;"></i> ' + exp.compensation + '</span>' : '') +
+            '<span><i class="fas fa-calendar" style="color:#38bdf8;"></i> ' + e(exp.date) + '</span>' +
+            (exp.compensation ? '<span><i class="fas fa-money-bill-wave" style="color:#34d399;"></i> ' + e(exp.compensation) + '</span>' : '') +
           '</div>' +
           roundsHtml +
-          '<div class="takeaway-box"><i class="fas fa-lightbulb" style="color:#fbbf24; margin-right:6px;"></i> <strong>Key Candidate Takeaway:</strong> ' + exp.takeaway + '</div>' +
+          '<div class="takeaway-box"><i class="fas fa-lightbulb" style="color:#fbbf24; margin-right:6px;"></i> <strong>Key Candidate Takeaway:</strong> ' + e(exp.takeaway) + '</div>' +
           '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">' +
-            '<span style="font-size:12px; color:#94a3b8;"><i class="fas fa-shield-check" style="color:#10b981;"></i> Verified Community Debrief</span>' +
+            '<span style="font-size:12px; color:#94a3b8;"><i class="fas fa-lock" style="color:#10b981;"></i> Saved in this browser</span>' +
+            (String(exp.id).indexOf('usr-') === 0 ? '<button type="button" class="btn btn-secondary sm" onclick="deleteExperience(\'' + exp.id + '\')"><i class="fas fa-trash"></i></button>' : '') +
             '<a href="interview-arena.html?company=' + encodeURIComponent(exp.company) + '" class="btn btn-secondary sm" style="text-decoration:none;"><i class="fas fa-laptop-code"></i> Practice These Questions in Arena →</a>' +
           '</div>';
 
         grid.appendChild(card);
       });
+    }
+
+    function deleteExperience(id) {
+      if (!confirm('Delete this debrief?')) return;
+      state.experiences = state.experiences.filter(function(it){ return it.id !== id; });
+      try { localStorage.setItem('comonk_user_experiences', JSON.stringify(state.experiences.filter(function(it){ return String(it.id).indexOf('usr-') === 0; }))); } catch(err){}
+      renderExperiences();
     }
 
     function handleSearch() {
@@ -355,7 +304,7 @@
         difficulty: diff,
         rounds: rounds,
         takeaway: takeaway,
-        date: "Just now"
+        date: new Date().toLocaleDateString()
       };
 
       state.experiences.unshift(newExp);

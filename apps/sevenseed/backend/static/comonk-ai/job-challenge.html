@@ -486,7 +486,7 @@
       </div>
       <div class="form-group">
         <label>Target Company</label>
-        <input type="text" id="outCompany" class="form-input" value="Razorpay" oninput="generateTemplate()">
+        <input type="text" id="outCompany" class="form-input" value="" placeholder="Company you are applying to" oninput="generateTemplate()">
       </div>
       <div class="form-group">
         <label>Target Role</label>
@@ -560,7 +560,7 @@ function markCurrentDayComplete() {
 // Cold Outreach Generator (short, specific patterns)
 function generateTemplate() {
   const persona = document.getElementById('outPersona').value;
-  const company = document.getElementById('outCompany').value || 'Acme';
+  const company = document.getElementById('outCompany').value || '[Company]';
   const role = document.getElementById('outRole').value || 'Software Engineer';
   const project = document.getElementById('outProject').value || 'production system';
 

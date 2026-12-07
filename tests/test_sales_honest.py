@@ -78,3 +78,14 @@ def test_site_tool_detection_uses_specific_fingerprints():
     assert bw._detect_site_tools("<p>Read the next article about react</p>") == []
     tools = bw._detect_site_tools('<script src="/_next/static/a.js"></script><script src="https://js.stripe.com/v3"></script>')
     assert tools == ["Next.js", "Stripe"]
+
+
+def test_interview_journal_has_no_invented_debriefs():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    for base in ("apps/sevenseed/backend/static", "sites"):
+        for rel in ("comonk/experience-board.html", "comonk-ai/experience-board.html"):
+            txt = (root / base / rel).read_text(encoding="utf-8")
+            assert "var SEED_EXPERIENCES = [];" in txt
+            for bad in ("Razorpay", "DeepMind", "Scale AI", "Verified Community"):
+                assert bad not in txt, f"{base}/{rel}: {bad}"
