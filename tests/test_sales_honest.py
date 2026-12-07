@@ -109,3 +109,36 @@ def test_contact_submissions_are_never_public(monkeypatch):
     assert client.get("/api/history/contacts").status_code == 404
     assert client.get("/api/history/contacts", headers={"X-Admin-Key": "wrong"}).status_code == 404
     assert client.get("/api/history/contacts", headers={"X-Admin-Key": "k-123"}).status_code == 200
+
+
+def test_studio_history_is_private_per_browser(monkeypatch):
+    import sys
+    from fastapi.testclient import TestClient
+    from conftest import load_isolated_app
+    app = load_isolated_app("sevenseed")
+    main = sys.modules["main"]
+    monkeypatch.setattr(main, "run_founder_assistant", lambda msg, sid="": {"reply": "ok:" + msg, "session_id": sid})
+    monkeypatch.setattr(main, "ideate_venture", lambda d, p, m: {"ideas": "idea for " + d})
+    alice, bob = TestClient(app), TestClient(app)
+
+    r = alice.post("/api/founder", json={"message": "alice secret plan"})
+    assert r.status_code == 200 and "ss_owner" in r.cookies
+    sid = r.json()["session_id"]
+    alice.post("/api/ideate", json={"domain": "alice-domain", "problem": "p", "target_market": "m"})
+
+    a_sessions = alice.get("/api/history/sessions").json()["sessions"]
+    assert any(s["session_id"] == sid for s in a_sessions)
+    assert bob.get("/api/history/sessions").json()["sessions"] == []
+    assert bob.get("/api/history/pitches").json()["pitches"] == []
+    pid = alice.get("/api/history/pitches").json()["pitches"][0]["id"]
+
+    # Bob cannot delete Alice's rows, nor hijack her session id.
+    assert bob.delete(f"/api/history/sessions/{sid}").status_code == 404
+    assert bob.delete(f"/api/history/pitches/{pid}").status_code == 404
+    hijack = bob.post("/api/founder", json={"message": "bob", "session_id": sid}).json()
+    assert hijack["session_id"] != sid
+    msgs = [m["text"] for s in alice.get("/api/history/sessions").json()["sessions"] if s["session_id"] == sid for m in s["messages"]]
+    assert "bob" not in msgs
+
+    assert alice.delete(f"/api/history/sessions/{sid}").status_code == 200
+    assert alice.delete(f"/api/history/pitches/{pid}").status_code == 200

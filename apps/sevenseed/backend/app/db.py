@@ -63,6 +63,8 @@ def init() -> None:
                         ip TEXT
                     );
                 """))
+                conn.execute(text("ALTER TABLE founder_sessions ADD COLUMN IF NOT EXISTS owner TEXT"))
+                conn.execute(text("ALTER TABLE ideated_pitches ADD COLUMN IF NOT EXISTS owner TEXT"))
                 conn.commit()
             log.info("Cloud PostgreSQL (Supabase) tables initialized successfully")
         except Exception as exc:
@@ -106,6 +108,11 @@ def init() -> None:
                 )
                 """
             )
+            for _tbl in ("founder_sessions", "ideated_pitches"):
+                try:
+                    c.execute(f"ALTER TABLE {_tbl} ADD COLUMN owner TEXT")
+                except sqlite3.OperationalError:
+                    pass  # column already exists
         log.info("SQLite fallback tables initialized successfully at %s", config.DB_PATH)
     except Exception as exc:
         if not _pg_engine:
@@ -114,7 +121,7 @@ def init() -> None:
 
 
 # ── Founder Sessions CRUD ─────────────────────────────────────────────────────
-def save_session(session_id: str, messages: list[dict]) -> bool:
+def save_session(session_id: str, messages: list[dict], owner: str = "") -> bool:
     if not _available: return False
     now = datetime.datetime.utcnow().isoformat() + "Z"
     if _pg_engine:
@@ -123,11 +130,11 @@ def save_session(session_id: str, messages: list[dict]) -> bool:
             with _pg_engine.connect() as conn:
                 conn.execute(
                     text("""
-                        INSERT INTO founder_sessions (created_at, session_id, messages_json)
-                        VALUES (:c, :s, :m)
+                        INSERT INTO founder_sessions (created_at, session_id, messages_json, owner)
+                        VALUES (:c, :s, :m, :o)
                         ON CONFLICT (session_id) DO UPDATE SET messages_json = EXCLUDED.messages_json
                     """),
-                    {"c": now, "s": session_id, "m": json.dumps(messages)}
+                    {"c": now, "s": session_id, "m": json.dumps(messages), "o": owner or None}
                 )
                 conn.commit()
                 return True
@@ -138,12 +145,12 @@ def save_session(session_id: str, messages: list[dict]) -> bool:
         with _lock, _conn() as c:
             c.execute(
                 """
-                INSERT INTO founder_sessions (created_at, session_id, messages_json)
-                VALUES (?, ?, ?)
+                INSERT INTO founder_sessions (created_at, session_id, messages_json, owner)
+                VALUES (?, ?, ?, ?)
                 ON CONFLICT(session_id) DO UPDATE SET
                     messages_json = excluded.messages_json
                 """,
-                (now, session_id, json.dumps(messages)),
+                (now, session_id, json.dumps(messages), owner or None),
             )
             return True
     except Exception as e:
@@ -158,7 +165,7 @@ def get_session(session_id: str) -> dict | None:
             from sqlalchemy import text
             with _pg_engine.connect() as conn:
                 res = conn.execute(
-                    text("SELECT id, created_at, session_id, messages_json FROM founder_sessions WHERE session_id = :s"),
+                    text("SELECT id, created_at, session_id, messages_json, owner FROM founder_sessions WHERE session_id = :s"),
                     {"s": session_id}
                 )
                 row = res.fetchone()
@@ -181,15 +188,17 @@ def get_session(session_id: str) -> dict | None:
         return None
 
 
-def list_sessions(limit: int = 50) -> list[dict]:
+def list_sessions(limit: int = 50, owner: str | None = None) -> list[dict]:
+    """owner=None lists everything (internal use); an owner string scopes to that owner, and "" matches nothing."""
     if not _available: return []
+    if owner is not None and not owner: return []
     if _pg_engine:
         try:
             from sqlalchemy import text
             with _pg_engine.connect() as conn:
                 res = conn.execute(
-                    text("SELECT id, created_at, session_id, messages_json FROM founder_sessions ORDER BY id DESC LIMIT :l"),
-                    {"l": limit}
+                    text("SELECT id, created_at, session_id, messages_json FROM founder_sessions" + (" WHERE owner = :o" if owner else "") + " ORDER BY id DESC LIMIT :l"),
+                    {"l": limit, "o": owner}
                 )
                 out = []
                 for r in res:
@@ -202,7 +211,8 @@ def list_sessions(limit: int = 50) -> list[dict]:
 
     try:
         with _conn() as c:
-            rows = c.execute("SELECT * FROM founder_sessions ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+            rows = (c.execute("SELECT * FROM founder_sessions WHERE owner = ? ORDER BY id DESC LIMIT ?", (owner, limit)) if owner
+                    else c.execute("SELECT * FROM founder_sessions ORDER BY id DESC LIMIT ?", (limit,))).fetchall()
             out = []
             for r in rows:
                 d = dict(r)
@@ -213,15 +223,16 @@ def list_sessions(limit: int = 50) -> list[dict]:
         return []
 
 
-def delete_session(session_id: str) -> bool:
+def delete_session(session_id: str, owner: str | None = None) -> bool:
     if not _available: return False
+    if owner is not None and not owner: return False
     if _pg_engine:
         try:
             from sqlalchemy import text
             with _pg_engine.connect() as conn:
                 res = conn.execute(
-                    text("DELETE FROM founder_sessions WHERE session_id = :s"),
-                    {"s": session_id}
+                    text("DELETE FROM founder_sessions WHERE session_id = :s" + (" AND owner = :o" if owner else "")),
+                    {"s": session_id, "o": owner}
                 )
                 conn.commit()
                 return res.rowcount > 0
@@ -230,14 +241,15 @@ def delete_session(session_id: str) -> bool:
 
     try:
         with _lock, _conn() as c:
-            cur = c.execute("DELETE FROM founder_sessions WHERE session_id = ?", (session_id,))
+            cur = (c.execute("DELETE FROM founder_sessions WHERE session_id = ? AND owner = ?", (session_id, owner)) if owner
+                   else c.execute("DELETE FROM founder_sessions WHERE session_id = ?", (session_id,)))
             return cur.rowcount > 0
     except Exception:
         return False
 
 
 # ── Ideated Pitches CRUD ───────────────────────────────────────────────────────
-def save_pitch(domain: str, problem: str, market: str, ideas_output: str) -> int | None:
+def save_pitch(domain: str, problem: str, market: str, ideas_output: str, owner: str = "") -> int | None:
     if not _available: return None
     now = datetime.datetime.utcnow().isoformat() + "Z"
     if _pg_engine:
@@ -246,11 +258,11 @@ def save_pitch(domain: str, problem: str, market: str, ideas_output: str) -> int
             with _pg_engine.connect() as conn:
                 res = conn.execute(
                     text("""
-                        INSERT INTO ideated_pitches (created_at, domain, problem, market, ideas_output)
-                        VALUES (:c, :d, :p, :m, :o)
+                        INSERT INTO ideated_pitches (created_at, domain, problem, market, ideas_output, owner)
+                        VALUES (:c, :d, :p, :m, :o, :w)
                         RETURNING id
                     """),
-                    {"c": now, "d": domain, "p": problem, "m": market, "o": ideas_output}
+                    {"c": now, "d": domain, "p": problem, "m": market, "o": ideas_output, "w": owner or None}
                 )
                 conn.commit()
                 row = res.fetchone()
@@ -262,10 +274,10 @@ def save_pitch(domain: str, problem: str, market: str, ideas_output: str) -> int
         with _lock, _conn() as c:
             cur = c.execute(
                 """
-                INSERT INTO ideated_pitches (created_at, domain, problem, market, ideas_output)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO ideated_pitches (created_at, domain, problem, market, ideas_output, owner)
+                VALUES (?, ?, ?, ?, ?, ?)
                 """,
-                (now, domain, problem, market, ideas_output),
+                (now, domain, problem, market, ideas_output, owner or None),
             )
             return int(cur.lastrowid)
     except Exception as e:
@@ -273,15 +285,16 @@ def save_pitch(domain: str, problem: str, market: str, ideas_output: str) -> int
         return None
 
 
-def list_pitches(limit: int = 50) -> list[dict]:
+def list_pitches(limit: int = 50, owner: str | None = None) -> list[dict]:
     if not _available: return []
+    if owner is not None and not owner: return []
     if _pg_engine:
         try:
             from sqlalchemy import text
             with _pg_engine.connect() as conn:
                 res = conn.execute(
-                    text("SELECT id, created_at, domain, problem, market, ideas_output FROM ideated_pitches ORDER BY id DESC LIMIT :l"),
-                    {"l": limit}
+                    text("SELECT id, created_at, domain, problem, market, ideas_output FROM ideated_pitches" + (" WHERE owner = :o" if owner else "") + " ORDER BY id DESC LIMIT :l"),
+                    {"l": limit, "o": owner}
                 )
                 return [dict(r._mapping) for r in res]
         except Exception as e:
@@ -289,21 +302,23 @@ def list_pitches(limit: int = 50) -> list[dict]:
 
     try:
         with _conn() as c:
-            rows = c.execute("SELECT * FROM ideated_pitches ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+            rows = (c.execute("SELECT * FROM ideated_pitches WHERE owner = ? ORDER BY id DESC LIMIT ?", (owner, limit)) if owner
+                    else c.execute("SELECT * FROM ideated_pitches ORDER BY id DESC LIMIT ?", (limit,))).fetchall()
             return [dict(r) for r in rows]
     except Exception:
         return []
 
 
-def delete_pitch(item_id: int) -> bool:
+def delete_pitch(item_id: int, owner: str | None = None) -> bool:
     if not _available: return False
+    if owner is not None and not owner: return False
     if _pg_engine:
         try:
             from sqlalchemy import text
             with _pg_engine.connect() as conn:
                 res = conn.execute(
-                    text("DELETE FROM ideated_pitches WHERE id = :id"),
-                    {"id": item_id}
+                    text("DELETE FROM ideated_pitches WHERE id = :id" + (" AND owner = :o" if owner else "")),
+                    {"id": item_id, "o": owner}
                 )
                 conn.commit()
                 return res.rowcount > 0
@@ -312,7 +327,8 @@ def delete_pitch(item_id: int) -> bool:
 
     try:
         with _lock, _conn() as c:
-            cur = c.execute("DELETE FROM ideated_pitches WHERE id = ?", (item_id,))
+            cur = (c.execute("DELETE FROM ideated_pitches WHERE id = ? AND owner = ?", (item_id, owner)) if owner
+                   else c.execute("DELETE FROM ideated_pitches WHERE id = ?", (item_id,)))
             return cur.rowcount > 0
     except Exception:
         return False

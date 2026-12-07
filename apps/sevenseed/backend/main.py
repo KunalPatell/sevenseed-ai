@@ -23,7 +23,7 @@ _identity.ensure_secret()  # before child ventures are started, so they inherit 
 
 from contextlib import asynccontextmanager
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, Header
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, Header, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -349,26 +349,54 @@ def get_ventures():
 def get_ideas(): 
     return {"ideas":VENTURE_IDEAS,"count":len(VENTURE_IDEAS)}
 
+# Studio history belongs to the browser that created it. The hub has no login, so
+# ownership is an anonymous random id in an HttpOnly cookie: same-origin fetches
+# send it automatically, and other visitors can neither list nor delete the rows.
+_OWNER_COOKIE = "ss_owner"
+_OWNER_RE = re.compile(r"[0-9a-f]{32}")
+
+
+def _owner_of(request: Request) -> str:
+    v = request.cookies.get(_OWNER_COOKIE, "")
+    return v if _OWNER_RE.fullmatch(v) else ""
+
+
+def _ensure_owner(request: Request, response: Response) -> str:
+    owner = _owner_of(request)
+    if not owner:
+        owner = uuid.uuid4().hex
+        https = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
+        response.set_cookie(_OWNER_COOKIE, owner, max_age=365 * 24 * 3600, httponly=True,
+                            samesite="lax", secure=https, path="/")
+    return owner
+
+
 @app.post("/api/founder")
-def founder(req:FounderReq, request:Request):
+def founder(req:FounderReq, request:Request, response:Response):
     check_rate_limit(request, bucket="founder", limit=20, window_s=3600)
+    owner = _ensure_owner(request, response)
     sid = req.session_id or str(uuid.uuid4())
-    result = run_founder_assistant(req.message, sid)
-    
-    # Save session conversation
     curr = db.get_session(sid)
+    if curr and curr.get("owner") != owner:
+        # Someone else's (or a legacy, ownerless) session id: start a fresh one
+        # instead of appending to or revealing that conversation.
+        sid, curr = str(uuid.uuid4()), None
+    result = run_founder_assistant(req.message, sid)
+
     msgs = curr["messages"] if curr else []
     msgs.append({"role": "user", "text": req.message})
     msgs.append({"role": "ai", "text": result.get("reply", "")})
-    db.save_session(sid, msgs)
-    
+    db.save_session(sid, msgs, owner=owner)
+    if isinstance(result, dict):
+        result.setdefault("session_id", sid)
     return result
 
 @app.post("/api/ideate")
-def ideate(req:IdeateReq, request:Request):
+def ideate(req:IdeateReq, request:Request, response:Response):
     check_rate_limit(request, bucket="ideate", limit=20, window_s=3600)
+    owner = _ensure_owner(request, response)
     result = ideate_venture(req.domain, req.problem, req.target_market)
-    db.save_pitch(req.domain, req.problem, req.target_market, result.get("ideas", ""))
+    db.save_pitch(req.domain, req.problem, req.target_market, result.get("ideas", ""), owner=owner)
     return result
 
 @app.post("/api/ideate/demo")
@@ -415,42 +443,29 @@ def contact(req:ContactReq, request:Request, background:BackgroundTasks):
     return {"success": True}
 
 
-# ── SQLite database history endpoints ─────────────────────────────────────────
+# ── Studio history endpoints ──────────────────────────────────────────────────
 #
-# KNOWN GAP, left open deliberately — see docs/DEPLOY_TOPOLOGY_AND_WIP.md.
-#
-# All four of these are unauthenticated: anyone who knows the path can read what
-# visitors typed into the public ideation and pitch demos, and the DELETE routes
-# can wipe it. Every sibling app had the same problem and it was fixed there by
-# requiring a signed-in user.
-#
-# It cannot be fixed the same way here. The hub's Studio dashboard at /app/ calls
-# these routes and has no login at all, and unlike the six child apps this backend
-# has no signup/login to hook into — only ADMIN_KEY, which cannot go in frontend
-# JavaScript without publishing it. Gating them would break a working dashboard
-# with no way to sign in.
-#
-# What is actually needed: a user login for the hub, matching the child apps. Note
-# the genuinely sensitive endpoint here, /api/history/contacts, IS gated below.
+# Scoped to the anonymous owner cookie set by /api/founder and /api/ideate (see
+# _ensure_owner): a visitor lists and deletes only their own rows. Rows saved before
+# owners existed have no owner and are therefore visible to nobody. A real hub login
+# would let history follow a user across devices; until then it follows the browser.
 @app.get("/api/history/sessions")
-def get_sessions(limit: int = 50):
-    return {"sessions": db.list_sessions(limit)}
+def get_sessions(request: Request, limit: int = 50):
+    return {"sessions": db.list_sessions(min(max(limit, 1), 200), owner=_owner_of(request))}
 
 @app.delete("/api/history/sessions/{session_id}")
-def delete_session(session_id: str):
-    success = db.delete_session(session_id)
-    if not success:
+def delete_session(session_id: str, request: Request):
+    if not db.delete_session(session_id, owner=_owner_of(request)):
         raise HTTPException(status_code=404, detail="Session not found")
     return {"success": True}
 
 @app.get("/api/history/pitches")
-def get_pitches(limit: int = 50):
-    return {"pitches": db.list_pitches(limit)}
+def get_pitches(request: Request, limit: int = 50):
+    return {"pitches": db.list_pitches(min(max(limit, 1), 200), owner=_owner_of(request))}
 
 @app.delete("/api/history/pitches/{item_id}")
-def delete_pitch(item_id: int):
-    success = db.delete_pitch(item_id)
-    if not success:
+def delete_pitch(item_id: int, request: Request):
+    if not db.delete_pitch(item_id, owner=_owner_of(request)):
         raise HTTPException(status_code=404, detail="Pitch not found")
     return {"success": True}
 

@@ -105,29 +105,22 @@ the `ADMIN_KEY` env var passed in an `X-Admin-Key` header.
 Note that `LOG_LEVEL` (default `INFO`) controls the app's own logger; setting it
 above INFO turns off the durable copy described above.
 
-## Known gap: the hub's history endpoints are still open
+## Hub history endpoints: scoped per browser (2026-12-07)
 
 Fixed 2026-08-03 across all six child backends: every endpoint returning personal
 data now requires a signed-in user. `GET /api/donations` on avp-charitable-trust
 had been returning donor names, emails and **PAN numbers** to anyone who called it.
 
-Four routes on the hub could not be fixed the same way and are **still open**:
+The hub's four Studio history routes (`GET`/`DELETE /api/history/sessions`,
+`GET`/`DELETE /api/history/pitches`) were open to anyone until 2026-12-07. They are
+now scoped to an anonymous owner id in an HttpOnly `ss_owner` cookie, set by
+`/api/founder` and `/api/ideate`. A visitor lists and deletes only their own rows;
+a foreign session id passed to `/api/founder` starts a fresh session instead of
+appending to someone else's. Rows saved before this have no owner and are visible
+to nobody. `/api/history/contacts` is gated by `ADMIN_KEY` and fails closed.
 
-| Route | Holds |
-|---|---|
-| `GET /api/history/sessions` | what visitors typed into the ideation demo |
-| `DELETE /api/history/sessions/{id}` | destructive |
-| `GET /api/history/pitches` | generated pitches from the demo |
-| `DELETE /api/history/pitches/{id}` | destructive |
-
-Why not fixed: the Studio dashboard at `/app/` calls these and has **no login**,
-and unlike the child apps this backend has no signup/login to hook into — only
-`ADMIN_KEY`, which cannot go into frontend JavaScript without publishing it.
-Gating them would break a working dashboard with no way to sign in.
-
-The fix is a user login for the hub, matching the pattern now used by all six
-child apps (`require_user` in `features.py`, token in the portal). The genuinely
-sensitive endpoint, `/api/history/contacts`, **is** already gated by `ADMIN_KEY`.
+Remaining limitation: history follows the browser, not a person. A hub login
+(`require_user` pattern used by the child apps) would make it follow the user.
 
 Two other apps had the same shape of problem and were fixed by building the
 missing login UI — `decode-forest-pharmacy` and `avp-emart` both had working
