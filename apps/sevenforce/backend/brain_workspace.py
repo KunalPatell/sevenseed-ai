@@ -741,9 +741,34 @@ def trigger_automation(auto_id: str, request: Request, goal_override: str = "", 
     )
 
 
+_SITE_TOOL_FINGERPRINTS = (
+    ("Next.js", ("/_next/static/", "__NEXT_DATA__")),
+    ("Nuxt", ("/_nuxt/", "__NUXT__")),
+    ("React", ("data-reactroot", "react-dom")),
+    ("Shopify", ("cdn.shopify.com", "Shopify.theme")),
+    ("WordPress", ("/wp-content/", "/wp-includes/")),
+    ("Webflow", ("webflow.js", "data-wf-site")),
+    ("Wix", ("static.wixstatic.com",)),
+    ("Stripe", ("js.stripe.com",)),
+    ("Razorpay checkout", ("checkout.razorpay.com",)),
+    ("Intercom", ("widget.intercom.io", "intercomSettings")),
+    ("HubSpot", ("js.hs-scripts.com", "js.hsforms.net")),
+    ("Google Tag Manager", ("googletagmanager.com/gtm.js",)),
+    ("Google Analytics", ("google-analytics.com/", "gtag/js?id=G-")),
+    ("Segment", ("cdn.segment.com",)),
+    ("Hotjar", ("static.hotjar.com",)),
+    ("Cloudflare", ("cdn-cgi/",)),
+)
+
+
+def _detect_site_tools(html: str) -> List[str]:
+    """Names of tools whose specific script/asset fingerprints appear in the page source."""
+    return [name for name, marks in _SITE_TOOL_FINGERPRINTS if any(m in html for m in marks)]
+
+
 @router.post("/company-intel")
 def analyze_company_intel(req: CompanyIntelReq, request: Request):
-    """Fetches real public homepage metadata + DNS MX check + optional BYOK strategic teardown."""
+    """Fetches real public homepage metadata + optional BYOK strategic teardown."""
     target = (req.company_or_url or "").strip()
     if not target:
         raise HTTPException(400, "company_or_url is required.")
@@ -760,7 +785,7 @@ def analyze_company_intel(req: CompanyIntelReq, request: Request):
             title_m = re.search(r"<title[^>]*>(.*?)</title>", html, re.S | re.I)
             desc_m = re.search(r'<meta[^>]+name=["\']description["\'][^>]+content=["\'](.*?)["\']', html, re.S | re.I)
             h1_m = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S | re.I)
-            tech = [t for t in ("next", "react", "shopify", "wordpress", "stripe", "razorpay", "intercom", "hubspot", "tailwind") if t in html.lower()]
+            tech = _detect_site_tools(html)
             live_signals = {
                 "url": r.url,
                 "fetched": True,

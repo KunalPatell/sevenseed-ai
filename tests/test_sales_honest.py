@@ -58,3 +58,23 @@ def test_visitor_key_is_used(client, monkeypatch):
     d = client.post("/api/sales/generate-outreach", json={"prospect_name": "Asha", "company_name": "Acme"},
                     headers={"X-Groq-API-Key": "gsk_test"}).json()
     assert d["source"] == "ai" and seen["k"] == ("groq", "gsk_test", True)
+
+
+def test_company_intel_page_has_no_invented_company_data():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    for base in ("apps/sevenseed/backend/static", "sites"):
+        txt = (root / base / "sevenforce/company-intel.html").read_text(encoding="utf-8")
+        for name in ("Razorpay", "Zepto", "Meesho", "PhonePe", "companyDB", "ticker-item", "Unicorn"):
+            assert name not in txt, f"{base}: {name}"
+        assert "/sevenforce/api/brain/company-intel" in txt
+
+
+def test_site_tool_detection_uses_specific_fingerprints():
+    import importlib, sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "apps/sevenforce/backend"))
+    bw = importlib.import_module("brain_workspace")
+    assert bw._detect_site_tools("<p>Read the next article about react</p>") == []
+    tools = bw._detect_site_tools('<script src="/_next/static/a.js"></script><script src="https://js.stripe.com/v3"></script>')
+    assert tools == ["Next.js", "Stripe"]
