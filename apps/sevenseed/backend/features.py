@@ -2840,8 +2840,9 @@ class ApiValReq(BaseModel):
 @router.post("/api/tools/api-validator")
 def api_validator(req: ApiValReq):
     try:
-        r = _ureq.urlopen(req.url, timeout=10)
-        return {"status": r.status, "ok": True}
+        from safe_fetch import fetch as _safe_get
+        r = _safe_get(req.url, timeout=10, max_bytes=1)
+        return {"status": r.status_code, "ok": r.ok}
     except Exception as e:
         return {"status": 0, "ok": False, "error": str(e)}
 
@@ -3065,10 +3066,10 @@ def trigger_webhook(webhook_id: int):
             raise HTTPException(status_code=404, detail="not found")
         import urllib.request as _ureq
         body = json.dumps({"event": "manual", "ts": datetime.datetime.utcnow().isoformat()}).encode()
-        req = _ureq.Request(row["url"], data=body, headers={"Content-Type": "application/json"})
+        from safe_fetch import post_json as _safe_post
         try:
-            with _ureq.urlopen(req, timeout=10) as r:
-                status = r.getcode(); resp = r.read().decode(errors="replace")[:500]
+            r = _safe_post(row["url"], json.loads(body), timeout=10)
+            status = r.status_code; resp = r.content.decode(errors="replace")[:500]
         except Exception as ex:
             status = 0; resp = str(ex)
         with sqlite3.connect(_WEBHOOKS_DB) as c:
@@ -3161,13 +3162,13 @@ try:
 except Exception as _e:
     print(f"[w7 reports] {_e}")
 
-class ReportReq(BaseModel):
+class ReportScheduleReq(BaseModel):
     report_type: str
     email: str
     cron_expression: str = "0 9 * * *"
 
 @router.post("/api/reports/schedule")
-def schedule_report(req: ReportReq):
+def schedule_report(req: ReportScheduleReq):
     try:
         with sqlite3.connect(_REPORTS_DB) as c:
             cur = c.execute("INSERT INTO reports (report_type,email,cron_expression,created_at) VALUES (?,?,?,?)", (req.report_type, req.email, req.cron_expression, datetime.datetime.utcnow().isoformat()))
@@ -3311,21 +3312,25 @@ class WhatsAppReq(BaseModel):
 
 @router.post("/api/integrations/slack")
 def slack_send(req: SlackReq):
+    from urllib.parse import urlparse as _up
+    if _up(req.webhook_url or "").scheme != "https" or (_up(req.webhook_url).hostname or "").lower() not in ("hooks.slack.com",):
+        raise HTTPException(status_code=400, detail="Paste a Slack incoming-webhook URL.")
     try:
-        import urllib.request as _ureq
-        body = json.dumps({"text": req.text}).encode()
-        r = _ureq.urlopen(_ureq.Request(req.webhook_url, data=body, headers={"Content-Type": "application/json"}), timeout=10)
-        return {"ok": True, "status": r.getcode()}
+        from safe_fetch import post_json as _safe_post
+        r = _safe_post(req.webhook_url, {"text": req.text}, timeout=10)
+        return {"ok": r.ok, "status": r.status_code}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.post("/api/integrations/discord")
 def discord_send(req: DiscordReq):
+    from urllib.parse import urlparse as _up
+    if _up(req.webhook_url or "").scheme != "https" or (_up(req.webhook_url).hostname or "").lower() not in ("discord.com", "discordapp.com"):
+        raise HTTPException(status_code=400, detail="Paste a Discord incoming-webhook URL.")
     try:
-        import urllib.request as _ureq
-        body = json.dumps({"content": req.content}).encode()
-        r = _ureq.urlopen(_ureq.Request(req.webhook_url, data=body, headers={"Content-Type": "application/json"}), timeout=10)
-        return {"ok": True, "status": r.getcode()}
+        from safe_fetch import post_json as _safe_post
+        r = _safe_post(req.webhook_url, {"content": req.content}, timeout=10)
+        return {"ok": r.ok, "status": r.status_code}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -5184,12 +5189,12 @@ def dev_jwt_decode(req: JwtDecodeReq):
                 new_id = cur.lastrowid
                 c.commit()
         except Exception as e:
-            raise HTTPException(status_code=500, detail=str(e))
+            raise HTTPException(status_code=400, detail=str(e))
         return {"header": header, "payload": payload, "signature_valid": signature_valid, "expired": expired}
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.post("/api/dev/hash-generate")
@@ -5303,12 +5308,12 @@ def dev_timestamp_convert(req: TimestampConvertReq):
                 new_id = cur.lastrowid
                 c.commit()
         except Exception as e:
-            raise HTTPException(status_code=500, detail=str(e))
+            raise HTTPException(status_code=400, detail=str(e))
         return {"iso": iso, "unix": int(unix), "human": human, "utc": utc}
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.post("/api/dev/json-format")
@@ -5667,7 +5672,7 @@ def re_binary_analyze(req: ReBinaryAnalyzeReq):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 class ReTriageReq(BaseModel):
@@ -5741,7 +5746,7 @@ def re_triage(req: ReTriageReq):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 class ReStringsReq(BaseModel):
@@ -5769,7 +5774,7 @@ def re_strings(req: ReStringsReq):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 class ReDisassembleReq(BaseModel):
     file_data_b64: str
     architecture: str = "x64"
@@ -5815,7 +5820,7 @@ def re_disassemble(req: ReDisassembleReq):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 class RePeParseReq(BaseModel):
@@ -5872,7 +5877,7 @@ def re_pe_parse(req: RePeParseReq):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 class ReDeobfuscateReq(BaseModel):
@@ -5915,7 +5920,7 @@ def re_deobfuscate(req: ReDeobfuscateReq):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 class ReAntiAnalysisReq(BaseModel):
@@ -5978,7 +5983,7 @@ def re_anti_analysis(req: ReAntiAnalysisReq):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 class ReYaraRule(BaseModel):
     name: str
     pattern: str
@@ -6024,7 +6029,7 @@ def re_yara_scan(req: ReYaraScanReq):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 class ReMalwareScanReq(BaseModel):
@@ -6089,7 +6094,7 @@ def re_malware_scan(req: ReMalwareScanReq):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 class ReApkAnalyzeReq(BaseModel):
@@ -6132,7 +6137,7 @@ def re_apk_analyze(req: ReApkAnalyzeReq):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 class ReDotnetDecompileReq(BaseModel):
@@ -6162,7 +6167,7 @@ def re_dotnet_decompile(req: ReDotnetDecompileReq):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 class ReProtocolAnalyzeReq(BaseModel):
     capture_data_b64: str
     protocol: str = "auto"
@@ -6220,7 +6225,7 @@ def re_protocol_analyze(req: ReProtocolAnalyzeReq):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 class ReBinaryDiffReq(BaseModel):
@@ -6262,7 +6267,7 @@ def re_binary_diff(req: ReBinaryDiffReq):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 class ReSymbolicExecReq(BaseModel):
@@ -6295,7 +6300,7 @@ def re_symbolic_exec(req: ReSymbolicExecReq):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 class ReFormatParseReq(BaseModel):
@@ -6341,7 +6346,7 @@ def re_format_parse(req: ReFormatParseReq):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 class FeatureUsageRecordReq(BaseModel):

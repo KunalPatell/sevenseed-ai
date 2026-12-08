@@ -179,34 +179,49 @@ def roadmap_demo(req: RoadmapDemoReq, request: Request):
 
 
 # ── Student Database History API ──────────────────────────────────────────────
+from fastapi import Request as _StaffReq
+
+
+def _operators_only(request: _StaffReq):
+    """Saved chats and reports belong to whoever made them; nothing in the UI
+    lists them, so only this deployment's operators may read or delete them."""
+    try:
+        from sevenseed_common import identity
+        ok = identity.is_staff(request)
+    except ImportError:
+        ok = False
+    if not ok:
+        raise HTTPException(status_code=403, detail="Only the operators of this workspace can do this.")
+
+
 @app.get("/api/history/sessions")
-def get_sessions(limit: int = 50):
+def get_sessions(limit: int = 50, _ops: None = Depends(_operators_only)):
     return {"sessions": db.list_sessions(limit)}
 
 @app.delete("/api/history/sessions/{session_id}")
-def delete_session(session_id: str):
+def delete_session(session_id: str, _ops: None = Depends(_operators_only)):
     success = db.delete_session(session_id)
     if not success:
         raise HTTPException(status_code=404, detail="Session not found")
     return {"success": True}
 
 @app.get("/api/history/roadmaps")
-def get_roadmaps(limit: int = 50):
+def get_roadmaps(limit: int = 50, _ops: None = Depends(_operators_only)):
     return {"roadmaps": db.list_roadmaps(limit)}
 
 @app.delete("/api/history/roadmaps/{item_id}")
-def delete_roadmap(item_id: int):
+def delete_roadmap(item_id: int, _ops: None = Depends(_operators_only)):
     success = db.delete_roadmap(item_id)
     if not success:
         raise HTTPException(status_code=404, detail="Roadmap not found")
     return {"success": True}
 
 @app.get("/api/history/assessments")
-def get_assessments(limit: int = 50):
+def get_assessments(limit: int = 50, _ops: None = Depends(_operators_only)):
     return {"assessments": db.list_assessments(limit)}
 
 @app.delete("/api/history/assessments/{item_id}")
-def delete_assessment(item_id: int):
+def delete_assessment(item_id: int, _ops: None = Depends(_operators_only)):
     success = db.delete_assessment(item_id)
     if not success:
         raise HTTPException(status_code=404, detail="Assessment not found")

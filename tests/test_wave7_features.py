@@ -169,11 +169,18 @@ class Wave7FeaturesTests(unittest.TestCase):
 
     def test_22_integrations_slack(self):
         r = client.post("/api/integrations/slack", json={"webhook_url": "http://127.0.0.1:9999/slack", "text": "hi"})
-        self.assertIn(r.status_code, (200, 500))
+        # Only real Slack webhook URLs; never internal addresses (SSRF).
+        self.assertEqual(r.status_code, 400)
 
     def test_23_integrations_discord(self):
         r = client.post("/api/integrations/discord", json={"webhook_url": "http://127.0.0.1:9999/discord", "content": "hi"})
-        self.assertIn(r.status_code, (200, 500))
+        self.assertEqual(r.status_code, 400)
+
+    def test_23b_api_validator_refuses_internal_addresses(self):
+        for url in ("http://127.0.0.1:8001/", "http://169.254.169.254/latest/meta-data/", "file:///etc/passwd"):
+            r = client.post("/api/tools/api-validator", json={"url": url})
+            self.assertEqual(r.status_code, 200)
+            self.assertFalse(r.json()["ok"], url)
 
     def test_24_integrations_whatsapp(self):
         r = client.post("/api/integrations/whatsapp", json={"to": "+1234567890", "message": "hi"})

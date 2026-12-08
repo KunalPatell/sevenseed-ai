@@ -391,8 +391,23 @@ def post_tax_80g(req: Tax80GReq):
     from trust_ledger import generate_80g_receipt
     return generate_80g_receipt(donor_name=req.donor_name, pan=req.pan, amount=req.amount, email=req.email)
 
+from fastapi import Request as _StaffReq
+
+
+def _operators_only(request: _StaffReq):
+    """Saved chats and reports belong to whoever made them; nothing in the UI
+    lists them, so only this deployment's operators may read or delete them."""
+    try:
+        from sevenseed_common import identity
+        ok = identity.is_staff(request)
+    except ImportError:
+        ok = False
+    if not ok:
+        raise HTTPException(status_code=403, detail="Only the operators of this workspace can do this.")
+
+
 @app.post("/api/campaign/send")
-def campaign_send(req: CampaignSendReq):
+def campaign_send(req: CampaignSendReq, _ops: None = Depends(_operators_only)):
     try:
         import sqlite3
         from campaign_manager import send_donor_email, _ss_connect
@@ -410,7 +425,7 @@ def campaign_send(req: CampaignSendReq):
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/api/campaign/poll")
-def campaign_poll():
+def campaign_poll(_ops: None = Depends(_operators_only)):
     try:
         from campaign_manager import track_donor_replies
         track_donor_replies()
@@ -421,33 +436,33 @@ def campaign_poll():
 
 # ── SQLite database history endpoints ─────────────────────────────────────────
 @app.get("/api/history/donor")
-def get_donor_sessions(limit: int = 50):
+def get_donor_sessions(limit: int = 50, _ops: None = Depends(_operators_only)):
     return {"sessions": db.list_sessions(limit)}
 
 @app.delete("/api/history/donor/{session_id}")
-def delete_donor_session(session_id: str):
+def delete_donor_session(session_id: str, _ops: None = Depends(_operators_only)):
     success = db.delete_session(session_id)
     if not success:
         raise HTTPException(status_code=404, detail="Session not found")
     return {"success": True}
 
 @app.get("/api/history/needs")
-def get_needs_assessments(limit: int = 50):
+def get_needs_assessments(limit: int = 50, _ops: None = Depends(_operators_only)):
     return {"needs": db.list_needs_assessments(limit)}
 
 @app.delete("/api/history/needs/{item_id}")
-def delete_needs_assessment(item_id: int):
+def delete_needs_assessment(item_id: int, _ops: None = Depends(_operators_only)):
     success = db.delete_needs_assessment(item_id)
     if not success:
         raise HTTPException(status_code=404, detail="Assessment not found")
     return {"success": True}
 
 @app.get("/api/history/beneficiaries")
-def get_beneficiary_matches(limit: int = 50):
+def get_beneficiary_matches(limit: int = 50, _ops: None = Depends(_operators_only)):
     return {"matches": db.list_beneficiary_matches(limit)}
 
 @app.delete("/api/history/beneficiaries/{item_id}")
-def delete_beneficiary_match(item_id: int):
+def delete_beneficiary_match(item_id: int, _ops: None = Depends(_operators_only)):
     success = db.delete_beneficiary_match(item_id)
     if not success:
         raise HTTPException(status_code=404, detail="Match not found")

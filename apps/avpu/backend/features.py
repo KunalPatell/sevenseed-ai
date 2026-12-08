@@ -1247,7 +1247,6 @@ class TutorChatReq(BaseModel):
 @router.post("/api/tutor/chat")
 def tutor_chat(r: TutorChatReq):
     """Personal AI Tutor — ask any academic question, get a patient, detailed answer."""
-    from app.auth import _get_llm_fn
     system = (
         "You are Prof. AVP, an expert AI tutor at AVPU (Alpaben Vipulbhai Patel University). "
         "You are extremely knowledgeable, patient, and encouraging. "
@@ -1270,7 +1269,7 @@ def tutor_chat(r: TutorChatReq):
     from agents import _llm_text, active_provider as _ap
     reply = _llm_text(system, full_query, 0.5)
     if not reply:
-        reply = f"That's a great question about '{r.message}'! Let me break this down for you step by step. Unfortunately, I'm currently offline — please add your Groq API key in Settings to get personalized AI tutoring."
+        reply = "The AI tutor couldn't reach a language model just now. Please try again in a moment, or add your own Groq key in Settings."
     return {"reply": reply, "provider": _ap()}
 
 

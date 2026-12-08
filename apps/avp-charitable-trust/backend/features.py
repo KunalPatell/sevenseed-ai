@@ -946,14 +946,14 @@ def ask_data(r: AskDataReq, _g: None = Depends(_staff_gate)):
 
 
 # == Bulk email campaign with personalization (reused from EmailAutomation) ====
-class CampaignReq(BaseModel):
+class CampaignSendReq(BaseModel):
     subject: str
     body: str
     recipients: list = []
 
 
 @router.post("/api/campaigns/send")
-def campaign_send(r: CampaignReq, _g: None = Depends(_staff_gate)):
+def campaign_send(r: CampaignSendReq, _g: None = Depends(_staff_gate)):
     subj = (r.subject or "").strip()
     if not subj or not (r.body or "").strip():
         return {"error": "subject and body are required."}

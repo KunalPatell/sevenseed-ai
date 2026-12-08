@@ -300,23 +300,38 @@ def portfolio():
 
 
 # ── SQLite database history endpoints ─────────────────────────────────────────
+from fastapi import Request as _StaffReq
+
+
+def _operators_only(request: _StaffReq):
+    """Saved chats and reports belong to whoever made them; nothing in the UI
+    lists them, so only this deployment's operators may read or delete them."""
+    try:
+        from sevenseed_common import identity
+        ok = identity.is_staff(request)
+    except ImportError:
+        ok = False
+    if not ok:
+        raise HTTPException(status_code=403, detail="Only the operators of this workspace can do this.")
+
+
 @app.get("/api/history/sessions")
-def get_sessions(limit: int = 50):
+def get_sessions(limit: int = 50, _ops: None = Depends(_operators_only)):
     return {"sessions": db.list_sessions(limit)}
 
 @app.delete("/api/history/sessions/{session_id}")
-def delete_session(session_id: str):
+def delete_session(session_id: str, _ops: None = Depends(_operators_only)):
     success = db.delete_session(session_id)
     if not success:
         raise HTTPException(status_code=404, detail="Session not found")
     return {"success": True}
 
 @app.get("/api/history/pitches")
-def get_pitches(limit: int = 50):
+def get_pitches(limit: int = 50, _ops: None = Depends(_operators_only)):
     return {"pitches": db.list_pitches(limit)}
 
 @app.delete("/api/history/pitches/{item_id}")
-def delete_pitch(item_id: int):
+def delete_pitch(item_id: int, _ops: None = Depends(_operators_only)):
     success = db.delete_pitch(item_id)
     if not success:
         raise HTTPException(status_code=404, detail="Pitch not found")

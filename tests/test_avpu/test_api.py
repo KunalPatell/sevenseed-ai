@@ -26,6 +26,14 @@ MOCK_RAG_COUNTS  = {"docs": 0}
 MOCK_PROGRAMS    = [{"name": "B.Tech AI", "duration": "4 years"}]
 
 
+OPS = {"x-admin-key": "test-ops-key"}
+
+
+@pytest.fixture(autouse=True)
+def _ops_key(monkeypatch):
+    monkeypatch.setenv("ADMIN_KEY", "test-ops-key")
+
+
 @pytest.fixture(scope="module")
 def client(tmp_path_factory):
     tmp = tmp_path_factory.mktemp("avpu_api")
@@ -208,12 +216,12 @@ class TestRoadmap:
 # ─────────────────────────────────────────────────────────────────────────────
 class TestHistorySessions:
     def test_list_sessions_empty(self, client):
-        r = client.get("/api/history/sessions")
+        r = client.get("/api/history/sessions", headers=OPS)
         assert r.status_code == 200
         assert "sessions" in r.json()
 
     def test_delete_nonexistent_session(self, client):
-        r = client.delete("/api/history/sessions/nonexistent-id-xyz")
+        r = client.delete("/api/history/sessions/nonexistent-id-xyz", headers=OPS)
         assert r.status_code == 404
 
     def test_session_full_lifecycle(self, client):
@@ -221,7 +229,7 @@ class TestHistorySessions:
         r = client.post("/api/tutor", json={"message": "Test", "session_id": "lifecycle-001"})
         assert r.status_code == 200
         # Delete
-        r = client.delete("/api/history/sessions/lifecycle-001")
+        r = client.delete("/api/history/sessions/lifecycle-001", headers=OPS)
         assert r.status_code == 200
         assert r.json()["success"] is True
 
@@ -231,12 +239,12 @@ class TestHistorySessions:
 # ─────────────────────────────────────────────────────────────────────────────
 class TestHistoryRoadmaps:
     def test_list_roadmaps(self, client):
-        r = client.get("/api/history/roadmaps")
+        r = client.get("/api/history/roadmaps", headers=OPS)
         assert r.status_code == 200
         assert "roadmaps" in r.json()
 
     def test_delete_nonexistent_roadmap(self, client):
-        r = client.delete("/api/history/roadmaps/99999")
+        r = client.delete("/api/history/roadmaps/99999", headers=OPS)
         assert r.status_code == 404
 
 
@@ -245,10 +253,15 @@ class TestHistoryRoadmaps:
 # ─────────────────────────────────────────────────────────────────────────────
 class TestHistoryAssessments:
     def test_list_assessments(self, client):
-        r = client.get("/api/history/assessments")
+        r = client.get("/api/history/assessments", headers=OPS)
         assert r.status_code == 200
         assert "assessments" in r.json()
 
     def test_delete_nonexistent_assessment(self, client):
-        r = client.delete("/api/history/assessments/99999")
+        r = client.delete("/api/history/assessments/99999", headers=OPS)
         assert r.status_code == 404
+
+
+def test_history_is_operators_only(client):
+    # Saved chats belong to whoever made them; anonymous visitors must not list them.
+    assert client.get("/api/history/sessions").status_code == 403

@@ -1724,9 +1724,14 @@ def _owl_execute(tool, params, message):
         except Exception as e:
             return {"error": f"Could not prepare inputs: {e}"}
     try:
-        return fn(req)
+        out = fn(req)
     except Exception as e:
         return {"error": f"{tool} failed: {e}"}
+    # Some tools answer with a Response (a file download or a stream). Owl
+    # replies in JSON, so hand back a pointer to the tool instead of the object.
+    if hasattr(out, "body_iterator") or hasattr(out, "media_type"):
+        return {"note": f"{tool} produces a file or stream; open that tool directly to get it."}
+    return out
 
 
 _OWL_GRAPH = None

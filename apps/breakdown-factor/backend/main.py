@@ -247,23 +247,38 @@ def post_boq_estimate(req: BoqReq):
 
 
 # ── SQLite Database History Endpoints ─────────────────────────────────────────
+from fastapi import Request as _StaffReq
+
+
+def _operators_only(request: _StaffReq):
+    """Saved chats and reports belong to whoever made them; nothing in the UI
+    lists them, so only this deployment's operators may read or delete them."""
+    try:
+        from sevenseed_common import identity
+        ok = identity.is_staff(request)
+    except ImportError:
+        ok = False
+    if not ok:
+        raise HTTPException(status_code=403, detail="Only the operators of this workspace can do this.")
+
+
 @app.get("/api/history/copilot")
-def get_copilot_sessions(limit: int = 50):
+def get_copilot_sessions(limit: int = 50, _ops: None = Depends(_operators_only)):
     return {"sessions": db.list_sessions(limit)}
 
 @app.delete("/api/history/copilot/{session_id}")
-def delete_copilot_session(session_id: str):
+def delete_copilot_session(session_id: str, _ops: None = Depends(_operators_only)):
     success = db.delete_session(session_id)
     if not success:
         raise HTTPException(status_code=404, detail="Session not found")
     return {"success": True}
 
 @app.get("/api/history/scans")
-def get_defect_scans(limit: int = 50):
+def get_defect_scans(limit: int = 50, _ops: None = Depends(_operators_only)):
     return {"scans": db.list_scans(limit)}
 
 @app.delete("/api/history/scans/{item_id}")
-def delete_defect_scan(item_id: int):
+def delete_defect_scan(item_id: int, _ops: None = Depends(_operators_only)):
     success = db.delete_scan(item_id)
     if not success:
         raise HTTPException(status_code=404, detail="Scan not found")

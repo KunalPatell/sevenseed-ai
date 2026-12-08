@@ -24,6 +24,14 @@ MOCK_RAG_BACKEND = "local"
 MOCK_RAG_COUNTS = {"docs": 0}
 
 
+OPS = {"x-admin-key": "test-ops-key"}
+
+
+@pytest.fixture(autouse=True)
+def _ops_key(monkeypatch):
+    monkeypatch.setenv("ADMIN_KEY", "test-ops-key")
+
+
 @pytest.fixture(scope="module")
 def client(tmp_path_factory):
     tmp = tmp_path_factory.mktemp("breakdown_api")
@@ -166,19 +174,24 @@ class TestDefect:
 
 class TestHistory:
     def test_list_copilot_sessions(self, client):
-        r = client.get("/api/history/copilot")
+        r = client.get("/api/history/copilot", headers=OPS)
         assert r.status_code == 200
         assert "sessions" in r.json()
 
     def test_list_defect_scans(self, client):
-        r = client.get("/api/history/scans")
+        r = client.get("/api/history/scans", headers=OPS)
         assert r.status_code == 200
         assert "scans" in r.json()
 
     def test_delete_nonexistent_session(self, client):
-        r = client.delete("/api/history/copilot/ghost-session-xyz")
+        r = client.delete("/api/history/copilot/ghost-session-xyz", headers=OPS)
         assert r.status_code == 404
 
     def test_delete_nonexistent_scan(self, client):
-        r = client.delete("/api/history/scans/99999")
+        r = client.delete("/api/history/scans/99999", headers=OPS)
         assert r.status_code == 404
+
+
+def test_history_is_operators_only(client):
+    # Saved chats belong to whoever made them; anonymous visitors must not list them.
+    assert client.get("/api/history/copilot").status_code == 403

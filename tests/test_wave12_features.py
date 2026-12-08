@@ -140,7 +140,7 @@ class Wave12FeaturesTests(unittest.TestCase):
 
     def test_12d_01_jwt_decode_invalid(self):
         r = client.post("/api/dev/jwt-decode", json={"token": "invalid"})
-        self.assertIn(r.status_code, (200, 500))
+        self.assertIn(r.status_code, (200, 400))
         if r.status_code == 200:
             data = r.json()
             self.assertIn("header", data)
