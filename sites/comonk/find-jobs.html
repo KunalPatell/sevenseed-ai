@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Find a job — any kind of work, any city | Comonk</title>
+  <meta name="description" content="Government jobs, local jobs, driving and delivery, factory and trades, healthcare, teaching, office, IT, work from home and apprenticeships: where to search, how to apply, and what documents you need.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🧭%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/tool-finder.css">
+  <link rel="stylesheet" href="/brand.css">
+  <style>
+    .fj{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+    .srch{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;margin-top:18px}
+    @media(max-width:700px){.srch{grid-template-columns:1fr}}
+    .srch input{padding:13px 14px;border:1px solid var(--line-2);border-radius:12px;background:var(--bg-2);color:var(--tx);font:400 16px var(--font)}
+    .paths{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:18px}
+    .path{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg-2);cursor:pointer;color:var(--tx);font:600 15px var(--font);text-align:left}
+    .path i{font-size:20px;color:var(--accent)}
+    .path.on{border-color:var(--accent);box-shadow:var(--shadow);background:color-mix(in srgb,var(--accent) 8%,var(--bg-2))}
+    .panel{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-top:20px;box-shadow:var(--shadow)}
+    .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}
+    .lk{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--tx);background:var(--bg-2)}
+    .lk:hover{border-color:var(--accent)}
+    .lk b{display:block}.lk small{color:var(--mut)}
+    .gov{font:700 11px var(--font);background:#dcfce7;color:#166534;padding:2px 7px;border-radius:999px;margin-left:6px}
+    .cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:12px}
+    .cols2 h3{font-size:17px;margin-bottom:6px}.cols2 li{margin:4px 0}
+    .warn{padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--bad) 10%,transparent);border-left:4px solid var(--bad);margin-top:16px}
+  </style>
+</head>
+<body style="--accent:#6366f1;--accent-2:#0ea5e9">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="b-nav" aria-label="Primary"><div class="wrap">
+  <a class="b-logo" href="/comonk-ai/"><span class="mark"><i class="fas fa-compass" aria-hidden="true"></i></span><span>Comonk <small class="hide-sm">by Sevenseed</small></span></a>
+  <div class="b-links" id="navLinks"><a href="/comonk-ai/find-jobs.html">Find jobs</a><a href="/comonk-ai/resume-builder.html">Resume</a><a href="/comonk-ai/mock-interview.html">Interview practice</a><a href="/comonk-ai/app/">My job tracker</a></div>
+  <div class="b-actions"><button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button><a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/comonk-ai/find-jobs.html">Sign in</a><button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button></div>
+</div></nav>
+<main id="main-content" tabindex="-1"><div class="fj">
+  <span class="eyebrow"><i class="fas fa-briefcase" aria-hidden="true"></i> Every kind of work</span>
+  <h1>Find a job, whatever work you do</h1>
+  <p class="lead" style="margin-top:8px">Government exams, local jobs, driving, factory, healthcare, teaching, office, IT or work from home. Pick your kind of work, add your city, and we show where to search, how to apply and what to keep ready.</p>
+  <form class="srch" id="sf">
+    <input id="kw" placeholder="Job or skill, e.g. driver, nurse, accountant, electrician" aria-label="Job or skill" autocomplete="off">
+    <input id="city" placeholder="City, e.g. Surat" aria-label="City" autocomplete="address-level2">
+    <button class="btn btn-primary" type="submit"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Show me where</button>
+  </form>
+  <div class="paths" id="paths" role="group" aria-label="Kind of work"></div>
+
+  <section class="panel" id="out" aria-live="polite">
+    <h2 id="oTitle" style="font-size:22px"></h2>
+    <p id="oIntro" class="mut" style="margin-top:4px"></p>
+    <h3 style="font-size:17px;margin-top:16px">Search now</h3>
+    <div class="links" id="oSearch"></div>
+    <h3 style="font-size:17px;margin-top:18px">Official portals</h3>
+    <div class="links" id="oGov"></div>
+    <div class="cols2"><div><h3>How to apply</h3><ol id="oSteps"></ol></div><div><h3>Keep ready</h3><ul id="oDocs"></ul></div></div>
+    <div class="warn"><b>Never pay to get a job.</b> Real employers and government recruiters don't ask for “registration”, “training” or “security deposit” money over WhatsApp or UPI. Got such a call? Check it with our <a href="/rakshak-ai/scam-message-checker.html">scam checker</a> and report it on <a href="tel:1930">1930</a>.</div>
+  </section>
+
+  <section class="panel" aria-labelledby="nH">
+    <h2 id="nH" style="font-size:22px">Then let Comonk help you land it</h2>
+    <div class="links">
+      <a class="lk" href="/comonk-ai/resume-builder.html"><b><i class="fas fa-file-lines"></i> Make a resume</b><small>Simple, clean, one page, in minutes</small></a>
+      <a class="lk" href="/comonk-ai/resume-analyzer.html"><b><i class="fas fa-bullseye"></i> Match your resume to a job</b><small>See missing keywords before you apply</small></a>
+      <a class="lk" href="/comonk-ai/mock-interview.html"><b><i class="fas fa-microphone"></i> Practise the interview</b><small>Answer questions, get scored</small></a>
+      <a class="lk" href="/comonk-ai/app/"><b><i class="fas fa-list-check"></i> Track applications</b><small>Reminders to follow up</small></a>
+      <a class="lk" href="/comonk-ai/ctc-calculator.html"><b><i class="fas fa-indian-rupee-sign"></i> Check the real salary</b><small>CTC to in-hand pay</small></a>
+      <a class="lk" href="/avpu/"><b><i class="fas fa-graduation-cap"></i> Learn a new skill free</b><small>AVPU free courses and tutor</small></a>
+    </div>
+  </section>
+</div></main>
+<footer class="b-foot"><div class="wrap">
+  <div class="cols"><div><a class="b-logo" href="/comonk-ai/"><span class="mark"><i class="fas fa-compass" aria-hidden="true"></i></span>Comonk</a><p style="margin-top:12px;max-width:300px">Job help from start to offer, from the Sevenseed family.</p></div>
+  <div><h4>Jobs</h4><ul><li><a href="/comonk-ai/find-jobs.html">Find jobs</a></li><li><a href="/comonk-ai/app/">Job tracker</a></li></ul></div>
+  <div><h4>Sevenseed</h4><ul><li><a href="/">All ventures</a></li><li><a href="/account/">Your account</a></li></ul></div></div>
+  <div class="legal"><span>© 2026 Sevenseed</span><span>Made in India 🇮🇳</span></div>
+</div></footer>
+<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
+<script src="/tool-finder.js" defer></script>
+<script src="/brand.js" defer></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var G = {
+    ncs: ['National Career Service', 'https://www.ncs.gov.in/', 'Govt of India job portal: private and govt vacancies, job fairs, counselling'],
+    news: ['Employment News', 'https://www.employmentnews.gov.in/', 'Weekly list of central government vacancies'],
+    ssc: ['Staff Selection Commission', 'https://ssc.gov.in/', 'CGL, CHSL, MTS, GD constable, stenographer'],
+    upsc: ['UPSC', 'https://upsc.gov.in/', 'Civil services, engineering, defence and more'],
+    ibps: ['IBPS', 'https://www.ibps.in/', 'Bank clerk and PO exams'],
+    rrb: ['Railway recruitment (RRB)', 'https://www.rrbapply.gov.in/', 'NTPC, Group D, ALP, technician'],
+    post: ['India Post GDS', 'https://indiapostgdsonline.gov.in/', 'Gramin Dak Sevak: 10th pass, merit-based'],
+    army: ['Join Indian Army', 'https://joinindianarmy.nic.in/', 'Agniveer and officer entries'],
+    appr: ['Apprenticeship India', 'https://www.apprenticeshipindia.gov.in/', 'Paid apprenticeships with stipend (ITI, 10th, 12th, graduates)'],
+    nats: ['NATS apprenticeship', 'https://nats.education.gov.in/', 'Graduate and diploma apprenticeships'],
+    skill: ['Skill India Digital', 'https://www.skillindiadigital.gov.in/', 'Free skill courses and certificates'],
+    eshram: ['e-Shram', 'https://eshram.gov.in/', 'Free ID for unorganised workers: insurance and scheme benefits'],
+    intern: ['PM Internship Scheme', 'https://pminternship.mca.gov.in/', '12-month internships with monthly support (age 21–24)']
+  };
+  function srch(kw, city) {
+    var k = kw || 'jobs', c = city || '';
+    var slug = function (s) { return encodeURIComponent(s.trim().toLowerCase().replace(/\s+/g, '-')); };
+    return [
+      ['Google Jobs', 'https://www.google.com/search?ibp=htl;jobs&q=' + encodeURIComponent(k + ' jobs ' + c), 'All job boards at once'],
+      ['Indeed', 'https://in.indeed.com/jobs?q=' + encodeURIComponent(k) + '&l=' + encodeURIComponent(c), 'Search ' + (k + (c ? ' in ' + c : ''))],
+      ['Naukri', 'https://www.naukri.com/' + slug(k) + '-jobs' + (c ? '-in-' + slug(c) : ''), 'Search ' + (k + (c ? ' in ' + c : ''))],
+      ['LinkedIn', 'https://www.linkedin.com/jobs/search/?keywords=' + encodeURIComponent(k) + '&location=' + encodeURIComponent(c || 'India'), 'Jobs and recruiters']
+    ];
+  }
+  var COMMON_DOCS = ['Aadhaar card', 'A mobile number and email you check', 'Bank account (for salary)', 'Passport-size photos'];
+  var P = [
+    { k: 'govt', i: 'fa-landmark', t: 'Government jobs', kw: 'government', intro: 'Central and state jobs are filled through exams and merit lists. Notifications come out through the year.', gov: ['news', 'ssc', 'upsc', 'ibps', 'rrb', 'post', 'army', 'ncs'],
+      steps: ['Pick 1–2 exams that fit your education and age.', 'Read the official notification: eligibility, age limit, last date, fee and syllabus.', 'Apply only on the official site (ends in gov.in or nic.in).', 'Practise past papers on a timetable; keep the admit card and receipt.', 'Check your state Public Service Commission and state police / teacher recruitment sites too.'],
+      docs: ['10th, 12th and degree marksheets', 'Caste / EWS / PwD certificate if you claim a category', 'Domicile certificate (state jobs)', 'Scanned photo and signature in the size the form asks'] },
+    { k: 'local', i: 'fa-location-dot', t: 'Any job near me', kw: '', intro: 'For quick work close to home: shops, offices, warehouses, hotels, security, housekeeping.', gov: ['ncs', 'eshram'],
+      steps: ['Search with your area name, not just the city.', 'Call or visit; many local employers hire the same week.', 'Ask clearly about pay, hours, weekly off and PF/ESI before joining.', 'Get an offer or joining letter, even a simple one.'],
+      docs: ['Simple resume or a filled bio-data form', 'Previous employer reference, if any'] },
+    { k: 'drive', i: 'fa-truck', t: 'Driving & delivery', kw: 'driver', intro: 'Delivery partners, cab and truck drivers, company drivers.', gov: ['eshram', 'skill'],
+      steps: ['Keep a valid licence for the vehicle (LMV / commercial badge for taxis and trucks).', 'For delivery apps, apply in the app itself; check the per-order pay, fuel and incentives.', 'Ask about insurance cover on the job.'],
+      docs: ['Driving licence', 'RC and insurance (if using your own vehicle)', 'Police verification, if asked'] },
+    { k: 'trade', i: 'fa-screwdriver-wrench', t: 'Factory & skilled trades', kw: 'ITI', intro: 'Electrician, fitter, welder, plumber, machine operator, AC technician and more.', gov: ['appr', 'skill', 'ncs', 'eshram'],
+      steps: ['Apprenticeships pay a stipend while you learn on the job.', 'Search industrial areas near you (GIDC, MIDC, SIPCOT…).', 'Carry your ITI certificate; many plants test you on the spot.'],
+      docs: ['ITI / NCVT / SCVT certificate', 'Trade test or experience certificate'] },
+    { k: 'health', i: 'fa-user-nurse', t: 'Healthcare', kw: 'nurse', intro: 'Nurses, GNM/ANM, lab technicians, pharmacists, ward staff, caregivers.', gov: ['ncs', 'skill'],
+      steps: ['Check registration with your state nursing / pharmacy council is current.', 'Government hospitals recruit through state health departments and AIIMS notifications.', 'Ask hospitals about night-shift allowance and bond conditions.'],
+      docs: ['Council registration', 'Degree / diploma certificate', 'Internship certificate'] },
+    { k: 'teach', i: 'fa-chalkboard-user', t: 'Teaching', kw: 'teacher', intro: 'School teachers, tutors, coaching centres, online teaching.', gov: ['ncs'],
+      steps: ['Most school jobs need B.Ed and a TET/CTET pass.', 'Private schools hire before the new session (Feb–May).', 'Start home tuition or online classes to build experience.'],
+      docs: ['B.Ed / D.El.Ed', 'TET / CTET certificate', 'Demo lesson plan'] },
+    { k: 'office', i: 'fa-briefcase', t: 'Office, sales & accounts', kw: 'accountant', intro: 'Data entry, front office, accounts, telecalling, field sales, customer support.', gov: ['ncs', 'intern'],
+      steps: ['Tailor your resume to each role (see “Match your resume to a job”).', 'Learn the tools the job lists: Excel, Tally, CRM.', 'Follow up 5–7 days after applying.'],
+      docs: ['Degree / diploma', 'Typing or Tally certificate, if any'] },
+    { k: 'it', i: 'fa-laptop-code', t: 'IT & tech', kw: 'software developer', intro: 'Developers, testers, support engineers, data and design roles.', gov: ['intern', 'nats'],
+      steps: ['Keep 2–3 real projects on GitHub or a portfolio.', 'Match keywords to each job description.', 'Practise interviews and coding patterns.', 'Track every application and follow up.'],
+      docs: ['Degree certificates', 'Portfolio / GitHub link'] },
+    { k: 'wfh', i: 'fa-house-laptop', t: 'Work from home', kw: 'work from home', intro: 'Remote support, content, tutoring, data work and freelance projects.', gov: ['ncs'],
+      steps: ['Real remote jobs never ask you to pay or to buy a “kit”.', 'Be wary of “earn per like / per review” tasks: these are common scams.', 'Get the offer and payment terms in writing.'],
+      docs: ['Laptop / phone and steady internet', 'PAN for payments'] },
+    { k: 'fresher', i: 'fa-user-graduate', t: 'Freshers & apprenticeships', kw: 'fresher', intro: 'First job, internships and paid apprenticeships.', gov: ['intern', 'appr', 'nats', 'skill', 'ncs'],
+      steps: ['Apprenticeships and internships turn into jobs more often than cold applications.', 'Make a one-page resume with projects and skills.', 'Visit job fairs listed on the National Career Service.'],
+      docs: ['Marksheets', 'Bonafide / college ID'] },
+    { k: 'part', i: 'fa-clock', t: 'Part-time & students', kw: 'part time', intro: 'Weekend, evening or seasonal work.', gov: ['ncs', 'intern'],
+      steps: ['Ask for fixed hours in writing so studies don’t suffer.', 'Tuition, retail weekends and events are common starts.'],
+      docs: ['College ID', 'Guardian consent if under 18'] },
+    { k: 'women', i: 'fa-person-dress', t: 'Women returning to work', kw: 'women returnship', intro: 'Restarting after a break: returnships, flexible and home-based roles.', gov: ['ncs', 'skill'],
+      steps: ['Search “returnship” and “career restart” programmes.', 'Refresh a skill with a short free course.', 'Explain the break in one honest line on your resume.'],
+      docs: ['Old experience letters', 'Recent course certificate'] }
+  ];
+  var cur = P[0];
+  $('paths').innerHTML = P.map(function (p, i) { return '<button type="button" class="path" data-i="' + i + '"><i class="fas ' + p.i + '" aria-hidden="true"></i>' + esc(p.t) + '</button>'; }).join('');
+  function show() {
+    Array.prototype.forEach.call($('paths').children, function (b) { b.classList.toggle('on', P[+b.dataset.i] === cur); b.setAttribute('aria-pressed', String(P[+b.dataset.i] === cur)); });
+    var kw = $('kw').value.trim() || cur.kw, city = $('city').value.trim();
+    $('oTitle').textContent = cur.t + (city ? ' in ' + city : '');
+    $('oIntro').textContent = cur.intro;
+    $('oSearch').innerHTML = srch(kw, city).map(function (s) { return '<a class="lk" href="' + esc(s[1]) + '" target="_blank" rel="noopener"><b>' + esc(s[0]) + ' <i class="fas fa-arrow-up-right-from-square" style="font-size:12px"></i></b><small>' + esc(s[2]) + '</small></a>'; }).join('');
+    $('oGov').innerHTML = cur.gov.map(function (g) { var x = G[g]; return '<a class="lk" href="' + x[1] + '" target="_blank" rel="noopener"><b>' + esc(x[0]) + '<span class="gov">Official</span></b><small>' + esc(x[2]) + '</small></a>'; }).join('');
+    $('oSteps').innerHTML = cur.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
+    $('oDocs').innerHTML = cur.docs.concat(COMMON_DOCS).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
+    try { localStorage.setItem('comonk_findjobs', JSON.stringify({ k: cur.k, kw: $('kw').value, city: city })); } catch (e) {}
+  }
+  $('paths').addEventListener('click', function (e) { var b = e.target.closest('.path'); if (!b) return; cur = P[+b.dataset.i]; show(); });
+  $('sf').addEventListener('submit', function (e) { e.preventDefault(); show(); $('out').scrollIntoView({ behavior: 'smooth' }); });
+  try { var s = JSON.parse(localStorage.getItem('comonk_findjobs') || 'null'); if (s) { $('kw').value = s.kw || ''; $('city').value = s.city || ''; cur = P.filter(function (p) { return p.k === s.k; })[0] || P[0]; } } catch (e) {}
+  show();
+})();
+</script>
+</body>
+</html>
