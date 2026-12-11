@@ -70,7 +70,7 @@
 <nav class="b-nav" aria-label="Primary">
   <div class="wrap">
     <a class="b-logo" href="/breakdown/"><span class="mark"><i class="fas fa-house-chimney-crack" aria-hidden="true"></i></span><span>Breakdown Factor <small class="hide-sm">by Sevenseed</small></span></a>
-    <div class="b-links" id="navLinks"><a href="#checkPanel">Check damage</a><a href="#trackPanel">Track a repair</a><a href="/breakdown/#site">For builders</a></div>
+    <div class="b-links" id="navLinks"><a href="#checkPanel">Check damage</a><a href="#trackPanel">Track a repair</a><a href="/breakdown/#site">For builders</a><a href="/breakdown/partner.html">Work with us</a></div>
     <div class="b-actions">
       <button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button>
       <a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/breakdown/fix-my-home.html">Sign in</a>
@@ -357,7 +357,7 @@
     if (!code || l4.length !== 4) { $('tErr').textContent = 'Enter the request code and the last 4 digits of your phone.'; return; }
     api('/repairs/track?code=' + encodeURIComponent(code) + '&phone_last4=' + encodeURIComponent(l4)).then(function (d) {
       $('tOut').innerHTML = '<div class="banner ' + (d.status === 'cancelled' ? 'warn' : 'ok') + '"><b>' + esc(d.code) + ': ' + esc(d.status_label) + '</b><br>' + esc(d.issue_title) + ' · ' + esc(d.city) +
-        (d.visit_at ? '<br>Visit: ' + esc(d.visit_at) : '') + (d.quote_inr ? '<br>Quote: ' + inr(d.quote_inr) : '') + '</div>' +
+        (d.technician ? '<br>Technician: ' + esc(d.technician.name) + ' (' + esc(d.technician.trade) + ')' : '') + (d.visit_at ? '<br>Visit: ' + esc(d.visit_at) : '') + (d.quote_inr ? '<br>Quote: ' + inr(d.quote_inr) : '') + '</div>' +
         '<ol class="tl">' + d.history.slice().reverse().map(function (h) { return '<li>' + esc(h.note) + '<br><small>' + new Date(h.at).toLocaleString() + '</small></li>'; }).join('') + '</ol>';
       $('tCancel').hidden = ['completed', 'cancelled'].indexOf(d.status) >= 0;
     }).catch(function (e) { $('tErr').textContent = e.message; });

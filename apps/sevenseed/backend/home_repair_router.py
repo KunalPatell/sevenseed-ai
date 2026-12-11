@@ -634,7 +634,16 @@ def track(code: str, phone_last4: str, request: Request):
         d = _row(con, r)
     for k in ("phone", "email", "address"):
         d.pop(k, None)
+    d["technician"] = _technician(r["id"])
     return d
+
+
+def _technician(rid: str):
+    try:
+        from breakdown_partners_router import technician_for
+        return technician_for(rid)
+    except Exception:
+        return None
 
 
 @router.get("/api/breakdown/repairs/mine")
@@ -708,7 +717,9 @@ def staff_get(rid: str, request: Request):
         r = con.execute("SELECT * FROM repair_requests WHERE id=?", (rid,)).fetchone()
         if not r:
             raise HTTPException(404, "Not found")
-        return _row(con, r, staff=True, photos=True)
+        d = _row(con, r, staff=True, photos=True)
+    d["technician"] = _technician(rid)
+    return d
 
 
 class StaffUpdate(BaseModel):

@@ -41,7 +41,7 @@
 </div></nav>
 <main id="main-content" tabindex="-1"><div class="dk">
   <h1>Repair requests</h1>
-  <p class="mut">For the Breakdown team. Sign in with an operator account (listed in SEVENSEED_ADMIN_EMAILS or BREAKDOWN_STAFF_EMAILS), or enter the admin key.</p>
+  <p class="mut">For the Breakdown team. Sign in with an operator account (listed in SEVENSEED_ADMIN_EMAILS or BREAKDOWN_STAFF_EMAILS), or enter the admin key. Verify technicians on <a href="/breakdown/partners-desk.html">the partners desk</a>, then assign them here.</p>
   <div class="bar" id="keyBar" hidden><input type="password" id="adminKey" placeholder="Admin key" autocomplete="off"><button class="btn btn-sm" id="keyBtn" type="button">Use key</button></div>
   <div class="err" id="err" role="alert"></div>
   <div id="desk" hidden>
@@ -79,6 +79,9 @@
         (r.details ? '<p style="margin-top:8px;white-space:pre-wrap">' + esc(r.details) + '</p>' : '') +
         (a ? '<p class="mut" style="margin-top:8px">Check (' + esc(a.source) + '): ' + esc(a.summary || '') + '</p>' : '') +
         '<div>' + (r.photos || []).map(function (p) { return /^data:image\/(jpeg|png|webp);base64,/.test(p) ? '<a href="' + p + '" target="_blank" rel="noopener"><img src="' + p + '" alt="Customer photo"></a>' : ''; }).join('') + '</div>' +
+        '<div class="ed" style="margin-top:12px"><label>Technician <select id="techSel"><option value="">Loading verified technicians…</option></select></label>' +
+        '<div id="techNow" class="mut">' + (r.technician ? 'Assigned: ' + esc(r.technician.name) + ' (' + esc(r.technician.trade) + ')' : 'No technician assigned.') + '</div>' +
+        '<button class="btn btn-sm" type="button" id="techBtn">Assign</button><div class="err" id="techErr"></div></div>' +
         '<form class="ed" id="ed"><label>Status <select name="status">' + statuses.map(function (s) { return '<option value="' + s.key + '"' + (s.key === r.status ? ' selected' : '') + '>' + esc(s.label) + '</option>'; }).join('') + '</select></label>' +
         '<label>Message to customer (shown on their tracking page) <input name="note" maxlength="300"></label>' +
         '<label>Visit time <input name="visit_at" maxlength="40" value="' + esc(r.visit_at) + '"></label>' +
@@ -86,6 +89,12 @@
         '<label>Team notes (private) <textarea name="staff_note" maxlength="2000">' + esc(r.staff_note) + '</textarea></label>' +
         '<button class="btn btn-primary" type="submit">Save</button><div class="err" id="edErr"></div></form>' +
         '<h3 style="margin-top:16px;font-size:16px">History</h3><div class="tl">' + r.history.slice().reverse().map(function (h) { return '<div>' + new Date(h.at).toLocaleString() + ' · ' + esc(h.note) + '</div>'; }).join('') + '</div>';
+      api('/partners/admin?status=verified&city=' + encodeURIComponent(r.city || '')).then(function (d) { return d.partners.length ? d : api('/partners/admin?status=verified'); }).then(function (d) {
+        $('techSel').innerHTML = '<option value="">' + (d.partners.length ? 'Choose a technician' : 'No verified technicians yet') + '</option>' + d.partners.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' · ' + esc(p.kind_label) + ' · ' + esc(p.city) + ' · ' + esc(p.phone) + '</option>'; }).join('');
+      }).catch(function (e3) { $('techErr').textContent = e3.message; });
+      $('techBtn').addEventListener('click', function () {
+        api('/repairs/' + r.id + '/assign', { method: 'PUT', body: JSON.stringify({ partner_id: $('techSel').value }) }).then(function () { open(r.id); }).catch(function (e4) { $('techErr').textContent = e4.message; });
+      });
       $('ed').addEventListener('submit', function (e) {
         e.preventDefault(); var f = this, body = { note: f.note.value.trim(), visit_at: f.visit_at.value.trim(), staff_note: f.staff_note.value };
         if (f.status.value !== r.status) body.status = f.status.value;

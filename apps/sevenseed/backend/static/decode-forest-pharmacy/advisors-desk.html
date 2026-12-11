@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Advisors desk — Decode Forest team</title>
+  <meta name="description" content="Team page to verify health advisors.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E💊%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/tool-finder.css">
+  <link rel="stylesheet" href="/brand.css">
+
+</head>
+<body style="--accent:#059669;--accent-2:#0ea5e9">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="b-nav" aria-label="Primary"><div class="wrap">
+  <a class="b-logo" href="/pharmacy/"><span class="mark"><i class="fas fa-leaf" aria-hidden="true"></i></span><span>Decode Forest <small class="hide-sm">Pharmacy</small></span></a>
+  <div class="b-links" id="navLinks"><a href="/pharmacy/jan-aushadhi.html">Cheaper medicines</a><a href="/pharmacy/ask.html">Ask us</a><a href="/pharmacy/advisors.html">Health advisors</a><a href="/pharmacy/health-camps.html">Health camps</a><a href="/pharmacy/desi-tips.html">Desi tips</a></div>
+  <div class="b-actions"><button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button><a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/pharmacy/advisors-desk.html">Sign in</a><button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button></div>
+</div></nav>
+<main id="main-content" tabindex="-1"><div style="max-width:1200px;margin:0 auto;padding:28px 20px 60px">
+  <h1>Health advisors</h1>
+  <p class="mut">For the Decode Forest team. Check each registration number on the relevant council's register (for doctors: the National Medical Commission's Indian Medical Register or the State Medical Council) before you verify. Only verified advisors who opted in appear on <a href="/pharmacy/advisors.html">the public page</a>. Sign in with an account in SEVENSEED_ADMIN_EMAILS or PHARMACY_STAFF_EMAILS, or use the admin key.</p>
+  <div id="desk" style="margin-top:14px"></div>
+</div></main>
+<footer class="b-foot"><div class="wrap">
+  <div class="cols"><div><a class="b-logo" href="/pharmacy/"><span class="mark"><i class="fas fa-leaf" aria-hidden="true"></i></span>Decode Forest Pharmacy</a><p style="margin-top:12px;max-width:300px">Free health help from the Sevenseed family.</p></div>
+  <div><h4>Health</h4><ul><li><a href="/pharmacy/ask.html">Ask us</a></li><li><a href="/pharmacy/jan-aushadhi.html">Cheaper medicines</a></li></ul></div>
+  <div><h4>Sevenseed</h4><ul><li><a href="/">All ventures</a></li><li><a href="/account/">Your account</a></li></ul></div></div>
+  <div class="legal"><span>© 2026 Sevenseed</span><span>Not medical advice · Emergency: 108 / 112</span></div>
+</div></footer>
+<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
+<script src="/tool-finder.js" defer></script>
+<script src="/brand.js" defer></script>
+<script src="/partners.js"></script>
+<script>Partners.staff({ api: '/api/pharmacy/advisors', root: document.getElementById('desk'), keyName: 'pharmacy_admin_key' });</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Work with us — repair professionals | Breakdown Factor</title>
+  <meta name="description" content="Plumbers, electricians, masons, painters, carpenters and other repair professionals: join Breakdown Factor, get verified and get home-repair jobs near you.">
+  <meta property="og:title" content="Fix my home — Breakdown Factor">
+  <meta property="og:description" content="Photo of the damage → what it is, how to fix it, rough cost → request the repair.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🏠%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/tool-finder.css">
+  <link rel="stylesheet" href="/brand.css">
+
+</head>
+<body style="--accent:#d97706;--accent-2:#dc2626">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="b-nav" aria-label="Primary">
+  <div class="wrap">
+    <a class="b-logo" href="/breakdown/"><span class="mark"><i class="fas fa-house-chimney-crack" aria-hidden="true"></i></span><span>Breakdown Factor <small class="hide-sm">by Sevenseed</small></span></a>
+    <div class="b-links" id="navLinks"><a href="/breakdown/fix-my-home.html">Fix my home</a><a href="/breakdown/partner.html">Work with us</a></div>
+    <div class="b-actions">
+      <button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button>
+      <a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/breakdown/partner.html">Sign in</a>
+      <button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</nav>
+<main id="main-content" tabindex="-1"><div style="max-width:1000px;margin:0 auto;padding:28px 20px 60px">
+  <span class="eyebrow"><i class="fas fa-screwdriver-wrench" aria-hidden="true"></i> For repair professionals</span>
+  <h1>Get home-repair jobs near you</h1>
+  <p class="lead" style="margin-top:8px">Homeowners send us a photo of the damage, we work out what is wrong and roughly what it costs, and then we need a skilled person to fix it. If you are a plumber, electrician, mason, painter, carpenter, waterproofing or pest-control professional, apply here.</p>
+  <ol style="margin:14px 0 0 20px;line-height:1.8">
+    <li>Apply with your trade, city and areas. <b>Sign in first</b> if you want to see your jobs on this page.</li>
+    <li>The team calls you and checks your ID and work. There is no fee to join.</li>
+    <li>When a job near you comes in, we assign it to you. You see the address, photos and the customer's number, and you update the visit time, your quote and when it's done.</li>
+  </ol>
+  <section id="jobs" style="margin-top:22px" hidden>
+    <h2 style="font-size:20px">My jobs</h2>
+    <div id="jobsErr" class="pt-err" role="alert"></div>
+    <div id="jobList" class="pt-grid"></div>
+  </section>
+  <section style="margin-top:22px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--bg-2)">
+    <h2 style="font-size:20px;margin-bottom:12px">Apply</h2>
+    <div id="apply"></div>
+  </section>
+</div></main>
+<footer class="b-foot">
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="b-logo" href="/breakdown/"><span class="mark"><i class="fas fa-helmet-safety" aria-hidden="true"></i></span>Breakdown Factor</a><p style="margin-top:12px;max-width:300px">Home repair and construction tools from the Sevenseed family.</p></div>
+      <div><h4>Home owners</h4><ul><li><a href="/breakdown/fix-my-home.html">Fix my home</a></li><li><a href="/breakdown/fix-my-home.html#trackPanel">Track a repair</a></li></ul></div>
+      <div><h4>Sevenseed</h4><ul><li><a href="/">All ventures</a></li><li><a href="/account/">Your account</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 Sevenseed</span><span>Made in India 🇮🇳</span></div>
+  </div>
+</footer>
+<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
+<script src="/tool-finder.js" defer></script>
+<script src="/brand.js" defer></script>
+<script src="/partners.js"></script>
+<script>
+Partners.apply({ api: '/api/breakdown/partners', root: document.getElementById('apply'), regLabel: 'Trade licence / ITI / GST number (if any)', submitText: 'Apply to join', afterText: 'The team will call you to check your ID and work.' });
+(function () {
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var API = '/api/breakdown/partners/my-jobs', box = document.getElementById('jobList'), err = document.getElementById('jobsErr');
+  function call(url, opts) { opts = opts || {}; opts.credentials = 'same-origin'; opts.headers = { 'Content-Type': 'application/json' }; return fetch(url, opts).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) { var e = new Error(typeof d.detail === 'string' ? d.detail : 'Error ' + r.status); e.status = r.status; throw e; } return d; }); }); }
+  var LBL = { received: 'New', contacted: 'Assigned', visit_scheduled: 'Visit scheduled', quoted: 'Quote shared', in_progress: 'In progress', completed: 'Completed', cancelled: 'Cancelled' };
+  function load() {
+    call(API).then(function (d) {
+      document.getElementById('jobs').hidden = false;
+      box.innerHTML = d.jobs.length ? d.jobs.map(function (j) {
+        var open = ['completed', 'cancelled'].indexOf(j.status) < 0, ph = j.phone.length === 10 ? '91' + j.phone : j.phone;
+        return '<div class="pt-card"><b>' + esc(j.code) + '</b><span class="pt-tag">' + esc(LBL[j.status] || j.status) + '</span><div>' + esc(j.issue_title) + '</div>' +
+          '<div class="mut" style="font-size:14px">' + esc(j.address) + ', ' + esc(j.city) + ' ' + esc(j.pincode) + '</div>' +
+          '<div style="font-size:14px">' + esc(j.name) + ' · <a href="tel:' + esc(j.phone) + '">' + esc(j.phone) + '</a> · <a href="https://wa.me/' + esc(ph) + '" target="_blank" rel="noopener">WhatsApp</a></div>' +
+          (j.preferred_time ? '<div style="font-size:14px">Preferred: ' + esc(j.preferred_time) + '</div>' : '') +
+          (j.cost_max ? '<div style="font-size:14px">Estimate shown to customer: ₹' + j.cost_min.toLocaleString('en-IN') + ' – ₹' + j.cost_max.toLocaleString('en-IN') + '</div>' : '') +
+          (j.details ? '<p style="font-size:14px;white-space:pre-wrap">' + esc(j.details) + '</p>' : '') +
+          '<div>' + (j.photos || []).map(function (p) { return /^data:image\/(jpeg|png|webp);base64,/.test(p) ? '<img src="' + p + '" alt="Damage photo" style="max-width:31%;border-radius:8px;margin:4px 4px 0 0">' : ''; }).join('') + '</div>' +
+          (open ? '<form class="pt-f jf" data-id="' + esc(j.id) + '" style="margin-top:8px"><label>Visit time<input name="visit_at" maxlength="40" value="' + esc(j.visit_at) + '" placeholder="Sat 11 am"></label><label>Your quote (₹)<input name="quote_inr" type="number" min="0" value="' + (j.quote_inr || '') + '"></label>' +
+            '<label>Status<select name="status"><option value="">No change</option><option value="visit_scheduled">Visit scheduled</option><option value="quoted">Quote shared</option><option value="in_progress">Work in progress</option><option value="completed">Completed</option></select></label>' +
+            '<label class="full">Message for the customer<input name="note" maxlength="300"></label><div class="full"><button class="btn btn-sm btn-primary" type="submit">Update</button></div></form>' : '') + '</div>';
+      }).join('') : '<p class="mut">No jobs assigned to you yet. We will notify you when one comes in.</p>';
+    }).catch(function (e) { if (e.status === 403) { document.getElementById('jobs').hidden = false; box.innerHTML = '<p class="mut">' + esc(e.message) + '</p>'; } });
+  }
+  box.addEventListener('submit', function (e) {
+    var f = e.target.closest('.jf'); if (!f) return; e.preventDefault(); err.textContent = '';
+    var b = { note: f.note.value.trim(), visit_at: f.visit_at.value.trim() };
+    if (f.status.value) b.status = f.status.value;
+    if (f.quote_inr.value !== '') b.quote_inr = parseInt(f.quote_inr.value, 10);
+    call(API + '/' + encodeURIComponent(f.dataset.id), { method: 'PATCH', body: JSON.stringify(b) }).then(load).catch(function (e2) { err.textContent = e2.message; });
+  });
+  load();
+})();
+</script>
+</body>
+</html>
