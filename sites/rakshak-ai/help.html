@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Get help now — SOS, women's safety and every helpline | Rakshak AI</title>
+  <meta name="description" content="One tap to call 112, send your location to trusted people, women's helplines 181 and 1091, cyber fraud 1930, and India's national helplines in one place.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🛡️%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/tool-finder.css">
+  <link rel="stylesheet" href="/brand.css">
+  <style>
+    .hp{max-width:1000px;margin:0 auto;padding:26px 20px 60px}
+    .sos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+    .big{display:flex;gap:14px;align-items:center;padding:18px;border-radius:18px;text-decoration:none;color:#fff;font:700 18px var(--font);border:0;cursor:pointer;text-align:left}
+    .big i{font-size:28px}.big small{display:block;font:500 13px var(--font);opacity:.9}
+    .b112{background:#dc2626}.bloc{background:#7c3aed}.b181{background:#db2777}.b1930{background:#2563eb}
+    .panel{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-top:22px;box-shadow:var(--shadow)}
+    .panel h2{font-size:22px}
+    .hl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px}
+    .h{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2)}
+    .h b{font:700 20px var(--display)}.h span{font-size:14px;color:var(--tx-2)}
+    .h a{white-space:nowrap}
+    .cats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .cats button{border:1px solid var(--line-2);background:var(--bg-2);color:var(--tx);border-radius:999px;padding:6px 12px;cursor:pointer;font:500 14px var(--font)}
+    .cats button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .ct{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .ct input{flex:1;min-width:150px;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--tx);font:400 15px var(--font)}
+    .chip{display:inline-flex;gap:8px;align-items:center;padding:6px 10px;border-radius:999px;background:var(--bg-3);margin:6px 6px 0 0}
+    .chip button{border:0;background:none;cursor:pointer;color:var(--tx)}
+    .steps li{margin:6px 0}
+    .note{font-size:14px;color:var(--mut);margin-top:10px}
+    .ok{color:var(--good);font-weight:600}.err{color:var(--bad);font-weight:600}
+  </style>
+</head>
+<body style="--accent:#2563eb;--accent-2:#dc2626">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="b-nav" aria-label="Primary"><div class="wrap">
+  <a class="b-logo" href="/rakshak-ai/"><span class="mark"><i class="fas fa-shield-halved" aria-hidden="true"></i></span><span>Rakshak AI <small class="hide-sm">by Sevenseed</small></span></a>
+  <div class="b-links" id="navLinks"><a href="#sosPanel">SOS</a><a href="#women">Women's safety</a><a href="#helplines">All helplines</a><a href="/rakshak-ai/cyber-complaint.html">Report cyber fraud</a></div>
+  <div class="b-actions"><button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button><a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/rakshak-ai/help.html">Sign in</a><button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button></div>
+</div></nav>
+<main id="main-content" tabindex="-1"><div class="hp">
+  <h1>Get help now</h1>
+  <p class="lead" style="margin-top:8px">In danger? Call <b>112</b>. It works from any phone, even without balance, and connects police, fire and ambulance.</p>
+
+  <section id="sosPanel" aria-label="Emergency actions">
+    <div class="sos">
+      <a class="big b112" href="tel:112"><i class="fas fa-phone-volume" aria-hidden="true"></i><span>Call 112<small>Police · Fire · Ambulance</small></span></a>
+      <button class="big bloc" type="button" id="shareLoc"><i class="fas fa-location-crosshairs" aria-hidden="true"></i><span>Send my location<small>To my trusted people</small></span></button>
+      <a class="big b181" href="tel:181"><i class="fas fa-person-dress" aria-hidden="true"></i><span>Women helpline 181<small>Violence, abuse, shelter</small></span></a>
+      <a class="big b1930" href="tel:1930"><i class="fas fa-shield-virus" aria-hidden="true"></i><span>Cyber fraud 1930<small>Call fast: money can be frozen</small></span></a>
+    </div>
+    <p id="locMsg" class="note" role="status"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="tH">
+    <h2 id="tH"><i class="fas fa-user-group" aria-hidden="true"></i> My trusted people</h2>
+    <p class="note">Saved only on this phone. “Send my location” opens WhatsApp or SMS with your live map link for them. Nothing is sent without you pressing send.</p>
+    <form class="ct" id="ctForm"><input id="ctName" placeholder="Name" maxlength="40" autocomplete="off"><input id="ctPhone" placeholder="Mobile number" inputmode="tel" maxlength="16" autocomplete="off"><button class="btn btn-primary" type="submit">Add</button></form>
+    <div id="ctList"></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="viaSms"> Use SMS instead of WhatsApp (works without internet on the other side)</label>
+  </section>
+
+  <section class="panel" id="women" aria-labelledby="wH">
+    <h2 id="wH"><i class="fas fa-person-dress" aria-hidden="true"></i> Women's safety</h2>
+    <div class="hl">
+      <div class="h"><div><b>181</b><br><span>Women helpline: domestic violence, harassment; connects to One Stop Centres (shelter, medical, legal, counselling)</span></div><a class="btn btn-sm" href="tel:181">Call</a></div>
+      <div class="h"><div><b>1091</b><br><span>Women in distress (police)</span></div><a class="btn btn-sm" href="tel:1091">Call</a></div>
+      <div class="h"><div><b>112</b><br><span>Any emergency. The 112 India app has an SOS button that alerts police and your contacts.</span></div><a class="btn btn-sm" href="tel:112">Call</a></div>
+      <div class="h"><div><b>1098</b><br><span>Childline: a child in danger or needing care</span></div><a class="btn btn-sm" href="tel:1098">Call</a></div>
+    </div>
+    <h3 style="margin-top:18px;font-size:18px">Your rights, in short</h3>
+    <ul class="steps">
+      <li><b>Zero FIR:</b> any police station must register your complaint, wherever the crime happened, and transfer it.</li>
+      <li><b>Domestic violence:</b> the Protection of Women from Domestic Violence Act, 2005 covers physical, emotional, sexual and economic abuse, and lets you ask for protection, residence and money orders. A Protection Officer or the 181 helpline can help you apply.</li>
+      <li><b>At work:</b> under the POSH Act, 2013, every workplace with 10+ staff must have an Internal Committee; smaller ones go to the district Local Committee. You can also use the SHe-Box portal.</li>
+      <li><b>Free lawyer:</b> women are entitled to free legal aid. Call NALSA <a href="tel:15100">15100</a>.</li>
+      <li>You can complain to the National Commission for Women online at <a href="https://ncw.nic.in" target="_blank" rel="noopener">ncw.nic.in</a>.</li>
+    </ul>
+    <h3 style="margin-top:14px;font-size:18px">If you feel unsafe</h3>
+    <ol class="steps">
+      <li>Move towards people, a shop, a petrol pump or a police booth.</li>
+      <li>Call 112, or press the power button 3–5 times if you have turned on Emergency SOS on your phone.</li>
+      <li>Send your location to a trusted person (button above). Share your cab's number plate and route.</li>
+      <li>Afterwards, write down what happened, when and who was there, and keep messages and photos. <a href="/rakshak-ai/legal-rights.html">Know your legal rights</a>.</li>
+    </ol>
+  </section>
+
+  <section class="panel" id="helplines" aria-labelledby="aH">
+    <h2 id="aH"><i class="fas fa-phone" aria-hidden="true"></i> National helplines</h2>
+    <p class="note">Toll-free numbers that work across India. Some states also run their own numbers.</p>
+    <div class="cats" id="cats"></div>
+    <div class="hl" id="hl"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="cH">
+    <h2 id="cH"><i class="fas fa-user-shield" aria-hidden="true"></i> Lost money to a scam?</h2>
+    <ol class="steps">
+      <li>Call <a href="tel:1930"><b>1930</b></a> at once. The sooner you call, the better the chance your bank can hold the money.</li>
+      <li>Report at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a> and keep the acknowledgement number. <a href="/rakshak-ai/cyber-complaint.html">We help you write the complaint.</a></li>
+      <li>Call your bank's helpline (the number on your card) to block cards and UPI.</li>
+      <li>Not sure if a message or link is a scam? <a href="/rakshak-ai/scam-message-checker.html">Check a message</a> · <a href="/rakshak-ai/url-risk-scanner.html">Check a link</a>.</li>
+    </ol>
+  </section>
+  <p class="note">Numbers are the national toll-free lines published by the Government of India. If a call does not connect, dial 112.</p>
+</div></main>
+<footer class="b-foot"><div class="wrap">
+  <div class="cols"><div><a class="b-logo" href="/rakshak-ai/"><span class="mark"><i class="fas fa-shield-halved" aria-hidden="true"></i></span>Rakshak AI</a><p style="margin-top:12px;max-width:300px">Safety help from the Sevenseed family.</p></div>
+  <div><h4>Help</h4><ul><li><a href="/rakshak-ai/help.html">Get help now</a></li><li><a href="/rakshak-ai/police-station-locator.html">Police stations</a></li><li><a href="/rakshak-ai/cyber-complaint.html">Cyber complaint</a></li></ul></div>
+  <div><h4>Sevenseed</h4><ul><li><a href="/">All ventures</a></li><li><a href="/account/">Your account</a></li></ul></div></div>
+  <div class="legal"><span>© 2026 Sevenseed</span><span>In an emergency, call 112</span></div>
+</div></footer>
+<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
+<script src="/tool-finder.js" defer></script>
+<script src="/brand.js" defer></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var LINES = [
+    ['Emergency', '112', 'Emergency Response Support System: police, fire, ambulance'],
+    ['Emergency', '100', 'Police'],
+    ['Emergency', '101', 'Fire'],
+    ['Emergency', '108', 'Emergency ambulance'],
+    ['Emergency', '102', 'Ambulance (pregnant women and infants in many states)'],
+    ['Emergency', '1078', 'Disaster management (NDMA)'],
+    ['Women & children', '181', 'Women helpline and One Stop Centres'],
+    ['Women & children', '1091', 'Women in distress (police)'],
+    ['Women & children', '1098', 'Childline'],
+    ['Health', '14416', 'Tele-MANAS: free mental health support, 24×7'],
+    ['Seniors', '14567', 'Elder Line for senior citizens'],
+    ['Money & fraud', '1930', 'National cyber crime helpline (financial fraud)'],
+    ['Money & fraud', '1915', 'National Consumer Helpline'],
+    ['Legal', '15100', 'NALSA free legal aid'],
+    ['Travel', '139', 'Rail Madad (railway help and security)'],
+    ['Travel', '1033', 'National highway emergency (NHAI)'],
+    ['Home', '1906', 'LPG gas leak emergency']
+  ];
+  var cats = ['All'].concat(LINES.map(function (l) { return l[0]; }).filter(function (c, i, a) { return a.indexOf(c) === i; })), cur = 'All';
+  function drawLines() {
+    $('cats').innerHTML = cats.map(function (c) { return '<button type="button" class="' + (c === cur ? 'on' : '') + '">' + esc(c) + '</button>'; }).join('');
+    $('hl').innerHTML = LINES.filter(function (l) { return cur === 'All' || l[0] === cur; }).map(function (l) {
+      return '<div class="h"><div><b>' + esc(l[1]) + '</b><br><span>' + esc(l[2]) + '</span></div><a class="btn btn-sm" href="tel:' + l[1].replace(/-/g, '') + '">Call</a></div>';
+    }).join('');
+  }
+  $('cats').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { cur = b.textContent; drawLines(); } });
+  drawLines();
+
+  // trusted contacts (this device only)
+  var KEY = 'rakshak_trusted';
+  function contacts() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+  function saveC(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} drawC(); }
+  function drawC() {
+    var a = contacts();
+    $('ctList').innerHTML = a.length ? a.map(function (c, i) { return '<span class="chip">' + esc(c.name) + ' · ' + esc(c.phone) + '<button type="button" data-i="' + i + '" aria-label="Remove ' + esc(c.name) + '">×</button></span>'; }).join('') : '<p class="note">No one added yet.</p>';
+  }
+  $('ctForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = $('ctName').value.trim(), p = $('ctPhone').value.replace(/[^\d+]/g, '');
+    if (!n || p.replace(/\D/g, '').length < 10) { $('locMsg').innerHTML = '<span class="err">Enter a name and a 10-digit mobile number.</span>'; return; }
+    var a = contacts(); a.push({ name: n, phone: p }); saveC(a.slice(0, 8)); $('ctName').value = $('ctPhone').value = '';
+  });
+  $('ctList').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var a = contacts(); a.splice(+b.dataset.i, 1); saveC(a); });
+  drawC();
+  try { $('viaSms').checked = localStorage.getItem('rakshak_sms') === '1'; } catch (e) {}
+  $('viaSms').addEventListener('change', function () { try { localStorage.setItem('rakshak_sms', this.checked ? '1' : '0'); } catch (e) {} });
+
+  function intl(p) { var d = p.replace(/\D/g, ''); return d.length === 10 ? '91' + d : d; }
+  $('shareLoc').addEventListener('click', function () {
+    var a = contacts();
+    $('locMsg').textContent = 'Getting your location…';
+    function send(text) {
+      var sms = $('viaSms').checked;
+      if (!a.length) {
+        // no saved contacts: let the person pick one in WhatsApp / the share sheet
+        if (navigator.share) { navigator.share({ text: text }).catch(function () {}); }
+        else location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
+        $('locMsg').innerHTML = 'Add trusted people below so this goes to them in one tap.';
+        return;
+      }
+      var c = a[0];
+      var url = sms ? 'sms:' + a.map(function (x) { return x.phone; }).join(',') + '?body=' + encodeURIComponent(text) : 'https://wa.me/' + intl(c.phone) + '?text=' + encodeURIComponent(text);
+      location.href = url;
+      $('locMsg').innerHTML = sms ? '<span class="ok">SMS ready for all your trusted people. Press send.</span>' :
+        '<span class="ok">WhatsApp opened for ' + esc(c.name) + '. Press send.</span>' + (a.length > 1 ? ' Also send to: ' + a.slice(1).map(function (x) { return '<a href="https://wa.me/' + intl(x.phone) + '?text=' + encodeURIComponent(text) + '">' + esc(x.name) + '</a>'; }).join(', ') : '');
+    }
+    if (!navigator.geolocation) { send('I need help. I could not share my location. Please call me.'); return; }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var la = pos.coords.latitude.toFixed(6), lo = pos.coords.longitude.toFixed(6);
+      send('I need help. My location: https://maps.google.com/?q=' + la + ',' + lo + ' (accurate to about ' + Math.round(pos.coords.accuracy) + ' m, ' + new Date().toLocaleTimeString() + '). Please call me or dial 112.');
+    }, function () { send('I need help. I could not get my location. Please call me or dial 112.'); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+  });
+})();
+</script>
+</body>
+</html>
