@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Learn anything, free — school, college, skills, exams | AVPU</title>
+  <meta name="description" content="Free learning for everyone: school classes 1–12, college subjects, job skills, exam preparation, languages and computer basics, with a study buddy that keeps you on track.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🎓%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/tool-finder.css">
+  <link rel="stylesheet" href="/brand.css">
+  <script src="/sync.js" data-ns="avpu" data-prefixes="avpu_,avpu-,challenge_data"></script>
+  <style>
+    .ln{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+    .who{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:18px}
+    .who button{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg-2);cursor:pointer;color:var(--tx);font:600 15px var(--font);text-align:left}
+    .who i{font-size:20px;color:var(--accent)}.who button.on{border-color:var(--accent);box-shadow:var(--shadow);background:color-mix(in srgb,var(--accent) 8%,var(--bg-2))}
+    .panel{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-top:20px;box-shadow:var(--shadow)}
+    .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.row input,.row select{flex:1;min-width:180px;padding:11px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--tx);font:400 15px var(--font)}
+    .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}
+    .lk{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--tx);background:var(--bg-2)}.lk:hover{border-color:var(--accent)}.lk b{display:block}.lk small{color:var(--mut)}
+    .gov{font:700 11px var(--font);background:#dcfce7;color:#166534;padding:2px 7px;border-radius:999px;margin-left:6px}
+    .plan li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);list-style:none}
+    .plan{padding:0;margin:10px 0 0}.plan input{width:20px;height:20px;margin-top:2px}.plan li.done span{text-decoration:line-through;color:var(--mut)}
+    .bar{height:10px;background:var(--bg-3);border-radius:999px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--good);width:0}
+    .streak{font:700 15px var(--font);margin-top:8px}
+  </style>
+</head>
+<body style="--accent:#2563eb;--accent-2:#7c3aed">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="b-nav" aria-label="Primary"><div class="wrap">
+  <a class="b-logo" href="/avpu/"><span class="mark"><i class="fas fa-graduation-cap" aria-hidden="true"></i></span><span>AVPU <small class="hide-sm">Free university</small></span></a>
+  <div class="b-links" id="navLinks"><a href="/avpu/learn.html">Learn free</a><a href="/avpu/ai-tutor.html">Study buddy</a><a href="/avpu/study-planner.html">Study planner</a><a href="/avpu/scholarships.html">Scholarships</a></div>
+  <div class="b-actions"><button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button><a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/avpu/learn.html">Sign in</a><button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button></div>
+</div></nav>
+<main id="main-content" tabindex="-1"><div class="ln">
+  <span class="eyebrow"><i class="fas fa-heart" aria-hidden="true"></i> Free for everyone, always</span>
+  <h1>Learn anything, free</h1>
+  <p class="lead" style="margin-top:8px">Tell us who you are and what you want to learn. We put together the best free lessons (many from the Government of India's own platforms), a step-by-step plan you can tick off, and a study buddy to explain anything you get stuck on.</p>
+  <div class="who" id="who" role="group" aria-label="I am"></div>
+
+  <section class="panel" id="out" aria-live="polite">
+    <h2 id="oT" style="font-size:22px"></h2>
+    <div class="row" id="oOpts"></div>
+    <h3 style="font-size:17px;margin-top:16px">Free lessons</h3>
+    <div class="links" id="oLinks"></div>
+    <h3 style="font-size:17px;margin-top:18px">Your plan</h3>
+    <p class="mut" style="font-size:14px">Tick each step as you finish it. Your progress stays on this device (and on your account when you sign in).</p>
+    <div class="bar" aria-hidden="true"><i id="pBar"></i></div><p class="streak" id="pTxt"></p>
+    <ul class="plan" id="oPlan"></ul>
+    <div class="row" style="margin-top:16px">
+      <a class="btn btn-primary" id="tutorBtn" href="/avpu/ai-tutor.html"><i class="fas fa-comments" aria-hidden="true"></i> Ask the study buddy</a>
+      <a class="btn" href="/avpu/quiz-generator.html"><i class="fas fa-circle-question" aria-hidden="true"></i> Make a practice quiz</a>
+      <a class="btn" href="/avpu/flashcards.html"><i class="fas fa-layer-group" aria-hidden="true"></i> Flashcards</a>
+      <a class="btn" href="/avpu/study-planner.html"><i class="fas fa-calendar-check" aria-hidden="true"></i> Weekly timetable</a>
+    </div>
+  </section>
+</div></main>
+<footer class="b-foot"><div class="wrap">
+  <div class="cols"><div><a class="b-logo" href="/avpu/"><span class="mark"><i class="fas fa-graduation-cap" aria-hidden="true"></i></span>AVPU</a><p style="margin-top:12px;max-width:300px">A free university for everyone, from the Sevenseed family.</p></div>
+  <div><h4>Learn</h4><ul><li><a href="/avpu/learn.html">Learn free</a></li><li><a href="/avpu/ai-tutor.html">Study buddy</a></li><li><a href="/avpu/scholarships.html">Scholarships</a></li></ul></div>
+  <div><h4>Sevenseed</h4><ul><li><a href="/">All ventures</a></li><li><a href="/account/">Your account</a></li></ul></div></div>
+  <div class="legal"><span>© 2026 Sevenseed</span><span>Free forever</span></div>
+</div></footer>
+<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
+<script src="/tool-finder.js" defer></script>
+<script src="/brand.js" defer></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var L = {
+    ncert: ['NCERT textbooks', 'https://ncert.nic.in/textbook.php', 'Every school textbook, class 1–12, free PDF', 1],
+    diksha: ['DIKSHA', 'https://diksha.gov.in/', 'Lessons, videos and practice for your board and class', 1],
+    epath: ['e-Pathshala', 'https://epathshala.nic.in/', 'NCERT e-books, audio and video', 1],
+    prabha: ['SWAYAM Prabha', 'https://swayamprabha.gov.in/', 'Free 24×7 education TV channels', 1],
+    nios: ['NIOS open schooling', 'https://www.nios.ac.in/', 'Finish class 10 or 12 at your own pace', 1],
+    swayam: ['SWAYAM', 'https://swayam.gov.in/', 'Free university courses; certificates by exam', 1],
+    nptel: ['NPTEL', 'https://nptel.ac.in/', 'IIT and IISc courses: engineering, science, humanities', 1],
+    ndl: ['National Digital Library', 'https://ndl.iitkgp.ac.in/', 'Millions of books and papers, free', 1],
+    vlab: ['Virtual Labs', 'https://www.vlab.co.in/', 'Do science and engineering experiments online', 1],
+    skill: ['Skill India Digital', 'https://www.skillindiadigital.gov.in/', 'Free job-skill courses and certificates', 1],
+    khan: ['Khan Academy', 'https://www.khanacademy.org/', 'Maths and science from basics, also in Hindi', 0],
+    gcf: ['GCFGlobal', 'https://edu.gcfglobal.org/', 'Computer, phone and internet basics', 0],
+    fcc: ['freeCodeCamp', 'https://www.freecodecamp.org/', 'Learn to code, with free certifications', 0],
+    cs50: ['CS50 (Harvard, free)', 'https://cs50.harvard.edu/x/', 'The classic intro to computer science', 0],
+    duo: ['Duolingo', 'https://www.duolingo.com/', 'Learn English and other languages from zero', 0],
+    bbc: ['BBC Learning English', 'https://www.bbc.co.uk/learningenglish/', 'Grammar, speaking and listening practice', 0],
+    yt: ['Video lessons', 'https://www.youtube.com/results?search_query=', 'Search lessons on any topic', 0]
+  };
+  var W = [
+    { k: 'school', i: 'fa-child-reaching', t: 'School student (class 1–12)', opts: [['cls', 'Class', ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']], ['sub', 'Subject', ['Maths', 'Science', 'English', 'Hindi', 'Social Science', 'Physics', 'Chemistry', 'Biology', 'Accountancy', 'Economics']]],
+      links: ['ncert', 'diksha', 'epath', 'khan', 'prabha', 'yt'],
+      plan: function (o) { return ['Get the NCERT ' + o.sub + ' book for class ' + o.cls + ' (free PDF) and list its chapters', 'Read one chapter a day, slowly; mark what you don’t understand', 'Ask the study buddy to explain each marked part in simple words', 'Solve the exercise at the end of every chapter', 'Make flashcards of formulas, dates and key words', 'Take a practice quiz on each chapter; redo wrong answers', 'Solve the last 3 years’ question papers before the exam']; } },
+    { k: 'college', i: 'fa-building-columns', t: 'College student', opts: [['sub', 'Subject or course', null]],
+      links: ['swayam', 'nptel', 'ndl', 'vlab', 'yt'],
+      plan: function (o) { return ['Write your syllabus for ' + (o.sub || 'your subject') + ' unit by unit', 'Find the matching SWAYAM or NPTEL course and watch one lecture a day', 'Take notes in your own words; ask the study buddy about anything unclear', 'Use the National Digital Library for reference books', 'Make a practice quiz for each unit', 'Solve previous university papers', 'Optional: take the SWAYAM / NPTEL exam for a certificate (credits may transfer)']; } },
+    { k: 'skills', i: 'fa-screwdriver-wrench', t: 'Learn a job skill', opts: [['sub', 'Skill', ['Computer basics', 'Excel', 'Tally / accounts', 'Spoken English', 'Coding', 'Digital marketing', 'Electrician', 'Tailoring', 'Beauty & wellness', 'Healthcare assistant']]],
+      links: ['skill', 'swayam', 'gcf', 'fcc', 'yt'],
+      plan: function (o) { return ['Find a free ' + o.sub + ' course on Skill India Digital or SWAYAM and enrol', 'Practise 1 hour every day; keep a notebook of what you learnt', 'Ask the study buddy for exercises and to check your work', 'Build one small real thing (a sheet, a project, a sample) to show employers', 'Get the course certificate', 'Add the skill and the sample to your resume on Comonk and start applying']; } },
+    { k: 'exam', i: 'fa-file-pen', t: 'Exam preparation', opts: [['sub', 'Exam', ['Class 10 board', 'Class 12 board', 'NEET', 'JEE', 'CUET', 'SSC', 'Banking', 'Railways', 'UPSC', 'State PSC', 'TET / CTET']]],
+      links: ['ncert', 'diksha', 'swayam', 'prabha', 'yt'],
+      plan: function (o) { return ['Download the official ' + o.sub + ' syllabus and exam pattern', 'Make a weekly timetable in the study planner, up to the exam date', 'Finish the NCERT / basic books first; they are the base for most questions', 'Ask the study buddy to explain hard topics and make short notes', 'Do one timed practice quiz every day', 'Solve past papers under exam conditions every week', 'Revise flashcards daily in the last month']; } },
+    { k: 'adult', i: 'fa-person-cane', t: 'Adult learner / restart', opts: [['sub', 'I want to', ['Read and write better', 'Use a smartphone', 'Use computers and email', 'Finish class 10 or 12', 'Learn money and banking basics']]],
+      links: ['nios', 'gcf', 'khan', 'yt'],
+      plan: function (o) { return ['Start small: 20 minutes a day at the same time', 'Pick one lesson for “' + o.sub + '” and finish it', 'Ask the study buddy to explain step by step, as slowly as you like', 'Practise with a family member or friend', 'Note one new thing you can do each week', 'For a certificate, look at NIOS open schooling']; } },
+    { k: 'lang', i: 'fa-language', t: 'Learn a language', opts: [['sub', 'Language', ['English', 'Hindi', 'Gujarati', 'Marathi', 'Tamil', 'Telugu', 'Bengali', 'French', 'German', 'Japanese']]],
+      links: ['duo', 'bbc', 'yt'],
+      plan: function (o) { return ['Learn 10 new ' + o.sub + ' words every day', 'Do one short lesson daily', 'Speak with the study buddy: ask it to talk to you in simple ' + o.sub + ' and correct you', 'Watch a short video in ' + o.sub + ' with subtitles every day', 'Write 5 sentences about your day', 'After a month, hold a 5-minute conversation']; } }
+  ];
+  var cur = W[0], sel = {};
+  $('who').innerHTML = W.map(function (w, i) { return '<button type="button" data-i="' + i + '"><i class="fas ' + w.i + '" aria-hidden="true"></i>' + esc(w.t) + '</button>'; }).join('');
+  function key() { return 'avpu_learn_' + cur.k + '_' + Object.keys(sel).map(function (k) { return sel[k]; }).join('_').toLowerCase().replace(/[^a-z0-9]+/g, '-'); }
+  function opts() {
+    $('oOpts').innerHTML = cur.opts.map(function (o) {
+      var v = sel[o[0]] || (o[2] ? o[2][0] : ''); sel[o[0]] = v;
+      return o[2] ? '<label style="flex:1;min-width:180px;font-weight:600">' + esc(o[1]) + '<select data-k="' + o[0] + '">' + o[2].map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label>'
+        : '<label style="flex:1;min-width:180px;font-weight:600">' + esc(o[1]) + '<input data-k="' + o[0] + '" value="' + esc(v) + '" placeholder="e.g. Organic chemistry"></label>';
+    }).join('');
+  }
+  function show() {
+    Array.prototype.forEach.call($('who').children, function (b) { var on = W[+b.dataset.i] === cur; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    $('oT').textContent = cur.t;
+    var topic = (sel.sub || '') + (sel.cls ? ' class ' + sel.cls : '');
+    $('oLinks').innerHTML = cur.links.map(function (k) { var x = L[k], url = k === 'yt' ? x[1] + encodeURIComponent(topic + ' lesson') : x[1]; return '<a class="lk" href="' + esc(url) + '" target="_blank" rel="noopener"><b>' + esc(x[0]) + (x[3] ? '<span class="gov">Govt of India</span>' : '') + '</b><small>' + esc(x[2]) + '</small></a>'; }).join('');
+    var steps = cur.plan(sel), done = {};
+    try { done = JSON.parse(localStorage.getItem(key()) || '{}'); } catch (e) {}
+    $('oPlan').innerHTML = steps.map(function (s, i) { return '<li class="' + (done[i] ? 'done' : '') + '"><input type="checkbox" data-i="' + i + '"' + (done[i] ? ' checked' : '') + ' aria-label="Done: ' + esc(s) + '"><span>' + esc(s) + '</span></li>'; }).join('');
+    var n = steps.filter(function (_, i) { return done[i]; }).length;
+    $('pBar').style.width = Math.round(100 * n / steps.length) + '%';
+    $('pTxt').textContent = n + ' of ' + steps.length + ' steps done' + (n === steps.length ? ' — well done!' : '');
+    try { localStorage.setItem('avpu_learn_last', JSON.stringify({ k: cur.k, sel: sel })); } catch (e) {}
+  }
+  $('who').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; cur = W[+b.dataset.i]; sel = {}; opts(); show(); });
+  $('oOpts').addEventListener('change', function (e) { var t = e.target; if (t.dataset.k) { sel[t.dataset.k] = t.value.trim(); show(); } });
+  $('oPlan').addEventListener('change', function (e) {
+    var t = e.target; if (!t.dataset.i) return; var d = {};
+    try { d = JSON.parse(localStorage.getItem(key()) || '{}'); } catch (x) {}
+    if (t.checked) d[t.dataset.i] = Date.now(); else delete d[t.dataset.i];
+    try { localStorage.setItem(key(), JSON.stringify(d)); } catch (x) {}
+    show();
+  });
+  try { var s = JSON.parse(localStorage.getItem('avpu_learn_last') || 'null'); if (s) { cur = W.filter(function (w) { return w.k === s.k; })[0] || W[0]; sel = s.sel || {}; } } catch (e) {}
+  opts(); show();
+})();
+</script>
+</body>
+</html>
