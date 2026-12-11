@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Get help from AVP Trust — free</title>
+  <meta name="description" content="Ask AVP Trust for help with food, medical costs, school fees, shelter, disability aids or government schemes, and track your request.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🤝%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/tool-finder.css">
+  <link rel="stylesheet" href="/brand.css">
+</head>
+<body style="--accent:#e11d48;--accent-2:#f59e0b">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="b-nav" aria-label="Primary"><div class="wrap">
+  <a class="b-logo" href="/trust/"><span class="mark"><i class="fas fa-hand-holding-heart" aria-hidden="true"></i></span><span>AVP Trust <small class="hide-sm">by Sevenseed</small></span></a>
+  <div class="b-links" id="navLinks"><a href="/trust/get-help.html">Get help</a><a href="/trust/volunteer-portal.html">Volunteer</a><a href="/trust/#give">Give</a></div>
+  <div class="b-actions"><button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button><a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/trust/get-help.html">Sign in</a><button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button></div>
+</div></nav>
+<main id="main-content" tabindex="-1"><div style="max-width:900px;margin:0 auto;padding:28px 20px 60px">
+  <span class="eyebrow"><i class="fas fa-hand-holding-heart" aria-hidden="true"></i> Free help</span>
+  <h1>Ask the AVP Trust for help</h1>
+  <p class="lead" style="margin-top:8px">Food, medical costs, school fees, shelter, disability aids, help with government schemes, or anything else. Tell us what you need. A trust volunteer reads every request, checks the details with you, and helps directly or connects you to a scheme or partner who can.</p>
+  <div style="background:var(--bg-2);border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:20px;box-shadow:var(--shadow)">
+    <div id="desk"></div>
+  </div>
+  <div class="faq" style="margin-top:22px">
+    <details><summary>Is it really free?</summary><p>Yes. The trust never charges the people it helps. Nobody from the trust will ask you for money to process a request. If someone does, don't pay; report it to us.</p></details>
+    <details><summary>What happens after I send it?</summary><p>We call you to understand your situation and may ask for documents (for example a doctor's prescription or a fee receipt). Then we help directly, or refer you to a government scheme or partner organisation. You can follow every step with your code.</p></details>
+    <details><summary>Emergency?</summary><p>For danger to life call <a href="tel:112">112</a>. Women can call <a href="tel:181">181</a>, children <a href="tel:1098">1098</a>. See <a href="/rakshak-ai/help.html">all helplines</a>.</p></details>
+  </div>
+</div></main>
+<footer class="b-foot"><div class="wrap">
+  <div class="cols"><div><a class="b-logo" href="/trust/"><span class="mark"><i class="fas fa-hand-holding-heart" aria-hidden="true"></i></span>AVP Trust</a><p style="margin-top:12px;max-width:300px">Helping people in need, from the Sevenseed family.</p></div>
+  <div><h4>Trust</h4><ul><li><a href="/trust/get-help.html">Get help</a></li><li><a href="/trust/volunteer-portal.html">Volunteer</a></li></ul></div>
+  <div><h4>Sevenseed</h4><ul><li><a href="/">All ventures</a></li><li><a href="/account/">Your account</a></li></ul></div></div>
+  <div class="legal"><span>© 2026 Sevenseed</span><span>Help from the trust is free</span></div>
+</div></footer>
+<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
+<script src="/tool-finder.js" defer></script>
+<script src="/brand.js" defer></script>
+<script src="/venture-desk.js"></script>
+<script>VentureDesk.customer({ api: '/api/trust/help', root: document.getElementById('desk'), storageKey: 'trust_help', noun: 'request',
+  amountLabel: 'Amount needed, if any (₹)', titlePlaceholder: 'e.g. Need help paying for my mother\'s cataract operation',
+  detailsPlaceholder: 'Who needs help, what has happened, what you have already tried, and how we can reach you.',
+  extraFields: [{ key: 'Family members', label: 'People in the family' }, { key: 'Monthly income', label: 'Family income per month (₹)' }],
+  submitText: 'Send my request', afterText: "A trust volunteer will call you. Save your code to see updates here." });</script>
+</body>
+</html>
