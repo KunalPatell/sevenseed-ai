@@ -54,11 +54,32 @@
   <div class="err" id="err" role="alert"></div>
   <div id="desk" hidden>
     <div class="kp" id="kp"></div>
-    <div class="tabs"><button type="button" class="on" data-t="orders">Orders</button><button type="button" data-t="products">Products</button></div>
+    <div class="tabs"><button type="button" class="on" data-t="orders">Orders</button><button type="button" data-t="products">Products</button><button type="button" data-t="returns">Returns</button><button type="button" data-t="coupons">Coupons</button></div>
 
     <section id="tab-orders">
       <div class="bar"><select id="oStatus" aria-label="Filter by status"><option value="">All orders</option></select><input id="oQ" placeholder="Search code, name, phone, city" aria-label="Search orders"><button class="btn btn-sm" id="oRefresh" type="button">Refresh</button></div>
       <div class="lay"><div class="lst" id="oList"></div><div class="ed" id="oDet"><p class="mut">Choose an order.</p></div></div>
+    </section>
+
+    <section id="tab-returns" hidden>
+      <div class="bar"><select id="rStatus" aria-label="Filter returns"><option value="requested">Waiting</option><option value="approved">Approved</option><option value="refunded">Refunded</option><option value="rejected">Rejected</option><option value="">All</option></select><button class="btn btn-sm" id="rRefresh" type="button">Refresh</button></div>
+      <div id="rList"></div><div class="err" id="rErr" role="alert"></div>
+    </section>
+
+    <section id="tab-coupons" hidden>
+      <form id="cForm" class="frm" style="margin:10px 0" novalidate>
+        <label>Code *<input name="code" required maxlength="20" placeholder="WELCOME10" style="text-transform:uppercase"></label>
+        <label>Type<select name="kind"><option value="percent">% off</option><option value="flat">₹ off</option></select></label>
+        <label>Value *<input name="value" type="number" min="1" step="0.01" required></label>
+        <label>Minimum order (₹)<input name="min_order" type="number" min="0" value="0"></label>
+        <label>Max discount (₹, 0 = no cap)<input name="max_discount" type="number" min="0" value="0"></label>
+        <label>Starts<input name="starts" type="date"></label>
+        <label>Ends<input name="ends" type="date"></label>
+        <label>Use limit (0 = unlimited)<input name="uses_limit" type="number" min="0" value="0"></label>
+        <label style="grid-column:1/-1">Note (private)<input name="note" maxlength="200"></label>
+        <div style="grid-column:1/-1"><button class="btn btn-primary" type="submit">Create coupon</button><div class="err" id="cErr" role="alert"></div></div>
+      </form>
+      <div id="cList"></div>
     </section>
 
     <section id="tab-products" hidden>
@@ -104,7 +125,40 @@
     return fetch(API + p, o).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) { var m = d.detail; var e = new Error(typeof m === 'string' ? m : Array.isArray(m) ? m.map(function (x) { return (x.loc || []).slice(-1)[0] + ': ' + x.msg; }).join('; ') : 'Error ' + r.status); e.status = r.status; throw e; } return d; }); });
   }
   // tabs
-  document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); $('tab-orders').hidden = b.dataset.t !== 'orders'; $('tab-products').hidden = b.dataset.t !== 'products'; if (b.dataset.t === 'products') loadProducts(); });
+  document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); ['orders', 'products', 'returns', 'coupons'].forEach(function (t) { $('tab-' + t).hidden = b.dataset.t !== t; }); if (b.dataset.t === 'products') loadProducts(); if (b.dataset.t === 'returns') loadReturns(); if (b.dataset.t === 'coupons') loadCoupons(); });
+
+  // ── returns ──
+  var RL = { damaged: 'Arrived damaged', wrong_item: 'Wrong item', not_as_described: 'Not as described', size_fit: 'Size or fit', changed_mind: 'Changed mind', other: 'Other' };
+  function loadReturns() {
+    $('rErr').textContent = '';
+    api('/admin/returns?status=' + encodeURIComponent($('rStatus').value)).then(function (d) {
+      $('rList').innerHTML = d.returns.map(function (r) {
+        var open = r.status === 'requested' || r.status === 'approved';
+        return '<div class="ed" style="margin-bottom:10px"><b>' + esc(r.code) + '</b> · ' + esc(r.name) + ' · ' + inr(r.total) + ' · ' + r.payment_method.toUpperCase() + ' · <i>' + esc(r.status) + '</i><br>' + esc(RL[r.reason] || r.reason) + (r.details ? ': ' + esc(r.details) : '') + '<br><small class="mut">' + new Date(r.created_at).toLocaleString() + '</small>' +
+          (open ? '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">' + (r.status === 'requested' ? '<button class="btn btn-sm btn-primary" type="button" data-rc="' + esc(r.code) + '" data-rs="approved">Approve</button><button class="btn btn-sm" type="button" data-rc="' + esc(r.code) + '" data-rs="rejected">Reject</button>' : '') + '<button class="btn btn-sm" type="button" data-rc="' + esc(r.code) + '" data-rs="refunded">Item back &amp; refunded</button></div>' : '') + '</div>';
+      }).join('') || '<p class="mut">No returns here.</p>';
+    }).catch(function (e) { $('rErr').textContent = e.message; });
+  }
+  $('rStatus').addEventListener('change', loadReturns); $('rRefresh').addEventListener('click', loadReturns);
+  $('rList').addEventListener('click', function (e) { var b = e.target.closest('[data-rc]'); if (!b) return; var note = b.dataset.rs === 'rejected' ? (prompt('Reason to show the customer (optional):') || '') : '';
+    api('/admin/returns/' + encodeURIComponent(b.dataset.rc), { method: 'PATCH', body: JSON.stringify({ status: b.dataset.rs, note: note }) }).then(loadReturns).catch(function (er) { $('rErr').textContent = er.message; }); });
+
+  // ── coupons ──
+  function loadCoupons() {
+    api('/admin/coupons').then(function (d) {
+      $('cList').innerHTML = d.coupons.map(function (c) {
+        return '<div class="ed" style="margin-bottom:8px"><b>' + esc(c.code) + '</b> · ' + (c.kind === 'percent' ? c.value + '% off' : inr(c.value) + ' off') + (c.min_order ? ' · min ' + inr(c.min_order) : '') + (c.max_discount ? ' · up to ' + inr(c.max_discount) : '') +
+          ' · used ' + c.used + (c.uses_limit ? '/' + c.uses_limit : '') + (c.starts || c.ends ? ' · ' + esc(c.starts || '…') + ' to ' + esc(c.ends || '…') : '') + ' · <i>' + (c.active ? 'active' : 'off') + '</i>' + (c.note ? '<br><small class="mut">' + esc(c.note) + '</small>' : '') +
+          ' <button class="btn btn-sm" type="button" data-cc="' + esc(c.code) + '" data-ca="' + (c.active ? '0' : '1') + '">' + (c.active ? 'Turn off' : 'Turn on') + '</button></div>';
+      }).join('') || '<p class="mut">No coupons yet.</p>';
+    }).catch(function (e) { $('cErr').textContent = e.message; });
+  }
+  $('cList').addEventListener('click', function (e) { var b = e.target.closest('[data-cc]'); if (!b) return; api('/admin/coupons/' + encodeURIComponent(b.dataset.cc), { method: 'PATCH', body: JSON.stringify({ active: b.dataset.ca === '1' }) }).then(loadCoupons).catch(function (er) { $('cErr').textContent = er.message; }); });
+  $('cForm').addEventListener('submit', function (e) {
+    e.preventDefault(); var f = this; $('cErr').textContent = '';
+    var b = { code: f.code.value.trim().toUpperCase(), kind: f.kind.value, value: parseFloat(f.value.value) || 0, min_order: parseFloat(f.min_order.value) || 0, max_discount: parseFloat(f.max_discount.value) || 0, starts: f.starts.value, ends: f.ends.value, uses_limit: parseInt(f.uses_limit.value, 10) || 0, note: f.note.value.trim() };
+    api('/admin/coupons', { method: 'POST', body: JSON.stringify(b) }).then(function () { f.reset(); loadCoupons(); }).catch(function (er) { $('cErr').textContent = er.message; });
+  });
 
   // ── orders ──
   function loadOrders() {
@@ -126,7 +180,7 @@
       '<p><b>' + esc(o.name) + '</b> · <a href="tel:' + esc(o.phone) + '">' + esc(o.phone) + '</a> · <a target="_blank" rel="noopener" href="https://wa.me/' + esc(o.phone.length === 10 ? '91' + o.phone : o.phone) + '">WhatsApp</a>' + (o.email ? ' · ' + esc(o.email) : '') + '</p>' +
       '<p>' + esc(o.address) + ', ' + esc(o.city) + (o.state ? ', ' + esc(o.state) : '') + ' ' + esc(o.pincode) + '</p>' +
       (o.note ? '<p class="mut">Note: ' + esc(o.note) + '</p>' : '') +
-      '<ul>' + o.items.map(function (l) { return '<li>' + l.qty + ' × ' + esc(l.title) + ' @ ' + inr(l.price) + ' = ' + inr(l.amount) + '</li>'; }).join('') + '</ul><p>Items ' + inr(o.subtotal) + ' · Delivery ' + inr(o.shipping) + '</p>' +
+      '<ul>' + o.items.map(function (l) { return '<li>' + l.qty + ' × ' + esc(l.title) + ' @ ' + inr(l.price) + ' = ' + inr(l.amount) + '</li>'; }).join('') + '</ul><p>Items ' + inr(o.subtotal) + (o.discount ? ' · Coupon ' + esc(o.coupon) + ' −' + inr(o.discount) : '') + ' · Delivery ' + inr(o.shipping) + '</p>' +
       '<p>Payment: <b>' + o.payment_method.toUpperCase() + '</b> · <span class="tag">' + esc(o.payment_status) + '</span>' + (o.payment_ref ? ' · Ref <b>' + esc(o.payment_ref) + '</b>' : '') + '</p>' +
       '<form id="oForm" class="frm" style="margin-top:12px"><label>Status<select name="status">' + META.statuses.map(function (s) { return '<option value="' + s.key + '"' + (s.key === o.status ? ' selected' : '') + '>' + esc(s.label) + '</option>'; }).join('') + '</select></label>' +
       '<label>Payment<select name="payment_status">' + META.pay_statuses.map(function (s) { return '<option' + (s === o.payment_status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label>' +

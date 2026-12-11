@@ -136,3 +136,50 @@ def test_delete_hides_products_that_were_ordered(client):
     assert client.delete(f"/api/emart/store/products/{p['id']}", headers=STAFF).json()["hidden"] is True
     assert client.delete(f"/api/emart/store/products/{q['id']}", headers=STAFF).json() == {"ok": True}
     assert client.get("/api/emart/store/products").json()["total"] == 0
+
+
+def test_coupons_apply_limit_and_release(client):
+    p = _add(client, stock=5)
+    S = "/api/emart/store"
+    assert client.post(f"{S}/admin/coupons", json={"code": "WELCOME10", "kind": "percent", "value": 10}).status_code == 403
+    assert client.post(f"{S}/admin/coupons", headers=STAFF, json={"code": "BIG", "kind": "percent", "value": 95}).status_code == 400
+    client.post(f"{S}/admin/coupons", headers=STAFF, json={"code": "welcome10", "kind": "percent", "value": 10, "min_order": 500, "uses_limit": 1})
+    q = client.post(f"{S}/quote", json={"items": [{"id": p["id"], "qty": 1}], "coupon": "WELCOME10"}).json()
+    assert q["discount"] == 0 and "more" in q["coupon_error"]
+    q = client.post(f"{S}/quote", json={"items": [{"id": p["id"], "qty": 2}], "coupon": " welcome10 "}).json()
+    assert q["discount"] == 59.8 and q["total"] == round(598 - 59.8, 2) and q["coupon"] == "WELCOME10"
+    assert client.post(f"{S}/quote", json={"items": [{"id": p["id"], "qty": 2}], "coupon": "NOPE"}).json()["coupon_error"]
+    o = client.post(f"{S}/orders", json=_order(items=[{"id": p["id"], "qty": 2}], coupon="WELCOME10", expected_total=q["total"])).json()
+    t = client.get(f"{S}/orders/track", params={"code": o["code"], "phone_last4": "1234"}).json()
+    assert t["coupon"] == "WELCOME10" and t["discount"] == 59.8
+    r = client.post(f"{S}/orders", json=_order(items=[{"id": p["id"], "qty": 2}], coupon="WELCOME10"))
+    assert r.status_code == 409 and "fully used" in r.json()["detail"]["message"]
+    client.post(f"{S}/orders/cancel", json={"code": o["code"], "phone_last4": "1234"})
+    assert client.get(f"{S}/admin/coupons", headers=STAFF).json()["coupons"][0]["used"] == 0
+    client.patch(f"{S}/admin/coupons/WELCOME10", headers=STAFF, json={"active": False})
+    assert "not valid" in client.post(f"{S}/quote", json={"items": [{"id": p["id"], "qty": 2}], "coupon": "WELCOME10"}).json()["coupon_error"]
+
+
+def test_returns_after_delivery(client):
+    p = _add(client, stock=5)
+    S = "/api/emart/store"
+    o = client.post(f"{S}/orders", json=_order(items=[{"id": p["id"], "qty": 1}])).json()
+    ret = {"code": o["code"], "phone_last4": "1234", "reason": "damaged", "details": "Dent on the lid"}
+    assert client.post(f"{S}/orders/return", json=ret).status_code == 409
+    oid = client.get(f"{S}/admin/orders", headers=STAFF).json()["orders"][0]["id"]
+    client.patch(f"{S}/admin/orders/{oid}", headers=STAFF, json={"status": "delivered"})
+    t = client.get(f"{S}/orders/track", params={"code": o["code"], "phone_last4": "1234"}).json()
+    assert t["return_until"] and t["return"] is None
+    assert client.post(f"{S}/orders/return", json={**ret, "reason": "bored"}).status_code == 422
+    assert client.post(f"{S}/orders/return", json=ret).json()["status"] == "requested"
+    assert client.post(f"{S}/orders/return", json=ret).status_code == 409
+    rs = client.get(f"{S}/admin/returns", headers=STAFF).json()["returns"]
+    assert rs[0]["reason"] == "damaged" and rs[0]["name"] == "Ravi"
+    assert client.patch(f"{S}/admin/returns/{o['code']}", headers=STAFF, json={"status": "requested"}).status_code == 400
+    client.patch(f"{S}/admin/returns/{o['code']}", headers=STAFF, json={"status": "approved"})
+    stock_before = client.get(f"{S}/admin/products/{p['id']}", headers=STAFF).json()["stock"]
+    client.patch(f"{S}/admin/returns/{o['code']}", headers=STAFF, json={"status": "refunded"})
+    t = client.get(f"{S}/orders/track", params={"code": o["code"], "phone_last4": "1234"}).json()
+    assert t["status"] == "returned" and t["return"]["status"] == "refunded"
+    assert client.get(f"{S}/admin/products/{p['id']}", headers=STAFF).json()["stock"] == stock_before + 1
+    assert client.patch(f"{S}/admin/returns/{o['code']}", headers=STAFF, json={"status": "approved"}).status_code == 409

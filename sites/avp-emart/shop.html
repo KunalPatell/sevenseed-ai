@@ -208,7 +208,8 @@
     if (!$('cart').open) $('cart').showModal();
     if (!c.length) { $('cartBody').innerHTML = '<h2 style="font-size:22px">Your cart</h2><p class="mut" style="margin-top:10px">Your cart is empty.</p>'; return; }
     $('cartBody').innerHTML = '<p class="mut">Checking prices and stock…</p>';
-    api('/quote', { method: 'POST', body: JSON.stringify({ items: c.map(function (x) { return { id: x.id, qty: x.qty }; }) }) }).then(function (q) {
+    var coupon = (localStorage.getItem('emart_coupon') || '');
+    api('/quote', { method: 'POST', body: JSON.stringify({ items: c.map(function (x) { return { id: x.id, qty: x.qty }; }), coupon: coupon }) }).then(function (q) {
       lastQuote = q;
       // keep the cart in step with what can actually be bought
       saveCart(q.lines.map(function (l) { return { id: l.id, qty: l.qty, title: l.title }; }));
@@ -216,7 +217,9 @@
       $('cartBody').innerHTML = '<h2 style="font-size:22px">Your cart</h2>' +
         (q.problems.length ? '<div class="err">' + q.problems.map(function (p) { return esc(p.title || 'An item') + ': ' + esc(p.problem); }).join('<br>') + '. Your cart was updated.</div>' : '') +
         q.lines.map(function (l) { return '<div class="cl">' + (l.image ? '<img src="' + esc(l.image) + '" alt="">' : '<span></span>') + '<div><b>' + esc(l.title) + '</b><br><span class="qty" style="margin-top:6px"><button type="button" data-q="-1" data-id="' + l.id + '">−</button><span>' + l.qty + '</span><button type="button" data-q="1" data-id="' + l.id + '">+</button></span> <button class="btn btn-sm" type="button" data-rm="' + l.id + '" style="margin-left:6px">Remove</button></div><b>' + inr(l.amount) + '</b></div>'; }).join('') +
-        '<div class="tot"><div><span>Items</span><span>' + inr(q.subtotal) + '</span></div><div><span>Delivery</span><span>' + (q.shipping ? inr(q.shipping) : 'Free') + '</span></div>' +
+        '<div class="inl" style="margin:10px 0"><label>Coupon code<input id="cpIn" maxlength="30" value="' + esc(q.coupon || coupon) + '" style="text-transform:uppercase"></label><button class="btn btn-sm" type="button" id="cpBtn">Apply</button>' + (q.coupon ? ' <button class="btn btn-sm" type="button" id="cpRm">Remove</button>' : '') + '</div>' +
+        (q.coupon_error ? '<div class="err">' + esc(q.coupon_error) + '</div>' : '') +
+        '<div class="tot"><div><span>Items</span><span>' + inr(q.subtotal) + '</span></div>' + (q.discount ? '<div><span>Coupon ' + esc(q.coupon) + '</span><span>−' + inr(q.discount) + '</span></div>' : '') + '<div><span>Delivery</span><span>' + (q.shipping ? inr(q.shipping) : 'Free') + '</span></div>' +
         (q.shipping && st.free_shipping_over ? '<small class="mut">Add ' + inr(st.free_shipping_over - q.subtotal) + ' more for free delivery</small>' : '') +
         '<div class="g"><span>Total</span><span>' + inr(q.total) + '</span></div></div>' +
         (q.lines.length ? '<h3 style="font-size:18px;margin:14px 0 8px">Delivery details</h3><form id="co" class="frm" novalidate>' +
@@ -226,6 +229,8 @@
         '<label>Payment<select name="payment_method">' + st.payment_methods.map(function (m) { return '<option value="' + m + '">' + (m === 'cod' ? 'Cash on delivery' : 'UPI (any UPI app)') + '</option>'; }).join('') + '</select></label>' +
         '<label style="grid-column:1/-1">Note for the store<input name="note" maxlength="300"></label>' +
         '<div style="grid-column:1/-1"><button class="btn btn-primary btn-lg" type="submit" id="placeBtn">Place order · ' + inr(q.total) + '</button><div class="err" id="coErr" role="alert"></div></div></form>' : '');
+      $('cpBtn').onclick = function () { localStorage.setItem('emart_coupon', $('cpIn').value.trim().toUpperCase()); openCart(); };
+      if ($('cpRm')) $('cpRm').onclick = function () { localStorage.removeItem('emart_coupon'); openCart(); };
       var co = $('co');
       if (co) {
         try { var a = JSON.parse(localStorage.getItem('emart_addr') || 'null'); if (a) Object.keys(a).forEach(function (k) { if (co[k]) co[k].value = a[k]; }); } catch (e) {}
@@ -244,14 +249,14 @@
   function placeOrder(e) {
     e.preventDefault();
     var f = e.target, btn = $('placeBtn'); $('coErr').textContent = '';
-    var body = { items: cart().map(function (x) { return { id: x.id, qty: x.qty }; }), expected_total: lastQuote.total };
+    var body = { items: cart().map(function (x) { return { id: x.id, qty: x.qty }; }), expected_total: lastQuote.total, coupon: lastQuote.coupon || '' };
     ['name', 'phone', 'email', 'address', 'city', 'state', 'pincode', 'payment_method', 'note'].forEach(function (k) { body[k] = f[k].value.trim(); });
     if (!body.name || !body.phone || !body.address || !body.city || !/^[1-9]\d{5}$/.test(body.pincode)) { $('coErr').textContent = 'Please fill in name, phone, address, city and a 6-digit PIN code.'; return; }
     try { localStorage.setItem('emart_addr', JSON.stringify({ name: body.name, phone: body.phone, email: body.email, address: body.address, city: body.city, state: body.state, pincode: body.pincode })); } catch (x) {}
     btn.disabled = true; btn.textContent = 'Placing order…';
     api('/orders', { method: 'POST', body: JSON.stringify(body) }).then(function (o) {
       var l4 = body.phone.replace(/\D/g, '').slice(-4);
-      remember(o.code, l4); saveCart([]);
+      remember(o.code, l4); saveCart([]); localStorage.removeItem('emart_coupon');
       $('cartBody').innerHTML = '<div class="ok"><b><i class="fas fa-circle-check"></i> Order placed!</b> Your order code is <b>' + esc(o.code) + '</b>.</div>' +
         (o.payment_method === 'upi' ? '<h3 style="font-size:18px;margin-top:14px">Pay ' + inr(o.total) + ' by UPI</h3><p><a class="btn btn-primary" href="' + esc(o.upi_link) + '">Open UPI app</a> <span class="mut">or pay to <b>' + esc(o.upi_id) + '</b> with the note ' + esc(o.code) + '.</span></p><p class="mut" style="margin-top:8px">After paying, enter the UPI transaction reference on the tracking panel so we can confirm it.</p>' : '<p style="margin-top:12px">Pay ' + inr(o.total) + ' in cash when it arrives.</p>') +
         '<p style="margin-top:12px"><button class="btn" type="button" data-close>Continue shopping</button> <a class="btn" href="#trackPanel" onclick="this.closest(\'dialog\').close()">Track order</a></p>';
@@ -281,10 +286,14 @@
         (idx >= 0 ? '<div class="flow">' + o.flow.map(function (f, i) { return '<span class="' + (i <= idx ? 'on' : '') + '">' + esc(f.label) + '</span>'; }).join('') + '</div>' : '') +
         (o.tracking_no ? '<p>Courier: ' + esc(o.courier) + ' · Tracking no. <b>' + esc(o.tracking_no) + '</b></p>' : '') +
         '<ul>' + o.items.map(function (l) { return '<li>' + l.qty + ' × ' + esc(l.title) + ' — ' + inr(l.amount) + '</li>'; }).join('') + '</ul>' +
+        (o.discount ? '<p class="mut">Coupon ' + esc(o.coupon) + ': −' + inr(o.discount) + '</p>' : '') +
+        (o.return ? '<p><b>Return:</b> ' + esc({ requested: 'requested — the store will reply', approved: 'approved — the store will arrange pickup', rejected: 'not approved', refunded: 'returned and refunded' }[o.return.status] || o.return.status) + '</p>' : '') +
+        (!o.return && o.return_until && o.return_until >= new Date().toISOString().slice(0, 10) ? '<details style="margin-top:10px"><summary>Return an item (until ' + esc(o.return_until) + ')</summary><div class="inl" style="margin-top:8px"><label>Reason<select id="rtR"><option value="damaged">Arrived damaged</option><option value="wrong_item">Wrong item</option><option value="not_as_described">Not as described</option><option value="size_fit">Size or fit</option><option value="changed_mind">Changed my mind</option><option value="other">Other</option></select></label><label>Details<input id="rtD" maxlength="600"></label><button class="btn btn-sm" type="button" id="rtB">Request return</button></div></details>' : '') +
         '<ol style="color:var(--tx-2);font-size:14px">' + o.history.map(function (h) { return '<li>' + new Date(h.at).toLocaleString() + ' — ' + esc(h.note) + '</li>'; }).join('') + '</ol>' +
         (o.payment_method === 'upi' && ['pending', 'claimed'].indexOf(o.payment_status) >= 0 ? '<div class="inl" style="margin-top:10px">' + (o.upi_link ? '<a class="btn btn-primary" href="' + esc(o.upi_link) + '">Pay by UPI</a>' : '') + '<label>UPI transaction reference<input id="utr" maxlength="40" value="' + esc(o.payment_ref) + '"></label><button class="btn" id="utrB" type="button">Send reference</button></div>' : '') +
         (['placed', 'confirmed'].indexOf(o.status) >= 0 ? '<p style="margin-top:12px"><button class="btn btn-sm" id="cancelB" type="button">Cancel order</button></p>' : '');
       var u = $('utrB'); if (u) u.onclick = function () { api('/orders/payment', { method: 'POST', body: JSON.stringify({ code: code, phone_last4: l4, reference: $('utr').value.trim() }) }).then(track).catch(function (e) { $('tErr').textContent = e.message; }); };
+      var rb = $('rtB'); if (rb) rb.onclick = function () { api('/orders/return', { method: 'POST', body: JSON.stringify({ code: code, phone_last4: l4, reason: $('rtR').value, details: $('rtD').value.trim() }) }).then(track).catch(function (e) { $('tErr').textContent = e.message; }); };
       var c = $('cancelB'); if (c) c.onclick = function () { if (confirm('Cancel order ' + o.code + '?')) api('/orders/cancel', { method: 'POST', body: JSON.stringify({ code: code, phone_last4: l4 }) }).then(track).catch(function (e) { $('tErr').textContent = e.message; }); };
     }).catch(function (e) { $('tErr').textContent = e.message; });
   }

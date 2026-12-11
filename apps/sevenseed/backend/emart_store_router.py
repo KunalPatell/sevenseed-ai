@@ -11,6 +11,11 @@ pays with any UPI app, then enters the transaction reference; the team marks
 it paid after checking). Shipping: EMART_SHIPPING_INR (default 49), free from
 EMART_FREE_SHIPPING_OVER (default 499). Operators: SEVENSEED_ADMIN_EMAILS or
 EMART_STAFF_EMAILS, or X-Admin-Key.
+
+Coupons: the team creates them on the seller desk (percent or flat, minimum order, cap,
+dates, use limit); a shopper applies one in the cart and the price is re-checked on the server.
+Returns: within EMART_RETURN_DAYS (default 7) of delivery a shopper asks for a return with a
+reason; the team approves or rejects it and, once the item is back, marks it refunded (restocks).
 """
 from __future__ import annotations
 
@@ -67,6 +72,15 @@ def _c():
             con.execute("""CREATE TABLE IF NOT EXISTS store_reviews(
                 id INTEGER PRIMARY KEY AUTOINCREMENT, product_id TEXT NOT NULL, owner_uid TEXT NOT NULL,
                 name TEXT, rating INTEGER NOT NULL, text TEXT DEFAULT '', verified INTEGER DEFAULT 0, created_at TEXT)""")
+            con.execute("""CREATE TABLE IF NOT EXISTS store_coupons(
+                code TEXT PRIMARY KEY, kind TEXT NOT NULL, value REAL NOT NULL, min_order REAL DEFAULT 0,
+                max_discount REAL DEFAULT 0, starts TEXT DEFAULT '', ends TEXT DEFAULT '', uses_limit INTEGER DEFAULT 0,
+                used INTEGER DEFAULT 0, active INTEGER DEFAULT 1, note TEXT DEFAULT '', created_at TEXT)""")
+            con.execute("""CREATE TABLE IF NOT EXISTS store_order_coupons(
+                order_id TEXT PRIMARY KEY, code TEXT NOT NULL, discount REAL NOT NULL)""")
+            con.execute("""CREATE TABLE IF NOT EXISTS store_returns(
+                order_id TEXT PRIMARY KEY, code TEXT NOT NULL, reason TEXT, details TEXT DEFAULT '',
+                status TEXT DEFAULT 'requested', staff_note TEXT DEFAULT '', created_at TEXT, updated_at TEXT)""")
         _ready.add(path)
         con = store.connect("emart", path)
     return con
@@ -78,7 +92,14 @@ def _settings() -> dict:
     upi = os.environ.get("EMART_UPI_ID", "").strip()
     return {"shipping_inr": ship, "free_shipping_over": free, "upi": bool(upi),
             "payment_methods": ["cod"] + (["upi"] if upi else []),
-            "store_name": os.environ.get("EMART_STORE_NAME", "AVP Emart")}
+            "store_name": os.environ.get("EMART_STORE_NAME", "AVP Emart"), "return_days": _return_days()}
+
+
+def _return_days() -> int:
+    try:
+        return max(0, int(os.environ.get("EMART_RETURN_DAYS", "7") or 0))
+    except ValueError:
+        return 7
 
 
 @router.get("/settings")
@@ -271,9 +292,31 @@ class Line(BaseModel):
 
 class QuoteReq(BaseModel):
     items: list[Line] = Field(min_length=1, max_length=40)
+    coupon: str = Field(default="", max_length=30)
 
 
-def _price(con, items: list[Line]) -> dict:
+def _coupon(con, code: str, subtotal: float) -> tuple[float, str, str]:
+    """(discount, normalised code, error) for a coupon on this subtotal."""
+    code = re.sub(r"\s+", "", code or "").upper()
+    if not code:
+        return 0.0, "", ""
+    c = con.execute("SELECT * FROM store_coupons WHERE code=?", (code,)).fetchone()
+    today = vc.now()[:10]
+    if not c or not c["active"]:
+        return 0.0, "", "That coupon code is not valid."
+    if (c["starts"] and today < c["starts"]) or (c["ends"] and today > c["ends"]):
+        return 0.0, "", "That coupon is not active today."
+    if c["uses_limit"] and c["used"] >= c["uses_limit"]:
+        return 0.0, "", "That coupon has been fully used."
+    if subtotal < (c["min_order"] or 0):
+        return 0.0, "", f"Add items worth Rs {c['min_order'] - subtotal:,.0f} more to use {code}."
+    d = subtotal * c["value"] / 100 if c["kind"] == "percent" else c["value"]
+    if c["max_discount"]:
+        d = min(d, c["max_discount"])
+    return round(min(d, subtotal), 2), code, ""
+
+
+def _price(con, items: list[Line], coupon: str = "") -> dict:
     lines, problems, subtotal = [], [], 0.0
     merged: dict[str, int] = {}
     for it in items:
@@ -295,14 +338,16 @@ def _price(con, items: list[Line]) -> dict:
                       "image": f"/api/emart/store/img/{pid}/0" if r["n_images"] else ""})
     st = _settings()
     shipping = 0.0 if not lines or (st["free_shipping_over"] and subtotal >= st["free_shipping_over"]) else st["shipping_inr"]
+    discount, ccode, cerr = _coupon(con, coupon, subtotal) if lines else (0.0, "", "")
     return {"lines": lines, "problems": problems, "subtotal": round(subtotal, 2), "shipping": shipping,
-            "total": round(subtotal + shipping, 2), "settings": st}
+            "discount": discount, "coupon": ccode, "coupon_error": cerr,
+            "total": round(subtotal - discount + shipping, 2), "settings": st}
 
 
 @router.post("/quote")
 def quote_cart(req: QuoteReq):
     with _c() as con:
-        return _price(con, req.items)
+        return _price(con, req.items, req.coupon)
 
 
 class OrderIn(QuoteReq):
@@ -339,7 +384,9 @@ def place_order(o: OrderIn, request: Request):
     if o.payment_method not in _settings()["payment_methods"]:
         raise HTTPException(400, "That payment method is not available.")
     with _c() as con:
-        q = _price(con, o.items)
+        q = _price(con, o.items, o.coupon)
+        if o.coupon.strip() and q["coupon_error"]:
+            raise HTTPException(409, {"message": q["coupon_error"], "quote": q})
         if q["problems"] or not q["lines"]:
             raise HTTPException(409, {"message": "Some items changed. Please review your cart.", "quote": q})
         if o.expected_total is not None and abs(o.expected_total - q["total"]) > 0.01:
@@ -357,9 +404,15 @@ def place_order(o: OrderIn, request: Request):
                     (oid, code, vc.uid(request), vc.clean(o.name, 80), phone, o.email.strip(), o.address.strip()[:400],
                      vc.clean(o.city, 60), vc.clean(o.state, 60), o.pincode, json.dumps(q["lines"]), q["subtotal"],
                      q["shipping"], q["total"], o.payment_method, vc.clean(o.note, 300), json.dumps(hist), t, t))
+        if q["coupon"]:
+            cur = con.execute("UPDATE store_coupons SET used=used+1 WHERE code=? AND (uses_limit=0 OR used<uses_limit)", (q["coupon"],))
+            if getattr(cur, "rowcount", 1) == 0:
+                raise HTTPException(409, {"message": "That coupon has just been fully used.", "quote": q})
+            con.execute("INSERT INTO store_order_coupons(order_id, code, discount) VALUES(?,?,?)", (oid, q["coupon"], q["discount"]))
     items_txt = "\n".join(f"- {ln['qty']} x {ln['title']} = Rs {ln['amount']:,.2f}" for ln in q["lines"])
     vc.notify_staff(f"New order {code}: Rs {q['total']:,.2f} ({o.payment_method.upper()})",
                     f"{o.name} ({phone})\n{o.address}, {o.city} {o.pincode}\n\n{items_txt}\nShipping: Rs {q['shipping']:,.2f}\n"
+                    + (f"Coupon {q['coupon']}: -Rs {q['discount']:,.2f}\n" if q["coupon"] else "") +
                     f"Total: Rs {q['total']:,.2f}\n\nOpen the seller desk: /avp-emart/seller.html", STAFF_ENV)
     vc.notify_owner(vc.uid(request), f"Order {code} placed", f"Total Rs {q['total']:,.2f}. We'll update you as it moves.",
                     app="emart", link=f"/avp-emart/shop.html#order={code}")
@@ -368,8 +421,14 @@ def place_order(o: OrderIn, request: Request):
             "upi_id": os.environ.get("EMART_UPI_ID", "").strip() if o.payment_method == "upi" else ""}
 
 
-def _order_public(r) -> dict:
+def _order_public(r, con=None) -> dict:
     d = dict(r)
+    if con is not None:
+        c = con.execute("SELECT code, discount FROM store_order_coupons WHERE order_id=?", (d["id"],)).fetchone()
+        d["coupon"], d["discount"] = (c["code"], c["discount"]) if c else ("", 0)
+        rt = con.execute("SELECT reason, status, updated_at FROM store_returns WHERE order_id=?", (d["id"],)).fetchone()
+        d["return"] = dict(rt) if rt else None
+        d["return_until"] = _return_until(d)
     d["items"] = json.loads(d["items"])
     d["history"] = json.loads(d["history"] or "[]")
     d["status_label"] = LABEL.get(d["status"], d["status"])
@@ -392,7 +451,7 @@ def _find(con, code: str, last4: str):
 def track(code: str, phone_last4: str, request: Request):
     check_rate_limit(request, bucket="emart_track", limit=40, window_s=600)
     with _c() as con:
-        d = _order_public(_find(con, code, phone_last4))
+        d = _order_public(_find(con, code, phone_last4), con)
     d["upi_link"] = _upi_link(d["code"], d["total"]) if d["payment_method"] == "upi" and d["payment_status"] == "pending" else ""
     return d
 
@@ -403,7 +462,7 @@ def mine(request: Request):
     if not u:
         raise HTTPException(401, "Sign in to see your orders.")
     with _c() as con:
-        return {"orders": [_order_public(r) for r in con.execute(
+        return {"orders": [_order_public(r, con) for r in con.execute(
             "SELECT * FROM store_orders WHERE owner_uid=? ORDER BY created_at DESC LIMIT 100", (u,)).fetchall()]}
 
 
@@ -415,6 +474,28 @@ def _log(con, r, status: str, note: str, **extra) -> None:
         sets.append(f"{k}=?")
         vals.append(v)
     con.execute(f"UPDATE store_orders SET {', '.join(sets)} WHERE id=?", (*vals, r["id"]))
+
+
+def _release_coupon(con, r) -> None:
+    c = con.execute("SELECT code FROM store_order_coupons WHERE order_id=?", (r["id"],)).fetchone()
+    if c:
+        con.execute("UPDATE store_coupons SET used=CASE WHEN used>0 THEN used-1 ELSE 0 END WHERE code=?", (c["code"],))
+
+
+def _delivered_at(d) -> str:
+    hist = d["history"] if isinstance(d["history"], list) else json.loads(d["history"] or "[]")
+    at = [h["at"] for h in hist if h.get("status") == "delivered"]
+    return at[-1] if at else ""
+
+
+def _return_until(d) -> str:
+    if d["status"] != "delivered" or not _return_days():
+        return ""
+    at = _delivered_at(d)
+    if not at:
+        return ""
+    import datetime as _dt
+    return (_dt.date.fromisoformat(at[:10]) + _dt.timedelta(days=_return_days())).isoformat()
 
 
 def _restock(con, r) -> None:
@@ -453,6 +534,7 @@ def cancel(req: CodeReq, request: Request):
         if r["status"] not in ("placed", "confirmed"):
             raise HTTPException(409, "This order can no longer be cancelled online. Contact the store.")
         _restock(con, r)
+        _release_coupon(con, r)
         _log(con, r, "cancelled", "Cancelled by the customer")
     vc.notify_staff(f"Order {r['code']} cancelled by the customer", f"Total was Rs {r['total']:,.2f}.", STAFF_ENV)
     return {"ok": True}
@@ -477,6 +559,8 @@ def admin_orders(request: Request, status: str = "", q: str = ""):
             d["items"] = json.loads(d["items"])
             d["history"] = json.loads(d["history"] or "[]")
             d["status_label"] = LABEL.get(d["status"], d["status"])
+            c = con.execute("SELECT code, discount FROM store_order_coupons WHERE order_id=?", (d["id"],)).fetchone()
+            d["coupon"], d["discount"] = (c["code"], c["discount"]) if c else ("", 0)
             rows.append(d)
         counts = {s: 0 for s in ORDER_STATUSES}
         for r in con.execute("SELECT status, COUNT(*) AS n FROM store_orders GROUP BY status").fetchall():
@@ -512,6 +596,8 @@ def admin_update(oid: str, u: OrderUpdate, request: Request):
         status = u.status or r["status"]
         if u.status in ("cancelled", "returned") and r["status"] not in ("cancelled", "returned"):
             _restock(con, r)
+            if u.status == "cancelled":
+                _release_coupon(con, r)
         note = u.note or (LABEL[status] if u.status and u.status != r["status"] else "")
         if u.payment_status == "paid" and r["payment_status"] != "paid" and not note:
             note = "Payment received"
@@ -524,6 +610,139 @@ def admin_update(oid: str, u: OrderUpdate, request: Request):
         vc.notify_owner(r["owner_uid"], f"Order {r['code']}: {LABEL[status]}", note, app="emart",
                         link=f"/avp-emart/shop.html#order={r['code']}")
     return {"ok": True}
+
+
+# ── coupons (seller desk) ─────────────────────────────────────────────────────
+class CouponIn(BaseModel):
+    code: str = Field(min_length=3, max_length=20, pattern=r"^[A-Za-z0-9_-]+$")
+    kind: str = Field(pattern=r"^(percent|flat)$")
+    value: float = Field(gt=0, le=1_000_000)
+    min_order: float = Field(default=0, ge=0)
+    max_discount: float = Field(default=0, ge=0)
+    starts: str = Field(default="", pattern=r"^(\d{4}-\d{2}-\d{2})?$")
+    ends: str = Field(default="", pattern=r"^(\d{4}-\d{2}-\d{2})?$")
+    uses_limit: int = Field(default=0, ge=0)
+    note: str = Field(default="", max_length=200)
+
+
+class CouponPatch(BaseModel):
+    active: Optional[bool] = None
+    ends: Optional[str] = Field(default=None, pattern=r"^(\d{4}-\d{2}-\d{2})?$")
+    uses_limit: Optional[int] = Field(default=None, ge=0)
+
+
+@router.get("/admin/coupons")
+def list_coupons(request: Request):
+    vc.require_staff(request, STAFF_ENV, what="this store")
+    with _c() as con:
+        rows = [dict(r) for r in con.execute("SELECT * FROM store_coupons ORDER BY created_at DESC").fetchall()]
+    for r in rows:
+        r["active"] = bool(r["active"])
+    return {"coupons": rows}
+
+
+@router.post("/admin/coupons")
+def add_coupon(c: CouponIn, request: Request):
+    vc.require_staff(request, STAFF_ENV, what="this store")
+    if c.kind == "percent" and c.value > 90:
+        raise HTTPException(400, "A percent coupon can be at most 90%.")
+    code = c.code.upper()
+    with _c() as con:
+        if con.execute("SELECT 1 FROM store_coupons WHERE code=?", (code,)).fetchone():
+            raise HTTPException(409, "A coupon with that code already exists.")
+        con.execute("INSERT INTO store_coupons(code,kind,value,min_order,max_discount,starts,ends,uses_limit,used,active,note,created_at)"
+                    " VALUES(?,?,?,?,?,?,?,?,0,1,?,?)",
+                    (code, c.kind, c.value, c.min_order, c.max_discount, c.starts, c.ends, c.uses_limit, vc.clean(c.note, 200), vc.now()))
+    return {"ok": True, "code": code}
+
+
+@router.patch("/admin/coupons/{code}")
+def edit_coupon(code: str, p: CouponPatch, request: Request):
+    vc.require_staff(request, STAFF_ENV, what="this store")
+    f = p.model_dump(exclude_none=True)
+    if "active" in f:
+        f["active"] = int(f["active"])
+    with _c() as con:
+        if not con.execute("SELECT 1 FROM store_coupons WHERE code=?", (code.upper(),)).fetchone():
+            raise HTTPException(404, "No such coupon.")
+        if f:
+            con.execute(f"UPDATE store_coupons SET {', '.join(k + '=?' for k in f)} WHERE code=?", (*f.values(), code.upper()))
+    return {"ok": True}
+
+
+# ── returns ───────────────────────────────────────────────────────────────────
+RETURN_STATUSES = ("requested", "approved", "rejected", "refunded")
+RETURN_LABEL = {"requested": "Return requested", "approved": "Return approved — we will arrange pickup",
+                "rejected": "Return not approved", "refunded": "Returned and refunded"}
+
+
+class ReturnReq(CodeReq):
+    reason: str = Field(pattern=r"^(damaged|wrong_item|not_as_described|size_fit|changed_mind|other)$")
+    details: str = Field(default="", max_length=600)
+
+
+@router.post("/orders/return")
+def ask_return(req: ReturnReq, request: Request):
+    check_rate_limit(request, bucket="emart_track", limit=40, window_s=600)
+    with _c() as con:
+        r = _find(con, req.code, req.phone_last4)
+        until = _return_until(dict(r))
+        if not until:
+            raise HTTPException(409, "Returns can be requested only for delivered orders." if r["status"] != "delivered"
+                                else "Returns are not available for this order.")
+        if vc.now()[:10] > until:
+            raise HTTPException(409, f"The return window closed on {until}. Contact the store.")
+        if con.execute("SELECT 1 FROM store_returns WHERE order_id=?", (r["id"],)).fetchone():
+            raise HTTPException(409, "A return was already requested for this order.")
+        t = vc.now()
+        con.execute("INSERT INTO store_returns(order_id,code,reason,details,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
+                    (r["id"], r["code"], req.reason, req.details.strip()[:600], "requested", t, t))
+        _log(con, r, r["status"], f"Return requested: {req.reason.replace('_', ' ')}")
+    vc.notify_staff(f"Return requested for order {r['code']}", f"Reason: {req.reason}\n{req.details}", STAFF_ENV)
+    return {"ok": True, "status": "requested"}
+
+
+class ReturnUpdate(BaseModel):
+    status: str
+    note: str = Field(default="", max_length=300)
+    staff_note: Optional[str] = Field(default=None, max_length=2000)
+
+
+@router.get("/admin/returns")
+def list_returns(request: Request, status: str = ""):
+    vc.require_staff(request, STAFF_ENV, what="this store")
+    sql, args = "SELECT t.*, o.name, o.total, o.payment_method, o.id AS oid FROM store_returns t JOIN store_orders o ON o.id=t.order_id", []
+    if status in RETURN_STATUSES:
+        sql += " WHERE t.status=?"
+        args.append(status)
+    with _c() as con:
+        rows = [dict(r) for r in con.execute(sql + " ORDER BY t.created_at DESC LIMIT 300", args).fetchall()]
+    return {"returns": rows, "statuses": [{"key": k, "label": RETURN_LABEL[k]} for k in RETURN_STATUSES]}
+
+
+@router.patch("/admin/returns/{code}")
+def decide_return(code: str, u: ReturnUpdate, request: Request):
+    vc.require_staff(request, STAFF_ENV, what="this store")
+    if u.status not in RETURN_STATUSES[1:]:
+        raise HTTPException(400, "Status must be approved, rejected or refunded.")
+    with _c() as con:
+        t = con.execute("SELECT * FROM store_returns WHERE code=?", (code.upper(),)).fetchone()
+        if not t:
+            raise HTTPException(404, "No return for that order.")
+        if t["status"] in ("rejected", "refunded"):
+            raise HTTPException(409, "This return is already closed.")
+        r = con.execute("SELECT * FROM store_orders WHERE id=?", (t["order_id"],)).fetchone()
+        con.execute("UPDATE store_returns SET status=?, staff_note=COALESCE(?, staff_note), updated_at=? WHERE order_id=?",
+                    (u.status, u.staff_note, vc.now(), t["order_id"]))
+        note = u.note or RETURN_LABEL[u.status]
+        if u.status == "refunded":
+            _restock(con, r)
+            _log(con, r, "returned", note, payment_status="refunded" if r["payment_status"] == "paid" else r["payment_status"])
+        else:
+            _log(con, r, r["status"], note)
+    vc.notify_owner(r["owner_uid"], f"Order {r['code']}: {RETURN_LABEL[u.status]}", note, app="emart",
+                    link=f"/avp-emart/shop.html#order={r['code']}")
+    return {"ok": True, "status": u.status}
 
 
 # ── reviews ───────────────────────────────────────────────────────────────────
