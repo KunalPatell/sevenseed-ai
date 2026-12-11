@@ -28,7 +28,7 @@ CATEGORIES = {
     "other": "Something else",
 }
 
-router = make_desk(slug="trust", base="/api/trust/help", table="help_requests", code_prefix="TR",
+router = make_desk(slug="trust", base="/api/trust/help", table="trust_help_requests", code_prefix="TR",
                    staff_env="TRUST_ADMIN_EMAILS", venture="trust", statuses=STATUSES,
                    open_statuses=("received", "verifying", "approved"), categories=CATEGORIES,
                    page="/trust/get-help.html", desk_page="/trust/help-desk.html", noun="help request")

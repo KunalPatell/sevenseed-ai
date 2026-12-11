@@ -566,6 +566,9 @@ app.include_router(_janaushadhi_router)
 # AVP Trust: ask for help, tracked by code; trust team desk (trust_help_router.py)
 from trust_help_router import router as _trust_help_router
 app.include_router(_trust_help_router)
+# Decode Pharmacy: ask the team (medicine, insurance, camps, doctors) (pharmacy_help_router.py)
+from pharmacy_help_router import router as _pharmacy_help_router
+app.include_router(_pharmacy_help_router)
 
 # ── Child apps: each is its own isolated process (see child_processes.py for
 # why), reached here through a thin reverse proxy.
