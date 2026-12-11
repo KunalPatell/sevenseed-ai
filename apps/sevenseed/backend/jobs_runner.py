@@ -78,6 +78,32 @@ def _notify_email(job: dict) -> dict:
 HUB_HANDLERS = {"notify.email": _notify_email}
 
 
+def _notify_staff(job: dict) -> dict:
+    """Email every operator (notifications.notify_staff) about a new order, help or repair request."""
+    from app import mailer
+    if not mailer.provider():
+        return {"skipped": "email is not configured on this server"}
+    p = job["payload"]
+    to = notifications.staff_emails(tuple(p.get("env_names") or ()))
+    if not to:
+        return {"skipped": "no operator emails are set"}
+    text = p.get("text", "")
+    base = _public_base()
+    if base:
+        text = text.replace(" /", " " + base + "/").replace("\n/", "\n" + base + "/")
+    failed = []
+    for addr in to:
+        ok, detail = mailer.send(addr, f"[Sevenseed] {p.get('subject', 'New request')}", text)
+        if not ok:
+            failed.append(f"{addr}: {detail}")
+    if failed and len(failed) == len(to):
+        raise RuntimeError("; ".join(failed))
+    return {"emailed": len(to) - len(failed), "failed": failed}
+
+
+HUB_HANDLERS["notify.staff"] = _notify_staff
+
+
 def _assistant_remind(job: dict) -> dict:
     from assistant_router import remind_job
     return remind_job(job)

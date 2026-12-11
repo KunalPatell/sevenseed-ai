@@ -554,6 +554,9 @@ app.include_router(_rakshak_rep_router)
 # Research assistant: real sources (Wikipedia, or the visitor's Brave/Tavily key) + cited answers
 from research_router import router as _research_router
 app.include_router(_research_router)
+# Breakdown Factor home repair: photo -> diagnosis -> cost -> repair request (home_repair_router.py)
+from home_repair_router import router as _home_repair_router
+app.include_router(_home_repair_router)
 
 # ── Child apps: each is its own isolated process (see child_processes.py for
 # why), reached here through a thin reverse proxy.

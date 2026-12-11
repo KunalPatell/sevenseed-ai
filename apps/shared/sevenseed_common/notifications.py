@@ -101,3 +101,27 @@ def mark_read(owner_uid: str, ids: Optional[list[int]] = None) -> int:
             cur = con.execute("UPDATE notifications SET read_at=? WHERE owner_uid=? AND (read_at IS NULL OR read_at='')",
                               (jobs.now(), owner_uid))
         return cur.rowcount
+
+
+def staff_emails(env_names: tuple = ()) -> list[str]:
+    """Operators to alert: SEVENSEED_ADMIN_EMAILS plus any venture-specific env vars named."""
+    out: list[str] = []
+    for name in ("SEVENSEED_ADMIN_EMAILS",) + tuple(env_names):
+        for e in os.environ.get(name, "").split(","):
+            e = e.strip().lower()
+            if e and e not in out:
+                out.append(e)
+    return out
+
+
+def notify_staff(subject: str, text: str, *, env_names: tuple = ()) -> Optional[int]:
+    """Email this deployment's operators (a new order, help or repair request) via the hub job queue.
+
+    Does nothing when no operator email or no email provider is set up; the
+    request itself is already stored, and staff see it in their queue page.
+    """
+    if not staff_emails(env_names) or not email_configured():
+        return None
+    return jobs.enqueue("hub", "notify.staff", {"subject": subject[:200], "text": text[:8000],
+                                                "env_names": list(env_names)},
+                        label=f"Staff alert: {subject[:80]}", max_attempts=3)
