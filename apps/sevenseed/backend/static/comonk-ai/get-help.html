@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Get help getting a job — step by step | Comonk</title>
+  <meta name="description" content="Free help at every step of getting a job: find work, resume, applications, interview practice, offer checks and a job-scam check, plus a team you can ask.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🧭%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/tool-finder.css">
+  <link rel="stylesheet" href="/brand.css">
+  <style>
+    .gh{max-width:1000px;margin:0 auto;padding:28px 20px 60px}
+    .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:16px;counter-reset:s}
+    .steps a{display:block;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg-2);color:var(--tx);text-decoration:none}
+    .steps a:hover{border-color:var(--accent)}
+    .steps a b{display:block;font-size:16px;margin:4px 0}
+    .steps a b::before{counter-increment:s;content:counter(s) ". ";color:var(--accent)}
+    .steps a span{font-size:13.5px;color:var(--tx-2)}
+    .sc{margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--bg-2)}
+    .sc label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+    .sc label:first-of-type{border-top:0}
+    .sc input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:#dc2626}
+    .sc-out{margin-top:12px;padding:12px 14px;border-radius:10px;font-weight:600}
+  </style>
+</head>
+<body style="--accent:#6366f1;--accent-2:#0ea5e9">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="b-nav" aria-label="Primary"><div class="wrap">
+  <a class="b-logo" href="/comonk-ai/"><span class="mark"><i class="fas fa-compass" aria-hidden="true"></i></span><span>Comonk <small class="hide-sm">by Sevenseed</small></span></a>
+  <div class="b-links" id="navLinks"><a href="/comonk-ai/find-jobs.html">Find jobs</a><a href="/comonk-ai/resume-builder.html">Resume</a><a href="/comonk-ai/mock-interview.html">Interview practice</a><a href="/comonk-ai/app/">My job tracker</a><a href="/comonk-ai/get-help.html">Get help</a></div>
+  <div class="b-actions"><button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button><a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/comonk-ai/get-help.html">Sign in</a><button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button></div>
+</div></nav>
+<main id="main-content" tabindex="-1"><div class="gh">
+  <span class="eyebrow"><i class="fas fa-hands-helping" aria-hidden="true"></i> From search to first salary</span>
+  <h1>Get a job, step by step — and ask us when you're stuck</h1>
+  <p class="lead" style="margin-top:8px">Comonk walks with you through every step. Use the free tools for each step, and when you need a person, ask the team: help with a resume, a form, an interview, an offer letter, or checking whether a job is real.</p>
+
+  <nav class="steps" aria-label="Steps to a job">
+    <a href="/comonk-ai/find-jobs.html"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><b>Find jobs</b><span>Every kind of work, where to search, what documents to keep ready.</span></a>
+    <a href="/comonk-ai/resume-builder.html"><i class="fas fa-file-lines" aria-hidden="true"></i><b>Make your resume</b><span>Build a clean CV, then score it against the job.</span></a>
+    <a href="/comonk-ai/app/"><i class="fas fa-list-check" aria-hidden="true"></i><b>Apply and track</b><span>Keep every application, follow-up and interview date in one list.</span></a>
+    <a href="/comonk-ai/mock-interview.html"><i class="fas fa-comments" aria-hidden="true"></i><b>Practise interviews</b><span>Mock interviews and answers to common questions.</span></a>
+    <a href="/comonk-ai/ctc-calculator.html"><i class="fas fa-indian-rupee-sign" aria-hidden="true"></i><b>Check the offer</b><span>Turn CTC into in-hand salary; compare offers.</span></a>
+    <a href="#scam"><i class="fas fa-shield-halved" aria-hidden="true"></i><b>Stay safe</b><span>Check a job offer for scam signs before you pay or share anything.</span></a>
+  </nav>
+
+  <section class="sc" id="scam" aria-labelledby="scamH">
+    <h2 id="scamH" style="font-size:20px">Is this job offer real? Tick what is true</h2>
+    <p class="mut" style="margin:4px 0 10px">Real employers never ask you to pay to get a job.</p>
+    <form id="scamF">
+      <label><input type="checkbox" value="3"> They asked for money: registration, training, uniform, ID card, "security deposit" or a laptop.</label>
+      <label><input type="checkbox" value="3"> You got the offer without any interview, or after a short chat on WhatsApp or Telegram.</label>
+      <label><input type="checkbox" value="3"> They want you to "like videos", "rate products" or do tasks for money, and later invest to earn more.</label>
+      <label><input type="checkbox" value="2"> The salary is far higher than normal for the work, or for your experience.</label>
+      <label><input type="checkbox" value="2"> They asked for your bank OTP, UPI PIN, card details or to install a screen-sharing app.</label>
+      <label><input type="checkbox" value="2"> The email is from Gmail/Yahoo or a misspelt company domain, not the company's own website.</label>
+      <label><input type="checkbox" value="1"> They are rushing you: "join today or lose the seat".</label>
+      <label><input type="checkbox" value="1"> You can't find the company's office address, website or real employees online.</label>
+      <label><input type="checkbox" value="1"> The offer letter has spelling mistakes, no signature, or a different company name in places.</label>
+    </form>
+    <div id="scamOut" class="sc-out" role="status" hidden></div>
+    <p class="mut" style="margin-top:10px;font-size:14px">Already lost money? Call <a href="tel:1930">1930</a> at once (national cyber-fraud helpline) and report on <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener">cybercrime.gov.in</a>. Not sure? Ask us below and choose "Is this job offer or company real?".</p>
+  </section>
+
+  <section style="margin-top:22px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--bg-2);box-shadow:var(--shadow)" aria-labelledby="askH">
+    <h2 id="askH" style="font-size:20px;margin-bottom:12px">Ask the Comonk team</h2>
+    <div id="desk"></div>
+  </section>
+  <p class="mut" style="margin-top:14px;font-size:14px">The team helps for free. We never ask for money, OTPs or passwords, and we don't promise jobs — we help you get ready and apply well.</p>
+</div></main>
+<footer class="b-foot"><div class="wrap">
+  <div class="cols"><div><a class="b-logo" href="/comonk-ai/"><span class="mark"><i class="fas fa-compass" aria-hidden="true"></i></span>Comonk</a><p style="margin-top:12px;max-width:300px">Job help from start to offer, from the Sevenseed family.</p></div>
+  <div><h4>Jobs</h4><ul><li><a href="/comonk-ai/find-jobs.html">Find jobs</a></li><li><a href="/comonk-ai/app/">Job tracker</a></li></ul></div>
+  <div><h4>Sevenseed</h4><ul><li><a href="/">All ventures</a></li><li><a href="/account/">Your account</a></li></ul></div></div>
+  <div class="legal"><span>© 2026 Sevenseed</span><span>Made in India 🇮🇳</span></div>
+</div></footer>
+<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
+<script src="/tool-finder.js" defer></script>
+<script src="/brand.js" defer></script>
+<script src="/venture-desk.js"></script>
+<script>
+VentureDesk.customer({ api: '/api/comonk/help', root: document.getElementById('desk'), storageKey: 'comonk_help', noun: 'request',
+  defaultCategory: new URLSearchParams(location.search).get('category') || '',
+  titlePlaceholder: 'e.g. Need a resume for a delivery job in Surat', detailsPlaceholder: 'Your education, work you have done, the job you want, links to the job or offer, and what you need help with.',
+  extraFields: [{ key: 'Education', label: 'Highest education' }, { key: 'Experience', label: 'Work experience (years / kind of work)' }],
+  submitText: 'Ask the team', afterText: "We'll reply here on the tracking panel, or call you." });
+(function () {
+  var f = document.getElementById('scamF'), out = document.getElementById('scamOut');
+  f.addEventListener('change', function () {
+    var s = 0, n = 0; [].forEach.call(f.querySelectorAll('input:checked'), function (i) { s += +i.value; n++; });
+    if (!n) { out.hidden = true; return; }
+    out.hidden = false;
+    if (s >= 3) { out.style.cssText = 'background:rgba(220,38,38,.1);border:1px solid rgba(220,38,38,.45);color:#b91c1c'; out.textContent = 'Very likely a scam. Do not pay, do not share OTPs or documents, and stop replying. If you already paid, call 1930 now.'; }
+    else if (s >= 2) { out.style.cssText = 'background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.5);color:#b45309'; out.textContent = 'Warning signs. Check the company on its own website and call its office number from there before going further.'; }
+    else { out.style.cssText = 'background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.4);color:#b45309'; out.textContent = 'One small warning sign. Verify the company before sharing documents, and never pay to get a job.'; }
+  });
+})();
+</script>
+</body>
+</html>
