@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Seller desk — AVP Emart</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🏪%3C/text%3E%3C/svg%3E">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/tool-finder.css">
+  <link rel="stylesheet" href="/brand.css">
+  <style>
+    .dk{max-width:1240px;margin:0 auto;padding:24px 20px 60px}
+    .tabs{display:flex;gap:8px;margin:14px 0}
+    .tabs button{border:1px solid var(--line-2);background:var(--bg-2);color:var(--tx);border-radius:999px;padding:8px 16px;font:600 14px var(--font);cursor:pointer}
+    .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:10px 0 16px}
+    .kp div{background:var(--bg-2);border:1px solid var(--line);border-radius:14px;padding:14px}.kp b{font:700 22px var(--display);display:block}
+    .lay{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:18px}
+    @media(max-width:860px){.lay{grid-template-columns:1fr}}
+    .lst{display:grid;gap:8px;align-content:start;max-height:75vh;overflow:auto}
+    .it{display:grid;grid-template-columns:48px 1fr;gap:10px;text-align:left;border:1px solid var(--line);background:var(--bg-2);border-radius:12px;padding:10px;cursor:pointer;color:var(--tx);font:inherit}
+    .it.noimg{grid-template-columns:1fr}
+    .it img{width:48px;height:48px;object-fit:cover;border-radius:8px}
+    .it.on{border-color:var(--accent);box-shadow:var(--shadow)}
+    .it small{color:var(--mut)}
+    .ed{background:var(--bg-2);border:1px solid var(--line);border-radius:16px;padding:20px}
+    .frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+    .frm label,.full{font:600 14px var(--font);color:var(--tx-2)}
+    .full{display:block;margin-top:12px}
+    .frm input,.frm select,.full input,.full textarea,.bar input,.bar select,.ed select{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--tx);font:400 15px var(--font)}
+    .full textarea{min-height:90px}
+    .imgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .imgs figure{margin:0;position:relative}.imgs img{width:90px;height:90px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+    .imgs button{position:absolute;top:2px;right:2px;border:0;border-radius:999px;width:24px;height:24px;background:#000a;color:#fff;cursor:pointer}
+    .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.bar input{width:auto;flex:1;min-width:180px;margin:0}.bar select{width:auto;margin:0}
+    .err{color:var(--bad);font-weight:600;margin-top:8px}.okm{color:var(--good);font-weight:600;margin-top:8px}
+    .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:var(--bg-3)}
+  </style>
+</head>
+<body style="--accent:#ea580c;--accent-2:#db2777">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="b-nav" aria-label="Primary"><div class="wrap">
+  <a class="b-logo" href="/avp-emart/shop.html"><span class="mark"><i class="fas fa-store" aria-hidden="true"></i></span><span>Seller desk</span></a>
+  <div class="b-actions"><a class="btn btn-sm" href="/avp-emart/shop.html">View shop</a><button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button><a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/avp-emart/seller.html">Sign in</a></div>
+</div></nav>
+<main id="main-content" tabindex="-1"><div class="dk">
+  <h1>AVP Emart seller desk</h1>
+  <p class="mut">Add products, manage stock and fulfil orders. Operators sign in with an account listed in SEVENSEED_ADMIN_EMAILS or EMART_STAFF_EMAILS, or use the admin key.</p>
+  <div class="bar" id="keyBar" hidden style="margin-top:12px"><input type="password" id="adminKey" placeholder="Admin key" autocomplete="off"><button class="btn btn-sm" id="keyBtn" type="button">Use key</button></div>
+  <div class="err" id="err" role="alert"></div>
+  <div id="desk" hidden>
+    <div class="kp" id="kp"></div>
+    <div class="tabs"><button type="button" class="on" data-t="orders">Orders</button><button type="button" data-t="products">Products</button></div>
+
+    <section id="tab-orders">
+      <div class="bar"><select id="oStatus" aria-label="Filter by status"><option value="">All orders</option></select><input id="oQ" placeholder="Search code, name, phone, city" aria-label="Search orders"><button class="btn btn-sm" id="oRefresh" type="button">Refresh</button></div>
+      <div class="lay"><div class="lst" id="oList"></div><div class="ed" id="oDet"><p class="mut">Choose an order.</p></div></div>
+    </section>
+
+    <section id="tab-products" hidden>
+      <div class="bar"><input id="pQ" placeholder="Search products" aria-label="Search products"><button class="btn btn-primary btn-sm" id="pNew" type="button"><i class="fas fa-plus"></i> New product</button></div>
+      <div class="lay"><div class="lst" id="pList"></div>
+        <form class="ed" id="pForm" novalidate>
+          <h2 style="font-size:20px" id="pTitle">New product</h2>
+          <div class="frm" style="margin-top:10px">
+            <label style="grid-column:1/-1">Title *<input name="title" required maxlength="160"></label>
+            <label>Brand<input name="brand" maxlength="60"></label>
+            <label>Category<input name="category" maxlength="60" list="catList"></label>
+            <label>Selling price (₹) *<input name="price" type="number" min="1" step="0.01" required></label>
+            <label>MRP (₹)<input name="mrp" type="number" min="0" step="0.01"></label>
+            <label>Stock *<input name="stock" type="number" min="0" step="1" required></label>
+            <label>Visible in shop<select name="active"><option value="1">Yes</option><option value="0">Hidden</option></select></label>
+          </div>
+          <datalist id="catList"></datalist>
+          <label class="full">Search tags <input name="tags" maxlength="300" placeholder="words shoppers might type"></label>
+          <label class="full">Highlights (one per line)<textarea name="highlights" rows="3"></textarea></label>
+          <label class="full">Description<textarea name="description" rows="5" maxlength="5000"></textarea></label>
+          <label class="full">Specifications (one per line, Name: value)<textarea name="specs" rows="4" placeholder="Material: Stainless steel&#10;Capacity: 1 L"></textarea></label>
+          <div class="full">Photos (up to 5; first is the cover)<div class="imgs" id="imgs"></div><input type="file" id="imgFile" accept="image/*" multiple style="margin-top:8px"></div>
+          <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn btn-primary" type="submit">Save product</button><button class="btn" type="button" id="pDel" hidden>Delete</button></div>
+          <div class="err" id="pErr" role="alert"></div><div class="okm" id="pOk" role="status"></div>
+        </form>
+      </div>
+    </section>
+  </div>
+</div></main>
+<footer class="b-foot"><div class="wrap"><div class="legal"><span>© 2026 Sevenseed</span><a href="/avp-emart/shop.html">Shop</a></div></div></footer>
+<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
+<script src="/tool-finder.js" defer></script>
+<script src="/brand.js" defer></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var API = '/api/emart/store', cur = null, images = [], oSel = null, META = null;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+  function api(p, o) {
+    o = o || {}; o.credentials = 'same-origin'; o.headers = { 'Content-Type': 'application/json' };
+    var k = sessionStorage.getItem('emart_admin_key'); if (k) o.headers['X-Admin-Key'] = k;
+    return fetch(API + p, o).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) { var m = d.detail; var e = new Error(typeof m === 'string' ? m : Array.isArray(m) ? m.map(function (x) { return (x.loc || []).slice(-1)[0] + ': ' + x.msg; }).join('; ') : 'Error ' + r.status); e.status = r.status; throw e; } return d; }); });
+  }
+  // tabs
+  document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); $('tab-orders').hidden = b.dataset.t !== 'orders'; $('tab-products').hidden = b.dataset.t !== 'products'; if (b.dataset.t === 'products') loadProducts(); });
+
+  // ── orders ──
+  function loadOrders() {
+    $('err').textContent = '';
+    api('/admin/orders?status=' + encodeURIComponent($('oStatus').value) + '&q=' + encodeURIComponent($('oQ').value.trim())).then(function (d) {
+      META = d; $('desk').hidden = false; $('keyBar').hidden = true;
+      if ($('oStatus').options.length === 1) d.statuses.forEach(function (s) { $('oStatus').add(new Option(s.label, s.key)); });
+      $('kp').innerHTML = '<div><small class="mut">Orders (not cancelled)</small><b>' + d.sales.orders + '</b></div><div><small class="mut">Sales value</small><b>' + inr(d.sales.total) + '</b></div><div><small class="mut">To confirm</small><b>' + (d.counts.placed || 0) + '</b></div><div><small class="mut">To ship</small><b>' + ((d.counts.confirmed || 0) + (d.counts.packed || 0)) + '</b></div>' +
+        (d.low_stock.length ? '<div><small class="mut">Low stock</small><b>' + d.low_stock.length + '</b><small>' + d.low_stock.slice(0, 3).map(function (x) { return esc(x.title) + ' (' + x.stock + ')'; }).join(', ') + '</small></div>' : '');
+      $('oList').innerHTML = d.orders.map(function (o) { return '<button type="button" class="it noimg' + (o.id === oSel ? ' on' : '') + '" data-id="' + o.id + '"><span><b>' + esc(o.code) + '</b> · ' + esc(o.status_label) + ' · ' + inr(o.total) + '<br><small>' + esc(o.name) + ' · ' + esc(o.city) + ' · ' + o.payment_method.toUpperCase() + (o.payment_method === 'upi' ? ' (' + esc(o.payment_status) + ')' : '') + ' · ' + new Date(o.created_at).toLocaleString() + '</small></span></button>'; }).join('') || '<p class="mut">No orders yet.</p>';
+      if (oSel) showOrder(oSel);
+    }).catch(function (e) { $('err').textContent = e.message; if (e.status === 403) $('keyBar').hidden = false; });
+  }
+  function showOrder(id) {
+    oSel = id;
+    var o = META.orders.filter(function (x) { return x.id === id; })[0]; if (!o) return;
+    Array.prototype.forEach.call($('oList').children, function (x) { x.classList.toggle('on', x.dataset.id === id); });
+    $('oDet').innerHTML = '<h2 style="font-size:20px">' + esc(o.code) + ' · ' + inr(o.total) + '</h2>' +
+      '<p><b>' + esc(o.name) + '</b> · <a href="tel:' + esc(o.phone) + '">' + esc(o.phone) + '</a> · <a target="_blank" rel="noopener" href="https://wa.me/' + esc(o.phone.length === 10 ? '91' + o.phone : o.phone) + '">WhatsApp</a>' + (o.email ? ' · ' + esc(o.email) : '') + '</p>' +
+      '<p>' + esc(o.address) + ', ' + esc(o.city) + (o.state ? ', ' + esc(o.state) : '') + ' ' + esc(o.pincode) + '</p>' +
+      (o.note ? '<p class="mut">Note: ' + esc(o.note) + '</p>' : '') +
+      '<ul>' + o.items.map(function (l) { return '<li>' + l.qty + ' × ' + esc(l.title) + ' @ ' + inr(l.price) + ' = ' + inr(l.amount) + '</li>'; }).join('') + '</ul><p>Items ' + inr(o.subtotal) + ' · Delivery ' + inr(o.shipping) + '</p>' +
+      '<p>Payment: <b>' + o.payment_method.toUpperCase() + '</b> · <span class="tag">' + esc(o.payment_status) + '</span>' + (o.payment_ref ? ' · Ref <b>' + esc(o.payment_ref) + '</b>' : '') + '</p>' +
+      '<form id="oForm" class="frm" style="margin-top:12px"><label>Status<select name="status">' + META.statuses.map(function (s) { return '<option value="' + s.key + '"' + (s.key === o.status ? ' selected' : '') + '>' + esc(s.label) + '</option>'; }).join('') + '</select></label>' +
+      '<label>Payment<select name="payment_status">' + META.pay_statuses.map(function (s) { return '<option' + (s === o.payment_status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label>' +
+      '<label>Courier<input name="courier" value="' + esc(o.courier) + '" maxlength="60"></label><label>Tracking no.<input name="tracking_no" value="' + esc(o.tracking_no) + '" maxlength="60"></label>' +
+      '<label style="grid-column:1/-1">Message to customer (on their tracking page)<input name="note" maxlength="300"></label>' +
+      '<label style="grid-column:1/-1">Private notes<input name="staff_note" value="' + esc(o.staff_note) + '" maxlength="2000"></label>' +
+      '<div><button class="btn btn-primary" type="submit">Save</button><div class="err" id="oErr"></div></div></form>' +
+      '<h3 style="font-size:16px;margin-top:14px">History</h3><ol style="font-size:14px;color:var(--tx-2)">' + o.history.map(function (h) { return '<li>' + new Date(h.at).toLocaleString() + ' — ' + esc(h.note) + '</li>'; }).join('') + '</ol>';
+    $('oForm').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = this, b = { note: f.note.value.trim(), courier: f.courier.value.trim(), tracking_no: f.tracking_no.value.trim(), staff_note: f.staff_note.value };
+      if (f.status.value !== o.status) b.status = f.status.value;
+      if (f.payment_status.value !== o.payment_status) b.payment_status = f.payment_status.value;
+      if (b.status === 'cancelled' && !confirm('Cancel this order and put its items back in stock?')) return;
+      api('/admin/orders/' + o.id, { method: 'PATCH', body: JSON.stringify(b) }).then(loadOrders).catch(function (er) { $('oErr').textContent = er.message; });
+    });
+  }
+  $('oList').addEventListener('click', function (e) { var b = e.target.closest('.it'); if (b) showOrder(b.dataset.id); });
+  $('oStatus').addEventListener('change', loadOrders); $('oRefresh').addEventListener('click', loadOrders);
+  $('oQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') loadOrders(); });
+
+  // ── products ──
+  function loadProducts() {
+    api('/products?include_hidden=true&limit=120&q=' + encodeURIComponent($('pQ').value.trim())).then(function (d) {
+      $('pList').innerHTML = d.products.map(function (p) { return '<button type="button" class="it' + (p.images[0] ? '' : ' noimg') + (cur && cur.id === p.id ? ' on' : '') + '" data-id="' + p.id + '">' + (p.images[0] ? '<img src="' + esc(p.images[0]) + '" alt="">' : '') + '<span><b>' + esc(p.title) + '</b>' + (p.active ? '' : ' <span class="tag">hidden</span>') + '<br><small>' + inr(p.price) + ' · stock ' + p.stock + ' · sold ' + p.sold + '</small></span></button>'; }).join('') || '<p class="mut">No products yet. Add your first one.</p>';
+    });
+    api('/categories').then(function (d) { $('catList').innerHTML = d.categories.map(function (c) { return '<option value="' + esc(c.name) + '">'; }).join(''); });
+  }
+  function fill(p) {
+    cur = p; var f = $('pForm'); images = p ? (p.image_data || []).slice() : [];
+    $('pTitle').textContent = p ? 'Edit product' : 'New product'; $('pDel').hidden = !p; $('pErr').textContent = $('pOk').textContent = '';
+    ['title', 'brand', 'category', 'price', 'mrp', 'stock', 'tags', 'description'].forEach(function (k) { f[k].value = p ? (p[k] == null ? '' : p[k]) : ''; });
+    f.active.value = !p || p.active ? '1' : '0';
+    f.highlights.value = p ? p.highlights.join('\n') : '';
+    f.specs.value = p ? Object.keys(p.specs).map(function (k) { return k + ': ' + p.specs[k]; }).join('\n') : '';
+    drawImgs();
+  }
+  function drawImgs() { $('imgs').innerHTML = images.map(function (u, i) { return '<figure><img src="' + u + '" alt="Photo ' + (i + 1) + '"><button type="button" data-i="' + i + '" aria-label="Remove photo">×</button></figure>'; }).join(''); }
+  $('imgs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { images.splice(+b.dataset.i, 1); drawImgs(); } });
+  function shrink(file) {
+    return new Promise(function (res, rej) { var img = new Image(), url = URL.createObjectURL(file); img.onload = function () { var s = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.82)); }; img.onerror = function () { rej(new Error('Not an image')); }; img.src = url; });
+  }
+  $('imgFile').addEventListener('change', function () {
+    var files = Array.prototype.slice.call(this.files, 0, 5 - images.length); this.value = '';
+    Promise.all(files.map(shrink)).then(function (a) { images = images.concat(a).slice(0, 5); drawImgs(); }).catch(function (e) { $('pErr').textContent = e.message; });
+  });
+  $('pList').addEventListener('click', function (e) { var b = e.target.closest('.it'); if (!b) return; api('/admin/products/' + b.dataset.id).then(function (p) { fill(p); loadProducts(); }); });
+  $('pNew').addEventListener('click', function () { fill(null); });
+  $('pQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') loadProducts(); });
+  $('pForm').addEventListener('submit', function (e) {
+    e.preventDefault(); var f = this; $('pErr').textContent = $('pOk').textContent = '';
+    var specs = {}; f.specs.value.split('\n').forEach(function (l) { var i = l.indexOf(':'); if (i > 0) specs[l.slice(0, i).trim()] = l.slice(i + 1).trim(); });
+    var body = { title: f.title.value.trim(), brand: f.brand.value.trim(), category: f.category.value.trim(), price: parseFloat(f.price.value), mrp: parseFloat(f.mrp.value) || 0,
+      stock: parseInt(f.stock.value, 10) || 0, tags: f.tags.value.trim(), description: f.description.value.trim(), active: f.active.value === '1',
+      highlights: f.highlights.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean), specs: specs, images: images };
+    if (!body.title || !(body.price > 0)) { $('pErr').textContent = 'Title and a selling price are required.'; return; }
+    api(cur ? '/products/' + cur.id : '/products', { method: cur ? 'PUT' : 'POST', body: JSON.stringify(body) }).then(function (p) {
+      $('pOk').textContent = 'Saved.'; return api('/admin/products/' + p.id).then(fill).then(function () { $('pOk').textContent = 'Saved.'; loadProducts(); });
+    }).catch(function (er) { $('pErr').textContent = er.message; });
+  });
+  $('pDel').addEventListener('click', function () {
+    if (!cur || !confirm('Delete "' + cur.title + '"?')) return;
+    api('/products/' + cur.id, { method: 'DELETE' }).then(function (d) { $('pOk').textContent = d.detail || 'Deleted.'; fill(null); loadProducts(); }).catch(function (er) { $('pErr').textContent = er.message; });
+  });
+  $('keyBtn').addEventListener('click', function () { sessionStorage.setItem('emart_admin_key', $('adminKey').value.trim()); loadOrders(); });
+  fill(null); loadOrders();
+})();
+</script>
+</body>
+</html>

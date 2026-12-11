@@ -557,6 +557,9 @@ app.include_router(_research_router)
 # Breakdown Factor home repair: photo -> diagnosis -> cost -> repair request (home_repair_router.py)
 from home_repair_router import router as _home_repair_router
 app.include_router(_home_repair_router)
+# AVP Emart store: catalogue, checkout, orders, reviews, seller desk (emart_store_router.py)
+from emart_store_router import router as _emart_store_router
+app.include_router(_emart_store_router)
 
 # ── Child apps: each is its own isolated process (see child_processes.py for
 # why), reached here through a thin reverse proxy.

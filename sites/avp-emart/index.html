@@ -26,6 +26,8 @@
   <div class="wrap">
     <a class="b-logo" href="/avp-emart/"><span class="mark"><i class="fas fa-cart-shopping" aria-hidden="true"></i></span><span>AVP Emart <small class="hide-sm">by Sevenseed</small></span></a>
     <div class="b-links" id="navLinks">
+      <a href="/avp-emart/shop.html">Shop</a>
+      <a href="/avp-emart/shop.html#trackPanel">Track order</a>
       <a href="#before">Before you buy</a>
       <a href="#track">Track prices</a>
       <a href="#sellers">For sellers</a>
@@ -44,15 +46,15 @@
   <header class="b-hero">
     <div class="wrap">
       <div>
-        <span class="eyebrow"><i class="fas fa-tags" aria-hidden="true"></i> Free smart-shopping tools</span>
-        <h1>Shop smarter, <em>spend less</em></h1>
-        <p class="lead">Check if a "sale" is really a discount, compare products side by side, see the true cost of an EMI, and keep a watchlist of prices you're waiting on. Your lists stay with your account on every device.</p>
+        <span class="eyebrow"><i class="fas fa-store" aria-hidden="true"></i> Shop, and shop smarter</span>
+        <h1>Buy what you need, <em>spend less</em></h1>
+        <p class="lead">Shop the AVP Emart store with cash on delivery or UPI and track every order. Before you buy anywhere, check if a "sale" is really a discount, compare products side by side, see the true cost of an EMI, and keep a watchlist of prices you're waiting on.</p>
         <div class="b-cta">
-          <a class="btn btn-primary btn-lg" href="/avp-emart/deal-scorer.html"><i class="fas fa-magnifying-glass-dollar" aria-hidden="true"></i> Is this deal real?</a>
-          <a class="btn btn-lg" href="/avp-emart/price-tracker.html">Start a price watchlist <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+          <a class="btn btn-primary btn-lg" href="/avp-emart/shop.html"><i class="fas fa-bag-shopping" aria-hidden="true"></i> Shop now</a>
+          <a class="btn btn-lg" href="/avp-emart/deal-scorer.html">Is this deal real? <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
         </div>
         <div class="b-proof">
-          <span><i class="fas fa-circle-check" aria-hidden="true"></i> No sponsored results</span>
+          <span><i class="fas fa-truck-fast" aria-hidden="true"></i> Cash on delivery &amp; order tracking</span><span><i class="fas fa-circle-check" aria-hidden="true"></i> No sponsored results</span>
           <span><i class="fas fa-rotate" aria-hidden="true"></i> Lists synced to your account</span>
           <span><i class="fas fa-indian-rupee-sign" aria-hidden="true"></i> Made for Indian shoppers</span>
         </div>
@@ -67,6 +69,26 @@
       </div>
     </div>
   </header>
+
+  <section class="b-section" id="store">
+    <div class="wrap">
+      <div class="b-head center"><span class="kicker">The store</span><h2>New in the AVP Emart store</h2></div>
+      <div class="grid g3" id="storeNew" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"><p class="mut">Loading products…</p></div>
+      <p style="text-align:center;margin-top:18px"><a class="btn btn-primary" href="/avp-emart/shop.html">See all products <i class="fas fa-arrow-right" aria-hidden="true"></i></a></p>
+    </div>
+  </section>
+  <script>
+  (function () {
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    fetch('/api/emart/store/products?limit=6&sort=new').then(function (r) { return r.json(); }).then(function (d) {
+      var el = document.getElementById('storeNew');
+      el.innerHTML = d.products && d.products.length ? d.products.map(function (p) {
+        return '<a class="card" href="/avp-emart/shop.html#p=' + encodeURIComponent(p.slug) + '">' + (p.images[0] ? '<img src="' + esc(p.images[0]) + '" alt="" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:contain;border-radius:12px;background:var(--bg-3)">' : '') +
+          '<h3 style="margin-top:10px">' + esc(p.title) + '</h3><p><b>&#8377;' + Number(p.price).toLocaleString('en-IN') + '</b>' + (p.discount_pct ? ' <s class="mut">&#8377;' + Number(p.mrp).toLocaleString('en-IN') + '</s> <span style="color:var(--good);font-weight:700">' + p.discount_pct + '% off</span>' : '') + '</p></a>';
+      }).join('') : '<p class="mut" style="grid-column:1/-1;text-align:center">The shelves are being stocked. Products appear here as the store team adds them.</p>';
+    }).catch(function () { document.getElementById('storeNew').innerHTML = '<p class="mut">The store could not be loaded right now.</p>'; });
+  })();
+  </script>
 
   <section class="b-section alt" id="before">
     <div class="wrap">
@@ -100,6 +122,7 @@
       <div class="grid g2" style="max-width:860px;margin:0 auto">
         <a class="card" href="/avp-emart/product-writer.html"><span class="ic"><i class="fas fa-pen-nib" aria-hidden="true"></i></span><h3>Product description writer</h3><p>Turn a few product details into a clear listing title, bullets and description.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
         <a class="card" href="/avp-emart/pricing-intelligence.html"><span class="ic"><i class="fas fa-sliders" aria-hidden="true"></i></span><h3>Pricing lab</h3><p>Test price points and margins before you list a product.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="card" href="/avp-emart/seller.html"><span class="ic"><i class="fas fa-store" aria-hidden="true"></i></span><h3>Seller desk (store team)</h3><p>Add products with photos, manage stock, confirm payments and ship orders.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
       </div>
     </div>
   </section>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Shop — AVP Emart</title>
+  <meta name="description" content="Shop AVP Emart: browse products, add to cart, pay cash on delivery or UPI, and track your order.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🛒%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/tool-finder.css">
+  <link rel="stylesheet" href="/brand.css">
+  <style>
+    .sh{max-width:1240px;margin:0 auto;padding:22px 20px 60px}
+    .top{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .top input[type=search]{flex:1;min-width:220px;padding:12px 14px;border:1px solid var(--line-2);border-radius:12px;background:var(--bg-2);color:var(--tx);font:400 16px var(--font)}
+    .top select{padding:11px;border:1px solid var(--line-2);border-radius:12px;background:var(--bg-2);color:var(--tx);font:400 14px var(--font)}
+    .cats{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+    .cats button{border:1px solid var(--line-2);background:var(--bg-2);color:var(--tx);border-radius:999px;padding:7px 13px;font:500 14px var(--font);cursor:pointer}
+    .cats button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+    .grid-p{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+    .pc{background:var(--bg-2);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;text-align:left;padding:0;color:var(--tx);font:inherit;transition:box-shadow .15s,transform .15s}
+    .pc:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+    .pc .im{aspect-ratio:1;background:var(--bg-3);display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .pc .im img{width:100%;height:100%;object-fit:contain}
+    .pc .bd{padding:12px 14px 14px;display:grid;gap:4px}
+    .pc h3{font:600 15px var(--font);letter-spacing:0;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .pr{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+    .pr b{font:700 18px var(--display)}.pr s{color:var(--mut);font-size:13px}.pr .off{color:var(--good);font-weight:700;font-size:13px}
+    .oos{color:var(--bad);font-weight:600;font-size:13px}
+    .stars{color:#f59e0b;font-size:13px}
+    .empty{padding:48px 20px;text-align:center;border:1px dashed var(--line-2);border-radius:16px;background:var(--bg-2)}
+    .cartbtn{position:relative}
+    .cartbtn .n{position:absolute;top:-6px;right:-6px;background:var(--accent-2);color:#fff;border-radius:999px;font:700 11px var(--font);padding:2px 6px}
+    dialog.pd,dialog.cart{border:0;border-radius:18px;padding:0;max-width:min(980px,96vw);width:100%;background:var(--bg-2);color:var(--tx);box-shadow:var(--shadow-lg)}
+    dialog::backdrop{background:rgba(2,6,23,.55)}
+    .pdg{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:22px}
+    @media(max-width:760px){.pdg{grid-template-columns:1fr}}
+    .gal img.main{width:100%;aspect-ratio:1;object-fit:contain;background:var(--bg-3);border-radius:14px}
+    .thumbs{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.thumbs img{width:58px;height:58px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent}.thumbs img.on{border-color:var(--accent)}
+    .x{position:absolute;top:10px;right:12px;background:var(--bg-3);border:0;border-radius:999px;width:36px;height:36px;cursor:pointer;color:var(--tx)}
+    .qty{display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:10px;overflow:hidden}
+    .qty button{border:0;background:var(--bg-3);width:34px;height:36px;cursor:pointer;color:var(--tx);font-size:16px}.qty span{min-width:34px;text-align:center}
+    table.sp{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}table.sp td{border-bottom:1px solid var(--line);padding:6px 4px}table.sp td:first-child{color:var(--mut);width:40%}
+    .rv{border-top:1px solid var(--line);padding:10px 0}
+    .cartb{padding:22px;max-height:85vh;overflow:auto}
+    .cl{display:grid;grid-template-columns:60px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+    .cl img{width:60px;height:60px;object-fit:cover;border-radius:8px;background:var(--bg-3)}
+    .tot{display:grid;gap:4px;margin:14px 0;font-size:15px}.tot div{display:flex;justify-content:space-between}.tot .g{font:700 20px var(--display)}
+    .frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+    .frm label{font:600 14px var(--font);color:var(--tx-2)}
+    .frm input,.frm select,.frm textarea,.inl input{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--tx);font:400 15px var(--font)}
+    .err{color:var(--bad);font-weight:600;margin-top:8px}
+    .ok{padding:14px;border-radius:12px;background:color-mix(in srgb,var(--good) 12%,transparent);border-left:4px solid var(--good)}
+    .flow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.flow span{padding:5px 10px;border-radius:999px;background:var(--bg-3);font-size:13px;color:var(--mut)}.flow span.on{background:var(--good);color:#fff}
+    .panel{background:var(--bg-2);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:28px}
+    .inl{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.inl label{flex:1;min-width:160px;font:600 14px var(--font)}
+  </style>
+</head>
+<body style="--accent:#ea580c;--accent-2:#db2777">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="b-nav" aria-label="Primary">
+  <div class="wrap">
+    <a class="b-logo" href="/avp-emart/"><span class="mark"><i class="fas fa-cart-shopping" aria-hidden="true"></i></span><span>AVP Emart <small class="hide-sm">Shop</small></span></a>
+    <div class="b-links" id="navLinks"><a href="/avp-emart/shop.html">Shop</a><a href="#trackPanel">Track order</a><a href="/avp-emart/">Shopping helpers</a><a href="/avp-emart/seller.html" id="sellerLink" hidden>Seller desk</a></div>
+    <div class="b-actions">
+      <button class="b-icon cartbtn" id="cartBtn" type="button" aria-label="Open cart"><i class="fas fa-bag-shopping" aria-hidden="true"></i><span class="n" id="cartN" hidden>0</span></button>
+      <button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button>
+      <a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/avp-emart/shop.html">Sign in</a>
+      <button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</nav>
+<main id="main-content" tabindex="-1"><div class="sh">
+  <h1 class="sr-only" style="position:absolute;left:-9999px">AVP Emart shop</h1>
+  <div class="top">
+    <input type="search" id="q" placeholder="Search products, brands, categories" aria-label="Search products">
+    <select id="sort" aria-label="Sort"><option value="new">Newest</option><option value="popular">Popular</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option><option value="discount">Biggest discount</option></select>
+    <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="stockOnly"> In stock</label>
+  </div>
+  <div class="cats" id="cats"></div>
+  <p class="mut" id="count" style="margin-bottom:10px"></p>
+  <div class="grid-p" id="grid"></div>
+  <div class="empty" id="empty" hidden></div>
+  <div style="text-align:center;margin-top:18px"><button class="btn" id="more" type="button" hidden>Load more</button></div>
+
+  <section class="panel" id="trackPanel" aria-labelledby="trH">
+    <h2 id="trH" style="font-size:22px">Track your order</h2>
+    <div class="inl" style="margin-top:10px"><label>Order code<input id="tCode" placeholder="AE-XXXXXX" maxlength="12"></label><label>Last 4 digits of phone<input id="tPhone" maxlength="4" inputmode="numeric"></label><button class="btn btn-primary" id="tBtn" type="button">Track</button></div>
+    <div class="err" id="tErr" role="alert"></div>
+    <div id="tOut"></div>
+    <div id="myOrders"></div>
+  </section>
+</div></main>
+
+<dialog class="pd" id="pd" aria-label="Product details"><button class="x" type="button" data-close aria-label="Close"><i class="fas fa-xmark"></i></button><div id="pdBody"></div></dialog>
+<dialog class="cart" id="cart" aria-label="Your cart" style="max-width:620px"><button class="x" type="button" data-close aria-label="Close"><i class="fas fa-xmark"></i></button><div class="cartb" id="cartBody"></div></dialog>
+
+<footer class="b-foot">
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="b-logo" href="/avp-emart/"><span class="mark"><i class="fas fa-cart-shopping" aria-hidden="true"></i></span>AVP Emart</a><p style="margin-top:12px;max-width:300px">Shopping from the Sevenseed family.</p></div>
+      <div><h4>Shop</h4><ul><li><a href="/avp-emart/shop.html">All products</a></li><li><a href="#trackPanel">Track order</a></li></ul></div>
+      <div><h4>Sevenseed</h4><ul><li><a href="/">All ventures</a></li><li><a href="/account/">Your account</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 Sevenseed</span><span>Made in India 🇮🇳</span></div>
+  </div>
+</footer>
+<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
+<script src="/tool-finder.js" defer></script>
+<script src="/brand.js" defer></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var API = '/api/emart/store';
+  var S = { cat: '', offset: 0, settings: null };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+  function stars(a) { if (!a) return ''; var f = Math.round(a); return '<span class="stars" aria-label="' + a + ' out of 5">' + '★★★★★'.slice(0, f) + '<span style="opacity:.3">' + '★★★★★'.slice(f) + '</span></span>'; }
+  function api(p, o) {
+    o = o || {}; o.credentials = 'same-origin'; if (o.body) o.headers = { 'Content-Type': 'application/json' };
+    return fetch(API + p, o).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) {
+      if (!r.ok) { var m = d.detail; var e = new Error(typeof m === 'string' ? m : (m && m.message) || (Array.isArray(m) ? m.map(function (x) { return (x.loc || []).slice(-1)[0] + ': ' + x.msg; }).join('; ') : 'Request failed')); e.data = m; throw e; }
+      return d; }); });
+  }
+  // ── cart storage ──
+  function cart() { try { return JSON.parse(localStorage.getItem('emart_cart') || '[]'); } catch (e) { return []; } }
+  function saveCart(c) { try { localStorage.setItem('emart_cart', JSON.stringify(c)); } catch (e) {} badge(); }
+  function badge() { var n = cart().reduce(function (a, x) { return a + x.qty; }, 0); $('cartN').textContent = n; $('cartN').hidden = !n; }
+  function addToCart(p, qty) { var c = cart(), x = c.filter(function (i) { return i.id === p.id; })[0]; if (x) x.qty = Math.min(20, x.qty + qty); else c.push({ id: p.id, qty: qty, title: p.title }); saveCart(c); }
+
+  // ── catalogue ──
+  function card(p) {
+    return '<button type="button" class="pc" data-slug="' + esc(p.slug) + '"><div class="im">' + (p.images[0] ? '<img loading="lazy" src="' + esc(p.images[0]) + '" alt="">' : '<i class="fas fa-box-open fa-2x mut" aria-hidden="true"></i>') + '</div>' +
+      '<div class="bd"><small class="mut">' + esc(p.brand || p.category) + '</small><h3>' + esc(p.title) + '</h3>' +
+      '<div class="pr"><b>' + inr(p.price) + '</b>' + (p.discount_pct ? '<s>' + inr(p.mrp) + '</s><span class="off">' + p.discount_pct + '% off</span>' : '') + '</div>' +
+      (p.reviews.count ? '<div>' + stars(p.reviews.average) + ' <small class="mut">(' + p.reviews.count + ')</small></div>' : '') +
+      (p.in_stock ? (p.stock <= 3 ? '<span class="oos" style="color:var(--warn)">Only ' + p.stock + ' left</span>' : '') : '<span class="oos">Out of stock</span>') + '</div></button>';
+  }
+  function load(append) {
+    if (!append) S.offset = 0;
+    var qs = '?q=' + encodeURIComponent($('q').value.trim()) + '&category=' + encodeURIComponent(S.cat) + '&sort=' + $('sort').value + '&in_stock=' + $('stockOnly').checked + '&limit=40&offset=' + S.offset;
+    api('/products' + qs).then(function (d) {
+      $('grid').innerHTML = (append ? $('grid').innerHTML : '') + d.products.map(card).join('');
+      S.offset += d.products.length;
+      $('more').hidden = S.offset >= d.total;
+      $('count').textContent = d.total ? d.total + ' product' + (d.total === 1 ? '' : 's') : '';
+      var filtered = $('q').value.trim() || S.cat || $('stockOnly').checked;
+      $('empty').hidden = d.total > 0;
+      $('empty').innerHTML = filtered ? '<p><b>Nothing matches.</b> Try another word or clear the filters.</p>' :
+        '<i class="fas fa-store fa-2x" style="color:var(--accent)" aria-hidden="true"></i><h2 style="margin-top:10px;font-size:22px">The shelves are being stocked</h2><p class="mut" style="margin-top:6px">Products appear here as the store team adds them. Meanwhile, compare prices and track deals with our <a href="/avp-emart/">shopping helpers</a>.</p>' +
+        (S.settings && S.settings.is_staff ? '<p style="margin-top:12px"><a class="btn btn-primary" href="/avp-emart/seller.html">Add your first product</a></p>' : '');
+    }).catch(function (e) { $('count').textContent = e.message; });
+  }
+  api('/categories').then(function (d) {
+    $('cats').innerHTML = d.categories.length ? '<button type="button" class="on" data-c="">All</button>' + d.categories.map(function (c) { return '<button type="button" data-c="' + esc(c.name) + '">' + esc(c.name) + ' <small>(' + c.count + ')</small></button>'; }).join('') : '';
+  });
+  $('cats').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.cat = b.dataset.c; Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); load(); });
+  var t; $('q').addEventListener('input', function () { clearTimeout(t); t = setTimeout(load, 300); });
+  $('sort').addEventListener('change', function () { load(); });
+  $('stockOnly').addEventListener('change', function () { load(); });
+  $('more').addEventListener('click', function () { load(true); });
+
+  // ── product dialog ──
+  $('grid').addEventListener('click', function (e) { var b = e.target.closest('.pc'); if (b) openProduct(b.dataset.slug); });
+  function openProduct(slug) {
+    api('/products/' + encodeURIComponent(slug)).then(function (p) {
+      var qty = 1;
+      var specs = Object.keys(p.specs || {});
+      $('pdBody').innerHTML = '<div class="pdg"><div class="gal">' + (p.images.length ? '<img class="main" id="pdMain" src="' + esc(p.images[0]) + '" alt="' + esc(p.title) + '"><div class="thumbs">' + p.images.map(function (u, i) { return '<img src="' + esc(u) + '" data-u="' + esc(u) + '" alt="Image ' + (i + 1) + '" class="' + (i ? '' : 'on') + '">'; }).join('') + '</div>' : '<div class="empty"><i class="fas fa-box-open fa-2x mut"></i></div>') + '</div>' +
+        '<div><small class="mut">' + esc(p.brand) + (p.category ? ' · ' + esc(p.category) : '') + '</small><h2 style="font-size:24px;margin:4px 0 8px">' + esc(p.title) + '</h2>' +
+        (p.reviews.count ? '<p>' + stars(p.reviews.average) + ' ' + p.reviews.average + ' · ' + p.reviews.count + ' review' + (p.reviews.count > 1 ? 's' : '') + '</p>' : '') +
+        '<div class="pr" style="margin:10px 0"><b style="font-size:26px">' + inr(p.price) + '</b>' + (p.discount_pct ? '<s>MRP ' + inr(p.mrp) + '</s><span class="off">' + p.discount_pct + '% off</span>' : '') + '</div>' +
+        '<p class="mut" style="font-size:13px">Inclusive of all taxes' + (S.settings && S.settings.free_shipping_over ? ' · Free delivery over ' + inr(S.settings.free_shipping_over) : '') + '</p>' +
+        (p.in_stock ? '<div style="display:flex;gap:10px;align-items:center;margin:14px 0;flex-wrap:wrap"><span class="qty"><button type="button" id="qm" aria-label="Less">−</button><span id="qv">1</span><button type="button" id="qp" aria-label="More">+</button></span><button class="btn btn-primary" id="addBtn" type="button"><i class="fas fa-bag-shopping" aria-hidden="true"></i> Add to cart</button><button class="btn" id="buyBtn" type="button">Buy now</button></div>' + (p.stock <= 5 ? '<p style="color:var(--warn);font-weight:600">Only ' + p.stock + ' left</p>' : '') : '<p class="oos" style="margin:14px 0">Out of stock</p>') +
+        (p.highlights.length ? '<ul>' + p.highlights.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul>' : '') +
+        (p.description ? '<p style="margin-top:10px;white-space:pre-wrap">' + esc(p.description) + '</p>' : '') +
+        (specs.length ? '<table class="sp">' + specs.map(function (k) { return '<tr><td>' + esc(k) + '</td><td>' + esc(p.specs[k]) + '</td></tr>'; }).join('') + '</table>' : '') +
+        '<h3 style="margin-top:18px;font-size:18px">Reviews</h3>' + (p.review_list.length ? p.review_list.map(function (r) { return '<div class="rv">' + stars(r.rating) + ' <b>' + esc(r.name) + '</b>' + (r.verified ? ' <small style="color:var(--good)"><i class="fas fa-circle-check"></i> Verified purchase</small>' : '') + '<p>' + esc(r.text) + '</p></div>'; }).join('') : '<p class="mut">No reviews yet.</p>') +
+        '<details style="margin-top:8px"><summary>Write a review</summary><div class="frm" style="margin-top:8px"><label>Rating<select id="rvR"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label><label>Your name<input id="rvN" maxlength="60"></label></div><label class="frm" style="display:block;margin-top:8px"><textarea id="rvT" maxlength="1500" placeholder="What did you like or dislike?"></textarea></label><button class="btn btn-sm" id="rvB" type="button" style="margin-top:8px">Post review</button><div class="err" id="rvE"></div></details>' +
+        '</div></div>';
+      $('pd').showModal();
+      var th = $('pdBody').querySelector('.thumbs');
+      if (th) th.addEventListener('click', function (e) { var i = e.target.closest('img'); if (!i) return; $('pdMain').src = i.dataset.u; Array.prototype.forEach.call(th.children, function (x) { x.classList.toggle('on', x === i); }); });
+      if (p.in_stock) {
+        $('qm').onclick = function () { qty = Math.max(1, qty - 1); $('qv').textContent = qty; };
+        $('qp').onclick = function () { qty = Math.min(Math.min(20, p.stock), qty + 1); $('qv').textContent = qty; };
+        $('addBtn').onclick = function () { addToCart(p, qty); this.innerHTML = '<i class="fas fa-check"></i> Added'; };
+        $('buyBtn').onclick = function () { addToCart(p, qty); $('pd').close(); openCart(); };
+      }
+      $('rvB').onclick = function () {
+        api('/products/' + p.id + '/reviews', { method: 'POST', body: JSON.stringify({ rating: +$('rvR').value, name: $('rvN').value, text: $('rvT').value }) })
+          .then(function () { openProduct(slug); }).catch(function (e) { $('rvE').innerHTML = esc(e.message) + (/sign in/i.test(e.message) ? ' <a href="/account/?next=/avp-emart/shop.html">Sign in</a>' : ''); });
+      };
+    }).catch(function (e) { alertBox(e.message); });
+  }
+  function alertBox(m) { $('count').textContent = m; }
+  document.addEventListener('click', function (e) { var c = e.target.closest('[data-close]'); if (c) c.closest('dialog').close(); });
+
+  // ── cart & checkout ──
+  $('cartBtn').addEventListener('click', openCart);
+  var lastQuote = null;
+  function openCart() {
+    var c = cart();
+    if (!$('cart').open) $('cart').showModal();
+    if (!c.length) { $('cartBody').innerHTML = '<h2 style="font-size:22px">Your cart</h2><p class="mut" style="margin-top:10px">Your cart is empty.</p>'; return; }
+    $('cartBody').innerHTML = '<p class="mut">Checking prices and stock…</p>';
+    api('/quote', { method: 'POST', body: JSON.stringify({ items: c.map(function (x) { return { id: x.id, qty: x.qty }; }) }) }).then(function (q) {
+      lastQuote = q;
+      // keep the cart in step with what can actually be bought
+      saveCart(q.lines.map(function (l) { return { id: l.id, qty: l.qty, title: l.title }; }));
+      var st = q.settings;
+      $('cartBody').innerHTML = '<h2 style="font-size:22px">Your cart</h2>' +
+        (q.problems.length ? '<div class="err">' + q.problems.map(function (p) { return esc(p.title || 'An item') + ': ' + esc(p.problem); }).join('<br>') + '. Your cart was updated.</div>' : '') +
+        q.lines.map(function (l) { return '<div class="cl">' + (l.image ? '<img src="' + esc(l.image) + '" alt="">' : '<span></span>') + '<div><b>' + esc(l.title) + '</b><br><span class="qty" style="margin-top:6px"><button type="button" data-q="-1" data-id="' + l.id + '">−</button><span>' + l.qty + '</span><button type="button" data-q="1" data-id="' + l.id + '">+</button></span> <button class="btn btn-sm" type="button" data-rm="' + l.id + '" style="margin-left:6px">Remove</button></div><b>' + inr(l.amount) + '</b></div>'; }).join('') +
+        '<div class="tot"><div><span>Items</span><span>' + inr(q.subtotal) + '</span></div><div><span>Delivery</span><span>' + (q.shipping ? inr(q.shipping) : 'Free') + '</span></div>' +
+        (q.shipping && st.free_shipping_over ? '<small class="mut">Add ' + inr(st.free_shipping_over - q.subtotal) + ' more for free delivery</small>' : '') +
+        '<div class="g"><span>Total</span><span>' + inr(q.total) + '</span></div></div>' +
+        (q.lines.length ? '<h3 style="font-size:18px;margin:14px 0 8px">Delivery details</h3><form id="co" class="frm" novalidate>' +
+        '<label>Full name *<input name="name" required autocomplete="name"></label><label>Phone *<input name="phone" required inputmode="tel" autocomplete="tel"></label><label>Email (for updates)<input name="email" type="email" autocomplete="email"></label>' +
+        '<label style="grid-column:1/-1">Address *<textarea name="address" required rows="2" autocomplete="street-address"></textarea></label>' +
+        '<label>City *<input name="city" required autocomplete="address-level2"></label><label>State<input name="state" autocomplete="address-level1"></label><label>PIN code *<input name="pincode" required maxlength="6" inputmode="numeric" autocomplete="postal-code"></label>' +
+        '<label>Payment<select name="payment_method">' + st.payment_methods.map(function (m) { return '<option value="' + m + '">' + (m === 'cod' ? 'Cash on delivery' : 'UPI (any UPI app)') + '</option>'; }).join('') + '</select></label>' +
+        '<label style="grid-column:1/-1">Note for the store<input name="note" maxlength="300"></label>' +
+        '<div style="grid-column:1/-1"><button class="btn btn-primary btn-lg" type="submit" id="placeBtn">Place order · ' + inr(q.total) + '</button><div class="err" id="coErr" role="alert"></div></div></form>' : '');
+      var co = $('co');
+      if (co) {
+        try { var a = JSON.parse(localStorage.getItem('emart_addr') || 'null'); if (a) Object.keys(a).forEach(function (k) { if (co[k]) co[k].value = a[k]; }); } catch (e) {}
+        co.addEventListener('submit', placeOrder);
+      }
+    }).catch(function (e) { $('cartBody').innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
+  }
+  $('cartBody').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.type === 'submit') return;
+    var c = cart();
+    if (b.dataset.rm) c = c.filter(function (x) { return x.id !== b.dataset.rm; });
+    else if (b.dataset.q) c.forEach(function (x) { if (x.id === b.dataset.id) x.qty = Math.max(1, Math.min(20, x.qty + (+b.dataset.q))); });
+    else return;
+    saveCart(c); openCart();
+  });
+  function placeOrder(e) {
+    e.preventDefault();
+    var f = e.target, btn = $('placeBtn'); $('coErr').textContent = '';
+    var body = { items: cart().map(function (x) { return { id: x.id, qty: x.qty }; }), expected_total: lastQuote.total };
+    ['name', 'phone', 'email', 'address', 'city', 'state', 'pincode', 'payment_method', 'note'].forEach(function (k) { body[k] = f[k].value.trim(); });
+    if (!body.name || !body.phone || !body.address || !body.city || !/^[1-9]\d{5}$/.test(body.pincode)) { $('coErr').textContent = 'Please fill in name, phone, address, city and a 6-digit PIN code.'; return; }
+    try { localStorage.setItem('emart_addr', JSON.stringify({ name: body.name, phone: body.phone, email: body.email, address: body.address, city: body.city, state: body.state, pincode: body.pincode })); } catch (x) {}
+    btn.disabled = true; btn.textContent = 'Placing order…';
+    api('/orders', { method: 'POST', body: JSON.stringify(body) }).then(function (o) {
+      var l4 = body.phone.replace(/\D/g, '').slice(-4);
+      remember(o.code, l4); saveCart([]);
+      $('cartBody').innerHTML = '<div class="ok"><b><i class="fas fa-circle-check"></i> Order placed!</b> Your order code is <b>' + esc(o.code) + '</b>.</div>' +
+        (o.payment_method === 'upi' ? '<h3 style="font-size:18px;margin-top:14px">Pay ' + inr(o.total) + ' by UPI</h3><p><a class="btn btn-primary" href="' + esc(o.upi_link) + '">Open UPI app</a> <span class="mut">or pay to <b>' + esc(o.upi_id) + '</b> with the note ' + esc(o.code) + '.</span></p><p class="mut" style="margin-top:8px">After paying, enter the UPI transaction reference on the tracking panel so we can confirm it.</p>' : '<p style="margin-top:12px">Pay ' + inr(o.total) + ' in cash when it arrives.</p>') +
+        '<p style="margin-top:12px"><button class="btn" type="button" data-close>Continue shopping</button> <a class="btn" href="#trackPanel" onclick="this.closest(\'dialog\').close()">Track order</a></p>';
+      $('tCode').value = o.code; $('tPhone').value = l4; track(); renderMine(); load();
+    }).catch(function (err) {
+      btn.disabled = false; btn.textContent = 'Place order';
+      $('coErr').textContent = err.message;
+      if (err.data && err.data.quote) setTimeout(openCart, 1500);
+    });
+  }
+
+  // ── tracking ──
+  function saved() { try { return JSON.parse(localStorage.getItem('emart_orders') || '[]'); } catch (e) { return []; } }
+  function remember(code, l4) { var a = saved().filter(function (x) { return x.code !== code; }); a.unshift({ code: code, last4: l4 }); try { localStorage.setItem('emart_orders', JSON.stringify(a.slice(0, 30))); } catch (e) {} }
+  function renderMine() {
+    var a = saved();
+    $('myOrders').innerHTML = a.length ? '<h3 style="font-size:16px;margin-top:18px">Orders from this device</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + a.map(function (x) { return '<button class="btn btn-sm" type="button" data-code="' + esc(x.code) + '" data-l="' + esc(x.last4) + '">' + esc(x.code) + '</button>'; }).join('') + '</div>' : '';
+  }
+  $('myOrders').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; $('tCode').value = b.dataset.code; $('tPhone').value = b.dataset.l; track(); });
+  function track() {
+    $('tErr').textContent = ''; $('tOut').innerHTML = '';
+    var code = $('tCode').value.trim(), l4 = $('tPhone').value.trim();
+    if (!code || l4.length !== 4) { $('tErr').textContent = 'Enter the order code and the last 4 digits of your phone.'; return; }
+    api('/orders/track?code=' + encodeURIComponent(code) + '&phone_last4=' + encodeURIComponent(l4)).then(function (o) {
+      var idx = o.flow.map(function (f) { return f.key; }).indexOf(o.status);
+      $('tOut').innerHTML = '<div style="margin-top:12px"><b>' + esc(o.code) + '</b> · ' + esc(o.status_label) + ' · ' + inr(o.total) + ' · ' + (o.payment_method === 'cod' ? 'Cash on delivery' : 'UPI: ' + esc(o.payment_status)) + '</div>' +
+        (idx >= 0 ? '<div class="flow">' + o.flow.map(function (f, i) { return '<span class="' + (i <= idx ? 'on' : '') + '">' + esc(f.label) + '</span>'; }).join('') + '</div>' : '') +
+        (o.tracking_no ? '<p>Courier: ' + esc(o.courier) + ' · Tracking no. <b>' + esc(o.tracking_no) + '</b></p>' : '') +
+        '<ul>' + o.items.map(function (l) { return '<li>' + l.qty + ' × ' + esc(l.title) + ' — ' + inr(l.amount) + '</li>'; }).join('') + '</ul>' +
+        '<ol style="color:var(--tx-2);font-size:14px">' + o.history.map(function (h) { return '<li>' + new Date(h.at).toLocaleString() + ' — ' + esc(h.note) + '</li>'; }).join('') + '</ol>' +
+        (o.payment_method === 'upi' && ['pending', 'claimed'].indexOf(o.payment_status) >= 0 ? '<div class="inl" style="margin-top:10px">' + (o.upi_link ? '<a class="btn btn-primary" href="' + esc(o.upi_link) + '">Pay by UPI</a>' : '') + '<label>UPI transaction reference<input id="utr" maxlength="40" value="' + esc(o.payment_ref) + '"></label><button class="btn" id="utrB" type="button">Send reference</button></div>' : '') +
+        (['placed', 'confirmed'].indexOf(o.status) >= 0 ? '<p style="margin-top:12px"><button class="btn btn-sm" id="cancelB" type="button">Cancel order</button></p>' : '');
+      var u = $('utrB'); if (u) u.onclick = function () { api('/orders/payment', { method: 'POST', body: JSON.stringify({ code: code, phone_last4: l4, reference: $('utr').value.trim() }) }).then(track).catch(function (e) { $('tErr').textContent = e.message; }); };
+      var c = $('cancelB'); if (c) c.onclick = function () { if (confirm('Cancel order ' + o.code + '?')) api('/orders/cancel', { method: 'POST', body: JSON.stringify({ code: code, phone_last4: l4 }) }).then(track).catch(function (e) { $('tErr').textContent = e.message; }); };
+    }).catch(function (e) { $('tErr').textContent = e.message; });
+  }
+  $('tBtn').addEventListener('click', track);
+
+  api('/settings').then(function (s) { S.settings = s; $('sellerLink').hidden = !s.is_staff; load(); }).catch(function () { load(); });
+  badge(); renderMine();
+  var m = location.hash.match(/order=(AE-[A-Z0-9]+)/i);
+  if (m) { var s = saved().filter(function (x) { return x.code === m[1].toUpperCase(); })[0]; $('tCode').value = m[1].toUpperCase(); if (s) { $('tPhone').value = s.last4; track(); } $('trackPanel').scrollIntoView(); }
+  var p = location.hash.match(/p=([\w-]+)/); if (p) openProduct(p[1]);
+})();
+</script>
+</body>
+</html>
