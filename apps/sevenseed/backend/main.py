@@ -560,6 +560,9 @@ app.include_router(_home_repair_router)
 # AVP Emart store: catalogue, checkout, orders, reviews, seller desk (emart_store_router.py)
 from emart_store_router import router as _emart_store_router
 app.include_router(_emart_store_router)
+# Decode Pharmacy: search the official list of 2110 Jan Aushadhi generics (janaushadhi_router.py)
+from janaushadhi_router import router as _janaushadhi_router
+app.include_router(_janaushadhi_router)
 
 # ── Child apps: each is its own isolated process (see child_processes.py for
 # why), reached here through a thin reverse proxy.
