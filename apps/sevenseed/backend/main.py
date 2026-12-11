@@ -575,6 +575,8 @@ from team_work_router import router as _team_work_router
 app.include_router(_team_work_router)
 from comonk_help_router import router as _comonk_help_router
 app.include_router(_comonk_help_router)
+from avpu_guidance_router import router as _avpu_guidance_router
+app.include_router(_avpu_guidance_router)
 
 # ── Child apps: each is its own isolated process (see child_processes.py for
 # why), reached here through a thin reverse proxy.
