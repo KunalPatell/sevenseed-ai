@@ -474,8 +474,8 @@
   <section class="tab-panel active" id="panel-camps">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 24px; flex-wrap:wrap; gap:12px;">
       <div>
-        <h2 style="font-size:22px; font-weight:800; color:#fff;">Scheduled Free Medical Camps</h2>
-        <p style="font-size:13px; color:var(--text-muted);">Organized by AVP Charitable Trust, Red Cross & Decode Forest Pharmacy</p>
+        <h2 style="font-size:22px; font-weight:800; color:#fff;">Upcoming free health camps</h2>
+        <p style="font-size:13px; color:var(--text-muted);">Only camps our team has fixed a date and place for. None near you? <a href="/pharmacy/ask.html?category=camp" style="color:var(--emerald-light)">Ask for a camp in your area</a>.</p>
       </div>
       <div style="display:flex; gap:8px;">
         <input type="text" id="campCityFilter" class="input-control" placeholder="Filter by City (e.g. Ahmedabad, Mumbai)" style="width:260px;" oninput="filterCamps()">
@@ -484,9 +484,16 @@
     <p id="campsNote" role="note" style="margin:0 0 14px;padding:10px 14px;border-radius:10px;border:1px solid rgba(251,191,36,.4);color:#fbbf24;font-size:13px;line-height:1.6;display:none"></p>
     <div class="grid-cards" id="campsContainer">
       <div style="grid-column: 1/-1; text-align:center; padding:40px; color:var(--text-dim);">
-        <i class="fas fa-spinner fa-spin" style="font-size:24px;"></i> Loading live medical camps...
+        <i class="fas fa-spinner fa-spin" style="font-size:24px;"></i> Loading camps...
       </div>
     </div>
+    <form id="campTrack" onsubmit="trackCampReg(event)" style="margin-top:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <strong style="color:#fff;font-size:14px;margin-right:6px">Already registered?</strong>
+      <input id="trkCode" class="input-control" placeholder="Code, e.g. CP-7KQ2XM" style="width:200px" required aria-label="Registration code">
+      <input id="trkLast4" class="input-control" placeholder="Last 4 digits of phone" inputmode="numeric" maxlength="4" style="width:180px" required aria-label="Last 4 digits of your phone">
+      <button class="nav-btn btn-ghost" type="submit">Check</button>
+      <div id="trkOut" role="status" style="flex-basis:100%;font-size:13px;color:var(--text-muted)"></div>
+    </form>
   </section>
 
   <!-- PANEL 2: APEX HOSPITALS -->
@@ -611,7 +618,7 @@
       <div style="text-align:center; margin-bottom:20px;">
         <div class="brand-logo" style="margin:0 auto 12px;"><i class="fas fa-clipboard-check"></i></div>
         <h3 style="font-size:20px; font-weight:800; color:#fff;" id="modalCampTitle">Register interest in this camp</h3>
-        <p style="font-size:12px; color:var(--text-muted);">100% Free Service · No Identity Card Required</p>
+        <p style="font-size:12px; color:var(--text-muted);">Free · Bring any old prescriptions and reports you have</p>
       </div>
       <form id="campRegForm" onsubmit="submitCampRegistration(event)">
         <div class="input-group" style="margin-bottom:14px;">
@@ -619,24 +626,27 @@
           <input type="text" id="regName" class="input-control" placeholder="Your Full Name" required>
         </div>
         <div class="input-group" style="margin-bottom:14px;">
-          <label for="regPhone">Mobile Phone (for SMS Token)</label>
+          <label for="regPhone">Mobile number</label>
           <input type="tel" id="regPhone" class="input-control" placeholder="10-digit Mobile Number" required>
         </div>
-        <div class="input-group" style="margin-bottom:20px;">
-          <label for="regCity">City</label>
-          <input type="text" id="regCity" class="input-control" placeholder="Your City" required>
+        <div class="input-group" style="margin-bottom:14px;">
+          <label for="regAge">Age (optional)</label>
+          <input type="number" id="regAge" class="input-control" min="0" max="120" placeholder="e.g. 62">
         </div>
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text-muted);margin-bottom:18px;">
+          <input type="checkbox" id="regConsent" required style="margin-top:3px"> The camp team may call me on this number about this camp.
+        </label>
         <button type="submit" class="nav-btn btn-primary" style="width:100%; padding:12px; font-size:14px;" id="btnSubmitReg">
-          <i class="fas fa-check-circle"></i> Register my interest
+          <i class="fas fa-check-circle"></i> Register
         </button>
       </form>
       <div id="modalSuccess" style="display:none; text-align:center; padding:20px 0;">
         <i class="fas fa-circle-check" style="color:var(--emerald-light); font-size:48px; margin-bottom:12px;"></i>
-        <h4 style="font-size:18px; color:#fff; font-weight:800;" id="successMsg">Interest recorded</h4>
+        <h4 style="font-size:18px; color:#fff; font-weight:800;" id="successMsg">You are registered</h4>
         <div style="background:var(--bg-card); padding:12px; border-radius:8px; margin:14px 0; font-family:'JetBrains Mono', monospace; font-size:16px; color:var(--emerald-light);" id="successToken">
           
         </div>
-        <p style="font-size:12px; color:var(--text-muted);">This camp is proposed, not yet confirmed. Keep this reference; we will contact you with the venue and date before it runs.</p>
+        <p style="font-size:12px; color:var(--text-muted);">Keep this code. Use it with the last 4 digits of your phone under &ldquo;Already registered?&rdquo; to check or cancel.</p>
       </div>
     </div>
   </div>
@@ -655,11 +665,10 @@
 
     // Load Camps
     function loadCamps() {
-      fetch('/api/pharmacy/health-camps')
-        .then(function(r) { return r.json(); })
+      fetch('/api/pharmacy/camps')
+        .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(function(d) {
           allCamps = d.camps || [];
-          if (d.message) { var n = document.getElementById('campsNote'); n.textContent = d.message; n.style.display = 'block'; }
           renderCamps(allCamps);
         })
         .catch(function(e) {
@@ -667,40 +676,70 @@
         });
     }
 
+    function escH(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(ch) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
+    function campDate(c) {
+      var d = new Date(c.date + 'T00:00:00');
+      return (isNaN(d) ? c.date : d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })) + (c.time ? ' · ' + c.time : '');
+    }
     function renderCamps(list) {
       var cont = document.getElementById('campsContainer');
       if (!list.length) {
-        cont.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:30px;">No scheduled camps found for this filter.</div>';
+        cont.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:30px; line-height:1.7;">' +
+          (allCamps.length ? 'No camps match this filter.' : 'No camps are scheduled right now.') +
+          '<br><a class="nav-btn btn-primary" style="display:inline-block;margin-top:12px" href="/pharmacy/ask.html?category=camp"><i class="fas fa-hand-holding-medical"></i> Ask for a free camp in your area</a>' +
+          '<br><span style="font-size:12px">Until then: free online doctor at <a href="https://esanjeevani.mohfw.gov.in/" target="_blank" rel="noopener" style="color:var(--emerald-light)">eSanjeevani</a> · health helpline 104 · ambulance 108</span></div>';
         return;
       }
       cont.innerHTML = list.map(function(c) {
-        var sHtml = (c.services || []).map(function(s) {
-          return '<li><i class="fas fa-check"></i> ' + s + '</li>';
-        }).join('');
-
+        var sHtml = (c.services || []).map(function(x) { return '<li><i class="fas fa-check"></i> ' + escH(x) + '</li>'; }).join('');
+        var full = c.seats_left === 0;
         return '<div class="service-card">' +
-          '<span class="card-badge"><i class="fas fa-calendar-alt"></i> ' + c.dates + '</span>' +
-          '<h3 class="card-title">' + c.title + '</h3>' +
+          '<span class="card-badge"><i class="fas fa-calendar-alt"></i> ' + escH(campDate(c)) + '</span>' +
+          '<h3 class="card-title">' + escH(c.title) + '</h3>' +
           '<div class="card-meta">' +
-            '<div><i class="fas fa-map-marker-alt"></i> <strong>' + c.city + ':</strong> ' + c.venue + '</div>' +
-            '<div><i class="fas fa-handshake-angle"></i> Organized by ' + c.organizer + '</div>' +
-            '<div><i class="fas fa-users"></i> <strong>' + c.registered_count + ' Citizens Registered</strong></div>' +
+            '<div><i class="fas fa-stethoscope"></i> ' + escH(c.kind_label) + (c.status === 'confirmed' ? ' · <strong style="color:var(--emerald-light)">Confirmed</strong>' : ' · Planned') + '</div>' +
+            '<div><i class="fas fa-map-marker-alt"></i> <strong>' + escH(c.city) + ':</strong> ' + escH(c.venue) + (c.address ? ', ' + escH(c.address) : '') + '</div>' +
+            (c.organizer ? '<div><i class="fas fa-handshake-angle"></i> ' + escH(c.organizer) + '</div>' : '') +
+            '<div><i class="fas fa-users"></i> ' + c.registered + ' registered' + (c.seats_left != null ? ' · ' + c.seats_left + ' places left' : '') + '</div>' +
           '</div>' +
           '<ul class="service-list">' + sHtml + '</ul>' +
           '<div class="card-footer">' +
-            '<button class="nav-btn btn-primary" onclick="openRegisterModal(\'' + c.title.replace(/'/g, "\\'") + '\', \'' + c.city + '\')" style="flex:1;">' +
-              '<i class="fas fa-user-plus"></i> Tell me when it&rsquo;s confirmed' +
+            '<button class="nav-btn btn-primary" data-camp="' + escH(c.id) + '" onclick="openRegisterModal(this.dataset.camp)" style="flex:1;"' + (full ? ' disabled' : '') + '>' +
+              '<i class="fas fa-user-plus"></i> ' + (full ? 'Full' : 'Register free') +
             '</button>' +
-            (c.helpline ? '<a href="tel:' + c.helpline + '" class="nav-btn btn-ghost" style="padding:8px 12px;" title="Call Helpline"><i class="fas fa-phone"></i></a>' : '') +
+            (c.contact ? '<a href="tel:' + escH(c.contact.replace(/[^0-9+]/g, '')) + '" class="nav-btn btn-ghost" style="padding:8px 12px;" title="Call the camp team" aria-label="Call the camp team"><i class="fas fa-phone"></i></a>' : '') +
           '</div>' +
         '</div>';
       }).join('');
     }
 
+    function trackCampReg(e) {
+      e.preventDefault();
+      var out = document.getElementById('trkOut');
+      out.textContent = 'Checking...';
+      fetch('/api/pharmacy/camps/registration?code=' + encodeURIComponent(document.getElementById('trkCode').value.trim()) + '&phone_last4=' + encodeURIComponent(document.getElementById('trkLast4').value.trim()))
+        .then(function(r) { return r.json().then(function(j) { if (!r.ok) throw new Error(j.detail || r.status); return j; }); })
+        .then(function(d) {
+          var c = d.camp || {};
+          out.innerHTML = '<strong style="color:#fff">' + escH(d.code) + '</strong> · ' + escH(d.name) + ' · status: <strong>' + escH(d.status) + '</strong><br>' +
+            escH(c.title || '') + ' · ' + escH(c.date ? campDate(c) : '') + ' · ' + escH(c.venue || '') + ', ' + escH(c.city || '') + ' · camp ' + escH(c.status || '') +
+            (d.status === 'registered' ? ' <button type="button" class="nav-btn btn-ghost" style="padding:4px 10px;margin-left:6px" onclick="cancelCampReg()">Cancel my place</button>' : '');
+        })
+        .catch(function(err) { out.textContent = err.message || 'Could not check.'; });
+    }
+    function cancelCampReg() {
+      var out = document.getElementById('trkOut');
+      fetch('/api/pharmacy/camps/registration/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: document.getElementById('trkCode').value.trim(), phone_last4: document.getElementById('trkLast4').value.trim() }) })
+        .then(function(r) { return r.json().then(function(j) { if (!r.ok) throw new Error(j.detail || r.status); return j; }); })
+        .then(function() { out.textContent = 'Your place is cancelled. Thank you for letting us know.'; loadCamps(); })
+        .catch(function(err) { out.textContent = err.message || 'Could not cancel.'; });
+    }
+
     function filterCamps() {
       var q = (document.getElementById('campCityFilter').value || '').toLowerCase().trim();
       var filtered = allCamps.filter(function(c) {
-        return !q || c.city.toLowerCase().includes(q) || c.title.toLowerCase().includes(q);
+        return !q || c.city.toLowerCase().includes(q) || c.title.toLowerCase().includes(q) || (c.kind_label || '').toLowerCase().includes(q);
       });
       renderCamps(filtered);
     }
@@ -813,10 +852,11 @@
     }
 
     // Modal Handlers
-    function openRegisterModal(campTitle, city) {
-      currentCampForModal = campTitle;
-      document.getElementById('modalCampTitle').innerText = campTitle;
-      document.getElementById('regCity').value = city;
+    function openRegisterModal(campId) {
+      var c = allCamps.filter(function(x) { return x.id === campId; })[0];
+      if (!c) return;
+      currentCampForModal = campId;
+      document.getElementById('modalCampTitle').innerText = c.title + ' — ' + campDate(c);
       document.getElementById('campRegForm').style.display = 'block';
       document.getElementById('modalSuccess').style.display = 'none';
       document.getElementById('regModal').classList.add('active');
@@ -828,41 +868,40 @@
 
     function submitCampRegistration(e) {
       e.preventDefault();
-      var name = document.getElementById('regName').value.trim();
-      var phone = document.getElementById('regPhone').value.trim();
-      var city = document.getElementById('regCity').value.trim();
-
       var btn = document.getElementById('btnSubmitReg');
-      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Confirming...';
+      var old = document.getElementById('hcRegNotice'); if (old) old.remove();
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Registering...';
       btn.disabled = true;
-
-      fetch('/api/pharmacy/health-camps/register', {
+      fetch('/api/pharmacy/camps/' + encodeURIComponent(currentCampForModal) + '/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          camp_title: currentCampForModal,
-          citizen_name: name,
-          phone: phone,
-          city: city
+          name: document.getElementById('regName').value.trim(),
+          phone: document.getElementById('regPhone').value.trim(),
+          age: parseInt(document.getElementById('regAge').value, 10) || 0,
+          consent: document.getElementById('regConsent').checked
         })
       })
       .then(function(r) { return r.json().then(function(j) { if (!r.ok) throw new Error(j.detail || r.status); return j; }); })
       .then(function(res) {
-        btn.innerHTML = '<i class="fas fa-check-circle"></i> Register my interest';
+        btn.innerHTML = '<i class="fas fa-check-circle"></i> Register';
         btn.disabled = false;
         document.getElementById('campRegForm').style.display = 'none';
         document.getElementById('modalSuccess').style.display = 'block';
-        document.getElementById('successMsg').innerText = 'Interest recorded for ' + res.citizen_name;
-        document.getElementById('successToken').innerText = 'Reference: ' + res.token;
+        document.getElementById('successMsg').innerText = res.already ? 'You were already registered' : 'You are registered';
+        document.getElementById('successToken').innerText = res.code;
+        document.getElementById('trkCode').value = res.code;
+        loadCamps();
       })
       .catch(function(err) {
-        btn.innerHTML = '<i class="fas fa-check-circle"></i> Register my interest';
+        btn.innerHTML = '<i class="fas fa-check-circle"></i> Register';
         btn.disabled = false;
-        var rn = document.getElementById('hcRegNotice') || document.createElement('div');
+        var rn = document.createElement('div');
         rn.id = 'hcRegNotice';
+        rn.setAttribute('role', 'alert');
         rn.style.cssText = 'margin-top:10px;padding:10px 14px;border-radius:8px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.4);color:#fecaca;font-size:13px;';
-        rn.textContent = 'Registration failed. Please try again later. For medical advice call 104.';
-        if (btn && btn.parentElement && !rn.parentElement) btn.parentElement.appendChild(rn);
+        rn.textContent = (typeof err.message === 'string' && err.message.length > 3 ? err.message : 'Registration failed. Please try again.');
+        btn.parentElement.appendChild(rn);
       });
     }
 

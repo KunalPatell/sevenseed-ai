@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Health camps desk — Decode Forest team</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Team page to add free health camps and see who registered.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E💊%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/tool-finder.css">
+  <link rel="stylesheet" href="/brand.css">
+</head>
+<body style="--accent:#059669;--accent-2:#0ea5e9">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="b-nav" aria-label="Primary"><div class="wrap">
+  <a class="b-logo" href="/pharmacy/"><span class="mark"><i class="fas fa-leaf" aria-hidden="true"></i></span><span>Decode Forest <small class="hide-sm">Pharmacy</small></span></a>
+  <div class="b-links" id="navLinks"><a href="/pharmacy/jan-aushadhi.html">Cheaper medicines</a><a href="/pharmacy/ask.html">Ask us</a><a href="/pharmacy/near-me.html">Care near me</a></div>
+  <div class="b-actions"><button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button><a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/pharmacy/camps-desk.html">Sign in</a><button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button></div>
+</div></nav>
+<main id="main-content" tabindex="-1"><div style="max-width:1200px;margin:0 auto;padding:28px 20px 60px">
+  <h1>Health camps desk</h1>
+  <p class="mut">For the Decode Forest team. Add a camp once the date and place are fixed; it shows on <a href="/pharmacy/health-camps.html">the camps page</a> until the date passes. Requests for camps come in on the <a href="/pharmacy/help-desk.html">help desk</a> (kind: health camp). Sign in with an account in SEVENSEED_ADMIN_EMAILS or PHARMACY_STAFF_EMAILS, or use the admin key.</p>
+  <div class="cd-key" hidden style="display:flex;gap:8px;margin:12px 0"><input id="cdKey" type="password" placeholder="Admin key" autocomplete="off" style="padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--tx)"><button class="btn btn-sm" type="button" id="cdKeyBtn">Use key</button></div>
+  <div id="cdErr" role="alert" style="color:#dc2626;margin:8px 0"></div>
+  <div id="cdMain" hidden>
+    <details id="cdFormBox" style="margin:16px 0;border:1px solid var(--line-2);border-radius:12px;padding:14px 16px">
+      <summary style="cursor:pointer;font-weight:700" id="cdFormTitle">Add a camp</summary>
+      <form id="cdForm" class="cd-f" style="margin-top:12px">
+        <input type="hidden" name="cid">
+        <label>Title *<input name="title" required maxlength="140" placeholder="Free eye check-up and cataract screening"></label>
+        <label>Type *<select name="kind" required></select></label>
+        <label>Date *<input name="date" type="date" required></label>
+        <label>Time<input name="time" maxlength="40" placeholder="9 am – 1 pm"></label>
+        <label>City *<input name="city" required maxlength="80"></label>
+        <label>Venue *<input name="venue" required maxlength="160" placeholder="Hall / school / temple name"></label>
+        <label>Address<input name="address" maxlength="300"></label>
+        <label>Organised by<input name="organizer" maxlength="120" value="Decode Forest Pharmacy"></label>
+        <label>Contact phone (shown publicly)<input name="contact" maxlength="80"></label>
+        <label>Places (0 = no limit)<input name="capacity" type="number" min="0" value="0"></label>
+        <label>Status<select name="status"><option value="planned">Planned</option><option value="confirmed">Confirmed</option><option value="done">Done</option><option value="cancelled">Cancelled</option></select></label>
+        <label style="grid-column:1/-1">Services, one per line<textarea name="services" rows="4" placeholder="Blood pressure check&#10;Blood sugar test&#10;Free medicines for 1 month"></textarea></label>
+        <label style="grid-column:1/-1">Private team notes<textarea name="notes" rows="2"></textarea></label>
+        <div style="grid-column:1/-1;display:flex;gap:8px"><button class="btn btn-primary" type="submit">Save camp</button><button class="btn" type="button" id="cdReset">New camp</button></div>
+      </form>
+    </details>
+    <div id="cdList"></div>
+  </div>
+</div></main>
+<footer class="b-foot"><div class="wrap">
+  <div class="cols"><div><a class="b-logo" href="/pharmacy/"><span class="mark"><i class="fas fa-leaf" aria-hidden="true"></i></span>Decode Forest Pharmacy</a><p style="margin-top:12px;max-width:300px">Free health help from the Sevenseed family.</p></div>
+  <div><h4>Health</h4><ul><li><a href="/pharmacy/ask.html">Ask us</a></li><li><a href="/pharmacy/jan-aushadhi.html">Cheaper medicines</a></li></ul></div>
+  <div><h4>Sevenseed</h4><ul><li><a href="/">All ventures</a></li><li><a href="/account/">Your account</a></li></ul></div></div>
+  <div class="legal"><span>© 2026 Sevenseed</span><span>Not medical advice · Emergency: 108 / 112</span></div>
+</div></footer>
+<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
+<script src="/tool-finder.js" defer></script>
+<script src="/brand.js" defer></script>
+<script>
+(function () {
+  var K = 'pharmacy_admin_key', kinds = [];
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function req(url, opts) {
+    opts = opts || {}; opts.credentials = 'same-origin'; opts.headers = { 'Content-Type': 'application/json' };
+    var k = sessionStorage.getItem(K); if (k) opts.headers['X-Admin-Key'] = k;
+    return fetch(url, opts).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) {
+      if (!r.ok) { var m = d.detail, e = new Error(typeof m === 'string' ? m : Array.isArray(m) ? m.map(function (x) { return (x.loc || []).slice(-1)[0] + ': ' + x.msg; }).join('; ') : 'Request failed (' + r.status + ')'); e.status = r.status; throw e; }
+      return d; }); });
+  }
+  var f = document.getElementById('cdForm'), err = document.getElementById('cdErr');
+  var st = document.createElement('style');
+  st.textContent = '.cd-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.cd-f label{font-weight:600;font-size:14px}.cd-f input,.cd-f select,.cd-f textarea{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--tx);font:inherit}' +
+    '.cd-c{border:1px solid var(--line-2);border-radius:12px;padding:14px 16px;margin:10px 0}.cd-c table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.cd-c td,.cd-c th{text-align:left;padding:6px;border-top:1px solid var(--line-2)}';
+  document.head.appendChild(st);
+  function showKey() { document.querySelector('.cd-key').hidden = false; }
+  document.getElementById('cdKeyBtn').onclick = function () { sessionStorage.setItem(K, document.getElementById('cdKey').value.trim()); load(); };
+  document.getElementById('cdReset').onclick = function () { f.reset(); f.cid.value = ''; document.getElementById('cdFormTitle').textContent = 'Add a camp'; };
+  var camps = [];
+  function load() {
+    err.textContent = '';
+    req('/api/pharmacy/camps/admin').then(function (d) {
+      document.querySelector('.cd-key').hidden = true; document.getElementById('cdMain').hidden = false;
+      if (!kinds.length) { kinds = d.kinds; kinds.forEach(function (k) { f.kind.add(new Option(k.label, k.key)); }); }
+      camps = d.camps;
+      document.getElementById('cdList').innerHTML = '<h2 style="font-size:20px;margin-top:10px">All camps (' + camps.length + ')</h2>' + (camps.map(function (c) {
+        return '<div class="cd-c"><b>' + esc(c.date) + ' ' + esc(c.time) + '</b> · ' + esc(c.title) + ' · <i>' + esc(c.status) + '</i><br><span class="mut">' + esc(c.kind_label) + ' · ' + esc(c.venue) + ', ' + esc(c.city) +
+          ' · ' + c.registered + ' registered' + (c.capacity ? ' of ' + c.capacity : '') + '</span>' +
+          '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" data-edit="' + esc(c.id) + '">Edit</button><button class="btn btn-sm" data-regs="' + esc(c.id) + '">Who registered</button></div><div class="cd-regs" id="regs-' + esc(c.id) + '"></div></div>';
+      }).join('') || '<p class="mut">No camps yet. Add the first one above.</p>');
+    }).catch(function (e) { if (e.status === 403 || e.status === 401) { showKey(); err.textContent = 'Sign in with a team account or enter the admin key.'; } else err.textContent = e.message; });
+  }
+  document.getElementById('cdList').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.edit) {
+      var c = camps.filter(function (x) { return x.id === b.dataset.edit; })[0]; if (!c) return;
+      ['title', 'kind', 'date', 'time', 'city', 'venue', 'address', 'organizer', 'contact', 'capacity', 'status', 'notes'].forEach(function (k) { f[k].value = c[k] == null ? '' : c[k]; });
+      f.cid.value = c.id; f.services.value = (c.services || []).join('\n');
+      document.getElementById('cdFormTitle').textContent = 'Edit: ' + c.title; document.getElementById('cdFormBox').open = true; f.scrollIntoView();
+    }
+    if (b.dataset.regs) {
+      var box = document.getElementById('regs-' + b.dataset.regs);
+      req('/api/pharmacy/camps/admin/' + encodeURIComponent(b.dataset.regs) + '/registrations').then(function (d) {
+        box.innerHTML = d.registrations.length ? '<table><tr><th>Code</th><th>Name</th><th>Phone</th><th>Age</th><th>Status</th><th></th></tr>' + d.registrations.map(function (r) {
+          return '<tr><td>' + esc(r.code) + '</td><td>' + esc(r.name) + '</td><td><a href="tel:' + esc(r.phone) + '">' + esc(r.phone) + '</a></td><td>' + (r.age || '') + '</td><td>' + esc(r.status) + '</td><td>' +
+            (r.status === 'registered' ? '<button class="btn btn-sm" data-mark="' + esc(r.code) + '" data-st="attended" data-camp="' + esc(b.dataset.regs) + '">Attended</button> <button class="btn btn-sm" data-mark="' + esc(r.code) + '" data-st="no_show" data-camp="' + esc(b.dataset.regs) + '">No-show</button>' : '') + '</td></tr>';
+        }).join('') + '</table>' : '<p class="mut">Nobody yet.</p>';
+      }).catch(function (e) { box.textContent = e.message; });
+    }
+    if (b.dataset.mark) {
+      req('/api/pharmacy/camps/admin/registrations/' + encodeURIComponent(b.dataset.mark), { method: 'PATCH', body: JSON.stringify({ status: b.dataset.st }) })
+        .then(function () { var x = document.querySelector('[data-regs="' + b.dataset.camp + '"]'); if (x) x.click(); }).catch(function (e) { err.textContent = e.message; });
+    }
+  });
+  f.onsubmit = function (ev) {
+    ev.preventDefault(); err.textContent = '';
+    var body = {};
+    ['title', 'kind', 'date', 'time', 'city', 'venue', 'address', 'organizer', 'contact', 'status', 'notes'].forEach(function (k) { body[k] = f[k].value.trim(); });
+    body.capacity = parseInt(f.capacity.value, 10) || 0;
+    body.services = f.services.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    var id = f.cid.value;
+    req('/api/pharmacy/camps/admin' + (id ? '/' + encodeURIComponent(id) : ''), { method: id ? 'PATCH' : 'POST', body: JSON.stringify(body) })
+      .then(function () { f.reset(); f.cid.value = ''; document.getElementById('cdFormTitle').textContent = 'Add a camp'; load(); })
+      .catch(function (e) { err.textContent = e.message; });
+  };
+  load();
+})();
+</script>
+</body>
+</html>
