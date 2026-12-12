@@ -183,3 +183,36 @@ def test_returns_after_delivery(client):
     assert t["status"] == "returned" and t["return"]["status"] == "refunded"
     assert client.get(f"{S}/admin/products/{p['id']}", headers=STAFF).json()["stock"] == stock_before + 1
     assert client.patch(f"{S}/admin/returns/{o['code']}", headers=STAFF, json={"status": "approved"}).status_code == 409
+
+
+def test_csv_import_checks_then_adds_and_updates(client):
+    url = "/api/emart/store/admin/products/import"
+    csv_text = ("﻿title,brand,category,price,mrp,stock,tags,highlights,specs,description,active\n"
+                "Cotton towel,Home,Bath,₹199,299,10,towel,Soft | Quick dry,Size: 70x140 cm | Material: Cotton,Nice towel,yes\n"
+                ",,,,,,,,,,\n"
+                "Steel mug,,Kitchen,149,,5,,,,,no\n")
+    assert client.post(url, json={"csv": csv_text, "dry_run": False}).status_code in (401, 403)
+    r = client.post(url, headers=STAFF, json={"csv": csv_text}).json()
+    assert r["ok"] and r["dry_run"] and r["would_add"] == 2 and r["would_update"] == 0
+    assert client.get("/api/emart/store/products?include_hidden=true", headers=STAFF).json()["products"] == []
+    bad = "title,price,mrp\nGood one,100,\nCheap,200,100\nNo price,abc,\n"
+    r = client.post(url, headers=STAFF, json={"csv": bad, "dry_run": False}).json()
+    assert not r["ok"] and r["error_count"] == 2 and [e["row"] for e in r["errors"]] == [3, 4]
+    assert client.post(url, headers=STAFF, json={"csv": "name,cost\nx,1\n"}).status_code == 400
+    r = client.post(url, headers=STAFF, json={"csv": csv_text, "dry_run": False}).json()
+    assert r["added"] == 2
+    prods = client.get("/api/emart/store/products?include_hidden=true", headers=STAFF).json()["products"]
+    towel = [p for p in prods if p["title"] == "Cotton towel"][0]
+    full = client.get(f"/api/emart/store/admin/products/{towel['id']}", headers=STAFF).json()
+    assert full["price"] == 199 and full["specs"] == {"Size": "70x140 cm", "Material": "Cotton"} and full["highlights"] == ["Soft", "Quick dry"]
+    mug = [p for p in prods if p["title"] == "Steel mug"][0]
+    assert not mug["active"]
+    exp = client.get("/api/emart/store/admin/export/products.csv", headers=STAFF)
+    assert exp.status_code == 200 and "Cotton towel" in exp.text and towel["id"] in exp.text
+    assert client.get("/api/emart/store/admin/export/products.csv").status_code in (401, 403)
+    upd = exp.text.replace("Cotton towel", "Cotton bath towel")
+    r = client.post(url, headers=STAFF, json={"csv": upd, "dry_run": False}).json()
+    assert r["updated"] == 2 and r["added"] == 0
+    assert client.get(f"/api/emart/store/admin/products/{towel['id']}", headers=STAFF).json()["title"] == "Cotton bath towel"
+    r = client.post(url, headers=STAFF, json={"csv": "id,title,price\nnope,Mug two,10\n", "dry_run": False}).json()
+    assert r["error_count"] == 1 and "No product" in r["errors"][0]["error"]

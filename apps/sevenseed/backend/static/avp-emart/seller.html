@@ -54,7 +54,7 @@
   <div class="err" id="err" role="alert"></div>
   <div id="desk" hidden>
     <div class="kp" id="kp"></div>
-    <div class="tabs"><button type="button" class="on" data-t="orders">Orders</button><button type="button" data-t="products">Products</button><button type="button" data-t="returns">Returns</button><button type="button" data-t="coupons">Coupons</button></div>
+    <div class="tabs"><button type="button" class="on" data-t="orders">Orders</button><button type="button" data-t="products">Products</button><button type="button" data-t="returns">Returns</button><button type="button" data-t="coupons">Coupons</button><button type="button" data-t="bulk">Import / export</button></div>
 
     <section id="tab-orders">
       <div class="bar"><select id="oStatus" aria-label="Filter by status"><option value="">All orders</option></select><input id="oQ" placeholder="Search code, name, phone, city" aria-label="Search orders"><button class="btn btn-sm" id="oRefresh" type="button">Refresh</button></div>
@@ -82,6 +82,17 @@
       <div id="cList"></div>
     </section>
 
+    <section id="tab-bulk" hidden>
+      <h2 style="font-size:20px">Add many products at once</h2>
+      <ol style="color:var(--tx-2);font-size:15px;line-height:1.6">
+        <li><button class="btn btn-sm" type="button" id="bTpl">Download the template</button> or <button class="btn btn-sm" type="button" id="bExp">download all products</button> (CSV, opens in Excel or Google Sheets).</li>
+        <li>One product per row. <b>title</b> and <b>price</b> are required. Separate highlights with <code>|</code>, and write specs as <code>Material: Steel | Capacity: 1 L</code>. <b>active</b> is yes or no.</li>
+        <li>Leave <b>id</b> empty to add a product; keep the id from the download to update that product (its photos stay).</li>
+        <li>Save as CSV, choose it below, check it, then import. Add photos afterwards on the Products tab.</li>
+      </ol>
+      <div class="bar"><input type="file" id="bFile" accept=".csv,text/csv" aria-label="CSV file"><button class="btn btn-sm" type="button" id="bCheck" disabled>Check file</button><button class="btn btn-primary btn-sm" type="button" id="bGo" disabled>Import</button></div>
+      <div id="bOut" role="status" style="margin-top:12px"></div><div class="err" id="bErr" role="alert"></div>
+    </section>
     <section id="tab-products" hidden>
       <div class="bar"><input id="pQ" placeholder="Search products" aria-label="Search products"><button class="btn btn-primary btn-sm" id="pNew" type="button"><i class="fas fa-plus"></i> New product</button></div>
       <div class="lay"><div class="lst" id="pList"></div>
@@ -125,7 +136,7 @@
     return fetch(API + p, o).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) { var m = d.detail; var e = new Error(typeof m === 'string' ? m : Array.isArray(m) ? m.map(function (x) { return (x.loc || []).slice(-1)[0] + ': ' + x.msg; }).join('; ') : 'Error ' + r.status); e.status = r.status; throw e; } return d; }); });
   }
   // tabs
-  document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); ['orders', 'products', 'returns', 'coupons'].forEach(function (t) { $('tab-' + t).hidden = b.dataset.t !== t; }); if (b.dataset.t === 'products') loadProducts(); if (b.dataset.t === 'returns') loadReturns(); if (b.dataset.t === 'coupons') loadCoupons(); });
+  document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); ['orders', 'products', 'returns', 'coupons', 'bulk'].forEach(function (t) { $('tab-' + t).hidden = b.dataset.t !== t; }); if (b.dataset.t === 'products') loadProducts(); if (b.dataset.t === 'returns') loadReturns(); if (b.dataset.t === 'coupons') loadCoupons(); });
 
   // ── returns ──
   var RL = { damaged: 'Arrived damaged', wrong_item: 'Wrong item', not_as_described: 'Not as described', size_fit: 'Size or fit', changed_mind: 'Changed mind', other: 'Other' };
@@ -244,6 +255,31 @@
     if (!cur || !confirm('Delete "' + cur.title + '"?')) return;
     api('/products/' + cur.id, { method: 'DELETE' }).then(function (d) { $('pOk').textContent = d.detail || 'Deleted.'; fill(null); loadProducts(); }).catch(function (er) { $('pErr').textContent = er.message; });
   });
+  var bText = '';
+  function dl(path, name) {
+    var h = {}, k = sessionStorage.getItem('emart_admin_key'); if (k) h['X-Admin-Key'] = k;
+    $('bErr').textContent = '';
+    fetch(API + path, { headers: h, credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status === 403 ? 'Store staff only. Sign in or enter the admin key.' : 'Error ' + r.status); return r.blob(); })
+      .then(function (b) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); })
+      .catch(function (e) { $('bErr').textContent = e.message; });
+  }
+  $('bTpl').addEventListener('click', function () { dl('/admin/export/products.csv?template=true', 'emart-template.csv'); });
+  $('bExp').addEventListener('click', function () { dl('/admin/export/products.csv', 'emart-products.csv'); });
+  $('bFile').addEventListener('change', function () {
+    var f = this.files[0]; bText = ''; $('bGo').disabled = true; $('bCheck').disabled = !f; $('bOut').innerHTML = ''; $('bErr').textContent = '';
+    if (!f) return; if (f.size > 1900000) { $('bErr').textContent = 'This file is too big. Split it into smaller files.'; $('bCheck').disabled = true; return; }
+    var rd = new FileReader(); rd.onload = function () { bText = String(rd.result || ''); bRun(true); }; rd.readAsText(f);
+  });
+  function bRun(dry) {
+    if (!bText) return; $('bErr').textContent = ''; $('bGo').disabled = true;
+    api('/admin/products/import', { method: 'POST', body: JSON.stringify({ csv: bText, dry_run: dry }) }).then(function (d) {
+      if (d.error_count) { $('bOut').innerHTML = '<p><b>' + d.error_count + ' row' + (d.error_count > 1 ? 's need' : ' needs') + ' fixing</b> before anything is imported:</p><ul>' + d.errors.map(function (x) { return '<li>Row ' + x.row + ': ' + esc(x.error) + '</li>'; }).join('') + '</ul>'; return; }
+      if (dry) { $('bOut').innerHTML = '<p>File looks good: <b>' + d.would_add + '</b> new, <b>' + d.would_update + '</b> to update. Press Import.</p>'; $('bGo').disabled = !(d.would_add + d.would_update); return; }
+      $('bOut').innerHTML = '<p class="okm">Done: ' + d.added + ' added, ' + d.updated + ' updated. Add photos on the Products tab.</p>'; bText = ''; $('bFile').value = ''; $('bCheck').disabled = true;
+    }).catch(function (e) { $('bErr').textContent = e.message; if (e.status === 403) $('keyBar').hidden = false; });
+  }
+  $('bCheck').addEventListener('click', function () { bRun(true); });
+  $('bGo').addEventListener('click', function () { if (confirm('Import these products now?')) bRun(false); });
   $('keyBtn').addEventListener('click', function () { sessionStorage.setItem('emart_admin_key', $('adminKey').value.trim()); loadOrders(); });
   fill(null); loadOrders();
 })();

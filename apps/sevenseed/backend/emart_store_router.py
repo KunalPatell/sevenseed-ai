@@ -284,6 +284,121 @@ def delete_product(pid: str, request: Request):
     return {"ok": True}
 
 
+# ── seller desk: bulk import / export (CSV) ───────────────────────────────────
+CSV_COLS = ("id", "title", "brand", "category", "price", "mrp", "stock", "tags", "highlights", "specs", "description", "active")
+MAX_CSV_ROWS = 500
+
+
+class ImportReq(BaseModel):
+    csv: str = Field(min_length=1, max_length=2_000_000)
+    dry_run: bool = True
+
+
+def _csv_bool(v: str) -> bool:
+    return (v or "").strip().lower() not in ("0", "no", "n", "false", "hidden", "off")
+
+
+def _csv_num(v: str, name: str) -> float:
+    t = re.sub(r"[₹,\s]|rs\.?|inr", "", (v or "").strip(), flags=re.I)
+    if t == "":
+        return 0.0
+    try:
+        return float(t)
+    except ValueError:
+        raise ValueError(f"{name} is not a number: {v!r}")
+
+
+def _csv_row(row: dict) -> ProductIn:
+    g = lambda k: (row.get(k) or "").strip()
+    specs = {}
+    for part in g("specs").split("|"):
+        if ":" in part:
+            k, v = part.split(":", 1)
+            if k.strip():
+                specs[k.strip()] = v.strip()
+    return ProductIn(title=g("title"), brand=g("brand"), category=g("category"), description=g("description"),
+                     highlights=[h.strip() for h in g("highlights").split("|") if h.strip()], specs=specs,
+                     price=_csv_num(g("price"), "price"), mrp=_csv_num(g("mrp"), "mrp"),
+                     stock=int(_csv_num(g("stock"), "stock")), tags=g("tags"),
+                     active=_csv_bool(g("active")) if g("active") else True, images=None)
+
+
+@router.post("/admin/products/import")
+def import_products(req: ImportReq, request: Request):
+    """Add or update many products from CSV. Rows with an id update that product (photos are kept);
+    rows without one are added. dry_run checks every row and changes nothing."""
+    vc.require_staff(request, STAFF_ENV, what="this store")
+    import csv
+    import io
+    import secrets
+    from pydantic import ValidationError
+    text = req.csv.lstrip("﻿")
+    reader = csv.DictReader(io.StringIO(text))
+    if not reader.fieldnames:
+        raise HTTPException(400, "The file is empty.")
+    reader.fieldnames = [re.sub(r"[^a-z_]", "", (f or "").strip().lower().replace(" ", "_")) for f in reader.fieldnames]
+    if "title" not in reader.fieldnames or "price" not in reader.fieldnames:
+        raise HTTPException(400, "The first row must be the column names and include at least title and price. "
+                                 "Download the template to see every column.")
+    rows, errors = [], []
+    for i, row in enumerate(reader, start=2):
+        if not any((v or "").strip() for v in row.values() if isinstance(v, str)):
+            continue
+        if len(rows) + len(errors) >= MAX_CSV_ROWS:
+            raise HTTPException(400, f"At most {MAX_CSV_ROWS} products per file. Split it into smaller files.")
+        try:
+            p = _csv_row(row)
+            vals = _clean_product(p)
+            rows.append((i, (row.get("id") or "").strip(), p, vals))
+        except ValidationError as e:
+            errors.append({"row": i, "error": "; ".join(f"{(x.get('loc') or [''])[-1]}: {x.get('msg')}" for x in e.errors())})
+        except (ValueError, HTTPException) as e:
+            errors.append({"row": i, "error": getattr(e, "detail", None) or str(e)})
+    added = updated = 0
+    with _c() as con:
+        for i, pid, p, vals in rows:
+            if pid and not con.execute("SELECT 1 FROM store_products WHERE id=?", (pid,)).fetchone():
+                errors.append({"row": i, "error": f"No product with id {pid}. Leave id empty to add a new product."})
+        errors.sort(key=lambda e: e["row"])
+        if req.dry_run or errors:
+            return {"ok": not errors, "dry_run": True, "would_add": sum(1 for r in rows if not r[1]),
+                    "would_update": sum(1 for r in rows if r[1]), "errors": errors[:100], "error_count": len(errors)}
+        t = vc.now()
+        for i, pid, p, vals in rows:
+            if pid:
+                con.execute("UPDATE store_products SET title=?,brand=?,category=?,description=?,highlights=?,specs=?,price=?,mrp=?,"
+                            "stock=?,tags=?,active=?,updated_at=? WHERE id=?", (*vals, t, pid))
+                updated += 1
+            else:
+                nid = secrets.token_hex(8)
+                con.execute("INSERT INTO store_products(id,slug,title,brand,category,description,highlights,specs,price,mrp,stock,"
+                            "tags,active,n_images,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,0,?,?)",
+                            (nid, _slug(p.title, nid), *vals, t, t))
+                added += 1
+    return {"ok": True, "dry_run": False, "added": added, "updated": updated, "errors": [], "error_count": 0}
+
+
+@router.get("/admin/export/products.csv")
+def export_products(request: Request, template: bool = False):
+    """Every product as CSV (edit it and import it back), or just the column names with template=true."""
+    vc.require_staff(request, STAFF_ENV, what="this store")
+    import csv
+    import io
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(CSV_COLS)
+    if not template:
+        with _c() as con:
+            for r in con.execute("SELECT * FROM store_products ORDER BY created_at").fetchall():
+                specs = json.loads(r["specs"] or "{}")
+                w.writerow([r["id"], r["title"], r["brand"], r["category"], r["price"], r["mrp"] or "", r["stock"], r["tags"],
+                            " | ".join(json.loads(r["highlights"] or "[]")), " | ".join(f"{k}: {v}" for k, v in specs.items()),
+                            r["description"], "yes" if r["active"] else "no"])
+    name = "emart-template.csv" if template else "emart-products.csv"
+    return Response("﻿" + buf.getvalue(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})
+
+
 # ── cart & checkout ───────────────────────────────────────────────────────────
 class Line(BaseModel):
     id: str
