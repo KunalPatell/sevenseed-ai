@@ -100,6 +100,9 @@
     { slug: 'interview', cat: 'ops', href: 'interview-radar.html', icon: 'fa-chart-pie',
       title: 'Interview Scorecard', source: 'Comonk',
       desc: 'Rate candidates 1–5 on five areas with written evidence and compare them fairly.' },
+    { slug: 'crm', cat: 'ops', href: 'universal-crm.html', icon: 'fa-chart-pie',
+      title: 'Universal CRM', source: 'Sevenseed CRM', badge: 'Live',
+      desc: 'Contacts, companies, deals, tasks and activities pipeline.' },
 
     // ── Telemetry & Hardware ──────────────────────────────────────────────
     { slug: 'damage-vision', cat: 'telemetry', href: 'breakdown/defect-scanner.html', icon: 'fa-triangle-exclamation',

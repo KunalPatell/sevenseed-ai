@@ -142,7 +142,7 @@ class CRMContact(Base):
     id = Column(String(36), primary_key=True, default=generate_uuid)
     first_name = Column(String(100), nullable=False)
     last_name = Column(String(100), nullable=True)
-    email = Column(String(255), unique=True, nullable=False, index=True)
+    email = Column(String(255), nullable=False, index=True)  # unique per owner, see crm_router
     phone = Column(String(50), nullable=True)
     job_title = Column(String(100), nullable=True)
     company_id = Column(String(36), ForeignKey("crm_companies.id", ondelete="SET NULL"), nullable=True)

@@ -14,7 +14,13 @@ if BACKEND_DIR not in sys.path:
 from fastapi.testclient import TestClient
 from main import app
 
+import uuid
+
 client = TestClient(app)
+# The CRM needs a signed-in account; register a throwaway one for these tests.
+_reg = client.post("/api/auth/register", json={"email": f"crm-{uuid.uuid4().hex[:8]}@example.com",
+                                                "password": "Str0ng-pass-123", "full_name": "T"})
+assert _reg.status_code == 200, _reg.text
 
 
 class Wave14CRMAndDiscoveryTests(unittest.TestCase):

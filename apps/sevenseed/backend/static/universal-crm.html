@@ -4,9 +4,9 @@
   <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>SevenCRM — Universal Sales Pipeline & Contact Intelligence</title>
+  <title>SevenCRM � Universal Sales Pipeline & Contact Intelligence</title>
   <meta name="description" content="Universal CRM, interactive deal Kanban board, contact intelligence, and follow-up task engine across all 8 Sevenseed ventures.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🌱%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E??%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -48,16 +48,18 @@
     .deal-title { font-size: 13px; font-weight: 700; color: #f1f5f9; line-height: 1.35; }
     .deal-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #94a3b8; }
     .deal-val { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #38bdf8; }
-    .deal-actions { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 4px; }
+    .deal-actions { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px; }
     .btn-mini { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #cbd5e1; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all .15s; }
     .btn-mini:hover { background: rgba(99,102,241,0.25); color: #fff; border-color: rgba(99,102,241,0.4); }
 
     .btn-action { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; transition: filter .2s, transform .15s; }
     .btn-action:hover { filter: brightness(1.1); transform: translateY(-1px); }
     .btn-ghost { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-ghost:hover { background: rgba(99,102,241,0.2); color: #fff; border-color: rgba(99,102,241,0.4); }
 
     /* Forms & Tables */
     .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; background: rgba(2,6,23,0.5); padding: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.06); }
+    .form-row label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:0.6px;color:#94a3b8;margin-bottom:4px;font-weight:700;}
     .crm-input, .crm-select { width: 100%; background: rgba(15,23,42,0.9); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 10px 12px; color: #fff; font-size: 13px; font-family: inherit; outline: none; }
     .crm-input:focus, .crm-select:focus { border-color: #6366f1; }
     .crm-table-wrap { overflow-x: auto; }
@@ -65,6 +67,41 @@
     .crm-table th { color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); background: rgba(2,6,23,0.4); }
     .crm-table td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.06); color: #e2e8f0; }
     .status-pill { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; text-transform: uppercase; background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+
+    /* Auth gate */
+    .auth-gate { display: none; align-items: center; justify-content: center; min-height: 60vh; }
+    .auth-card { background: linear-gradient(180deg, rgba(15,23,42,0.9), rgba(15,23,42,0.6)); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 40px 32px; max-width: 420px; width: 90%; backdrop-filter: blur(16px); text-align: center; }
+    .auth-card h2 { margin: 0 0 10px; font-size: 22px; color: #fff; }
+    .auth-card p { color: #94a3b8; margin: 0 0 18px; line-height: 1.5; }
+    .auth-hint { font-size: 11px; color: #64748b; margin-top: 14px; }
+    .auth-hint a { color: #a5b4fc; text-decoration: underline; }
+
+    /* Detail panel */
+    .detail-panel { position: fixed; inset: 100px 0 0 auto; right: 0; width: 420px; max-width: 92vw; background: linear-gradient(180deg, rgba(15,23,42,0.92), rgba(15,23,42,0.7)); border-left: 1px solid rgba(255,255,255,0.08); border-radius: 0 0 0 16px; padding: 24px; overflow-y: auto; box-shadow: -8px 0 32px rgba(0,0,0,0.4); z-index: 60; display: none; }
+    .detail-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .detail-header h3 { margin: 0; font-size: 18px; color: #fff; }
+    #detailClose { background: none; border: none; color: #94a3b8; font-size: 24px; cursor: pointer; }
+    #detailClose:hover { color: #fff; }
+    .detail-body { color: #e2e8f0; }
+    .detail-body h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; color: #94a3b8; margin: 14px 0 6px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 4px; }
+    .detail-body .kv { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; margin: 6px 0; font-size: 13px; }
+    .detail-body .kv .k { color: #94a3b8; font-size: 11px; text-transform: uppercase; }
+    .detail-body .kv .v { color: #e2e8f0; font-weight: 600; word-break: break-word; }
+    .detail-body table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0; }
+    .detail-body th { text-align: left; color: #94a3b8; font-size: 10px; text-transform: uppercase; padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .detail-body td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.04); color: #e2e8f0; }
+    .detail-body .empty { color: #64748b; font-size: 12px; text-align: center; padding: 16px; }
+
+    /* Modal */
+    .modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 70; background: rgba(3,7,18,0.7); backdrop-filter: blur(8px); }
+    .modal-content { background: linear-gradient(180deg, rgba(15,23,42,0.95), rgba(15,23,42,0.75)); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 26px; width: 480px; max-width: 92vw; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .modal-header h4 { margin: 0; font-size: 16px; color: #fff; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .modal-actions button { font-weight: 700; }
+    .modal label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: #94a3b8; margin: 10px 0 4px; font-weight: 700; }
+    .modal .crm-input, .modal .crm-select { width: 100%; background: rgba(15,23,42,0.9); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 8px 10px; color: #fff; font-size: 13px; outline: none; margin-bottom: 6px; }
+    .modal .crm-input:focus { border-color: #6366f1; }
   </style>
 </head>
 <body>
@@ -79,504 +116,571 @@
     </div>
   </nav>
 
-  <div class="container">
-    <div class="header">
-      <div>
-        <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;padding:4px 10px;border-radius:99px;background:rgba(99,102,241,0.15);color:#a5b4fc;border:1px solid rgba(99,102,241,0.3);margin-bottom:8px;"><i class="fas fa-bolt"></i> Enterprise Deal Flow</span>
-        <h1>Universal CRM & Deal Pipeline</h1><p style="font-size:12.5px;color:#94a3b8;margin:4px 0 0;"><i class="fas fa-lock"></i> Your contacts, deals and tasks are saved only in this browser. Clearing browser data removes them.</p>
-        <p style="color:#94a3b8;margin-top:6px;font-size:14px;">End-to-end customer relationship management, deal progression & follow-ups across all 8 Sevenseed ventures</p>
-      </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="btn-ghost" id="exportCsvBtn"><i class="fas fa-file-csv"></i> Export Deals CSV</button>
-        <button class="btn-action" id="refreshBtn"><i class="fas fa-arrows-rotate"></i> Refresh Pipeline</button>
-      </div>
+  <!-- Auth gate -->
+  <div id="authGate" class="auth-gate">
+    <div class="auth-card">
+      <h2><i class="fas fa-lock"></i> Sign in to use CRM</h2>
+      <p>Your contacts, deals, tasks and activities are private to your Sevenseed account.</p>
+      <a href="/account/?next=/universal-crm.html" class="btn-action">Sign in</a>
+      <a href="/account/" class="btn-ghost">Create a free account</a>
+      <p class="auth-hint">Already signed in? <a href="/account/">Open your account</a></p>
     </div>
+  </div>
 
-    <div class="stats">
-      <div class="stat"><div class="stat-label"><span>Active Contacts</span><i class="fas fa-address-book" style="color:#6366f1"></i></div><div class="stat-value" id="c">4</div></div>
-      <div class="stat"><div class="stat-label"><span>Target Companies</span><i class="fas fa-building" style="color:#38bdf8"></i></div><div class="stat-value" id="co">4</div></div>
-      <div class="stat"><div class="stat-label"><span>Active Deals</span><i class="fas fa-handshake" style="color:#a855f7"></i></div><div class="stat-value" id="d">5</div></div>
-      <div class="stat"><div class="stat-label"><span>Pipeline Value</span><i class="fas fa-sack-dollar" style="color:#10b981"></i></div><div class="stat-value" style="color:#10b981" id="v">$285.4K</div></div>
-      <div class="stat"><div class="stat-label"><span>Open Tasks</span><i class="fas fa-list-check" style="color:#f59e0b"></i></div><div class="stat-value" style="color:#f59e0b" id="tCount">3</div></div>
-    </div>
-
-    <!-- Navigation Tabs -->
-    <div class="crm-tabs">
-      <button class="crm-tab active" data-tab="pipelinePane"><i class="fas fa-columns"></i> Deal Pipeline Board</button>
-      <button class="crm-tab" data-tab="contactsPane"><i class="fas fa-user-group"></i> Contacts Directory</button>
-      <button class="crm-tab" data-tab="companiesPane"><i class="fas fa-building"></i> Accounts & Companies</button>
-      <button class="crm-tab" data-tab="tasksPane"><i class="fas fa-check-double"></i> Follow-Up Tasks</button>
-    </div>
-
-    <!-- TAB 1: PIPELINE KANBAN -->
-    <div class="tab-pane active" id="pipelinePane">
-      <div class="card">
-        <div class="card-header">
-          <h2 style="font-size:18px;font-family:'Space Grotesk',sans-serif;"><i class="fas fa-layer-group" style="color:#6366f1;"></i> Interactive Kanban Pipeline</h2>
-          <span style="font-size:12px;color:#94a3b8;">Synced live with SQLite via <code>/api/crm/deals</code></span>
+  <div id="crmApp" style="display:none;">
+    <div class="container">
+      <div class="header">
+        <div>
+          <span id="userChip" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;padding:4px 10px;border-radius:99px;background:rgba(99,102,241,0.15);color:#a5b4fc;border:1px solid rgba(99,102,241,0.3);margin-bottom:8px;"><i class="fas fa-user"></i> <span id="userEmail"></span></span>
+          <h1>Universal CRM & Deal Pipeline</h1>
+          <p style="font-size:12.5px;color:#94a3b8;margin:4px 0 0;"><i class="fas fa-database"></i> Your CRM data is saved privately to your account.</p>
         </div>
-        <!-- Quick Add Deal -->
-        <div class="form-row">
-          <input class="crm-input" id="dealTitleIn" placeholder="Deal Title (e.g., Apollo Hospitals — OCR License)" />
-          <input class="crm-input" id="dealAmountIn" type="number" placeholder="Amount USD (e.g., 48000)" />
-          <select class="crm-select" id="dealStageIn">
-            <option value="prospect">Stage: Prospect (20%)</option>
-            <option value="qualified">Stage: Qualified (45%)</option>
-            <option value="proposal">Stage: Proposal (70%)</option>
-            <option value="negotiation">Stage: Negotiation (85%)</option>
-            <option value="won">Stage: Won (100%)</option>
-          </select>
-          <input class="crm-input" id="dealTagIn" placeholder="Venture Tag (e.g., sevenforce, avpu)" />
-          <button class="btn-action" id="addDealBtn" style="justify-content:center;"><i class="fas fa-plus"></i> Create Deal</button>
-        </div>
-        <div class="pipeline" id="pipeline"></div>
-      </div>
-    </div>
-
-    <!-- TAB 2: CONTACTS -->
-    <div class="tab-pane" id="contactsPane">
-      <div class="card">
-        <div class="card-header">
-          <h2 style="font-size:18px;font-family:'Space Grotesk',sans-serif;"><i class="fas fa-address-card" style="color:#6366f1;"></i> Venture Contacts & Decision Makers</h2>
-          <input class="crm-input" id="contactSearchIn" placeholder="Filter contacts by name, email, role…" style="max-width:280px;" />
-        </div>
-        <div class="form-row">
-          <input class="crm-input" id="ctFirstIn" placeholder="First Name *" />
-          <input class="crm-input" id="ctLastIn" placeholder="Last Name" />
-          <input class="crm-input" id="ctEmailIn" type="email" placeholder="Email Address *" />
-          <input class="crm-input" id="ctRoleIn" placeholder="Job Title (e.g., CTO)" />
-          <input class="crm-input" id="ctPhoneIn" placeholder="Phone (+91...)" />
-          <button class="btn-action" id="addContactBtn" style="justify-content:center;"><i class="fas fa-user-plus"></i> Add Contact</button>
-        </div>
-        <div class="crm-table-wrap">
-          <table class="crm-table">
-            <thead>
-              <tr><th>Name</th><th>Email</th><th>Role</th><th>Phone</th><th>Status</th><th>Tags</th><th>Action</th></tr>
-            </thead>
-            <tbody id="contactsBody"></tbody>
-          </table>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input type="file" id="importFileInput" accept=".csv" style="display:none;" />
+          <button class="btn-ghost" id="importCsvBtn"><i class="fas fa-file-import"></i> Import CSV</button>
+          <button class="btn-ghost" id="exportCsvBtn"><i class="fas fa-file-csv"></i> Export Deals CSV</button>
+          <button class="btn-action" id="refreshBtn"><i class="fas fa-arrows-rotate"></i> Refresh</button>
+          <a href="/account/" class="btn-ghost" style="color:#fff">Account</a>
+          <button class="btn-ghost" id="signOutBtn"><i class="fas fa-sign-out-alt"></i> Sign out</button>
         </div>
       </div>
-    </div>
 
-    <!-- TAB 3: COMPANIES -->
-    <div class="tab-pane" id="companiesPane">
-      <div class="card">
-        <div class="card-header">
-          <h2 style="font-size:18px;font-family:'Space Grotesk',sans-serif;"><i class="fas fa-building" style="color:#38bdf8;"></i> Enterprise Accounts & Companies</h2>
-        </div>
-        <div class="form-row">
-          <input class="crm-input" id="coNameIn" placeholder="Company Name *" />
-          <input class="crm-input" id="coDomainIn" placeholder="Domain (e.g., acme.in)" />
-          <input class="crm-input" id="coIndIn" placeholder="Industry (e.g., Healthcare)" />
-          <input class="crm-input" id="coSizeIn" placeholder="Company Size (e.g., 500+)" />
-          <button class="btn-action" id="addCompanyBtn" style="justify-content:center;"><i class="fas fa-plus"></i> Add Company</button>
-        </div>
-        <div class="crm-table-wrap">
-          <table class="crm-table">
-            <thead>
-              <tr><th>Company</th><th>Domain</th><th>Industry</th><th>Size</th><th>Notes</th></tr>
-            </thead>
-            <tbody id="companiesBody"></tbody>
-          </table>
+      <div class="stats">
+        <div class="stat"><div class="stat-label"><span>Active Contacts</span><i class="fas fa-address-book" style="color:#6366f1"></i></div><div class="stat-value" id="c">0</div></div>
+        <div class="stat"><div class="stat-label"><span>Target Companies</span><i class="fas fa-building" style="color:#38bdf8"></i></div><div class="stat-value" id="co">0</div></div>
+        <div class="stat"><div class="stat-label"><span>Active Deals</span><i class="fas fa-handshake" style="color:#a855f7"></i></div><div class="stat-value" id="d">0</div></div>
+        <div class="stat"><div class="stat-label"><span>Pipeline Value</span><i class="fas fa-sack-dollar" style="color:#10b981"></i></div><div class="stat-value" style="color:#10b981" id="v">$0</div></div>
+        <div class="stat"><div class="stat-label"><span>Open Tasks</span><i class="fas fa-list-check" style="color:#f59e0b"></i></div><div class="stat-value" style="color:#f59e0b" id="tCount">0</div></div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="crm-tabs">
+        <button class="crm-tab active" data-tab="pipelinePane"><i class="fas fa-columns"></i> Deal Pipeline Board</button>
+        <button class="crm-tab" data-tab="contactsPane"><i class="fas fa-user-group"></i> Contacts Directory</button>
+        <button class="crm-tab" data-tab="companiesPane"><i class="fas fa-building"></i> Accounts & Companies</button>
+        <button class="crm-tab" data-tab="tasksPane"><i class="fas fa-check-double"></i> Follow-Up Tasks</button>
+        <button class="crm-tab" data-tab="activitiesPane"><i class="fas fa-clock"></i> Activities</button>
+      </div>
+      <!-- TAB 1: PIPELINE KANBAN -->
+      <div class="tab-pane active" id="pipelinePane">
+        <div class="card">
+          <div class="card-header">
+            <h2 style="font-size:18px;font-family:'Space Grotesk',sans-serif;"><i class="fas fa-layer-group" style="color:#6366f1;"></i> Interactive Kanban Pipeline</h2>
+            <span style="font-size:12px;color:#94a3b8;">Synced live via <code>/api/crm/deals</code></span>
+          </div>
+          <div class="form-row">
+            <div><label>Title</label><input class="crm-input" id="dealTitleIn" placeholder="Deal title" /></div>
+            <div><label>Amount (USD)</label><input class="crm-input" id="dealAmountIn" type="number" placeholder="0" /></div>
+            <div><label>Stage</label><select class="crm-select" id="dealStageIn">
+              <option value="prospect">Prospect (20%)</option>
+              <option value="qualified">Qualified (45%)</option>
+              <option value="proposal">Proposal (70%)</option>
+              <option value="negotiation">Negotiation (85%)</option>
+              <option value="won">Won (100%)</option>
+              <option value="lost">Lost (0%)</option>
+            </select></div>
+            <div><label>Tags</label><input class="crm-input" id="dealTagIn" placeholder="e.g. sevenforce" /></div>
+            <button class="btn-action" id="addDealBtn" style="justify-content:center;"><i class="fas fa-plus"></i> Create Deal</button>
+          </div>
+          <div class="pipeline" id="pipeline"></div>
         </div>
       </div>
-    </div>
 
-    <!-- TAB 4: TASKS -->
-    <div class="tab-pane" id="tasksPane">
-      <div class="card">
-        <div class="card-header">
-          <h2 style="font-size:18px;font-family:'Space Grotesk',sans-serif;"><i class="fas fa-list-check" style="color:#f59e0b;"></i> Action Items & Sales Follow-Ups</h2>
+      <!-- TAB 2: CONTACTS -->
+      <div class="tab-pane" id="contactsPane">
+        <div class="card">
+          <div class="card-header">
+            <h2 style="font-size:18px;font-family:'Space Grotesk',sans-serif;"><i class="fas fa-address-card" style="color:#6366f1;"></i> Contacts & Decision Makers</h2>
+            <input class="crm-input" id="contactSearchIn" placeholder="Filter by name, email, role, tags�" style="max-width:300px;" />
+          </div>
+          <div class="form-row">
+            <div><label>First Name *</label><input class="crm-input" id="ctFirstIn" placeholder="First name" /></div>
+            <div><label>Last Name</label><input class="crm-input" id="ctLastIn" placeholder="Last name" /></div>
+            <div><label>Email *</label><input class="crm-input" id="ctEmailIn" type="email" placeholder="email@example.com" /></div>
+            <div><label>Role</label><input class="crm-input" id="ctRoleIn" placeholder="e.g. CTO" /></div>
+            <div><label>Phone</label><input class="crm-input" id="ctPhoneIn" placeholder="+91..." /></div>
+            <button class="btn-action" id="addContactBtn" style="justify-content:center;"><i class="fas fa-user-plus"></i> Add Contact</button>
+          </div>
+          <div class="crm-table-wrap">
+            <table class="crm-table">
+              <thead>
+                <tr><th>Name</th><th>Email</th><th>Role</th><th>Phone</th><th>Status</th><th>Tags</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="contactsBody"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="form-row">
-          <input class="crm-input" id="tkTitleIn" placeholder="Task Title *" />
-          <input class="crm-input" id="tkDescIn" placeholder="Details / Notes" />
-          <select class="crm-select" id="tkPrioIn">
-            <option value="high">Priority: High</option>
-            <option value="medium" selected>Priority: Medium</option>
-            <option value="low">Priority: Low</option>
-          </select>
-          <input class="crm-input" id="tkDueIn" type="date" />
-          <button class="btn-action" id="addTaskBtn" style="justify-content:center;"><i class="fas fa-plus"></i> Add Task</button>
+      </div>
+
+      <!-- TAB 3: COMPANIES -->
+      <div class="tab-pane" id="companiesPane">
+        <div class="card">
+          <div class="card-header">
+            <h2 style="font-size:18px;font-family:'Space Grotesk',sans-serif;"><i class="fas fa-building" style="color:#38bdf8;"></i> Accounts & Companies</h2>
+            <input class="crm-input" id="companySearchIn" placeholder="Filter by name, domain, industry�" style="max-width:300px;" />
+          </div>
+          <div class="form-row">
+            <div><label>Company Name *</label><input class="crm-input" id="coNameIn" placeholder="Company name" /></div>
+            <div><label>Domain</label><input class="crm-input" id="coDomainIn" placeholder="yourcompany.in" /></div>
+            <div><label>Industry</label><input class="crm-input" id="coIndIn" placeholder="Healthcare" /></div>
+            <div><label>Size</label><input class="crm-input" id="coSizeIn" placeholder="500+" /></div>
+            <button class="btn-action" id="addCompanyBtn" style="justify-content:center;"><i class="fas fa-plus"></i> Add Company</button>
+          </div>
+          <div class="crm-table-wrap">
+            <table class="crm-table">
+              <thead>
+                <tr><th>Company</th><th>Domain</th><th>Industry</th><th>Size</th><th>Notes</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="companiesBody"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="crm-table-wrap">
-          <table class="crm-table">
-            <thead>
-              <tr><th>Status</th><th>Task</th><th>Priority</th><th>Due Date</th><th>Actions</th></tr>
-            </thead>
-            <tbody id="tasksBody"></tbody>
-          </table>
+      </div>
+      <!-- TAB 4: TASKS -->
+      <div class="tab-pane" id="tasksPane">
+        <div class="card">
+          <div class="card-header">
+            <h2 style="font-size:18px;font-family:'Space Grotesk',sans-serif;"><i class="fas fa-list-check" style="color:#f59e0b;"></i> Action Items & Follow-Ups</h2>
+            <input class="crm-input" id="taskSearchIn" placeholder="Filter by title or description�" style="max-width:300px;" />
+          </div>
+          <div class="form-row">
+            <div><label>Task Title *</label><input class="crm-input" id="tkTitleIn" placeholder="Task title" /></div>
+            <div><label>Details</label><input class="crm-input" id="tkDescIn" placeholder="Notes" /></div>
+            <div><label>Priority</label><select class="crm-select" id="tkPrioIn"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></div>
+            <div><label>Due Date</label><input class="crm-input" id="tkDueIn" type="date" /></div>
+            <button class="btn-action" id="addTaskBtn" style="justify-content:center;"><i class="fas fa-plus"></i> Add Task</button>
+          </div>
+          <div class="crm-table-wrap">
+            <table class="crm-table">
+              <thead>
+                <tr><th>Status</th><th>Task</th><th>Priority</th><th>Due Date</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="tasksBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: ACTIVITIES -->
+      <div class="tab-pane" id="activitiesPane">
+        <div class="card">
+          <div class="card-header">
+            <h2 style="font-size:18px;font-family:'Space Grotesk',sans-serif;"><i class="fas fa-clock" style="color:#8b5cf6;"></i> Activities & Interactions</h2>
+            <input class="crm-input" id="activitySearchIn" placeholder="Filter by subject or description�" style="max-width:300px;" />
+          </div>
+          <div class="form-row">
+            <div><label>Type</label><select class="crm-select" id="actTypeIn"><option value="note">Note</option><option value="call">Call</option><option value="email">Email</option><option value="meeting">Meeting</option><option value="demo">Demo</option></select></div>
+            <div><label>Subject *</label><input class="crm-input" id="actSubjectIn" placeholder="Subject" /></div>
+            <div><label>Description</label><input class="crm-input" id="actDescIn" placeholder="What happened" /></div>
+            <div style="display:flex;align-items:bottom;"><label>Link to</label><select class="crm-select" id="actLinkTypeIn"><option value="none">None</option><option value="contact">Contact</option><option value="deal">Deal</option></select></div>
+            <div style="display:flex;align-items:bottom;"><label>ID</label><input class="crm-input" id="actLinkIdIn" placeholder="Contact/Deal id" /></div>
+            <button class="btn-action" id="addActivityBtn" style="justify-content:center;"><i class="fas fa-plus"></i> Log Activity</button>
+          </div>
+          <div class="crm-table-wrap">
+            <table class="crm-table">
+              <thead>
+                <tr><th>When</th><th>Type</th><th>Subject</th><th>Description</th><th>Linked</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="activitiesBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <script>
-/* Universal CRM keeps its records in this browser only. Calls to /api/crm/* are answered here,
-   so one visitor's contacts are never stored on, or shown from, a shared server. */
-(function () {
-  var KEY = 'universal_crm_v1', realFetch = window.fetch.bind(window);
-  var STAGE_P = { prospect: 20, qualified: 45, proposal: 70, negotiation: 85, won: 100, lost: 0 };
-  function load() { try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && d.contacts) return d; } catch (e) {} return { contacts: [], companies: [], deals: [], tasks: [], activities: [] }; }
-  function save(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
-  function now() { return new Date().toISOString(); }
-  function uid() { return (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2)); }
-  function reply(obj, status) { return Promise.resolve(new Response(JSON.stringify(obj), { status: status || 200, headers: { 'Content-Type': 'application/json' } })); }
-  function byDate(a, b) { return String(b.created_at).localeCompare(String(a.created_at)); }
-  window.CRM_LOCAL = { load: load, save: save };
-  window.fetch = function (input, init) {
-    var url = typeof input === 'string' ? input : (input && input.url) || '';
-    var m = url.match(/\/api\/crm\/(contacts|companies|deals|tasks|activities|dashboard)(?:\/([^?]+))?/);
-    if (!m) return realFetch(input, init);
-    var method = ((init && init.method) || 'GET').toUpperCase(), kind = m[1], id = m[2] ? decodeURIComponent(m[2]) : null;
-    var body = {}; try { body = init && init.body ? JSON.parse(init.body) : {}; } catch (e) {}
-    var d = load();
-    if (kind === 'dashboard') {
-      var pipe = {}; d.deals.forEach(function (x) { var p = pipe[x.stage] || (pipe[x.stage] = { stage: x.stage, cnt: 0, total: 0 }); p.cnt++; p.total += Number(x.amount) || 0; });
-      return reply({ contacts: d.contacts.length, companies: d.companies.length, deals: d.deals.length, tasks: d.tasks.filter(function (t) { return t.status !== 'done'; }).length,
-        total_value: d.deals.filter(function (x) { return x.stage !== 'lost'; }).reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0),
-        won_value: d.deals.filter(function (x) { return x.stage === 'won'; }).reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0),
-        pipeline: Object.keys(pipe).map(function (k) { return pipe[k]; }), stored: 'this browser' });
-    }
-    var list = d[kind];
-    if (method === 'GET') return reply(list.slice().sort(byDate));
-    if (method === 'DELETE') { var before = list.length; d[kind] = list.filter(function (x) { return x.id !== id; }); save(d); return reply({ deleted: d[kind].length < before }); }
-    if (method === 'POST') {
-      if (kind === 'contacts') {
-        var email = String(body.email || '').trim().toLowerCase();
-        if (!email || !body.first_name) return reply({ detail: 'First name and email are required.' }, 400);
-        var ex = list.filter(function (x) { return x.email === email; })[0];
-        if (ex) { Object.assign(ex, body, { email: email, updated_at: now() }); save(d); return reply({ id: ex.id, ok: true, updated: true }); }
-      }
-      if (kind === 'companies' && !body.name) return reply({ detail: 'Name is required.' }, 400);
-      if ((kind === 'deals' || kind === 'tasks') && !body.title) return reply({ detail: 'Title is required.' }, 400);
-      var rec = Object.assign({ id: uid(), created_at: now(), updated_at: now() }, body);
-      if (kind === 'contacts') rec.email = String(body.email).trim().toLowerCase();
-      if (kind === 'deals') { rec.amount = Number(rec.amount) || 0; rec.stage = rec.stage || 'prospect'; rec.probability = rec.probability != null ? rec.probability : STAGE_P[rec.stage]; rec.currency = rec.currency || 'USD'; }
-      if (kind === 'tasks') { rec.status = rec.status || 'todo'; rec.priority = rec.priority || 'medium'; }
-      list.push(rec); save(d); return reply({ id: rec.id, ok: true });
-    }
-    if (method === 'PATCH' || method === 'PUT') {
-      var it = list.filter(function (x) { return x.id === id; })[0];
-      if (!it) return reply({ detail: 'Not found' }, 404);
-      Object.keys(body).forEach(function (k) { if (body[k] !== null && body[k] !== undefined) it[k] = body[k]; });
-      if (kind === 'deals' && body.stage && body.probability == null) it.probability = STAGE_P[body.stage];
-      if (kind === 'tasks' && body.status === 'done') it.completed_at = now();
-      it.updated_at = now(); save(d);
-      var out = { ok: true }; out[kind === 'deals' ? 'deal' : 'task'] = it; return reply(out);
-    }
-    return reply({ detail: 'Unsupported' }, 405);
-  };
-})();
-</script>
-<script>
-    var STAGES = ["prospect", "qualified", "proposal", "negotiation", "won"];
-    var allDeals = [];
-    var allContacts = [];
-    var allCompanies = [];
-    var allTasks = [];
+  <!-- Contact detail panel -->
+  <div id="contactDetail" class="detail-panel">
+    <div class="detail-header">
+      <h3 id="detailName">Contact</h3>
+      <button id="detailClose">&times;</button>
+    </div>
+    <div class="detail-body" id="detailBody"></div>
+    <div style="margin-top:16px;">
+      <button class="btn-action" id="detailEditBtn" style="width:100%;"><i class="fas fa-edit"></i> Edit Contact</button>
+      <button class="btn-ghost" id="detailDeleteBtn" style="width:100%;margin-top:8px;color:#f87171;border-color:rgba(248,113,113,0.4);"><i class="fas fa-trash"></i> Delete Contact</button>
+    </div>
+  </div>
 
-    function notify(msg, type) {
-      if (typeof window.showToast === 'function') window.showToast(msg, type || 'info');
-    }
+  <!-- Edit modal -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header"><h4 id="editTitle">Edit</h4><button id="editClose">&times;</button></div>
+      <form id="editForm">
+        <input type="hidden" id="editId" />
+        <input type="hidden" id="editType" />
+        <div id="editFields"></div>
+        <div class="modal-actions">
+          <button type="button" id="editCancel" class="btn-ghost">Cancel</button>
+          <button type="submit" class="btn-action">Save changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-    // Tab switching
-    document.querySelectorAll('.crm-tab').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        document.querySelectorAll('.crm-tab').forEach(function(b) { b.classList.remove('active'); });
-        document.querySelectorAll('.tab-pane').forEach(function(p) { p.classList.remove('active'); });
-        btn.classList.add('active');
-        var pane = document.getElementById(btn.getAttribute('data-tab'));
-        if (pane) pane.classList.add('active');
-      });
-    });
+  <!-- Import modal -->
+  <div id="importModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header"><h4>Import CSV</h4><button id="importClose">&times;</button></div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>Import as</label>
+          <select class="crm-select" id="importKind"><option value="contacts">Contacts</option><option value="deals">Deals</option></select>
+        </div>
+        <div class="form-row">
+          <label>CSV file</label>
+          <input type="file" id="importFilePick" accept=".csv" class="crm-input" />
+          <div style="font-size:11px;color:#94a3b8;margin-top:4px;">Contacts: first_name,last_name,email,phone,job_title,status,tags,notes � Deals: title,amount,stage,probability,tags</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="importCancel" class="btn-ghost">Cancel</button>
+        <button type="button" id="importStartBtn" class="btn-action">Start import</button>
+      </div>
+      <div id="importResult" style="margin-top:10px;font-size:12px;min-height:18px;"></div>
+    </div>
+  </div>
 
-    function renderPipeline(dashboardData, dealsList) {
-      var p = document.getElementById("pipeline");
-      p.innerHTML = "";
-      STAGES.forEach(function(s, sIdx) {
-        var stageDeals = (dealsList || []).filter(function(d) { return (d.stage || 'prospect') === s; });
-        var stSummary = (dashboardData && dashboardData.pipeline && dashboardData.pipeline.find(function(x) { return x.stage === s; })) || {
-          cnt: stageDeals.length,
-          total: stageDeals.reduce(function(acc, x) { return acc + (Number(x.amount) || 0); }, 0)
-        };
-        var col = document.createElement('div');
-        col.className = 'stage';
-        var cardsHtml = stageDeals.map(function(dl) {
-          var prevStage = sIdx > 0 ? STAGES[sIdx - 1] : null;
-          var nextStage = sIdx < STAGES.length - 1 ? STAGES[sIdx + 1] : null;
-          return '<div class="deal-card">' +
-            '<div class="deal-title">' + escapeHtml(dl.title) + '</div>' +
-            '<div class="deal-meta"><span class="deal-val">$' + Number(dl.amount || 0).toLocaleString() + '</span><span>' + (dl.probability || 20) + '% prob</span></div>' +
-            (dl.tags ? '<div style="font-size:10px;color:#a5b4fc;">#' + escapeHtml(dl.tags) + '</div>' : '') +
-            '<div class="deal-actions">' +
-              '<div>' +
-                (prevStage ? '<button class="btn-mini" onclick="moveDeal(\'' + dl.id + '\',\'' + prevStage + '\')" title="Move back">←</button> ' : '') +
-                (nextStage ? '<button class="btn-mini" onclick="moveDeal(\'' + dl.id + '\',\'' + nextStage + '\')" title="Advance stage">Stage →</button>' : '<span style="font-size:11px;color:#10b981;font-weight:700;"><i class="fas fa-trophy"></i> Closed Won</span>') +
-              '</div>' +
-              '<button class="btn-mini" onclick="deleteDeal(\'' + dl.id + '\')" title="Delete deal" style="color:#f87171;"><i class="fas fa-trash"></i></button>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-        col.innerHTML =
-          '<div class="stage-title"><span>' + s + '</span><span class="badge">' + stSummary.cnt + ' deals</span></div>' +
-          '<div class="stage-amt">$' + Number(stSummary.total || 0).toLocaleString() + '</div>' +
-          (cardsHtml || '<div style="font-size:12px;color:#64748b;text-align:center;padding:24px 0;">No deals in ' + s + '</div>');
-        p.appendChild(col);
-      });
-    }
-
-    function escapeHtml(str) {
-      return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function renderContacts() {
-      var q = (document.getElementById('contactSearchIn').value || '').toLowerCase();
-      var tbody = document.getElementById('contactsBody');
-      var filtered = allContacts.filter(function(c) {
-        if (!q) return true;
-        var hay = ((c.first_name || '') + ' ' + (c.last_name || '') + ' ' + (c.email || '') + ' ' + (c.job_title || '') + ' ' + (c.tags || '')).toLowerCase();
-        return hay.indexOf(q) !== -1;
-      });
-      tbody.innerHTML = filtered.map(function(c) {
-        return '<tr>' +
-          '<td style="font-weight:700;color:#fff;">' + escapeHtml((c.first_name || '') + ' ' + (c.last_name || '')) + '</td>' +
-          '<td><code>' + escapeHtml(c.email) + '</code></td>' +
-          '<td>' + escapeHtml(c.job_title || '—') + '</td>' +
-          '<td>' + escapeHtml(c.phone || '—') + '</td>' +
-          '<td><span class="status-pill">' + escapeHtml(c.status || 'lead') + '</span></td>' +
-          '<td style="font-size:12px;color:#a5b4fc;">' + escapeHtml(c.tags || '—') + '</td>' +
-          '<td><button class="btn-mini" onclick="deleteContact(\'' + c.id + '\')" style="color:#f87171;"><i class="fas fa-trash"></i></button></td>' +
-        '</tr>';
-      }).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748b;">No contacts found</td></tr>';
-    }
-
-    function renderCompanies() {
-      var tbody = document.getElementById('companiesBody');
-      tbody.innerHTML = allCompanies.map(function(co) {
-        return '<tr>' +
-          '<td style="font-weight:700;color:#fff;">' + escapeHtml(co.name) + '</td>' +
-          '<td><code>' + escapeHtml(co.domain || '—') + '</code></td>' +
-          '<td>' + escapeHtml(co.industry || '—') + '</td>' +
-          '<td>' + escapeHtml(co.size || '—') + '</td>' +
-          '<td style="color:#94a3b8;">' + escapeHtml(co.notes || '—') + '</td>' +
-        '</tr>';
-      }).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No companies found</td></tr>';
-    }
-
-    function renderTasks() {
-      var tbody = document.getElementById('tasksBody');
-      tbody.innerHTML = allTasks.map(function(tk) {
-        var isDone = tk.status === 'done';
-        return '<tr>' +
-          '<td><button class="btn-mini" onclick="toggleTask(\'' + tk.id + '\',\'' + (isDone ? 'todo' : 'done') + '\')" style="color:' + (isDone ? '#10b981' : '#f59e0b') + '"><i class="fas ' + (isDone ? 'fa-check-circle' : 'fa-circle') + '"></i> ' + escapeHtml(tk.status) + '</button></td>' +
-          '<td style="' + (isDone ? 'text-decoration:line-through;color:#64748b;' : 'font-weight:600;color:#fff;') + '">' + escapeHtml(tk.title) + (tk.description ? '<div style="font-size:11px;color:#94a3b8;font-weight:400;">' + escapeHtml(tk.description) + '</div>' : '') + '</td>' +
-          '<td><span class="status-pill" style="background:rgba(245,158,11,0.15);color:#fbbf24;border-color:rgba(245,158,11,0.3);">' + escapeHtml(tk.priority || 'medium') + '</span></td>' +
-          '<td>' + escapeHtml(tk.due_date || '—') + '</td>' +
-          '<td><button class="btn-mini" onclick="deleteTask(\'' + tk.id + '\')" style="color:#f87171;"><i class="fas fa-trash"></i></button></td>' +
-        '</tr>';
-      }).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No tasks scheduled</td></tr>';
-    }
-
-    function loadCRM() {
-      Promise.all([
-        fetch("/api/crm/dashboard").then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
-        fetch("/api/crm/deals").then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; }),
-        fetch("/api/crm/contacts").then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; }),
-        fetch("/api/crm/companies").then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; }),
-        fetch("/api/crm/tasks").then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; })
-      ]).then(function(res) {
-        var data = res[0];
-        allDeals = Array.isArray(res[1]) ? res[1] : [];
-        allContacts = Array.isArray(res[2]) ? res[2] : [];
-        allCompanies = Array.isArray(res[3]) ? res[3] : [];
-        allTasks = Array.isArray(res[4]) ? res[4] : [];
-
-        if (data && typeof data.contacts !== 'undefined') {
-          document.getElementById("c").textContent = (data.contacts || 0).toLocaleString();
-          document.getElementById("co").textContent = (data.companies || 0).toLocaleString();
-          document.getElementById("d").textContent = (data.deals || 0).toLocaleString();
-          document.getElementById("tCount").textContent = (data.tasks || 0).toLocaleString();
-          var val = data.total_value || 0;
-          document.getElementById("v").textContent = "$" + (val >= 1000 ? (val / 1000).toFixed(1) + "K" : val);
-          renderPipeline(data, allDeals);
-        } else {
-          // Offline fallback
-          var sample = [
-            { id: 's1', title: 'Apex InfraBuild — YOLO Safety', amount: 42000, stage: 'prospect', probability: 25, tags: 'breakdown' },
-            { id: 's2', title: 'MedCare — Prescription OCR', amount: 68000, stage: 'qualified', probability: 50, tags: 'pharmacy' },
-            { id: 's3', title: 'FinEdge — Sevenforce 7-Agent Seat', amount: 95000, stage: 'proposal', probability: 70, tags: 'sevenforce' },
-            { id: 's4', title: 'Metro Civic — Rakshak Sentinel', amount: 54000, stage: 'negotiation', probability: 85, tags: 'rakshak-ai' },
-            { id: 's5', title: 'Shree Vidya — AVPU AI Campus', amount: 26400, stage: 'won', probability: 100, tags: 'avpu' }
-          ];
-          allDeals = sample;
-          renderPipeline(null, sample);
-        }
-        renderContacts();
-        renderCompanies();
-        renderTasks();
-      });
-    }
-
-    window.moveDeal = function(dealId, newStage) {
-      fetch('/api/crm/deals/' + encodeURIComponent(dealId), {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ stage: newStage })
-      }).then(function(r) {
-        if (r.ok) {
-          notify('Deal moved to ' + newStage.toUpperCase(), 'success');
-          loadCRM();
-        }
-      });
-    };
-
-    window.deleteDeal = function(dealId) {
-      fetch('/api/crm/deals/' + encodeURIComponent(dealId), { method: 'DELETE' }).then(function() {
-        notify('Deal removed', 'info');
-        loadCRM();
-      });
-    };
-
-    window.deleteContact = function(cid) {
-      fetch('/api/crm/contacts/' + encodeURIComponent(cid), { method: 'DELETE' }).then(function() {
-        notify('Contact deleted', 'info');
-        loadCRM();
-      });
-    };
-
-    window.toggleTask = function(tid, status) {
-      fetch('/api/crm/tasks/' + encodeURIComponent(tid), {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: status })
-      }).then(function() {
-        notify('Task marked ' + status, 'success');
-        loadCRM();
-      });
-    };
-
-    window.deleteTask = function(tid) {
-      fetch('/api/crm/tasks/' + encodeURIComponent(tid), { method: 'DELETE' }).then(function() {
-        notify('Task deleted', 'info');
-        loadCRM();
-      });
-    };
-
-    document.getElementById('addDealBtn').addEventListener('click', function() {
-      var title = document.getElementById('dealTitleIn').value.trim();
-      var amount = parseInt(document.getElementById('dealAmountIn').value || '0', 10);
-      var stage = document.getElementById('dealStageIn').value;
-      var tags = document.getElementById('dealTagIn').value.trim();
-      if (!title) { notify('Enter a deal title', 'error'); return; }
-      fetch('/api/crm/deals', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: title, amount: isNaN(amount) ? 0 : amount, stage: stage, tags: tags })
-      }).then(function(r) {
-        if (r.ok) {
-          document.getElementById('dealTitleIn').value = '';
-          document.getElementById('dealAmountIn').value = '';
-          document.getElementById('dealTagIn').value = '';
-          notify('Deal added to pipeline', 'success');
-          loadCRM();
-        }
-      });
-    });
-
-    document.getElementById('addContactBtn').addEventListener('click', function() {
-      var fn = document.getElementById('ctFirstIn').value.trim();
-      var ln = document.getElementById('ctLastIn').value.trim();
-      var em = document.getElementById('ctEmailIn').value.trim();
-      var role = document.getElementById('ctRoleIn').value.trim();
-      var ph = document.getElementById('ctPhoneIn').value.trim();
-      if (!fn || !em) { notify('First name and email required', 'error'); return; }
-      fetch('/api/crm/contacts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ first_name: fn, last_name: ln, email: em, job_title: role, phone: ph })
-      }).then(function(r) {
-        if (r.ok) {
-          document.getElementById('ctFirstIn').value = '';
-          document.getElementById('ctLastIn').value = '';
-          document.getElementById('ctEmailIn').value = '';
-          document.getElementById('ctRoleIn').value = '';
-          document.getElementById('ctPhoneIn').value = '';
-          notify('Contact saved', 'success');
-          loadCRM();
-        }
-      });
-    });
-
-    document.getElementById('addCompanyBtn').addEventListener('click', function() {
-      var name = document.getElementById('coNameIn').value.trim();
-      var dom = document.getElementById('coDomainIn').value.trim();
-      var ind = document.getElementById('coIndIn').value.trim();
-      var sz = document.getElementById('coSizeIn').value.trim();
-      if (!name) { notify('Company name required', 'error'); return; }
-      fetch('/api/crm/companies', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: name, domain: dom, industry: ind, size: sz })
-      }).then(function(r) {
-        if (r.ok) {
-          document.getElementById('coNameIn').value = '';
-          document.getElementById('coDomainIn').value = '';
-          document.getElementById('coIndIn').value = '';
-          document.getElementById('coSizeIn').value = '';
-          notify('Company added', 'success');
-          loadCRM();
-        }
-      });
-    });
-
-    document.getElementById('addTaskBtn').addEventListener('click', function() {
-      var title = document.getElementById('tkTitleIn').value.trim();
-      var desc = document.getElementById('tkDescIn').value.trim();
-      var prio = document.getElementById('tkPrioIn').value;
-      var due = document.getElementById('tkDueIn').value;
-      if (!title) { notify('Task title required', 'error'); return; }
-      fetch('/api/crm/tasks', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: title, description: desc, priority: prio, due_date: due })
-      }).then(function(r) {
-        if (r.ok) {
-          document.getElementById('tkTitleIn').value = '';
-          document.getElementById('tkDescIn').value = '';
-          notify('Follow-up task created', 'success');
-          loadCRM();
-        }
-      });
-    });
-
-    document.getElementById('contactSearchIn').addEventListener('input', renderContacts);
-
-    document.getElementById('exportCsvBtn').addEventListener('click', function() {
-      var rows = [['Deal ID', 'Title', 'Amount (USD)', 'Stage', 'Probability (%)', 'Tags']];
-      allDeals.forEach(function(d) {
-        rows.push([d.id || '', '"' + String(d.title || '').replace(/"/g, '""') + '"', d.amount || 0, d.stage || '', d.probability || 0, d.tags || '']);
-      });
-      var csv = rows.map(function(r) { return r.join(','); }).join('\n');
-      var a = document.createElement('a');
-      a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
-      a.download = 'sevenseed-crm-pipeline.csv';
-      a.click();
-      notify('Exported deals CSV', 'success');
-    });
-
-    document.getElementById("refreshBtn").addEventListener("click", function() {
-      loadCRM();
-      notify('Refreshing pipeline…', 'info');
-    });
-
-    loadCRM();
-  </script>
   <script src="ws-shell.js"></script>
+  <script>
+    (function(){
+      var userEmailEl=document.getElementById('userEmail');
+      var authGate=document.getElementById('authGate');
+      var crmApp=document.getElementById('crmApp');
+      var signOutBtn=document.getElementById('signOutBtn');
+
+      function toast(msg,type){ if(typeof window.showToast==='function') window.showToast(msg,type||'info'); else alert(msg); }
+
+      function api(path,opts){
+        opts=opts||{}; opts.headers=opts.headers||{};
+        if(!opts.headers['Accept']) opts.headers['Accept']='application/json';
+        if(opts.body && !(opts.body instanceof FormData) && !opts.headers['Content-Type']) opts.headers['Content-Type']='application/json';
+        opts.credentials='include';
+        return fetch(path,opts);
+      }
+
+      function checkAuth(){
+        api('/api/auth/session').then(function(r){return r.json();}).then(function(data){
+          if(data.signed_in){
+            userEmailEl.textContent=(data.user&&data.user.email)||'user';
+            authGate.style.display='none'; crmApp.style.display=''; loadCRM();
+          } else { authGate.style.display=''; crmApp.style.display='none'; }
+        }).catch(function(){ authGate.style.display=''; crmApp.style.display='none'; });
+      }
+      signOutBtn.addEventListener('click',function(){
+        api('/api/auth/logout',{method:'POST'}).then(function(){ checkAuth(); });
+      });
+
+      var allDeals=[], allContacts=[], allCompanies=[], allTasks=[], allActivities=[];
+      var STAGES=["prospect","qualified","proposal","negotiation","won"];
+      var STAGE_P={prospect:20,qualified:45,proposal:70,negotiation:85,won:100,lost:0};
+
+      function esc(str){ return String(str==null?'':str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+      function loadCRM(){
+        Promise.all([
+          api('/api/crm/dashboard').then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
+          api('/api/crm/deals?limit=500').then(function(r){return r.ok?r.json():[];}).catch(function(){return [];}),
+          api('/api/crm/contacts?limit=500').then(function(r){return r.ok?r.json():[];}).catch(function(){return [];}),
+          api('/api/crm/companies?limit=500').then(function(r){return r.ok?r.json():[];}).catch(function(){return [];}),
+          api('/api/crm/tasks?limit=500').then(function(r){return r.ok?r.json():[];}).catch(function(){return [];}),
+          api('/api/crm/activities?limit=500').then(function(r){return r.ok?r.json():[];}).catch(function(){return [];})
+        ]).then(function(res){
+          var data=res[0];
+          allDeals=Array.isArray(res[1])?res[1]:[];
+          allContacts=Array.isArray(res[2])?res[2]:[];
+          allCompanies=Array.isArray(res[3])?res[3]:[];
+          allTasks=Array.isArray(res[4])?res[4]:[];
+          allActivities=Array.isArray(res[5])?res[5]:[];
+          if(data){
+            document.getElementById("c").textContent=(data.contacts||0).toLocaleString();
+            document.getElementById("co").textContent=(data.companies||0).toLocaleString();
+            document.getElementById("d").textContent=(data.deals||0).toLocaleString();
+            document.getElementById("tCount").textContent=(data.tasks||0).toLocaleString();
+            var val=data.total_value||0;
+            document.getElementById("v").textContent="$"+(val>=1000?(val/1000).toFixed(1)+"K":val);
+            renderPipeline(data,allDeals);
+          }
+          renderContacts(); renderCompanies(); renderTasks(); renderActivities();
+        });
+      }
+      function renderPipeline(dashboardData, dealsList){
+        var p=document.getElementById("pipeline"); p.innerHTML="";
+        STAGES.forEach(function(s,sIdx){
+          var stageDeals=(dealsList||[]).filter(function(d){ return (d.stage||'prospect')===s; });
+          var stSummary=(dashboardData&&dashboardData.pipeline&&dashboardData.pipeline.find(function(x){return x.stage===s;}))||{cnt:stageDeals.length,total:stageDeals.reduce(function(acc,x){return acc+(Number(x.amount)||0);},0)};
+          var col=document.createElement('div'); col.className='stage';
+          var cardsHtml=stageDeals.map(function(dl){
+            var prevStage=sIdx>0?STAGES[sIdx-1]:null;
+            var nextStage=sIdx<STAGES.length-1?STAGES[sIdx+1]:null;
+            return '<div class="deal-card">'+
+              '<div class="deal-title">'+esc(dl.title)+'</div>'+
+              '<div class="deal-meta"><span class="deal-val">$'+Number(dl.amount||0).toLocaleString()+'</span><span>'+(dl.probability||20)+'% prob</span></div>'+
+              (dl.tags?'<div style="font-size:10px;color:#a5b4fc;">#'+esc(dl.tags)+'</div>':'')+
+              '<div class="deal-actions">'+
+                '<div>'+
+                  (prevStage?'<button class="btn-mini" onclick="moveDeal(\''+dl.id+'\',\''+prevStage+'\')" title="Move back">&#8592;</button> ':'')+
+                  (nextStage?'<button class="btn-mini" onclick="moveDeal(\''+dl.id+'\',\''+nextStage+'\')" title="Advance stage">Stage &#8594;</button>':'<span style="font-size:11px;color:#10b981;font-weight:700;"><i class="fas fa-trophy"></i> Won</span>')+
+                '</div>'+
+                '<button class="btn-mini" onclick="openDealDetail(\''+dl.id+'\')" title="View deal"><i class="fas fa-eye"></i></button>'+
+                '<button class="btn-mini" onclick="editRecord(\'deal\',\''+dl.id+'\')" title="Edit deal"><i class="fas fa-edit"></i></button>'+
+                '<button class="btn-mini" onclick="deleteDeal(\''+dl.id+'\')" title="Delete deal" style="color:#f87171;"><i class="fas fa-trash"></i></button>'+
+              '</div>'+
+            '</div>';
+          }).join('');
+          col.innerHTML='<div class="stage-title"><span>'+s+'</span><span class="badge">'+stSummary.cnt+' deals</span></div>'+
+            '<div class="stage-amt">$'+Number(stSummary.total||0).toLocaleString()+'</div>'+
+            (cardsHtml||'<div style="font-size:12px;color:#64748b;text-align:center;padding:24px 0;">No deals in '+s+'</div>');
+          p.appendChild(col);
+        });
+      }
+
+      function renderContacts(){
+        var q=(document.getElementById('contactSearchIn').value||'').toLowerCase();
+        var tbody=document.getElementById('contactsBody');
+        var filtered=allContacts.filter(function(c){
+          if(!q) return true;
+          var hay=((c.first_name||'')+' '+(c.last_name||'')+' '+(c.email||'')+' '+(c.job_title||'')+' '+(c.tags||'')).toLowerCase();
+          return hay.indexOf(q)!==-1;
+        });
+        tbody.innerHTML=filtered.map(function(c){
+          var name=esc((c.first_name||'')+' '+(c.last_name||''));
+          return '<tr>'+
+            '<td style="font-weight:700;color:#fff;"><a href="#" onclick="openContactDetail(\''+c.id+'\');return false;" style="color:#a5b4fc;text-decoration:underline;">'+name+'</a></td>'+
+            '<td><code>'+esc(c.email)+'</code></td>'+
+            '<td>'+esc(c.job_title||'�')+'</td>'+
+            '<td>'+esc(c.phone||'�')+'</td>'+
+            '<td><span class="status-pill">'+esc(c.status||'lead')+'</span></td>'+
+            '<td style="font-size:12px;color:#a5b4fc;">'+esc(c.tags||'�')+'</td>'+
+            '<td><button class="btn-mini" onclick="editRecord(\'contact\',\''+c.id+'\')" title="Edit"><i class="fas fa-edit"></i></button> <button class="btn-mini" onclick="deleteContact(\''+c.id+'\')" style="color:#f87171;"><i class="fas fa-trash"></i></button></td>'+
+          '</tr>';
+        }).join('')||'<tr><td colspan="7" style="text-align:center;color:#64748b;">No contacts found</td></tr>';
+      }
+
+      function renderCompanies(){
+        var q=(document.getElementById('companySearchIn').value||'').toLowerCase();
+        var tbody=document.getElementById('companiesBody');
+        var filtered=allCompanies.filter(function(co){ if(!q) return true; var hay=((co.name||'')+' '+(co.domain||'')+' '+(co.industry||'')).toLowerCase(); return hay.indexOf(q)!==-1; });
+        tbody.innerHTML=filtered.map(function(co){
+          return '<tr>'+
+            '<td style="font-weight:700;color:#fff;">'+esc(co.name)+'</td>'+
+            '<td><code>'+esc(co.domain||'�')+'</code></td>'+
+            '<td>'+esc(co.industry||'�')+'</td>'+
+            '<td>'+esc(co.size||'�')+'</td>'+
+            '<td style="color:#94a3b8;">'+esc(co.notes||'�')+'</td>'+
+            '<td><button class="btn-mini" onclick="editRecord(\'company\',\''+co.id+'\')" title="Edit"><i class="fas fa-edit"></i></button> <button class="btn-mini" onclick="deleteCompany(\''+co.id+'\')" style="color:#f87171;"><i class="fas fa-trash"></i></button></td>'+
+          '</tr>';
+        }).join('')||'<tr><td colspan="6" style="text-align:center;color:#64748b;">No companies found</td></tr>';
+      }
+
+      function renderTasks(){
+        var q=(document.getElementById('taskSearchIn').value||'').toLowerCase();
+        var tbody=document.getElementById('tasksBody');
+        var filtered=allTasks.filter(function(tk){ if(!q) return true; var hay=((tk.title||'')+' '+(tk.description||'')).toLowerCase(); return hay.indexOf(q)!==-1; });
+        tbody.innerHTML=filtered.map(function(tk){
+          var isDone=tk.status==='done';
+          return '<tr>'+
+            '<td><button class="btn-mini" onclick="toggleTask(\''+tk.id+'\',\''+(isDone?'todo':'done')+'\')" style="color:'+(isDone?'#10b981':'#f59e0b')+'"><i class="fas '+(isDone?'fa-check-circle':'fa-circle')+'"></i> '+esc(tk.status)+'</button></td>'+
+            '<td style="'+(isDone?'text-decoration:line-through;color:#64748b;':'font-weight:600;color:#fff;')+'">'+esc(tk.title)+(tk.description?'<div style="font-size:11px;color:#94a3b8;font-weight:400;">'+esc(tk.description)+'</div>':'')+'</td>'+
+            '<td><span class="status-pill" style="background:rgba(245,158,11,0.15);color:#fbbf24;border-color:rgba(245,158,11,0.3);">'+esc(tk.priority||'medium')+'</span></td>'+
+            '<td>'+esc(tk.due_date||'�')+'</td>'+
+            '<td><button class="btn-mini" onclick="editRecord(\'task\',\''+tk.id+'\')" title="Edit"><i class="fas fa-edit"></i></button> <button class="btn-mini" onclick="deleteTask(\''+tk.id+'\')" style="color:#f87171;"><i class="fas fa-trash"></i></button></td>'+
+          '</tr>';
+        }).join('')||'<tr><td colspan="5" style="text-align:center;color:#64748b;">No tasks scheduled</td></tr>';
+      }
+
+      function renderActivities(){
+        var q=(document.getElementById('activitySearchIn').value||'').toLowerCase();
+        var tbody=document.getElementById('activitiesBody');
+        var filtered=allActivities.filter(function(a){ if(!q) return true; var hay=((a.subject||'')+' '+(a.description||'')+' '+(a.type||'')).toLowerCase(); return hay.indexOf(q)!==-1; });
+        tbody.innerHTML=filtered.map(function(a){
+          var when=a.activity_date||a.created_at||'';
+          if(when){ try{ when=new Date(when).toLocaleDateString(); }catch(e){} }
+          return '<tr>'+
+            '<td>'+esc(when)+'</td>'+
+            '<td><span class="status-pill">'+esc(a.type||'note')+'</span></td>'+
+            '<td>'+esc(a.subject)+'</td>'+
+            '<td style="font-size:12px;color:#94a3b8;">'+esc(a.description||'�')+'</td>'+
+            '<td style="font-size:11px;color:#a5b4fc;">'+(a.contact_id?'contact:'+esc(a.contact_id):'')+(a.deal_id?' deal:'+esc(a.deal_id):'')||'�'+'</td>'+
+            '<td><button class="btn-mini" onclick="deleteActivity(\''+a.id+'\')" style="color:#f87171;"><i class="fas fa-trash"></i></button></td>'+
+          '</tr>';
+        }).join('')||'<tr><td colspan="6" style="text-align:center;color:#64748b;">No activities logged</td></tr>';
+      }
+      window.moveDeal=function(dealId,newStage){
+        api('/api/crm/deals/'+encodeURIComponent(dealId),{method:'PATCH',body:JSON.stringify({stage:newStage})}).then(function(r){
+          if(r.ok){ toast('Deal moved to '+newStage.toUpperCase(),'success'); loadCRM(); } else { toast('Failed to move deal','error'); }
+        });
+      };
+      window.deleteDeal=function(dealId){ if(!confirm('Delete this deal?')) return; api('/api/crm/deals/'+encodeURIComponent(dealId),{method:'DELETE'}).then(function(){ toast('Deal removed','info'); loadCRM(); }); };
+      window.deleteContact=function(cid){ if(!confirm('Delete this contact?')) return; api('/api/crm/contacts/'+encodeURIComponent(cid),{method:'DELETE'}).then(function(){ toast('Contact deleted','info'); loadCRM(); }); };
+      window.deleteCompany=function(cid){ if(!confirm('Delete this company?')) return; api('/api/crm/companies/'+encodeURIComponent(cid),{method:'DELETE'}).then(function(){ toast('Company deleted','info'); loadCRM(); }); };
+      window.deleteTask=function(tid){ if(!confirm('Delete this task?')) return; api('/api/crm/tasks/'+encodeURIComponent(tid),{method:'DELETE'}).then(function(){ toast('Task deleted','info'); loadCRM(); }); };
+      window.deleteActivity=function(aid){ if(!confirm('Delete this activity?')) return; api('/api/crm/activities/'+encodeURIComponent(aid),{method:'DELETE'}).then(function(){ toast('Activity removed','info'); loadCRM(); }); };
+      window.toggleTask=function(tid,status){
+        api('/api/crm/tasks/'+encodeURIComponent(tid),{method:'PATCH',body:JSON.stringify({status:status})}).then(function(){ toast('Task marked '+status,'success'); loadCRM(); });
+      };
+
+      document.getElementById('addDealBtn').addEventListener('click',function(){
+        var title=document.getElementById('dealTitleIn').value.trim();
+        var amount=parseInt(document.getElementById('dealAmountIn').value||'0',10);
+        var stage=document.getElementById('dealStageIn').value;
+        var tags=document.getElementById('dealTagIn').value.trim();
+        if(!title){ toast('Enter a deal title','error'); return; }
+        api('/api/crm/deals',{method:'POST',body:JSON.stringify({title:title,amount:isNaN(amount)?0:amount,stage:stage,tags:tags})}).then(function(r){
+          if(r.ok){ document.getElementById('dealTitleIn').value=''; document.getElementById('dealAmountIn').value=''; document.getElementById('dealTagIn').value=''; toast('Deal added to pipeline','success'); loadCRM(); } else { toast('Failed to create deal','error'); }
+        });
+      });
+
+      document.getElementById('addContactBtn').addEventListener('click',function(){
+        var fn=document.getElementById('ctFirstIn').value.trim(); var ln=document.getElementById('ctLastIn').value.trim(); var em=document.getElementById('ctEmailIn').value.trim(); var role=document.getElementById('ctRoleIn').value.trim(); var ph=document.getElementById('ctPhoneIn').value.trim();
+        if(!fn||!em){ toast('First name and email required','error'); return; }
+        api('/api/crm/contacts',{method:'POST',body:JSON.stringify({first_name:fn,last_name:ln,email:em,job_title:role,phone:ph})}).then(function(r){
+          if(r.ok){ document.getElementById('ctFirstIn').value=''; document.getElementById('ctLastIn').value=''; document.getElementById('ctEmailIn').value=''; document.getElementById('ctRoleIn').value=''; document.getElementById('ctPhoneIn').value=''; toast('Contact saved','success'); loadCRM(); } else { toast('Failed to save contact','error'); }
+        });
+      });
+
+      document.getElementById('addCompanyBtn').addEventListener('click',function(){
+        var name=document.getElementById('coNameIn').value.trim(); if(!name){ toast('Company name required','error'); return; }
+        api('/api/crm/companies',{method:'POST',body:JSON.stringify({name:name,domain:document.getElementById('coDomainIn').value.trim(),industry:document.getElementById('coIndIn').value.trim(),size:document.getElementById('coSizeIn').value.trim()})}).then(function(r){
+          if(r.ok){ document.getElementById('coNameIn').value=''; document.getElementById('coDomainIn').value=''; document.getElementById('coIndIn').value=''; document.getElementById('coSizeIn').value=''; toast('Company added','success'); loadCRM(); } else { toast('Failed to add company','error'); }
+        });
+      });
+
+      document.getElementById('addTaskBtn').addEventListener('click',function(){
+        var title=document.getElementById('tkTitleIn').value.trim(); if(!title){ toast('Task title required','error'); return; }
+        api('/api/crm/tasks',{method:'POST',body:JSON.stringify({title:title,description:document.getElementById('tkDescIn').value.trim(),priority:document.getElementById('tkPrioIn').value,due_date:document.getElementById('tkDueIn').value})}).then(function(r){
+          if(r.ok){ document.getElementById('tkTitleIn').value=''; document.getElementById('tkDescIn').value=''; document.getElementById('tkDueIn').value=''; toast('Follow-up task created','success'); loadCRM(); } else { toast('Failed to create task','error'); }
+        });
+      });
+
+      document.getElementById('addActivityBtn').addEventListener('click',function(){
+        var subject=document.getElementById('actSubjectIn').value.trim(); if(!subject){ toast('Subject required','error'); return; }
+        var linkType=document.getElementById('actLinkTypeIn').value; var linkId=document.getElementById('actLinkIdIn').value.trim();
+        var body={type:document.getElementById('actTypeIn').value,subject:subject,description:document.getElementById('actDescIn').value.trim()};
+        if(linkType==='contact') body.contact_id=linkId||null;
+        if(linkType==='deal') body.deal_id=linkId||null;
+        api('/api/crm/activities',{method:'POST',body:JSON.stringify(body)}).then(function(r){
+          if(r.ok){ document.getElementById('actSubjectIn').value=''; document.getElementById('actDescIn').value=''; document.getElementById('actLinkIdIn').value=''; toast('Activity logged','success'); loadCRM(); } else { toast('Failed to log activity','error'); }
+        });
+      });
+      window.openContactDetail=function(cid){
+        var c=allContacts.find(function(x){return x.id===cid;}); if(!c) return;
+        document.getElementById('detailName').textContent=esc((c.first_name||'')+' '+(c.last_name||''));
+        var body=document.getElementById('detailBody');
+        var relAct=allActivities.filter(function(a){return a.contact_id===cid;});
+        var relDeals=allDeals.filter(function(d){return d.contact_id===cid;});
+        var relTasks=allTasks.filter(function(t){return t.contact_id===cid;});
+        body.innerHTML=
+          '<div class="kv">'+
+            '<div class="k">Name</div><div class="v">'+esc((c.first_name||'')+' '+(c.last_name||''))+'</div>'+
+            '<div class="k">Email</div><div class="v">'+esc(c.email)+'</div>'+
+            '<div class="k">Role</div><div class="v">'+esc(c.job_title||'�')+'</div>'+
+            '<div class="k">Phone</div><div class="v">'+esc(c.phone||'�')+'</div>'+
+            '<div class="k">Status</div><div class="v">'+esc(c.status||'lead')+'</div>'+
+            '<div class="k">Tags</div><div class="v">'+esc(c.tags||'�')+'</div>'+
+            '<div class="k">Company</div><div class="v">'+(c.company_id?esc(c.company_id):'�')+'</div>'+
+            '<div class="k">Source</div><div class="v">'+esc(c.source||'�')+'</div>'+
+          '</div>'+
+          '<h4>Related Activities ('+relAct.length+')</h4>'+
+          (relAct.length?('<table><tr><th>When</th><th>Type</th><th>Subject</th></tr>'+relAct.map(function(a){return '<tr><td>'+esc(a.activity_date||a.created_at||'')+'</td><td>'+esc(a.type||'note')+'</td><td>'+esc(a.subject)+'</td></tr>';}).join('')+'</table>'):'<div class="empty">No activities</div>')+
+          '<h4>Related Deals ('+relDeals.length+')</h4>'+
+          (relDeals.length?('<table><tr><th>Title</th><th>Stage</th><th>Amount</th></tr>'+relDeals.map(function(d){return '<tr><td>'+esc(d.title)+'</td><td>'+esc(d.stage)+'</td><td>$'+Number(d.amount||0).toLocaleString()+'</td></tr>';}).join('')+'</table>'):'<div class="empty">No deals</div>')+
+          '<h4>Related Tasks ('+relTasks.length+')</h4>'+
+          (relTasks.length?('<table><tr><th>Task</th><th>Status</th><th>Priority</th></tr>'+relTasks.map(function(t){return '<tr><td>'+esc(t.title)+'</td><td>'+esc(t.status)+'</td><td>'+esc(t.priority||'medium')+'</td></tr>';}).join('')+'</table>'):'<div class="empty">No tasks</div>');
+        document.getElementById('detailEditBtn').onclick=function(){ editRecord('contact',cid); };
+        document.getElementById('detailDeleteBtn').onclick=function(){ deleteContact(cid); };
+        document.getElementById('contactDetail').style.display='';
+      };
+
+      function field(label,name,value,type,opts){
+        var attrs='';
+        if(type==='select'){ attrs='<select class="crm-select" name="'+name+'">'+(opts||[]).map(function(o){return '<option value="'+esc(o.value)+'"'+(o.value==value?' selected':'')+'>'+esc(o.label)+'</option>';}).join('')+'</select>'; }
+        else if(type==='date'){ attrs='<input class="crm-input" type="date" name="'+name+'" value="'+esc(value||'')+'"/>'; }
+        else if(type==='number'){ attrs='<input class="crm-input" type="number" name="'+name+'" value="'+esc(value||'')+'"/>'; }
+        else if(type==='textarea'){ attrs='<textarea class="crm-input" name="'+name+'" rows="3">'+esc(value||'')+'</textarea>'; }
+        else { attrs='<input class="crm-input" name="'+name+'" value="'+esc(value||'')+'"/>'; }
+        return '<div><label>'+esc(label)+'</label>'+attrs+'</div>';
+      }
+
+      window.editRecord=function(type,id){
+        var store={contact:allContacts,company:allCompanies,deal:allDeals,task:allTasks}[type];
+        var rec=store.find(function(x){return x.id===id;}); if(!rec) return;
+        document.getElementById('editId').value=id; document.getElementById('editType').value=type;
+        document.getElementById('editTitle').textContent='Edit '+type;
+        var fields='';
+        if(type==='contact'){
+          fields=field('First Name','first_name',rec.first_name)+field('Last Name','last_name',rec.last_name)+field('Email','email',rec.email)+field('Phone','phone',rec.phone)+field('Job Title','job_title',rec.job_title)+field('Company ID','company_id',rec.company_id)+field('Status','status',rec.status,'select',[{value:'lead',label:'Lead'},{value:'qualified',label:'Qualified'},{value:'customer',label:'Customer'}])+field('Tags','tags',rec.tags)+field('Notes','notes',rec.notes,'textarea');
+        } else if(type==='company'){
+          fields=field('Name','name',rec.name)+field('Domain','domain',rec.domain)+field('Industry','industry',rec.industry)+field('Size','size',rec.size)+field('Website','website',rec.website)+field('Phone','phone',rec.phone)+field('Tags','tags',rec.tags)+field('Notes','notes',rec.notes,'textarea');
+        } else if(type==='deal'){
+          fields=field('Title','title',rec.title)+field('Amount','amount',rec.amount,'number')+field('Stage','stage',rec.stage,'select',[{value:'prospect',label:'Prospect'},{value:'qualified',label:'Qualified'},{value:'proposal',label:'Proposal'},{value:'negotiation',label:'Negotiation'},{value:'won',label:'Won'},{value:'lost',label:'Lost'}])+field('Probability','probability',rec.probability,'number')+field('Contact ID','contact_id',rec.contact_id)+field('Company ID','company_id',rec.company_id)+field('Expected Close','expected_close_date',rec.expected_close_date,'date')+field('Tags','tags',rec.tags)+field('Description','description',rec.description,'textarea');
+        } else if(type==='task'){
+          fields=field('Title','title',rec.title)+field('Description','description',rec.description,'textarea')+field('Status','status',rec.status,'select',[{value:'todo',label:'Todo'},{value:'in_progress',label:'In Progress'},{value:'done',label:'Done'},{value:'blocked',label:'Blocked'}])+field('Priority','priority',rec.priority,'select',[{value:'high',label:'High'},{value:'medium',label:'Medium'},{value:'low',label:'Low'}])+field('Due Date','due_date',rec.due_date,'date')+field('Contact ID','contact_id',rec.contact_id)+field('Deal ID','deal_id',rec.deal_id);
+        }
+        document.getElementById('editFields').innerHTML=fields;
+        document.getElementById('editModal').style.display='';
+      };
+
+      document.getElementById('editForm').addEventListener('submit',function(e){
+        e.preventDefault();
+        var type=document.getElementById('editType').value; var id=document.getElementById('editId').value;
+        var form=document.getElementById('editForm'); var data={};
+        var inputs=form.querySelectorAll('input,select,textarea');
+        for(var i=0;i<inputs.length;i++){ var el=inputs[i]; if(!el.name) continue; if(el.type==='number') data[el.name]=el.value===''?undefined:Number(el.value); else data[el.name]=el.value; }
+        delete data['']; 
+        api('/api/crm/'+ (type==='contact'?'contacts':type==='company'?'companies':type==='deal'?'deals':'tasks') + '/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify(data)}).then(function(r){
+          document.getElementById('editModal').style.display='none';
+          if(r.ok){ toast(type+' updated','success'); loadCRM(); } else { toast('Failed to update '+type,'error'); }
+        });
+      });
+
+      function exportDealsCsv(){
+        api('/api/crm/export/deals').then(function(r){ return r.ok?r.json():[]; }).then(function(rows){
+          var out=[['Deal ID','Title','Amount (USD)','Stage','Probability (%)','Contact ID','Company ID','Tags']];
+          rows.forEach(function(d){ out.push([d.id||'','"'+String(d.title||'').replace(/"/g,'""')+'"',d.amount||0,d.stage||'',d.probability||0,d.contact_id||'',d.company_id||'',d.tags||'']); });
+          var csv=out.map(function(row){return row.join(',');}).join('\n');
+          var a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='sevenseed-crm-deals.csv'; a.click(); toast('Exported deals CSV','success');
+        }).catch(function(){ toast('Export failed','error'); });
+      }
+
+      document.getElementById('importStartBtn').addEventListener('click',function(){
+        var file=document.getElementById('importFilePick').files[0]; if(!file){ toast('Select a CSV file','error'); return; }
+        var kind=document.getElementById('importKind').value;
+        var reader=new FileReader(); reader.onload=function(ev){
+          var text=ev.target.result; var lines=text.split(/\r?\n/); if(lines.length<2){ toast('CSV appears empty','error'); return; }
+          var headers=lines[0].split(',').map(function(h){return h.trim();});
+          var items=[]; for(var i=1;i<lines.length;i++){ if(!lines[i].trim()) continue; var vals=lines[i].split(','); var obj={}; for(var j=0;j<headers.length;j++){ obj[headers[j]]=(vals[j]||'').trim(); } items.push(obj); }
+          api('/api/crm/import/'+kind,{method:'POST',body:JSON.stringify(items)}).then(function(r){
+            document.getElementById('importModal').style.display='none';
+            if(r.ok){ var d=r.json?null:null; r.json().then(function(res){ toast('Imported: '+res.inserted+' added, '+res.updated+' updated, '+res.skipped+' skipped','success'); }); loadCRM(); } else { toast('Import failed','error'); }
+          });
+        }; reader.readAsText(file);
+      });
+      document.querySelectorAll('.crm-tab').forEach(function(btn){
+        btn.addEventListener('click',function(){
+          document.querySelectorAll('.crm-tab').forEach(function(b){ b.classList.remove('active'); });
+          document.querySelectorAll('.tab-pane').forEach(function(p){ p.classList.remove('active'); });
+          btn.classList.add('active');
+          var pane=document.getElementById(btn.getAttribute('data-tab')); if(pane) pane.classList.add('active');
+        });
+      });
+      document.getElementById('detailClose').addEventListener('click',function(){ document.getElementById('contactDetail').style.display='none'; });
+      document.getElementById('editClose').addEventListener('click',function(){ document.getElementById('editModal').style.display='none'; });
+      document.getElementById('editCancel').addEventListener('click',function(){ document.getElementById('editModal').style.display='none'; });
+      document.getElementById('importClose').addEventListener('click',function(){ document.getElementById('importModal').style.display='none'; });
+      document.getElementById('importCancel').addEventListener('click',function(){ document.getElementById('importModal').style.display='none'; });
+      document.getElementById('importCsvBtn').addEventListener('click',function(){ document.getElementById('importModal').style.display=''; });
+      document.getElementById('exportCsvBtn').addEventListener('click',function(){ exportDealsCsv(); });
+      document.getElementById('refreshBtn').addEventListener('click',function(){ loadCRM(); toast('Refreshing�','info'); });
+
+      document.getElementById('contactSearchIn').addEventListener('input',renderContacts);
+      document.getElementById('companySearchIn').addEventListener('input',renderCompanies);
+      document.getElementById('taskSearchIn').addEventListener('input',renderTasks);
+      document.getElementById('activitySearchIn').addEventListener('input',renderActivities);
+
+      checkAuth();
+    })();
+  </script>
 </body>
 </html>
+
