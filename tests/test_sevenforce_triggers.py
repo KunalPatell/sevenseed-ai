@@ -91,9 +91,12 @@ def test_signed_webhook_is_idempotent(env):
 def test_schedule_books_durable_job_and_runs(env):
     c, h, aid, bw, bt, jobs = env
     assert c.put(f"/api/brain/automations/{aid}/schedule", headers=h, json={"every_hours": 1}).status_code == 400
+    # a time two hours ago (IST), so the next run is ~22h away whatever the clock says
+    import datetime as _dt
+    at = (_dt.datetime.utcnow() + _dt.timedelta(minutes=330 - 120)).strftime("%H:%M")
     s = c.put(f"/api/brain/automations/{aid}/schedule", headers=h,
-              json={"every_hours": 24, "at_time": "9:05", "tz_offset_min": 330}).json()
-    assert s["at_time"] == "09:05" and s["next_run_at"]
+              json={"every_hours": 24, "at_time": at, "tz_offset_min": 330}).json()
+    assert s["at_time"] == at and s["next_run_at"]
     queued = jobs.list_jobs(app="sevenforce")
     assert len(queued) == 1 and queued[0]["kind"] == "brain.automation.run"
     job = queued[0]
