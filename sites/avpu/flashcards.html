@@ -320,6 +320,9 @@
     <div>
       <button class="btn btn-ghost sm" onclick="openAddModal()"><i class="fas fa-plus"></i> Add Card</button>
       <button class="btn btn-ghost sm" onclick="resetDeck()"><i class="fas fa-rotate"></i> Reset Progress</button>
+      <button class="btn btn-ghost sm" onclick="document.getElementById('fcImport').click()" title="CSV (front,back,deck) or an Anki 'Notes in plain text' export"><i class="fas fa-file-import"></i> Import</button>
+      <button class="btn btn-ghost sm" onclick="exportCards()"><i class="fas fa-file-export"></i> Export CSV</button>
+      <input type="file" id="fcImport" accept=".csv,.txt,.tsv,text/csv,text/plain" hidden onchange="importCards(this)" aria-label="Import flashcards">
     </div>
   </div>
 
@@ -497,6 +500,8 @@ function loadCards() {
     cards = DEFAULT_CARDS;
   }
   updateBoxes();
+  const known = new Set(DEFAULT_CARDS.map(c => c.category));
+  [...new Set(cards.map(c => c.category))].filter(c => !known.has(c)).forEach(addDeckButton);
   renderCard();
 }
 
@@ -619,6 +624,60 @@ function resetDeck() {
     currentIndex = 0;
     renderCard();
   }
+}
+
+// Import / export: CSV with columns front,back,deck (header optional), or Anki "Notes in plain text" (tab separated)
+function parseDelimited(text, sep) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"' && f === '') q = true;
+    else if (ch === sep) { row.push(f); f = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += ch;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+function plainText(h) { const d = document.createElement('div'); d.innerHTML = String(h || '').replace(/<br\s*\/?>/gi, '\n'); return (d.textContent || '').trim(); }
+function addDeckButton(name) {
+  const box = document.getElementById('deckFilters');
+  if ([...box.querySelectorAll('.filter-btn')].some(b => b.dataset.deck === name || b.textContent === name)) return;
+  const b = document.createElement('button'); b.className = 'filter-btn'; b.textContent = name; b.dataset.deck = name;
+  b.addEventListener('click', () => setFilter(name)); box.appendChild(b);
+}
+function importCards(input) {
+  const file = input.files[0]; if (!file) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    let text = String(rd.result || '').replace(/^\ufeff/, '');
+    const lines = text.split(/\r?\n/);
+    let sep = /\.(txt|tsv)$/i.test(file.name) || (lines.find(l => l && !l.startsWith('#')) || '').includes('\t') ? '\t' : ',';
+    const sepLine = lines.find(l => /^#separator:/i.test(l));
+    if (sepLine) { const v = sepLine.split(':')[1].trim().toLowerCase(); sep = v === 'comma' ? ',' : v === 'semicolon' ? ';' : v === 'pipe' ? '|' : '\t'; }
+    let rows = parseDelimited(lines.filter(l => !l.startsWith('#')).join('\n'), sep).filter(r => r.some(x => x.trim()));
+    if (rows.length && /^(front|question|term)$/i.test((rows[0][0] || '').trim())) rows = rows.slice(1);
+    const seen = new Set(cards.map(c => c.front.trim().toLowerCase()));
+    let added = 0, skipped = 0;
+    rows.forEach(r => {
+      const front = plainText(r[0]), back = plainText(r[1]);
+      const deck = (plainText(r[2]) || 'Imported').slice(0, 60);
+      if (!front || !back || seen.has(front.toLowerCase())) { skipped++; return; }
+      seen.add(front.toLowerCase());
+      cards.push({ id: 'imp-' + Date.now() + '-' + added, category: deck, front: front.slice(0, 1000), back: back.slice(0, 4000), code: '', box: 1 });
+      addDeckButton(deck); added++;
+    });
+    saveCards(); renderCard(); input.value = '';
+    alert(added + ' card' + (added === 1 ? '' : 's') + ' imported' + (skipped ? ', ' + skipped + ' skipped (empty or already in your deck)' : '') + '.');
+  };
+  rd.readAsText(file);
+}
+function exportCards() {
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const csv = '\ufeff' + ['front,back,deck,box'].concat(cards.map(c => [q(c.front), q(c.back + (c.code ? '\n' + c.code : '')), q(c.category), c.box].join(','))).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'avpu-flashcards.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
 // Modal handling
