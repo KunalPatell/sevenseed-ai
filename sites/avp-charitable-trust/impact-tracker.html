@@ -64,6 +64,11 @@
     <label class="btn btn-secondary" style="cursor:pointer">Verify a ledger file <input type="file" id="verifyFile" accept=".json,application/json" style="display:none"></label>
   </div>
 
+  <h2>Programme reports</h2>
+  <p class="note">What each programme did in a period: money spent, people helped and services delivered, with the source records and who checked them. Figures are totals only; no one helped is named.</p>
+  <div class="care-grid" id="repKpis"></div>
+  <div id="repList"><p class="note">Loading reports…</p></div>
+
   <h2>What a donation can do</h2>
   <div class="care-card">
     <p>Ask the project for its cost per unit (for example the cost of one meal or one eye test), then see what your gift covers. No costs are assumed here.</p>
@@ -84,29 +89,39 @@
     <div class="care-card"><h3><i class="fas fa-earth-asia" style="color:#34d399"></i> Foreign donations</h3><p>A charity can accept foreign money only with FCRA registration. Check it on the official portal.</p><a class="go" href="https://fcraonline.nic.in/" target="_blank" rel="noopener">FCRA portal</a></div>
   </div>
 
-  <details class="care-card" style="margin-top:22px">
-    <summary style="cursor:pointer;font-weight:700">For trust staff: prepare the ledger to publish</summary>
-    <p>Add each payment with its bill or receipt reference. Entries are chained as you add them. Export the file and publish it as <code>data/impact_metrics.json</code>.</p>
+  <details class="care-card" style="margin-top:22px" id="staffBox">
+    <summary style="cursor:pointer;font-weight:700">For trust staff: publish a payment or a report</summary>
+    <p class="note">Sign in with an account in SEVENSEED_ADMIN_EMAILS or TRUST_ADMIN_EMAILS, or enter the admin key. Published entries cannot be edited or deleted; to correct a payment, publish a negative entry with a note. Name the supplier, hospital or school paid, never the person helped.</p>
+    <div class="row"><label>Admin key (optional) <input type="password" id="adminKey" autocomplete="off"></label></div>
+    <h3>Payment</h3>
     <div class="row">
       <label>Date <input type="date" id="eDate"></label>
-      <label>Project <input id="eProject"></label>
-      <label>Paid to <input id="ePayee"></label>
-      <label>Amount (₹) <input type="number" id="eAmount" min="1"></label>
-      <label>Receipt / bill ref <input id="eRef"></label>
+      <label>Project <input id="eProject" maxlength="120"></label>
+      <label>Paid to <input id="ePayee" maxlength="120"></label>
+      <label>Amount (₹) <input type="number" id="eAmount" step="0.01"></label>
+      <label>Receipt / bill ref <input id="eRef" maxlength="120"></label>
+      <label>Note <input id="eNote" maxlength="300" placeholder="Needed for a correction"></label>
     </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button class="btn btn-primary" id="addEntry" type="button">Add to draft</button>
-      <button class="btn btn-secondary" id="exportDraft" type="button">Export ledger JSON</button>
-      <button class="btn btn-secondary" id="loadPublished" type="button">Start from published ledger</button>
-      <span id="status" class="note" role="status"></span>
+    <button class="btn btn-primary" id="addEntry" type="button">Publish payment</button>
+    <h3 style="margin-top:16px">Programme report</h3>
+    <div class="row">
+      <label>Period from <input type="date" id="rFrom"></label>
+      <label>Period to <input type="date" id="rTo"></label>
+      <label>Programme <input id="rProg" maxlength="120" placeholder="e.g. School fees support"></label>
+      <label>Spent (₹) <input type="number" id="rSpent" min="0" step="0.01"></label>
+      <label>People helped <input type="number" id="rPeople" min="0" step="1"></label>
+      <label>Checked by <input id="rRev" maxlength="80"></label>
     </div>
-    <div style="overflow-x:auto"><table><tbody id="draftRows"></tbody></table></div>
+    <label style="display:block;margin-top:8px">Services delivered <input id="rServ" maxlength="600" style="width:100%" placeholder="e.g. 42 term fees paid, 30 book sets"></label>
+    <label style="display:block;margin-top:8px">Summary <textarea id="rSum" rows="3" maxlength="3000" style="width:100%"></textarea></label>
+    <label style="display:block;margin-top:8px">Source records <input id="rSrc" maxlength="300" style="width:100%" placeholder="e.g. Fee receipts file 2026-Q3, bank statement Oct 2026"></label>
+    <button class="btn btn-primary" id="addReport" type="button" style="margin-top:10px">Publish report</button>
+    <p id="status" class="note" role="status"></p>
   </details>
 </main>
 <script>
 (function(){
-  var DRAFT='trust_ledger_draft_v1';
-  var $=function(id){return document.getElementById(id);};
+    var $=function(id){return document.getElementById(id);};
   var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
   var inr=function(v){return '₹'+Number(v||0).toLocaleString('en-IN');};
   var GENESIS='0'.repeat(64), published=[];
@@ -130,9 +145,24 @@
     b.style.borderColor=r.ok?'rgba(52,211,153,.5)':'rgba(248,113,113,.6)';
     b.innerHTML=r.ok?'<p>✅ <b>'+esc(label)+' verified.</b> All '+entries.length+' entries chain correctly. Latest fingerprint: <code>'+r.head.slice(0,24)+'…</code></p>':'<p>❌ <b>'+esc(label)+' does not verify.</b> Entry #'+(r.at+1)+' was changed, removed or re-ordered after publishing.</p>';
   }
-  fetch('data/impact_metrics.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():{entries:[]};}).catch(function(){return {entries:[]};}).then(function(d){
-    published=Array.isArray(d.entries)?d.entries:[]; render(published); showVerify(published,'Published ledger');
-  });
+  function loadLedger(){
+    return fetch('/api/trust/ledger',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();})
+      .catch(function(){return fetch('data/impact_metrics.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():{entries:[]};}).catch(function(){return {entries:[]};});})
+      .then(function(d){published=Array.isArray(d.entries)?d.entries:[]; render(published); showVerify(published,'Published ledger');});
+  }
+  loadLedger();
+  var isStaff=false;
+  function loadReports(){
+    fetch('/api/trust/reports',{cache:'no-store'}).then(function(r){return r.ok?r.json():{reports:[],totals:{reports:0,spent_inr:0,people_helped:0}};}).catch(function(){return {reports:[],totals:{reports:0,spent_inr:0,people_helped:0}};}).then(function(d){
+      var t=d.totals||{};
+      $('repKpis').innerHTML=[['Reports',t.reports||0],['Spent (reported)',inr(t.spent_inr)],['People helped (reported)',Number(t.people_helped||0).toLocaleString('en-IN')]].map(function(k){return '<div class="care-card"><p class="note">'+k[0]+'</p><p style="font-size:22px;font-weight:800;color:inherit">'+esc(k[1])+'</p></div>';}).join('');
+      $('repList').innerHTML=d.reports.length?d.reports.map(function(r){var w=r.status==='withdrawn';return '<div class="care-card"'+(w?' style="opacity:.6"':'')+'><h3>'+esc(r.program)+' <span class="note">'+esc(r.period_from)+' to '+esc(r.period_to)+'</span>'+(w?' <span class="note">· withdrawn: '+esc(r.withdraw_reason)+'</span>':'')+'</h3><p><b>'+inr(r.spent_inr)+'</b> spent · <b>'+Number(r.people_helped).toLocaleString('en-IN')+'</b> people helped</p>'+(r.services?'<p>'+esc(r.services)+'</p>':'')+(r.summary?'<p style="white-space:pre-wrap">'+esc(r.summary)+'</p>':'')+'<p class="note">Source: '+esc(r.source)+' · Checked by '+esc(r.reviewer)+' · Published '+esc(String(r.created_at).slice(0,10))+'</p>'+(isStaff&&!w?'<button class="btn btn-secondary" type="button" data-wd="'+esc(r.id)+'">Withdraw</button>':'')+'</div>';}).join(''):'<p class="note">The trust has not published a programme report yet. Reports will appear here after each period, with their source records.</p>';
+    });
+  }
+  loadReports();
+  function staffCall(url,body,method){var h={'Content-Type':'application/json'},k=$('adminKey').value.trim()||sessionStorage.getItem('trust_admin_key');if(k){h['X-Admin-Key']=k;sessionStorage.setItem('trust_admin_key',k);}
+    return fetch(url,{method:method||'POST',headers:h,credentials:'same-origin',body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return {};}).then(function(d){if(!r.ok){var m=d.detail;throw new Error(typeof m==='string'?m:Array.isArray(m)?m.map(function(x){return (x.loc||[]).slice(-1)[0]+': '+x.msg;}).join('; '):'Error '+r.status);}isStaff=true;return d;});});}
+  $('repList').addEventListener('click',function(e){var b=e.target.closest('[data-wd]');if(!b)return;var why=prompt('Why is this report withdrawn? This reason is shown publicly.');if(!why)return;staffCall('/api/trust/reports/'+encodeURIComponent(b.dataset.wd),{status:'withdrawn',reason:why},'PATCH').then(loadReports).catch(function(er){$('status').textContent=er.message;});});
   $('verifyBtn').onclick=function(){showVerify(published,'Published ledger');};
   $('verifyFile').onchange=function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var d=JSON.parse(rd.result);var es=Array.isArray(d)?d:(d.entries||[]);showVerify(es,f.name);}catch(e){$('merkleInspectorBanner').innerHTML='<p>❌ That file is not valid ledger JSON.</p>';}};rd.readAsText(f);};
   // donation what-if
@@ -141,18 +171,18 @@
   $('simDonationSlider').oninput=function(){$('simAmount').value=this.value;sim();};
   $('simAmount').oninput=function(){$('simDonationSlider').value=this.value;sim();};
   $('unitCost').oninput=sim; $('unitName').oninput=sim; sim();
-  // staff draft
-  function draft(){try{return JSON.parse(localStorage.getItem(DRAFT))||[];}catch(e){return [];}}
-  function renderDraft(){var d=draft();$('draftRows').innerHTML=d.map(function(e,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(e.date)+'</td><td>'+esc(e.project)+'</td><td>'+esc(e.payee)+'</td><td>'+inr(e.amount_inr)+'</td><td>'+esc(e.receipt_ref)+'</td></tr>';}).join('');}
-  $('addEntry').onclick=async function(){
-    var e={date:$('eDate').value,project:$('eProject').value.trim(),payee:$('ePayee').value.trim(),amount_inr:Number($('eAmount').value),receipt_ref:$('eRef').value.trim()};
-    if(!e.date||!e.project||!e.payee||!(e.amount_inr>0)){$('status').textContent='Fill date, project, paid to and amount.';return;}
-    var d=draft(), prev=d.length?d[d.length-1].hash:GENESIS; e.prev=prev; e.hash=await sha(canon(e,prev)); d.push(e);
-    localStorage.setItem(DRAFT,JSON.stringify(d)); renderDraft(); $('status').textContent='Added and chained.'; ['eProject','ePayee','eAmount','eRef'].forEach(function(id){$(id).value='';});
+  // staff publishing
+  $('addEntry').onclick=function(){
+    var e={date:$('eDate').value,project:$('eProject').value.trim(),payee:$('ePayee').value.trim(),amount_inr:Number($('eAmount').value),receipt_ref:$('eRef').value.trim(),note:$('eNote').value.trim()};
+    if(!e.date||!e.project||!e.payee||!e.amount_inr){$('status').textContent='Fill date, project, paid to and amount.';return;}
+    if(!confirm('Publish this payment? It cannot be edited or deleted.'))return;
+    staffCall('/api/trust/ledger',e).then(function(d){$('status').textContent='Published as entry #'+d.seq+'.';['eProject','ePayee','eAmount','eRef','eNote'].forEach(function(id){$(id).value='';});loadLedger();}).catch(function(er){$('status').textContent=er.message;});
   };
-  $('exportDraft').onclick=function(){var d=draft();if(!d.length){$('status').textContent='Draft is empty.';return;}var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({updated_at:new Date().toISOString().slice(0,10),entries:d},null,2)],{type:'application/json'}));a.download='impact_metrics.json';a.click();};
-  $('loadPublished').onclick=function(){localStorage.setItem(DRAFT,JSON.stringify(published));renderDraft();$('status').textContent='Draft now starts from the '+published.length+' published entries.';};
-  renderDraft();
+  $('addReport').onclick=function(){
+    var b={period_from:$('rFrom').value,period_to:$('rTo').value,program:$('rProg').value.trim(),spent_inr:Number($('rSpent').value)||0,people_helped:parseInt($('rPeople').value,10)||0,services:$('rServ').value.trim(),summary:$('rSum').value.trim(),source:$('rSrc').value.trim(),reviewer:$('rRev').value.trim()};
+    if(!b.period_from||!b.period_to||!b.program||!b.source||!b.reviewer){$('status').textContent='Fill the period, programme, source records and who checked it.';return;}
+    staffCall('/api/trust/reports',b).then(function(){$('status').textContent='Report published.';['rProg','rSpent','rPeople','rServ','rSum','rSrc'].forEach(function(id){$(id).value='';});loadReports();}).catch(function(er){$('status').textContent=er.message;});
+  };
 })();
 </script>
 <footer class="footer">
