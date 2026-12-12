@@ -581,6 +581,8 @@ from breakdown_partners_router import router as _breakdown_partners_router
 app.include_router(_breakdown_partners_router)
 from pharmacy_advisors_router import router as _pharmacy_advisors_router
 app.include_router(_pharmacy_advisors_router)
+from trust_volunteers_router import router as _trust_volunteers_router
+app.include_router(_trust_volunteers_router)
 
 # ── Child apps: each is its own isolated process (see child_processes.py for
 # why), reached here through a thin reverse proxy.

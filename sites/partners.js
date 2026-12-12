@@ -1,6 +1,6 @@
 /* Sevenseed professionals network UI (pairs with backend partners.py).
  *
- *  Partners.apply({ api, root, intro, regLabel, showListing })  -> application form + status check
+ *  Partners.apply({ api, root, intro, regLabel, showListing, kindLabel, aboutLabel, hideExperience, hideReg })  -> application form + status check
  *  Partners.list({ api, root, emptyHtml })                       -> public list of verified, opted-in partners
  *  Partners.staff({ api, root, keyName })                        -> team view: verify, reject, pause, notes
  */
@@ -30,15 +30,15 @@
       '<label>Your name *<input name="name" required maxlength="80" autocomplete="name"></label>' +
       '<label>Mobile number *<input name="phone" required inputmode="tel" maxlength="16" autocomplete="tel"></label>' +
       '<label>Email<input name="email" type="email" maxlength="120" autocomplete="email"></label>' +
-      '<label>What do you do? *<select name="kind" required><option value="">Choose</option></select></label>' +
+      '<label>' + esc(o.kindLabel || 'What do you do?') + ' *<select name="kind" required><option value="">Choose</option></select></label>' +
       '<label>City *<input name="city" required maxlength="80"></label>' +
       '<label>PIN code<input name="pincode" inputmode="numeric" maxlength="6"></label>' +
       '<label>Areas you cover<input name="areas" maxlength="300" placeholder="Neighbourhoods or nearby towns"></label>' +
-      '<label>Years of experience<input name="experience_years" type="number" min="0" max="70" value="0"></label>' +
-      '<label>' + esc(o.regLabel || 'Licence / registration number (if any)') + '<input name="registration_no" maxlength="80"></label>' +
+      (o.hideExperience ? '' : '<label>Years of experience<input name="experience_years" type="number" min="0" max="70" value="0"></label>') +
+      (o.hideReg ? '' : '<label>' + esc(o.regLabel || 'Licence / registration number (if any)') + '<input name="registration_no" maxlength="80"></label>') +
       '<label>Languages<input name="languages" maxlength="120" placeholder="Hindi, Gujarati, English"></label>' +
       '<label class="full">When are you available?<input name="availability" maxlength="200" placeholder="e.g. Weekdays 9–6, Sundays off"></label>' +
-      '<label class="full">About your work<textarea name="about" rows="3" maxlength="1500"></textarea></label>' +
+      '<label class="full">' + esc(o.aboutLabel || 'About your work') + '<textarea name="about" rows="3" maxlength="1500"></textarea></label>' +
       (o.showListing ? '<label class="full pt-chk"><input type="checkbox" name="list_publicly"> After I am verified, list my name, city, work, availability and phone number publicly so people can contact me.</label>' : '') +
       '<label class="full pt-chk"><input type="checkbox" name="consent"> The team may call me and check my documents before I am verified.</label>' +
       '<div class="full"><button class="btn btn-primary" type="submit">' + esc(o.submitText || 'Apply') + '</button><div class="pt-err" role="alert"></div><div class="pt-out" role="status"></div></div></form>' +
@@ -51,7 +51,7 @@
       if (!f.name.value.trim() || !f.phone.value.trim() || !f.kind.value || !f.city.value.trim()) { err.textContent = 'Please fill in the fields marked *.'; return; }
       if (!f.consent.checked) { err.textContent = 'Please tick the last box so the team can verify you.'; return; }
       var b = { name: f.name.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), kind: f.kind.value, city: f.city.value.trim(), pincode: f.pincode.value.trim(),
-        areas: f.areas.value.trim(), experience_years: parseInt(f.experience_years.value, 10) || 0, registration_no: f.registration_no.value.trim(), languages: f.languages.value.trim(),
+        areas: f.areas.value.trim(), experience_years: f.experience_years ? parseInt(f.experience_years.value, 10) || 0 : 0, registration_no: f.registration_no ? f.registration_no.value.trim() : '', languages: f.languages.value.trim(),
         availability: f.availability.value.trim(), about: f.about.value.trim(), list_publicly: !!(f.list_publicly && f.list_publicly.checked), consent: true };
       req(api + '/apply', { method: 'POST', body: b }).then(function (d) {
         f.querySelector('.pt-out').innerHTML = '<div class="pt-ok"><b>' + (d.already ? 'You have already applied.' : 'Application received.') + '</b> Your code: <b>' + esc(d.code) + '</b>. ' + esc(o.afterText || 'The team will call you to verify your details.') + '</div>';

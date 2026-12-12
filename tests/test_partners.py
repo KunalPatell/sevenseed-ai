@@ -88,3 +88,26 @@ def test_advisors_public_only_when_verified_and_opted_in(client):
         client.patch(f"{A}/admin/{p['id']}", json={"status": "verified"}, headers=STAFF)
     pub = client.get(f"{A}/public", params={"city": "vadodara"}).json()["partners"]
     assert [p["name"] for p in pub] == ["Dr Mehta"] and "registration_no" not in pub[0] and pub[0]["phone"] == "9822200011"
+
+
+def test_trust_volunteers_signup_reaches_team_and_is_never_public(client):
+    base = "/api/trust/volunteers"
+    kinds = client.get(base + "/meta").json()
+    assert "health_camps" in str(kinds)
+    b = {"name": "Meena Shah", "phone": "9822233344", "city": "Ahmedabad", "kind": "teaching", "consent": True,
+         "availability": "Sundays"}
+    assert client.post(base + "/apply", json={**b, "consent": False}).status_code == 400
+    r = client.post(base + "/apply", json=b)
+    assert r.status_code == 200, r.text
+    code = r.json()["code"]
+    assert code.startswith("TV-")
+    assert client.post(base + "/apply", json=b).json().get("already")
+    assert client.get(base + "/public").status_code == 404
+    assert client.get(base + "/admin").status_code in (401, 403)
+    rows = client.get(base + "/admin", headers=STAFF).json()
+    vol = [p for p in rows.get("partners", rows.get("items", [])) if p["code"] == code][0]
+    assert client.patch(f"{base}/admin/{vol['id']}", headers=STAFF, json={"status": "verified"}).status_code == 200
+    st = client.get(base + "/status", params={"code": code, "phone_last4": "3344"}).json()
+    assert st["status"] == "verified"
+    page = (SEED_BACKEND / "static" / "trust" / "volunteer-portal.html").read_text(encoding="utf-8")
+    assert "/api/trust/volunteers" in page and "Viramgam" not in page
