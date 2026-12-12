@@ -170,6 +170,10 @@ def _migrate():
         ("users", "ss_uid", "TEXT DEFAULT ''"),
         ("applications", "followup_notified_at", "REAL DEFAULT 0"),
         ("applications", "custom_company_name", "TEXT DEFAULT ''"),
+        ("applications", "job_url", "TEXT DEFAULT ''"),
+        ("applications", "role_title", "TEXT DEFAULT ''"),
+        ("applications", "resume_label", "TEXT DEFAULT ''"),
+        ("applications", "next_action", "TEXT DEFAULT ''"),
         ("autopilot_runs", "id", "INTEGER PRIMARY KEY AUTOINCREMENT"),
         ("autopilot_drafts", "id", "INTEGER PRIMARY KEY AUTOINCREMENT"),
         ("learning_progress", "id", "INTEGER PRIMARY KEY AUTOINCREMENT"),
@@ -644,11 +648,42 @@ class ApplicationRequest(BaseModel):
     status: str = "saved"
     notes: Optional[str] = ""
     fit_score: Optional[int] = 0
+    job_url: Optional[str] = ""
+    role_title: Optional[str] = ""
+    resume_label: Optional[str] = ""
+    next_action: Optional[str] = ""
+    next_followup_at: Optional[float] = None
 
 class ApplicationPatchRequest(BaseModel):
     status: Optional[str] = None
     notes: Optional[str] = None
     next_followup_at: Optional[float] = None
+    job_url: Optional[str] = None
+    role_title: Optional[str] = None
+    resume_label: Optional[str] = None
+    next_action: Optional[str] = None
+
+
+APP_STATUSES = ("saved", "applied", "replied", "interview", "offer", "rejected")
+
+
+def _clean_url(u: Optional[str]) -> str:
+    u = (u or "").strip()[:500]
+    if u and not re.match(r"^https?://", u, re.I):
+        u = "https://" + u
+    return u if (not u or re.match(r"^https?://[^\s<>\"']+$", u, re.I)) else ""
+
+
+def _extra_fields(req) -> dict:
+    """The optional board fields from an add/patch request (only those given)."""
+    out = {}
+    for k, n in (("role_title", 160), ("resume_label", 120), ("next_action", 200)):
+        v = getattr(req, k, None)
+        if v is not None:
+            out[k] = str(v).strip()[:n]
+    if getattr(req, "job_url", None) is not None:
+        out["job_url"] = _clean_url(req.job_url)
+    return out
 
 class AutopilotRunRequest(BaseModel):
     target_role: str
@@ -1164,10 +1199,13 @@ def add_application(req: ApplicationRequest, request: Request):
     with _db() as conn:
         cursor = conn.cursor()
         
+        if req.status not in APP_STATUSES:
+            raise HTTPException(400, "Unknown status")
+        extra = _extra_fields(req)
         if req.company_id == -1:
             existing = cursor.execute(
-                "SELECT id FROM applications WHERE user_id = ? AND company_id = -1 AND custom_company_name = ?",
-                (user["id"], req.custom_company_name)
+                "SELECT id FROM applications WHERE user_id = ? AND company_id = -1 AND custom_company_name = ? AND COALESCE(role_title,'') = ?",
+                (user["id"], req.custom_company_name, extra.get("role_title", ""))
             ).fetchone()
         else:
             existing = cursor.execute(
@@ -1200,6 +1238,11 @@ def add_application(req: ApplicationRequest, request: Request):
                 "INSERT INTO application_events (application_id, type, detail) VALUES (?, ?, ?)",
                 (app_id, "created", f"Application tracked at stage: {req.status}")
             )
+        sets = {k: v for k, v in extra.items() if v}
+        if req.next_followup_at:
+            sets["next_followup_at"] = float(req.next_followup_at)
+        if sets:
+            cursor.execute(f"UPDATE applications SET {', '.join(k + ' = ?' for k in sets)} WHERE id = ?", (*sets.values(), app_id))
         conn.commit()
 
     return {"success": True, "application_id": app_id}
@@ -1272,6 +1315,11 @@ def update_application(app_id: int, req: ApplicationPatchRequest, request: Reque
         params = []
         events = []
 
+        if req.status is not None and req.status not in APP_STATUSES:
+            raise HTTPException(400, "Unknown status")
+        for k, v in _extra_fields(req).items():
+            updates.append(f"{k} = ?")
+            params.append(v)
         if req.status is not None and req.status != curr_status:
             updates.append("status = ?")
             params.append(req.status)
@@ -1325,6 +1373,113 @@ def delete_application_endpoint(app_id: int, request: Request):
         conn.commit()
 
     return {"success": True}
+
+
+APP_CSV_COLS = ["company", "role", "status", "job_url", "resume_used", "next_action", "follow_up", "notes", "applied_on"]
+
+
+def _board_user(request: Request):
+    auth_header = request.headers.get("Authorization")
+    if not auth_header and _ss_user_var.get() is None:
+        raise HTTPException(401, "Sign in to continue")
+    user = _auth(auth_header)
+    if not user:
+        raise HTTPException(401, "Invalid session")
+    return user
+
+
+def _company_name(d: dict) -> str:
+    cid = d.get("company_id", -1)
+    if 0 <= cid < len(COMPANIES):
+        return COMPANIES[cid].get("name", "")
+    return d.get("custom_company_name") or ""
+
+
+@app.get("/api/applications/export.csv")
+def export_applications(request: Request):
+    """Your whole board as CSV, to keep, edit in a spreadsheet, or import again."""
+    import csv
+    from fastapi.responses import Response
+    user = _board_user(request)
+    with _db() as conn:
+        rows = [dict(r) for r in conn.execute("SELECT * FROM applications WHERE user_id = ? ORDER BY applied_at", (user["id"],)).fetchall()]
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(APP_CSV_COLS)
+    day = lambda t: time.strftime("%Y-%m-%d", time.localtime(t)) if t else ""
+    for d in rows:
+        w.writerow([_company_name(d), d.get("role_title") or "", d["status"], d.get("job_url") or "", d.get("resume_label") or "",
+                    d.get("next_action") or "", day(d.get("next_followup_at")), d.get("notes") or "", day(d.get("applied_at"))])
+    return Response("\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="comonk-applications.csv"', "Cache-Control": "no-store"})
+
+
+class ApplicationImport(BaseModel):
+    csv: str
+    dry_run: bool = False
+
+
+@app.post("/api/applications/import")
+def import_applications(req: ApplicationImport, request: Request):
+    """Restore or bulk-add from CSV (same columns as the export). A row with the same company and
+    role as one already on your board updates it instead of adding a duplicate."""
+    import csv
+    user = _board_user(request)
+    if len(req.csv) > 1_000_000:
+        raise HTTPException(400, "File too large")
+    rd = csv.DictReader(io.StringIO(req.csv.lstrip("\ufeff")))
+    if not rd.fieldnames or "company" not in [f.strip().lower() for f in rd.fieldnames]:
+        raise HTTPException(400, "The first row must be the column names, including company. Export your board to see the format.")
+    rd.fieldnames = [f.strip().lower().replace(" ", "_") for f in rd.fieldnames]
+    added = updated = 0
+    errors = []
+    now = time.time()
+    with _db() as conn:
+        cur = conn.cursor()
+        mine = [dict(r) for r in cur.execute("SELECT * FROM applications WHERE user_id = ?", (user["id"],)).fetchall()]
+        index = {(_company_name(d).strip().lower(), (d.get("role_title") or "").strip().lower()): d["id"] for d in mine}
+        for i, row in enumerate(rd, start=2):
+            g = lambda k: (row.get(k) or "").strip()
+            company = g("company")[:160]
+            if not company and not any(g(k) for k in APP_CSV_COLS):
+                continue
+            status = (g("status") or "saved").lower()
+            if not company or status not in APP_STATUSES:
+                errors.append({"row": i, "error": "company is required" if not company else f"status must be one of: {', '.join(APP_STATUSES)}"})
+                continue
+            fu = 0.0
+            if g("follow_up"):
+                try:
+                    fu = time.mktime(time.strptime(g("follow_up")[:10], "%Y-%m-%d")) + 9 * 3600
+                except ValueError:
+                    errors.append({"row": i, "error": "follow_up must be a date like 2026-12-31"})
+                    continue
+            role = g("role")[:160]
+            vals = {"status": status, "job_url": _clean_url(g("job_url")), "role_title": role, "resume_label": g("resume_used")[:120],
+                    "next_action": g("next_action")[:200], "notes": g("notes")[:4000]}
+            if fu:
+                vals["next_followup_at"] = fu
+            if req.dry_run:
+                updated += (company.lower(), role.lower()) in index
+                added += (company.lower(), role.lower()) not in index
+                continue
+            key = (company.lower(), role.lower())
+            if key in index:
+                cur.execute(f"UPDATE applications SET {', '.join(k + ' = ?' for k in vals)}, last_action_at = ? WHERE id = ? AND user_id = ?",
+                            (*vals.values(), now, index[key], user["id"]))
+                cur.execute("INSERT INTO application_events (application_id, type, detail) VALUES (?, ?, ?)", (index[key], "import", "Updated from CSV import"))
+                updated += 1
+            else:
+                cur.execute("INSERT INTO applications (user_id, company_id, custom_company_name, status, applied_at, last_action_at, notes, fit_score) "
+                            "VALUES (?, -1, ?, ?, ?, ?, ?, 0)", (user["id"], company, status, now, now, vals["notes"]))
+                aid = cur.lastrowid
+                rest = {k: v for k, v in vals.items() if k not in ("status", "notes")}
+                cur.execute(f"UPDATE applications SET {', '.join(k + ' = ?' for k in rest)} WHERE id = ?", (*rest.values(), aid))
+                cur.execute("INSERT INTO application_events (application_id, type, detail) VALUES (?, ?, ?)", (aid, "created", "Added from CSV import"))
+                index[key] = aid
+                added += 1
+        conn.commit()
+    return {"success": True, "added": added, "updated": updated, "errors": errors[:100], "dry_run": req.dry_run}
 
 
 @app.get("/api/applications/board")
