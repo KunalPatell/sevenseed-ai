@@ -156,6 +156,7 @@
       <div class="pd-kpi-lbl">Active Study Streak</div>
       <div class="pd-kpi-val" id="kStreak" style="color:#fb923c;">0d</div>
       <div class="pd-kpi-sub" id="kBestStreak">Best: 0 days</div>
+      <div class="pd-kpi-sub" style="font-size:11px; margin-top:4px;" title="Earn one for every 7 days in a row (up to 2). It covers a single missed day.">&#10052;&#65039; Streak freezes saved: <span id="kFreezeCount" style="font-weight:800;">0</span></div>
     </div>
     <div class="pd-kpi fx-spotlight">
       <div class="pd-kpi-lbl">DAG Graph Mastery</div>
@@ -288,6 +289,7 @@ function renderDashboard() {
 
   document.getElementById('kStreak').textContent = st.streak + 'd';
   document.getElementById('kBestStreak').textContent = 'Best streak: ' + st.bestStreak + ' day(s)';
+  document.getElementById('kFreezeCount').textContent = st.freezeCount || 0;
 
   document.getElementById('kDag').textContent = `${st.dag.count} / ${totalDag}`;
   document.getElementById('kDagPct').textContent = `${dagPct}% of AI Engineering graph`;

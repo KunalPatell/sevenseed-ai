@@ -73,6 +73,11 @@
     .notes { margin-top:12px; border-top:1px dashed var(--line); padding-top:10px; }
     .note-item { background:color-mix(in srgb,var(--warn) 10%,var(--panel2)); border:1px solid color-mix(in srgb,var(--warn) 30%,var(--line)); border-radius:10px; padding:8px 10px; font-size:13px; margin-bottom:6px; white-space:pre-wrap; }
     .note-item small { display:block; color:var(--mut); font-size:11px; margin-top:3px; }
+    .status-pill { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; border:1px solid transparent; }
+    .status-pill.wait { background:color-mix(in srgb,var(--warn) 14%,var(--panel2)); color:var(--warn); border-color:color-mix(in srgb,var(--warn) 40%,transparent); }
+    .status-pill.open { background:color-mix(in srgb,var(--acc) 12%,var(--panel2)); color:var(--acc); border-color:color-mix(in srgb,var(--acc) 40%,transparent); }
+    .status-pill.closed { background:var(--panel2); color:var(--mut); border-color:var(--line); }
+    .phone-hint { display:block; font-size:11.5px; color:var(--mut); margin:4px 0 0; }
     .roleban { background:color-mix(in srgb,var(--acc) 10%,var(--panel)); border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line)); border-radius:12px; padding:10px 14px; font-size:13px; margin-bottom:14px; display:none; }
   </style>
   <script src="/venture-wake.js"></script>
@@ -259,7 +264,7 @@
       <div class="card">
         <h3>Send one message</h3>
         <p class="h">WhatsApp only allows free-form text within 24 hours of the customer's last message. Outside that window, you need an approved template.</p>
-        <label>To (with country code)</label><input id="s1-to" placeholder="919812345678">
+        <label>To (with country code)</label><input id="s1-to" placeholder="919812345678"><span class="phone-hint">+91 98123 45678, 919812345678 or a 10-digit Indian number all work.</span>
         <label>Template (leave empty to send text)</label><select id="s1-tpl"><option value="">— free-form text —</option></select>
         <div id="s1-vars"></div>
         <label id="s1-text-l">Text</label><textarea id="s1-text"></textarea>
@@ -394,7 +399,7 @@
       <div class="card">
         <h3>Send Interactive Buttons / List Message</h3>
         <p class="h">Sends up to 3 native Reply Buttons or 4&ndash;10 interactive List rows inside the active 24h window.</p>
-        <label>Customer Phone (with country code)</label><input id="ix-to" placeholder="919812345678">
+        <label>Customer Phone (with country code)</label><input id="ix-to" placeholder="919812345678"><span class="phone-hint">+91 98123 45678, 919812345678 or a 10-digit Indian number all work.</span>
         <label>Body Message</label><textarea id="ix-body" placeholder="Choose an option below:"></textarea>
         <label>Options (one per line, up to 10)</label><textarea id="ix-opts" placeholder="Track Order&#10;Speak to Agent&#10;Pricing"></textarea>
         <div class="row"><button class="btn p" id="ix-go"><i class="fas fa-paper-plane"></i> Send Interactive</button></div>
@@ -680,7 +685,7 @@ function setDraft(t) { draftText = t; document.getElementById('ib-draft-body').t
   $('ib-refresh').onclick = refreshInbox; $('ib-filter').onchange = refreshInbox;
   async function openChat(p) {
     var d = await api('GET', '/conversations/' + p), c = d.contact, chat = $('ib-chat'), atBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;
-    $('ib-head').innerHTML = '<b>' + esc(c.name || '+' + c.phone) + '</b> <span class="mono">+' + esc(c.phone) + '</span> ' + (c.opted_out ? '<span class="pill r">opted out</span> ' : c.opted_in ? '<span class="pill g">opted in</span> ' : '') + (c.bot_paused ? '<span class="pill y">bot paused</span>' : '') + (c.assigned_name ? ' <span class="assign-chip">Assigned to ' + esc(c.assigned_name) + '</span>' : '');
+    $('ib-head').innerHTML = '<b>' + esc(c.name || '+' + c.phone) + '</b> <span class="mono">+' + esc(c.phone) + '</span> ' + (c.opted_out ? '<span class="pill r">opted out</span> ' : c.opted_in ? '<span class="pill g">opted in</span> ' : '') + (c.bot_paused ? '<span class="pill y">bot paused</span>' : '') + (c.needs_human ? ' <span class="status-pill wait">Waiting for a person</span>' : '') + (c.in_window ? ' <span class="status-pill open" title="You can send free-form text until 24 hours after their last message">24-hour window open</span>' : ' <span class="status-pill closed" title="Outside the 24-hour window only an approved template can be sent">Template only</span>') + (c.assigned_name ? ' <span class="assign-chip">Assigned to ' + esc(c.assigned_name) + '</span>' : '');
     chat.innerHTML = d.messages.map(function (m) {
       var st = m.direction === 'out' ? (m.status || '') + (m.source && m.source !== 'manual' ? ' · ' + m.source.replace(/^scheduled:\d+$/, 'scheduled broadcast') : '') + (m.sent_by ? ' · by ' + m.sent_by : '') : '';
       return '<div class="bub ' + m.direction + '">' + esc(m.body) + '<small>' + esc(when(m.ts)) + (st ? ' · ' + esc(st) : '') + (m.error ? ' · <span style="color:var(--bad)">' + esc(m.error) + '</span>' : '') + '</small></div>';

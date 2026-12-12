@@ -52,6 +52,7 @@
       dailyCounts: {},
       quizCorrect: 0,
       quizAttempted: 0,
+      freezeCount: 0,
       events: []
     };
   }
@@ -68,6 +69,7 @@
       dailyCounts: (p.dailyCounts && typeof p.dailyCounts === 'object') ? p.dailyCounts : {},
       quizCorrect: Number(p.quizCorrect) || 0,
       quizAttempted: Number(p.quizAttempted) || 0,
+      freezeCount: Math.min(MAX_FREEZES, Math.max(0, Number(p.freezeCount) || 0)),
       events: Array.isArray(p.events) ? p.events : []
     };
   }
@@ -78,10 +80,17 @@
     } catch (_) {}
   }
 
+  // A streak freeze covers exactly one missed day. You earn one for every
+  // 7 days in a row (at most MAX_FREEZES saved). It is used up only when you
+  // study again after missing a single day; reading stats never spends it.
+  var MAX_FREEZES = 2;
+
   function computeEffectiveStreak(p) {
     if (!p.lastActiveDay) return 0;
     var gap = isoDaysDiff(p.lastActiveDay, todayIso());
-    return (gap === 0 || gap === 1) ? p.streak : 0;
+    if (gap === 0 || gap === 1) return p.streak;
+    if (gap === 2 && p.freezeCount > 0) return p.streak;
+    return 0;
   }
 
   function showXpToast(msg) {
@@ -114,13 +123,26 @@
     var p = loadProfile();
     var today = todayIso();
     var xp = Math.max(0, Number(xpDelta) || 0);
+    var freezeNote = '';
     p.xp += xp;
 
     if (p.lastActiveDay !== today) {
       var gap = p.lastActiveDay ? isoDaysDiff(p.lastActiveDay, today) : 999;
-      p.streak = (gap === 1) ? (p.streak + 1) : 1;
+      if (gap === 1) {
+        p.streak += 1;
+      } else if (gap === 2 && p.freezeCount > 0) {
+        p.freezeCount -= 1;
+        p.streak += 1;
+        freezeNote = 'Streak freeze used: yesterday was covered, your streak continues';
+      } else {
+        p.streak = 1;
+      }
       if (p.streak > p.bestStreak) p.bestStreak = p.streak;
       p.lastActiveDay = today;
+      if (p.streak % 7 === 0 && p.freezeCount < MAX_FREEZES) {
+        p.freezeCount += 1;
+        freezeNote = 'Streak freeze earned for 7 days in a row: it covers one missed day';
+      }
     }
 
     p.dailyCounts[today] = (Number(p.dailyCounts[today]) || 0) + 1;
@@ -144,6 +166,9 @@
 
     if (xp > 0) {
       showXpToast('+' + xp + ' XP · ' + label);
+    }
+    if (freezeNote) {
+      setTimeout(function () { showXpToast('\u2744\ufe0f ' + freezeNote); }, xp > 0 ? 2900 : 0);
     }
     return getStats();
   }
@@ -224,6 +249,7 @@
       xp: totalXp,
       streak: activeStreak,
       bestStreak: Math.max(p.bestStreak, activeStreak),
+      freezeCount: p.freezeCount,
       lastActiveDay: p.lastActiveDay,
       dailyCounts: p.dailyCounts,
       events: p.events,

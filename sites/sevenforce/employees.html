@@ -29,6 +29,17 @@
     .term-input-row { display:flex; gap:12px; margin:14px 0; flex-wrap:wrap; }
     .term-input { flex:1; min-width:260px; padding:13px 16px; background:var(--bg-2); border:1px solid var(--border-hi); border-radius:10px; color:#fff; font-family:inherit; font-size:14px; outline:none; }
     .term-output-box { background:#020617; border:1px solid #1e293b; border-radius:12px; padding:22px; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.7; color:#cbd5e1; min-height:240px; max-height:520px; overflow-y:auto; white-space:pre-wrap; }
+    .rv-section { margin:32px 0 0; }
+    .rv-section h2 { margin:0 0 6px; font-size:18px; font-weight:800; color:#fff; display:flex; align-items:center; gap:8px; }
+    .rv-section h2 i { color:var(--primary); }
+    .rv-note { font-size:13px; color:var(--text-2); margin:0 0 14px; max-width:760px; }
+    .rv-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
+    .rv-card { background:var(--bg-2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:16px; }
+    .rv-card.active { border-color:var(--primary); }
+    .rv-card h4 { margin:0 0 10px; font-size:15px; color:#fff; }
+    .rv-item { font-size:13px; line-height:1.55; color:var(--text-2); margin:0 0 10px; padding-left:10px; border-left:2px solid var(--border-hi); }
+    .rv-item:last-child { margin-bottom:0; }
+    .rv-item b { color:var(--text); font-weight:700; }
   </style>
   <script src="/venture-wake.js"></script>
 </head>
@@ -59,6 +70,12 @@
   </div>
 
   <div class="emp-grid" id="employeesGrid"></div>
+
+  <section class="rv-section" aria-labelledby="rvTitle">
+    <h2 id="rvTitle"><i class="fas fa-list-check"></i> Before you use a draft: what to check</h2>
+    <p class="rv-note">Every employee's output is a draft for you to review. These are the checks worth doing for each one before anything goes to a customer or into production. They are review guidance for you, not rules the AI follows on its own.</p>
+    <div class="rv-grid" id="reviewChecks"></div>
+  </section>
 
   <div class="studio-terminal-wrap" id="executionStudio">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -108,6 +125,24 @@ async function init(){
   }
   renderCards();
 }
+const REVIEW_CHECKS = {
+  Maya: [['A discount or price is mentioned', 'it matches your real rate card. Remove any offer you have not approved.'], ['The copy makes a claim', 'you can back it up. Delete numbers or results you cannot prove.']],
+  Vibe: [['A competitor is named or implied', 'the post compares on facts you can show, or leave them out.'], ['It follows a trend', 'the trend suits your customers and brand voice. Skip it if not.']],
+  Wave: [['A lead asked for a lower price', 'the reply offers value you can deliver, not a cut you have not approved.'], ['The sequence has many follow-ups', 'each one adds something new. One polite nudge beats a chain.']],
+  Nova: [['The request was vague', 'the draft lists its assumptions. Confirm them with the person who asked.'], ['The deadline is tight', 'what can be cut without breaking the outcome is marked.']],
+  Echo: [['Decisions conflict', 'each item has one owner and a date.'], ['An action item is vague', 'it says what done looks like for that owner.']],
+  Scout: [['A resume is full of keywords', 'there is evidence of real work. Plan a practical skills check.'], ['A candidate looks perfect', 'references, gaps and consistency are checked before advancing.']],
+  Sage: [['It gives a forecast', 'it shows a range and the assumptions, not a single number.'], ['A metric looks surprising', 'how it is defined and collected before you report it.']],
+  Atlas: [['Users stall at one step', 'the plan fixes that step, not only adds reminder emails.'], ['Activation is low', 'the first action that predicts retention comes first.']],
+  Pixel: [['Ad image prompts', 'each has one channel and one clear call to action.'], ['Real people or brands appear', 'you have the rights to use them.']],
+  Forge: [['Webhook or API code', 'signature checks, input validation and rate limits are in place before it ships.'], ['It was written fast', 'what breaks if the input is malicious. Run the tests.']]
+};
+function renderReviewChecks(){
+  const grid = document.getElementById('reviewChecks');
+  const names = roster.map(e => e.name).filter(n => REVIEW_CHECKS[n]);
+  grid.innerHTML = names.map(n => `<div class="rv-card ${n === currentAgent ? 'active' : ''}"><h4>${n}</h4>` +
+    REVIEW_CHECKS[n].map(c => `<p class="rv-item"><b>If:</b> ${c[0]}. <b>Check:</b> ${c[1]}</p>`).join('') + '</div>').join('');
+}
 function renderCards(){
   const grid = document.getElementById('employeesGrid');
   grid.innerHTML = roster.map(emp => `
@@ -117,6 +152,7 @@ function renderCards(){
       <p class="emp-bio">${emp.specialty}</p>
       <button class="emp-btn-deploy" onclick="selectAgent('${emp.name}')"><i class="fas fa-play"></i> Assign to ${emp.name}</button>
     </div>`).join('');
+  renderReviewChecks();
 }
 function selectAgent(name){
   currentAgent = name;
