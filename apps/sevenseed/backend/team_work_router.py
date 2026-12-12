@@ -366,8 +366,11 @@ def my_day(ws: str, request: Request):
         names = _names(con, ws)
         open_rows = [_task(r, names) for r in con.execute(
             "SELECT * FROM sf_team_tasks WHERE ws_id=? AND assignee_uid=? AND status!='done'", (ws, me)).fetchall()]
+        # done_at is stored in UTC; count from the start of the local day, not
+        # the UTC date (they differ for 5.5 hours after midnight in India).
+        day_start = dt.datetime.combine(dt.date.today(), dt.time()).astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         done_today = con.execute("SELECT COUNT(*) AS n FROM sf_team_tasks WHERE ws_id=? AND assignee_uid=? AND status='done' AND done_at>=?",
-                                 (ws, me, today)).fetchone()["n"]
+                                 (ws, me, day_start)).fetchone()["n"]
         unassigned = con.execute("SELECT COUNT(*) AS n FROM sf_team_tasks WHERE ws_id=? AND assignee_uid='' AND status!='done'",
                                  (ws,)).fetchone()["n"]
         ci = con.execute("SELECT * FROM sf_team_checkins WHERE ws_id=? AND uid=? AND day=?", (ws, me, today)).fetchone()
