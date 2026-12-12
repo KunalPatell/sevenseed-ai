@@ -74,38 +74,10 @@
     .note-item { background:color-mix(in srgb,var(--warn) 10%,var(--panel2)); border:1px solid color-mix(in srgb,var(--warn) 30%,var(--line)); border-radius:10px; padding:8px 10px; font-size:13px; margin-bottom:6px; white-space:pre-wrap; }
     .note-item small { display:block; color:var(--mut); font-size:11px; margin-top:3px; }
     .roleban { background:color-mix(in srgb,var(--acc) 10%,var(--panel)); border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line)); border-radius:12px; padding:10px 14px; font-size:13px; margin-bottom:14px; display:none; }
-
-    /* AI draft reply panel - teacher-in-the-loop triage */
-    .ai-draft { border:1px solid var(--line); border-left:3px solid var(--acc); border-radius:12px; background:var(--panel2); margin:12px 0 0; animation:adIn .28s ease-out; }
-    .ai-draft.show { display:block; }
-    .ad-head { display:flex; align-items:center; gap:8px; padding:9px 12px; border-bottom:1px solid var(--line); font-size:12px; font-weight:700; color:var(--mut); }
-    .ad-head i { color:var(--acc); }
-    .ad-cust { margin:10px 12px 4px; font-size:12px; color:var(--mut); border-left:3px solid var(--mut); padding-left:8px; background:color-mix(in srgb,var(--mut) 6%,var(--panel)); border-radius:8px; padding:8px 10px; }
-    .ad-body { padding:10px 12px; font-size:13px; white-space:pre-wrap; color:var(--tx); }
-    .ad-actions { display:flex; gap:8px; padding:9px 12px; border-top:1px solid var(--line); }
-    .ad-actions .btn { flex:1; justify-content:center; font-size:12.5px; }
-    .ad-note { padding:8px 12px; font-size:11.5px; color:var(--mut); border-top:1px solid var(--line); }
-    @keyframes adIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
-
-    /* Conversation assignment status pills */
-    .status-pill { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; border:1px solid transparent; }
-    .status-pill.mine { background:color-mix(in srgb,var(--acc) 14%,var(--panel2)); color:var(--acc); border-color:color-mix(in srgb,var(--acc) 40%,transparent); }
-    .status-pill.wait { background:color-mix(in srgb,var(--warn) 14%,var(--panel2)); color:var(--warn); border-color:color-mix(in srgb,var(--warn) 40%,transparent); }
-    .status-pill.open { background:color-mix(in srgb,var(--acc2) 14%,var(--panel2)); color:var(--acc2); border-color:color-mix(in srgb,var(--acc2) 40%,transparent); }
-    .assign-chip.me { border-color:color-mix(in srgb,var(--acc) 40%,transparent); color:var(--acc); background:color-mix(in srgb,var(--acc) 8%,var(--panel2)); }
-
-    /* Re-engagement streak card (streak-loss-aversion mock) */
-    .streak-card { border:1px solid color-mix(in srgb,var(--warn) 35%,var(--line)); background:color-mix(in srgb,var(--warn) 6%,var(--panel2)); border-radius:12px; padding:12px 14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-    .streak-card .s-left { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
-    .streak-card .s-num { font-size:20px; font-weight:800; color:var(--warn); }
-    .streak-card .s-txt { font-size:13px; color:var(--tx); }
-    .streak-card .s-txt small { color:var(--mut); display:block; }
-    .streak-card .s-risk { background:color-mix(in srgb,var(--warn) 20%,var(--panel)); border:1px solid color-mix(in srgb,var(--warn) 50%,var(--line)); color:var(--warn); font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; }
-    .phone-hint { font-size:11.5px; color:var(--mut); margin:4px 0 0; }
   </style>
   <script src="/venture-wake.js"></script>
 </head>
-<body data-variant="dashboard">
+<body>
 
 <nav class="nav">
   <a class="logo" href="index.html">
@@ -287,7 +259,7 @@
       <div class="card">
         <h3>Send one message</h3>
         <p class="h">WhatsApp only allows free-form text within 24 hours of the customer's last message. Outside that window, you need an approved template.</p>
-        <label>To (with country code)</label><input id="s1-to" placeholder="919812345678"><span class="phone-hint" id="s1-phone-hint">Accepts +91, 91... or a 10-digit Indian number</span>
+        <label>To (with country code)</label><input id="s1-to" placeholder="919812345678">
         <label>Template (leave empty to send text)</label><select id="s1-tpl"><option value="">— free-form text —</option></select>
         <div id="s1-vars"></div>
         <label id="s1-text-l">Text</label><textarea id="s1-text"></textarea>
@@ -320,7 +292,7 @@
     <div class="g2">
       <div class="card">
         <h3>Add a contact</h3>
-        <label>Phone (with country code; 10-digit numbers are treated as Indian)</label><input id="ct-phone"><span class="phone-hint" id="ct-phone-hint">10-digit numbers are treated as Indian; +91 prefix also works</span>
+        <label>Phone (with country code; 10-digit numbers are treated as Indian)</label><input id="ct-phone">
         <div class="g2"><div><label>Name</label><input id="ct-name"></div><div><label>Tags (comma separated)</label><input id="ct-tags"></div></div>
         <label><input type="checkbox" id="ct-opt" style="width:auto"> This person agreed to receive WhatsApp messages from us</label>
         <input id="ct-src" placeholder="How did they agree? e.g. checkbox at checkout on 1 Nov" style="display:none">
@@ -422,7 +394,7 @@
       <div class="card">
         <h3>Send Interactive Buttons / List Message</h3>
         <p class="h">Sends up to 3 native Reply Buttons or 4&ndash;10 interactive List rows inside the active 24h window.</p>
-        <label>Customer Phone (with country code)</label><input id="ix-to" placeholder="919812345678"><span class="phone-hint" id="ix-phone-hint">Accepts +91, 91... or a 10-digit Indian number</span>
+        <label>Customer Phone (with country code)</label><input id="ix-to" placeholder="919812345678">
         <label>Body Message</label><textarea id="ix-body" placeholder="Choose an option below:"></textarea>
         <label>Options (one per line, up to 10)</label><textarea id="ix-opts" placeholder="Track Order&#10;Speak to Agent&#10;Pricing"></textarea>
         <div class="row"><button class="btn p" id="ix-go"><i class="fas fa-paper-plane"></i> Send Interactive</button></div>
@@ -500,7 +472,7 @@ function setDraft(t) { draftText = t; document.getElementById('ib-draft-body').t
       if (loaders[b.dataset.t]) loaders[b.dataset.t]();
     };
   });
-  var team = null;  var lastDrafted = null;
+  var team = null;
   var OWNER_ONLY = ['ws-delete', 'ws-showkey', 'bc-send', 'bc-schedule', 'fl-new', 'fl-save', 'fl-del', 'bt-save', 'kb-add', 'kb-fetch', 'tm-invite-card'];
   function applyRole() {
     var agent = ws && ws.role === 'agent';
@@ -703,8 +675,6 @@ function setDraft(t) { draftText = t; document.getElementById('ib-draft-body').t
       }).join('') : '<div class="empty">No conversations' + (f ? ' match this filter' : ' yet. Once the webhook is connected, incoming messages appear here') + '.</div>';
       $('ib-list').querySelectorAll('.citem').forEach(function (el) { el.onclick = function () { current = el.dataset.p; refreshInbox(); }; });
       if (current) openChat(current);
-      var waiting = d.conversations.some(function (c) { return c.needs_human; });
-      $("streakCard").style.display = waiting ? "" : "none";
     } catch (e) { $('ib-list').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
   }
   $('ib-refresh').onclick = refreshInbox; $('ib-filter').onchange = refreshInbox;
@@ -724,11 +694,6 @@ function setDraft(t) { draftText = t; document.getElementById('ib-draft-body').t
     $('ib-bot').onclick = async function () { await api('PATCH', '/contacts/' + c.phone, { bot_paused: !c.bot_paused, needs_human: false }); openChat(c.phone); };
     fillAssign(c.assigned_uid || '');
     $('ib-assign').disabled = !people().length;
-    if (!draftText && lastInbound && lastInbound !== lastDrafted) {
-      setDraft(aiDraftFor(lastInbound));
-      lastDrafted = lastInbound;
-      say("ib-msg", "AI drafted a reply for you - review before sending.", true);
-    }
     $('ib-assign').title = people().length ? '' : 'Sign in to Sevenseed and invite teammates (Team tab) to assign chats.';
     $('ib-assign').onchange = async function () {
       try { await api('POST', '/conversations/' + c.phone + '/assign', { uid: this.value }); refreshInbox(); } catch (e) { say('ib-msg', e.message); }
