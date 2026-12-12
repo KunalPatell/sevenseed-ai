@@ -291,6 +291,7 @@
           <div class="nt-f"><label for="amt">Amount (₹)</label><input id="amt" type="number" min="0" value="25000" oninput="calc()"></div>
           <div class="nt-f"><label for="freq">Giving</label><select id="freq" onchange="calc()"><option value="1">One-time</option><option value="12">Monthly for 12 months</option></select></div>
         </div>
+        <div class="nt-f" style="margin-bottom:8px"><label>Quick amounts</label><div class="nt-chips" id="amtChips"></div></div>
         <div class="nt-f"><label for="wE">Education <span id="pE">40</span>%</label><input id="wE" type="range" min="0" max="100" value="40" oninput="calc()"></div>
         <div class="nt-f"><label for="wH">Health camps <span id="pH">35</span>%</label><input id="wH" type="range" min="0" max="100" value="35" oninput="calc()"></div>
         <div class="nt-f"><label for="wN">Nutrition <span id="pN">25</span>%</label><input id="wN" type="range" min="0" max="100" value="25" oninput="calc()"></div>
@@ -388,6 +389,12 @@
         } catch(err){}
       }, 400);
     }
+    // preset quick-amount chips
+    (function(){
+      var presets=[500,1200,2000,5000,10000,25000];
+      var box=$('amtChips');
+      if(box){presets.forEach(function(a){var c=document.createElement('button');c.type='button';c.className='nt-chip';c.textContent=R+a.toLocaleString('en-IN');c.onclick=function(){$('amt').value=a;calc();};box.appendChild(c);});}
+    })();
     calc();
   </script>
 

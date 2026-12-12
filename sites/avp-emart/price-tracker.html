@@ -6,7 +6,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Price Watchlist — AVP Emart</title>
-  <meta name="description" content="Save dated price observations and compare them with your target">
+  <meta name="description" content="Save dated price observations, chart price history, spot all-time lows and decide whether to buy or wait">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -26,6 +26,35 @@
     .watch-item h3 { margin: 0 0 6px; }
     .watch-item summary { cursor: pointer; }
     .watch-item ul { padding-inline-start: 20px; }
+
+    /* -- Price history chart -- */
+    .range-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 2px; }
+    .range-chip { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--text-2); font-size: 12px; cursor: pointer; transition: all var(--t); }
+    .range-chip:hover { border-color: var(--border-hi); color: var(--text); }
+    .range-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 6px 22px rgba(var(--primary-rgb), .35); }
+
+    .history-meta { display: flex; gap: 16px; flex-wrap: wrap; margin: 14px 0 2px; }
+    .stat { display: flex; flex-direction: column; gap: 3px; min-width: 130px; }
+    .stat-label { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.6px; }
+    .stat-value { font-size: 16px; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--text); }
+    .stat-value.low { color: #34d399; }
+    .trend-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid var(--border); }
+    .trend-chip.falling { border-color: rgba(52, 211, 153, .4); color: #34d399; background: rgba(52, 211, 153, .12); }
+    .trend-chip.rising { border-color: rgba(248, 113, 113, .4); color: #f87171; background: rgba(248, 113, 113, .12); }
+    .trend-chip.flat { border-color: rgba(245, 158, 11, .4); color: #fbbf24; background: rgba(245, 158, 11, .12); }
+
+    .verdict-wrap { display: inline-flex; align-items: center; gap: 7px; padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid; }
+    .verdict-buy { background: rgba(52, 211, 153, .12); border-color: rgba(52, 211, 153, .45); color: #34d399; }
+    .verdict-wait { background: rgba(245, 158, 11, .12); border-color: rgba(245, 158, 11, .45); color: #fbbf24; }
+    .verdict-skip { background: rgba(248, 113, 113, .12); border-color: rgba(248, 113, 113, .45); color: #f87171; }
+
+    .chart-wrap { position: relative; height: 230px; margin: 12px 0 4px; }
+
+
+    @media (max-width: 640px) {
+      .history-meta { flex-direction: column; }
+      .stat { min-width: auto; }
+    }
   </style>
 </head>
 <body>
@@ -41,6 +70,7 @@
       <a href="index.html">Home</a>
       <a href="deals-radar.html">Deals Radar</a>
       <a href="price-tracker.html" style="color:#fbbf24; font-weight:600;">Price Tracker</a>
+      <a href="price-radar.html">Price Radar</a>
       <a href="spec-compare.html">Spec Comparator</a>
       <a href="qcommerce.html">Quick Commerce</a>
       <a href="coupon-tester.html">Coupon Tester</a>
@@ -85,8 +115,32 @@
     <p id="watchSource" class="watch-muted">Results reflect observations you enter. A target is checked when you save a price.</p>
     <div id="pwWatchlistBody" aria-live="polite"></div>
   </section>
+
+  <section class="tracker-card" aria-labelledby="historyTitle">
+    <div class="watch-actions" style="justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px">
+      <h2 id="historyTitle">Price history & recommendation</h2>
+      <div class="range-chips" role="group" aria-label="Time range">
+        <button type="button" class="range-chip active" data-range="1mo">1 month</button>
+        <button type="button" class="range-chip" data-range="3mo">3 months</button>
+        <button type="button" class="range-chip" data-range="6mo">6 months</button>
+        <button type="button" class="range-chip" data-range="1yr">1 year</button>
+        <button type="button" class="range-chip" data-range="3yr">3 years</button>
+        <button type="button" class="range-chip" data-range="life">Lifetime</button>
+      </div>
+    </div>
+    <div class="history-meta">
+      <div class="stat"><span class="stat-label">All-time lowest</span><span class="stat-value low" id="histAllTimeLow">—</span></div>
+      <div class="stat"><span class="stat-label">Average price</span><span class="stat-value" id="histAvgPrice">—</span></div>
+      <div class="stat"><span class="stat-label">Price trend</span><span class="stat-value trend-chip" id="histTrend">—</span></div>
+      <div class="stat" style="align-self:center"><span class="stat-label">Buy vs. wait</span><span id="histVerdict" class="verdict-wrap">—</span></div>
+    </div>
+    <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+    <p class="watch-muted" id="histNote">Add observations above to chart your own price history.</p>
+  </section>
+
 </main>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
 (function() {
   var tBtn = document.getElementById('themeToggle');
@@ -126,7 +180,7 @@
 </script>
 <script>
 const watchEndpoint = '/api/emart/price-watch';
-const priceFormat = new Intl.NumberFormat('en-IN', {style: 'currency', currency: 'INR'});
+const priceFormat = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
 const form = document.getElementById('priceObservationForm');
 const notice = document.getElementById('pwNotice');
 const watchlist = document.getElementById('pwWatchlistBody');
@@ -205,8 +259,8 @@ async function loadPriceWatch() {
   const shared = sharedWatch;
   watchlist.textContent = 'Loading observations…';
   try {
-    const headers = shared ? {} : {'X-Price-Watch-Scope': browserScope()};
-    const response = await fetch(watchEndpoint, {headers, cache: 'no-store'});
+    const headers = shared ? {} : { 'X-Price-Watch-Scope': browserScope() };
+    const response = await fetch(watchEndpoint, { headers, cache: 'no-store' });
     if (!response.ok) throw new Error('Could not load observations. Try refreshing.');
     const data = await response.json();
     if (request !== watchRequest) return;
@@ -235,7 +289,7 @@ form.addEventListener('submit', async event => {
   try {
     const response = await fetch(watchEndpoint, {
       method: 'POST',
-      headers: {'Content-Type': 'application/json', 'X-Price-Watch-Scope': browserScope()},
+      headers: { 'Content-Type': 'application/json', 'X-Price-Watch-Scope': browserScope() },
       body: JSON.stringify({
         product_name, store,
         observed_price_inr: Number(document.getElementById('pwObserved').value),
@@ -246,6 +300,7 @@ form.addEventListener('submit', async event => {
     if (!response.ok) throw new Error('Could not save the observation. Check your connection and try again.');
     notice.textContent = 'Observation saved.';
     await setWatchMode(false);
+    renderHistoryFor(product_name);
   } catch (error) {
     notice.textContent = error.message;
   } finally {
@@ -258,6 +313,157 @@ document.getElementById('pwProduct').value = query.get('q')?.slice(0, 140) || ''
 document.getElementById('watchRefresh').addEventListener('click', loadPriceWatch);
 document.getElementById('watchToggle').addEventListener('click', () => setWatchMode(!sharedWatch));
 loadPriceWatch();
+</script>
+
+<script>
+/* -- Price history chart + buy vs wait recommendation -- */
+(function () {
+  const ctxEl = document.getElementById('priceChart');
+  const chips = document.querySelectorAll('.range-chip');
+  const allTimeLowEl = document.getElementById('histAllTimeLow');
+  const avgPriceEl = document.getElementById('histAvgPrice');
+  const trendEl = document.getElementById('histTrend');
+  const verdictEl = document.getElementById('histVerdict');
+  const noteEl = document.getElementById('histNote');
+
+  let chart = null;
+  let range = '1mo';
+  let history = [];
+  let productName = '';
+
+  const RANGE_MONTHS = { '1mo': 1, '3mo': 3, '6mo': 6, '1yr': 12, '3yr': 36, 'life': 999 };
+
+  function fmtMoney(n) { return priceFormat.format(n); }
+
+  function buildSeries(historyPoints, months) {
+    const now = new Date();
+    const cutoff = months >= 999 ? new Date(0) : new Date(now.getFullYear(), now.getMonth() - months, now.getDate());
+    const pts = historyPoints.filter(p => new Date(p.at) >= cutoff);
+    if (!pts.length) return { labels: [], data: [] };
+    const byMonth = {};
+    pts.forEach(p => {
+      const d = new Date(p.at);
+      const key = d.toLocaleString('en-IN', { month: 'short', year: 'numeric' });
+      if (!byMonth[key] || p.price_inr < byMonth[key].price) byMonth[key] = { label: key, price: p.price_inr, at: p.at };
+    });
+    return {
+      labels: Object.values(byMonth).map(m => m.label),
+      data: Object.values(byMonth).map(m => m.price)
+    };
+  }
+
+  function trendLabel(data) {
+    if (data.length < 2) return { text: '—', cls: 'flat' };
+    const first = data[0], last = data[data.length - 1];
+    const change = (last - first) / first * 100;
+    if (change <= -5) return { text: 'Falling ' + change.toFixed(0) + '%', cls: 'falling' };
+    if (change >= 5) return { text: 'Rising ' + change.toFixed(0) + '%', cls: 'rising' };
+    return { text: 'Stable ' + change.toFixed(0) + '%', cls: 'flat' };
+  }
+
+  function verdictLabel(latest, average, allTimeLow) {
+    const wrap = document.createElement('span');
+    if (!latest) { wrap.textContent = '—'; wrap.className = 'verdict-wrap'; return wrap; }
+    let cls, text;
+    if (allTimeLow && latest <= allTimeLow * 1.02) { cls = 'verdict-buy'; text = 'Buy now — at all-time low'; }
+    else if (average && latest < average * 0.95) { cls = 'verdict-buy'; text = 'Buy — below average'; }
+    else if (average && latest <= average * 1.05) { cls = 'verdict-wait'; text = 'Wait — near average'; }
+    else { cls = 'verdict-wait'; text = 'Wait — above average'; }
+    wrap.className = 'verdict-wrap ' + cls;
+    wrap.innerHTML = '<i class="fas ' + (cls === 'verdict-buy' ? 'fa-check' : 'fa-pause') + '"></i>' + text;
+    return wrap;
+  }
+
+  function renderChart() {
+    const series = buildSeries(history, RANGE_MONTHS[range]);
+    if (!series.labels.length) {
+      ctxEl.style.display = 'none';
+      noteEl.textContent = 'No observations in this range yet. Add prices on the watchlist to see the trend.';
+      [allTimeLowEl, avgPriceEl, trendEl].forEach(el => el.textContent = '—');
+      verdictEl.innerHTML = '';
+      verdictEl.className = 'verdict-wrap';
+      return;
+    }
+    ctxEl.style.display = 'block';
+    noteEl.textContent = 'Charting your saved observations for "' + productName + '".';
+
+    const values = series.data.filter(Number.isFinite);
+    const allTimeLow = values.length ? Math.min(...values) : null;
+    const average = values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+    const latest = values[values.length - 1];
+    const trend = trendLabel(values);
+
+    allTimeLowEl.textContent = allTimeLow ? fmtMoney(allTimeLow) : '—';
+    allTimeLowEl.className = 'stat-value low';
+    avgPriceEl.textContent = average ? fmtMoney(Math.round(average)) : '—';
+    trendEl.textContent = trend.text;
+    trendEl.className = 'stat-value trend-chip ' + trend.cls;
+    verdictEl.replaceChildren(verdictLabel(latest, average, allTimeLow));
+
+    if (chart) chart.destroy();
+    chart = new Chart(ctxEl, {
+      type: 'line',
+      data: {
+        labels: series.labels,
+        datasets: [{
+          label: 'Price (₹)',
+          data: series.data,
+          borderColor: '#6366f1',
+          backgroundColor: 'rgba(99, 102, 241, 0.12)',
+          borderWidth: 2.5,
+          pointRadius: 3.5,
+          pointHoverRadius: 6,
+          fill: true,
+          tension: 0.35,
+          pointBackgroundColor: '#fff',
+          pointBorderColor: '#6366f1',
+          pointBorderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 600 },
+        interaction: { mode: 'nearest', intersect: false },
+        plugins: { legend: { display: false }, tooltip: { mode: 'nearest', callbacks: { label: ctx => '₹' + ctx.parsed.y.toLocaleString('en-IN') } } },
+        scales: {
+          y: { beginAtZero: false, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: 'var(--text-2)', font: { family: 'JetBrains Mono', size: 11 }, callback: v => '₹' + v.toLocaleString('en-IN') } },
+          x: { grid: { display: false }, ticks: { color: 'var(--text-2)', font: { size: 11 } } }
+        }
+      }
+    });
+  }
+
+  function renderHistoryFor(name) {
+    if (!name) return;
+    productName = name;
+    history = [];
+    noteEl.textContent = 'Loading history for "' + name + '"…';
+    renderChart();
+    fetch(watchEndpoint, { headers: { 'X-Price-Watch-Scope': browserScope() }, cache: 'no-store' })
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(data => {
+        if (!Array.isArray(data.products)) return;
+        const product = data.products.find(p => p.product_name === name);
+        if (product && product.history) history = product.history;
+        renderChart();
+      })
+      .catch(() => { /* keep empty state */ });
+  }
+
+  chips.forEach(chip => {
+    chip.addEventListener('click', function () {
+      chips.forEach(c => c.classList.remove('active'));
+      this.classList.add('active');
+      range = this.dataset.range;
+      renderChart();
+    });
+  });
+
+  const existing = new URLSearchParams(location.search).get('q');
+  if (existing) renderHistoryFor(existing);
+
+})();
 </script>
 </body>
 </html>

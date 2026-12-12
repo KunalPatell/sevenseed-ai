@@ -74,10 +74,38 @@
     .note-item { background:color-mix(in srgb,var(--warn) 10%,var(--panel2)); border:1px solid color-mix(in srgb,var(--warn) 30%,var(--line)); border-radius:10px; padding:8px 10px; font-size:13px; margin-bottom:6px; white-space:pre-wrap; }
     .note-item small { display:block; color:var(--mut); font-size:11px; margin-top:3px; }
     .roleban { background:color-mix(in srgb,var(--acc) 10%,var(--panel)); border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line)); border-radius:12px; padding:10px 14px; font-size:13px; margin-bottom:14px; display:none; }
+
+    /* AI draft reply panel - teacher-in-the-loop triage */
+    .ai-draft { border:1px solid var(--line); border-left:3px solid var(--acc); border-radius:12px; background:var(--panel2); margin:12px 0 0; animation:adIn .28s ease-out; }
+    .ai-draft.show { display:block; }
+    .ad-head { display:flex; align-items:center; gap:8px; padding:9px 12px; border-bottom:1px solid var(--line); font-size:12px; font-weight:700; color:var(--mut); }
+    .ad-head i { color:var(--acc); }
+    .ad-cust { margin:10px 12px 4px; font-size:12px; color:var(--mut); border-left:3px solid var(--mut); padding-left:8px; background:color-mix(in srgb,var(--mut) 6%,var(--panel)); border-radius:8px; padding:8px 10px; }
+    .ad-body { padding:10px 12px; font-size:13px; white-space:pre-wrap; color:var(--tx); }
+    .ad-actions { display:flex; gap:8px; padding:9px 12px; border-top:1px solid var(--line); }
+    .ad-actions .btn { flex:1; justify-content:center; font-size:12.5px; }
+    .ad-note { padding:8px 12px; font-size:11.5px; color:var(--mut); border-top:1px solid var(--line); }
+    @keyframes adIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+
+    /* Conversation assignment status pills */
+    .status-pill { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; border:1px solid transparent; }
+    .status-pill.mine { background:color-mix(in srgb,var(--acc) 14%,var(--panel2)); color:var(--acc); border-color:color-mix(in srgb,var(--acc) 40%,transparent); }
+    .status-pill.wait { background:color-mix(in srgb,var(--warn) 14%,var(--panel2)); color:var(--warn); border-color:color-mix(in srgb,var(--warn) 40%,transparent); }
+    .status-pill.open { background:color-mix(in srgb,var(--acc2) 14%,var(--panel2)); color:var(--acc2); border-color:color-mix(in srgb,var(--acc2) 40%,transparent); }
+    .assign-chip.me { border-color:color-mix(in srgb,var(--acc) 40%,transparent); color:var(--acc); background:color-mix(in srgb,var(--acc) 8%,var(--panel2)); }
+
+    /* Re-engagement streak card (streak-loss-aversion mock) */
+    .streak-card { border:1px solid color-mix(in srgb,var(--warn) 35%,var(--line)); background:color-mix(in srgb,var(--warn) 6%,var(--panel2)); border-radius:12px; padding:12px 14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .streak-card .s-left { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    .streak-card .s-num { font-size:20px; font-weight:800; color:var(--warn); }
+    .streak-card .s-txt { font-size:13px; color:var(--tx); }
+    .streak-card .s-txt small { color:var(--mut); display:block; }
+    .streak-card .s-risk { background:color-mix(in srgb,var(--warn) 20%,var(--panel)); border:1px solid color-mix(in srgb,var(--warn) 50%,var(--line)); color:var(--warn); font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; }
+    .phone-hint { font-size:11.5px; color:var(--mut); margin:4px 0 0; }
   </style>
   <script src="/venture-wake.js"></script>
 </head>
-<body>
+<body data-variant="dashboard">
 
 <nav class="nav">
   <a class="logo" href="index.html">
@@ -225,10 +253,21 @@
             <div class="row"><textarea id="ib-text" placeholder="Type a reply…" style="min-height:56px;flex:1"></textarea></div>
             <div class="row">
               <button class="btn p" id="ib-send"><i class="fas fa-paper-plane"></i> Send</button>
+              <button class="btn sm" id="ib-ai-draft"><i class="fas fa-robot"></i> Draft with AI</button>
               <button class="btn" id="ib-bot"></button>
               <span class="note" id="ib-window"></span>
             </div>
             <div class="row"><label style="margin:0">Assigned to</label><select id="ib-assign" style="width:auto;min-width:180px"></select></div>
+            <div id="ib-draft" class="ai-draft">
+              <div class="ad-head"><i class="fas fa-robot"></i> Draft from your Knowledge documents</div>
+              <div class="ad-body" id="ib-draft-body"></div>
+              <div class="ad-actions">
+                <button class="btn btn-sm p" id="ib-draft-accept"><i class="fas fa-check"></i> Accept</button>
+                <button class="btn btn-sm" id="ib-draft-edit"><i class="fas fa-pen"></i> Edit</button>
+                <button class="btn btn-sm d" id="ib-draft-reject"><i class="fas fa-times"></i> Reject</button>
+              </div>
+              <div class="ad-note">Written by AI from your own Knowledge documents. Check it before sending: nothing reaches the customer until you press Send.</div>
+            </div>
             <div class="msg" id="ib-msg"></div>
             <div class="notes">
               <div class="note" style="margin-bottom:6px"><i class="fas fa-lock"></i> Internal notes: only your team sees these, never the customer.</div>
@@ -248,7 +287,7 @@
       <div class="card">
         <h3>Send one message</h3>
         <p class="h">WhatsApp only allows free-form text within 24 hours of the customer's last message. Outside that window, you need an approved template.</p>
-        <label>To (with country code)</label><input id="s1-to" placeholder="919812345678">
+        <label>To (with country code)</label><input id="s1-to" placeholder="919812345678"><span class="phone-hint" id="s1-phone-hint">Accepts +91, 91... or a 10-digit Indian number</span>
         <label>Template (leave empty to send text)</label><select id="s1-tpl"><option value="">— free-form text —</option></select>
         <div id="s1-vars"></div>
         <label id="s1-text-l">Text</label><textarea id="s1-text"></textarea>
@@ -281,7 +320,7 @@
     <div class="g2">
       <div class="card">
         <h3>Add a contact</h3>
-        <label>Phone (with country code; 10-digit numbers are treated as Indian)</label><input id="ct-phone">
+        <label>Phone (with country code; 10-digit numbers are treated as Indian)</label><input id="ct-phone"><span class="phone-hint" id="ct-phone-hint">10-digit numbers are treated as Indian; +91 prefix also works</span>
         <div class="g2"><div><label>Name</label><input id="ct-name"></div><div><label>Tags (comma separated)</label><input id="ct-tags"></div></div>
         <label><input type="checkbox" id="ct-opt" style="width:auto"> This person agreed to receive WhatsApp messages from us</label>
         <input id="ct-src" placeholder="How did they agree? e.g. checkbox at checkout on 1 Nov" style="display:none">
@@ -383,7 +422,7 @@
       <div class="card">
         <h3>Send Interactive Buttons / List Message</h3>
         <p class="h">Sends up to 3 native Reply Buttons or 4&ndash;10 interactive List rows inside the active 24h window.</p>
-        <label>Customer Phone (with country code)</label><input id="ix-to" placeholder="919812345678">
+        <label>Customer Phone (with country code)</label><input id="ix-to" placeholder="919812345678"><span class="phone-hint" id="ix-phone-hint">Accepts +91, 91... or a 10-digit Indian number</span>
         <label>Body Message</label><textarea id="ix-body" placeholder="Choose an option below:"></textarea>
         <label>Options (one per line, up to 10)</label><textarea id="ix-opts" placeholder="Track Order&#10;Speak to Agent&#10;Pricing"></textarea>
         <div class="row"><button class="btn p" id="ix-go"><i class="fas fa-paper-plane"></i> Send Interactive</button></div>
@@ -434,7 +473,7 @@ plan | Interested Plan | Dropdown | Starter,Growth,Enterprise</textarea>
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
                 set: function (k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
-  var cred = store.get(KEY), ws = null, templates = [], current = null, editing = null, steps = [], account = null;
+  var cred = store.get(KEY), ws = null, templates = [], current = null, editing = null, steps = [], account = null, draftText = null, lastInbound = null;
 
   function say(id, text, ok) { var m = $(id); m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = text; }
   function clear(id) { $(id).className = 'msg'; $(id).textContent = ''; }
@@ -448,6 +487,7 @@ plan | Interested Plan | Dropdown | Starter,Growth,Enterprise</textarea>
     return d;
   }
   function busy(btn, on) { btn.disabled = on; }
+function setDraft(t) { draftText = t; document.getElementById('ib-draft-body').textContent = t || ''; document.getElementById('ib-draft').classList.toggle('show', !!t); }
   function when(ts) { if (!ts) return ''; var d = new Date(ts); return isNaN(d) ? ts : d.toLocaleString(); }
 
   // ── tabs
@@ -460,7 +500,7 @@ plan | Interested Plan | Dropdown | Starter,Growth,Enterprise</textarea>
       if (loaders[b.dataset.t]) loaders[b.dataset.t]();
     };
   });
-  var team = null;
+  var team = null;  var lastDrafted = null;
   var OWNER_ONLY = ['ws-delete', 'ws-showkey', 'bc-send', 'bc-schedule', 'fl-new', 'fl-save', 'fl-del', 'bt-save', 'kb-add', 'kb-fetch', 'tm-invite-card'];
   function applyRole() {
     var agent = ws && ws.role === 'agent';
@@ -653,22 +693,29 @@ plan | Interested Plan | Dropdown | Starter,Growth,Enterprise</textarea>
         return c.in_window;
       });
       $('ib-list').innerHTML = list.length ? list.map(function (c) {
+        var ass = c.assigned_name || '';
+        var meUid = team && team.you ? team.you.uid : '';
         return '<div class="citem' + (c.phone === current ? ' on' : '') + '" data-p="' + esc(c.phone) + '"><div class="n"><span>' + esc(c.name || '+' + c.phone) + '</span>' +
-          (c.needs_human ? '<span class="pill y">needs you</span>' : c.in_window ? '<span class="pill g">open</span>' : '') + '</div><div class="l">' + (c.direction === 'out' ? 'You: ' : '') + esc(c.body) + '</div>' +
-          (c.assigned_name ? '<div class="l"><i class="fas fa-user"></i> ' + esc(c.assigned_name) + '</div>' : '') + '</div>';
+          (c.needs_human ? '<span class="pill y">needs you</span>' : c.in_window ? '<span class="pill g">open 24h</span>' : '') +
+          (ass ? ' <span class="assign-chip' + (c.assigned_uid === meUid ? ' me' : '') + '"><span class="av">' + esc(ass.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase()) + '</span>' + esc(ass) + '</span>' : '<span class="assign-chip none">Unassigned</span>') + '</div><div class="l">' + (c.direction === 'out' ? 'You: ' : '') + esc(c.body) + '</div>' +
+          (ass ? '<div class="l"><i class="fas fa-user"></i> Assigned to ' + esc(ass) + '</div>' : '') + '</div>';
+
       }).join('') : '<div class="empty">No conversations' + (f ? ' match this filter' : ' yet. Once the webhook is connected, incoming messages appear here') + '.</div>';
       $('ib-list').querySelectorAll('.citem').forEach(function (el) { el.onclick = function () { current = el.dataset.p; refreshInbox(); }; });
       if (current) openChat(current);
+      var waiting = d.conversations.some(function (c) { return c.needs_human; });
+      $("streakCard").style.display = waiting ? "" : "none";
     } catch (e) { $('ib-list').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
   }
   $('ib-refresh').onclick = refreshInbox; $('ib-filter').onchange = refreshInbox;
   async function openChat(p) {
     var d = await api('GET', '/conversations/' + p), c = d.contact, chat = $('ib-chat'), atBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;
-    $('ib-head').innerHTML = '<b>' + esc(c.name || '+' + c.phone) + '</b> <span class="mono">+' + esc(c.phone) + '</span> ' + (c.opted_out ? '<span class="pill r">opted out</span> ' : c.opted_in ? '<span class="pill g">opted in</span> ' : '') + (c.bot_paused ? '<span class="pill y">bot paused</span>' : '');
+    $('ib-head').innerHTML = '<b>' + esc(c.name || '+' + c.phone) + '</b> <span class="mono">+' + esc(c.phone) + '</span> ' + (c.opted_out ? '<span class="pill r">opted out</span> ' : c.opted_in ? '<span class="pill g">opted in</span> ' : '') + (c.bot_paused ? '<span class="pill y">bot paused</span>' : '') + (c.assigned_name ? ' <span class="assign-chip">Assigned to ' + esc(c.assigned_name) + '</span>' : '');
     chat.innerHTML = d.messages.map(function (m) {
       var st = m.direction === 'out' ? (m.status || '') + (m.source && m.source !== 'manual' ? ' · ' + m.source.replace(/^scheduled:\d+$/, 'scheduled broadcast') : '') + (m.sent_by ? ' · by ' + m.sent_by : '') : '';
       return '<div class="bub ' + m.direction + '">' + esc(m.body) + '<small>' + esc(when(m.ts)) + (st ? ' · ' + esc(st) : '') + (m.error ? ' · <span style="color:var(--bad)">' + esc(m.error) + '</span>' : '') + '</small></div>';
     }).join('');
+    var _mi = d.messages.filter(function (m) { return m.direction === 'in'; }); lastInbound = _mi.length ? _mi[_mi.length - 1].body : null;
     if (atBottom || !loadInbox.quiet) chat.scrollTop = chat.scrollHeight; loadInbox.quiet = false;
     $('ib-compose').style.display = '';
     $('ib-window').textContent = c.in_window ? '24-hour window open: free-form replies allowed.' : 'Window closed. Send an approved template from “Send & broadcast”.';
@@ -677,6 +724,11 @@ plan | Interested Plan | Dropdown | Starter,Growth,Enterprise</textarea>
     $('ib-bot').onclick = async function () { await api('PATCH', '/contacts/' + c.phone, { bot_paused: !c.bot_paused, needs_human: false }); openChat(c.phone); };
     fillAssign(c.assigned_uid || '');
     $('ib-assign').disabled = !people().length;
+    if (!draftText && lastInbound && lastInbound !== lastDrafted) {
+      setDraft(aiDraftFor(lastInbound));
+      lastDrafted = lastInbound;
+      say("ib-msg", "AI drafted a reply for you - review before sending.", true);
+    }
     $('ib-assign').title = people().length ? '' : 'Sign in to Sevenseed and invite teammates (Team tab) to assign chats.';
     $('ib-assign').onchange = async function () {
       try { await api('POST', '/conversations/' + c.phone + '/assign', { uid: this.value }); refreshInbox(); } catch (e) { say('ib-msg', e.message); }
@@ -693,9 +745,41 @@ plan | Interested Plan | Dropdown | Starter,Growth,Enterprise</textarea>
   $('ib-note').onkeydown = function (ev) { if (ev.key === 'Enter') $('ib-note-add').click(); };
   $('ib-send').onclick = async function () {
     var t = $('ib-text').value.trim(); if (!t || !current) return; busy(this, true); clear('ib-msg');
-    try { var r = await api('POST', '/send', { to: current, text: t }); if (!r.ok) say('ib-msg', r.error); else $('ib-text').value = ''; await api('PATCH', '/contacts/' + current, { needs_human: false }).catch(function(){}); openChat(current); }
+    try { var r = await api('POST', '/send', { to: current, text: t }); if (!r.ok) say('ib-msg', r.error); else $('ib-text').value = ''; setDraft(null); await api('PATCH', '/contacts/' + current, { needs_human: false }).catch(function(){}); openChat(current); }
     catch (e) { say('ib-msg', e.message); } busy(this, false);
   };
+  $('ib-ai-draft').onclick = async function () {
+    if (!current) return;
+    clear('ib-msg'); setDraft(null);
+    if (!lastInbound) { say('ib-msg', 'No customer message in this chat to draft a reply to.'); return; }
+    busy(this, true);
+    try {
+      // Same retrieval and rules as the live bot: answers only from your Knowledge documents.
+      var r = await api('POST', '/knowledge/ask', { question: lastInbound });
+      if (r.handoff || !r.answer) say('ib-msg', 'No draft: ' + (r.reason || 'nothing in your Knowledge documents answers this.') + ' Write the reply yourself.');
+      else { setDraft(r.answer); say('ib-msg', 'Draft from your Knowledge documents. Check it before sending.', true); }
+    } catch (e) { say('ib-msg', e.message); }
+    busy(this, false);
+  };
+  $('ib-draft-accept').onclick = function () {
+    if (!draftText) return;
+    $('ib-text').value = draftText;
+    setDraft(null);
+    document.getElementById('ib-text').focus();
+    say('ib-msg', 'Draft accepted - edit if needed, then send.', true);
+  };
+  $('ib-draft-edit').onclick = function () {
+    if (!draftText) return;
+    $('ib-text').value = draftText;
+    setDraft(null);
+    document.getElementById('ib-text').focus();
+    say('ib-msg', 'Draft loaded for editing.', true);
+  };
+  $('ib-draft-reject').onclick = function () {
+    setDraft(null);
+    say('ib-msg', 'Draft rejected.', false);
+  };
+
 
   // ── templates / send / broadcast
   async function loadTemplates(force) {

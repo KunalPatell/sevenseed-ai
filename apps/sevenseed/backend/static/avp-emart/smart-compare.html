@@ -686,6 +686,17 @@
     .btn-remove:hover {
       background: rgba(239, 68, 68, 0.2);
     }
+    /* -- Search modes: type, speak, paste a link or paste specs -- */
+    .mode-tabs { display: flex; gap: 6px; flex-wrap: wrap; border-radius: 12px; padding: 4px; margin-bottom: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); width: fit-content; }
+    .mode-tab { padding: 8px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 600; color: #94a3b8; background: transparent; border: none; cursor: pointer; font-family: inherit; }
+    .mode-tab:hover { color: #e2e8f0; background: rgba(255,255,255,0.06); }
+    .mode-tab.active { background: var(--brand); color: #fff; }
+    .mode-tab i { margin-right: 6px; font-size: 12px; }
+    .alt-panel { margin: 0 0 14px; font-size: 12.5px; color: #94a3b8; display: none; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .alt-panel.show { display: flex; }
+    .alt-panel input, .alt-panel textarea { flex: 1; min-width: 220px; padding: 10px 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; color: #e2e8f0; font: inherit; }
+    .alt-btn { padding: 10px 20px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 10px; color: #e2e8f0; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .alt-btn:hover, .alt-btn.rec { border-color: var(--brand); }
   </style>
 </head>
 
@@ -724,6 +735,25 @@
       scores every listing on price, delivery speed, ratings, and return policy.</p>
 
     <!-- Search -->
+    <div class="mode-tabs" role="tablist" aria-label="How to search">
+      <button type="button" class="mode-tab active" data-mode="text" role="tab" aria-selected="true"><i class="fas fa-keyboard"></i>Type</button>
+      <button type="button" class="mode-tab" data-mode="voice" role="tab" aria-selected="false"><i class="fas fa-microphone"></i>Speak</button>
+      <button type="button" class="mode-tab" data-mode="link" role="tab" aria-selected="false"><i class="fas fa-link"></i>Product link</button>
+      <button type="button" class="mode-tab" data-mode="specs" role="tab" aria-selected="false"><i class="fas fa-list-ul"></i>Paste specs</button>
+    </div>
+    <div class="alt-panel" id="altVoice">
+      <button class="alt-btn" id="voiceBtn" type="button"><i class="fas fa-microphone"></i> Start listening</button>
+      <span id="voiceStatus">Say the product name; it goes into the search box.</span>
+    </div>
+    <div class="alt-panel" id="altLink">
+      <input type="url" id="linkInput" placeholder="Paste a product page link">
+      <button class="alt-btn" id="linkBtn" type="button"><i class="fas fa-magnifying-glass"></i> Use this product</button>
+      <span id="linkStatus">We read the product name from the link's address and search for it. The page itself is not fetched.</span>
+    </div>
+    <div class="alt-panel" id="altSpecs">
+      <textarea id="specsInput" rows="3" placeholder="Display: 6.7 inch&#10;Battery: 5000 mAh&#10;RAM: 8 GB"></textarea>
+      <button class="alt-btn" id="specsBtn" type="button"><i class="fas fa-scale-balanced"></i> Compare in Spec Compare</button>
+    </div>
     <div class="search-bar">
       <div class="search-input-wrap">
         <i class="fas fa-magnifying-glass"></i>
@@ -1136,6 +1166,47 @@
       </div>`;
   }
 </script>
+  <script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    function setMode(mode) {
+      document.querySelectorAll('.mode-tab').forEach(function (t) { var on = t.dataset.mode === mode; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
+      ['Voice', 'Link', 'Specs'].forEach(function (p) { $('alt' + p).classList.toggle('show', mode === p.toLowerCase()); });
+      if (mode === 'text') $('searchInput').focus();
+    }
+    document.querySelectorAll('.mode-tab').forEach(function (tab) { tab.addEventListener('click', function () { setMode(tab.dataset.mode); }); });
+
+    // Speak: the browser's own speech recognition fills the search box.
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null;
+    $('voiceBtn').onclick = function () {
+      if (!SR) { $('voiceStatus').textContent = 'This browser does not support voice input. Try Chrome or Edge, or type instead.'; return; }
+      if (rec) { rec.stop(); return; }
+      rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = false; rec.continuous = false;
+      rec.onresult = function (e) { var said = e.results[0][0].transcript; $('searchInput').value = said; $('voiceStatus').textContent = 'Heard: "' + said + '". Searching…'; runSearch(); };
+      rec.onerror = function (e) { $('voiceStatus').textContent = e.error === 'not-allowed' ? 'Microphone permission was refused.' : 'Could not hear that. Try again.'; };
+      rec.onend = function () { rec = null; $('voiceBtn').innerHTML = '<i class="fas fa-microphone"></i> Start listening'; $('voiceBtn').classList.remove('rec'); };
+      rec.start(); $('voiceBtn').innerHTML = '<i class="fas fa-stop"></i> Stop'; $('voiceBtn').classList.add('rec'); $('voiceStatus').textContent = 'Listening…';
+    };
+
+    // Product link: take the product words from the URL path (no page fetch).
+    $('linkBtn').onclick = function () {
+      var u; try { u = new URL($('linkInput').value.trim()); } catch (e) { $('linkStatus').textContent = 'That is not a valid link.'; return; }
+      var words = u.pathname.split('/').map(decodeURIComponent)
+        .filter(function (s) { return /[a-z]/i.test(s) && s.length > 8 && !/^(dp|p|product|item|buy|gp|ip)$/i.test(s); })
+        .sort(function (a, b) { return b.length - a.length; })[0] || '';
+      words = words.replace(/\.[a-z]+$/i, '').replace(/[-_+]+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!words) { $('linkStatus').textContent = 'No product name in this link. Type the product name instead.'; return; }
+      $('searchInput').value = words; $('linkStatus').textContent = 'Searching for "' + words + '". Edit the search box if it looks wrong.'; runSearch();
+    };
+
+    // Paste specs: hand them to Spec Compare, which opens a new device pre-filled.
+    $('specsBtn').onclick = function () {
+      var txt = $('specsInput').value.trim(); if (!txt) { $('specsInput').focus(); return; }
+      try { localStorage.setItem('avp_pending_specs', JSON.stringify({ name: $('searchInput').value.trim(), specs: txt })); } catch (e) {}
+      location.href = 'spec-compare.html';
+    };
+  })();
+  </script>
 </body>
 
 </html>
