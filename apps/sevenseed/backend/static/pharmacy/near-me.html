@@ -19,8 +19,20 @@
     .fbtn { padding:8px 14px; border-radius:99px; border:1px solid var(--line-2); background:var(--bg-2); color:var(--tx-2); font:600 14px var(--font); cursor:pointer; }
     .fbtn[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#fff; }
     select { padding:8px 12px; border-radius:99px; border:1px solid var(--line-2); background:var(--bg-2); color:var(--tx); font:600 14px var(--font); }
-    .sos { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
-    .sos a { text-decoration:none; font-weight:700; padding:10px 14px; border-radius:11px; background:color-mix(in srgb,var(--bad) 10%,var(--bg-2)); color:var(--bad); border:1px solid color-mix(in srgb,var(--bad) 30%,var(--line)); }
+    /* Emergency strip — big tap targets (Fitts's Law), few choices (Hick's Law) */
+    .sos-note { font-size:13px; color:var(--mut); margin:0 0 8px; display:flex; align-items:center; gap:8px; }
+    .sos { display:flex; gap:10px; flex-direction:column; margin-top:18px; }
+    @media (min-width: 640px) { .sos { flex-direction: row; } }
+    .sos-btn { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:16px 18px; border-radius:14px; font-weight:700; font-size:17px; text-decoration:none; width:100%; }
+    .sos-btn .ic { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; font-size:20px; color:#fff; flex:0 0 44px; }
+    .sos-btn .num { font:800 26px var(--display); }
+    .sos-btn .lab { font-size:13px; opacity:.9; display:block; }
+    .sos-108 { background:var(--bad); color:#fff; border:1px solid var(--bad); }
+    .sos-112 { background:var(--bad); color:#fff; border:1px solid var(--bad); }
+    .sos-104 { background:color-mix(in srgb,var(--accent-2) 12%,var(--bg-2)); color:var(--accent-2); border:1px solid color-mix(in srgb,var(--accent-2) 35%,var(--line)); }
+    .sos-108 .ic { background:rgba(255,255,255,0.2); }
+    .sos-112 .ic { background:rgba(255,255,255,0.2); }
+    .sos-104 .ic { background:color-mix(in srgb,var(--accent-2) 20%,var(--bg-2)); color:var(--accent-2); }
     .place { display:flex; gap:14px; padding:16px 0; border-bottom:1px solid var(--line); }
     .place:last-child { border-bottom:0; }
     .place .ic { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; color:#fff; flex:0 0 42px; }
@@ -30,6 +42,10 @@
     .b-er { color:var(--bad); background:color-mix(in srgb,var(--bad) 12%,transparent); }
     .b-ja { color:var(--good); background:color-mix(in srgb,var(--good) 12%,transparent); }
     .status { color:var(--mut); padding:20px 0; text-align:center; }
+    /* Chunked location info (Miller's Law — few chunks per place) */
+    .chunks { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+    .chunk { border:1px solid var(--line-2); background:var(--bg-2); border-radius:8px; padding:4px 10px; font-size:12px; }
+    .chunk b { color:var(--tx-2); font-size:10px; text-transform:uppercase; letter-spacing:.06em; display:block; margin-bottom:2px; }
   </style>
 </head>
 <body style="--accent:#059669;--accent-2:#0ea5e9">
@@ -41,6 +57,7 @@
       <a href="/pharmacy/medicine-reminders.html">Reminders</a>
       <a href="/pharmacy/near-me.html" aria-current="page">Care near me</a>
       <a href="/pharmacy/symptom-checker.html">Symptom checker</a>
+      <a href="/pharmacy/care-plan.html">Care plan</a>
       <a href="/pharmacy/">All tools</a>
     </div>
     <div class="b-actions">
@@ -58,10 +75,11 @@
       <h1 style="font-size:clamp(30px,4vw,44px);margin:10px 0 10px">Find hospitals, clinics and pharmacies near you</h1>
       <p class="lead">Works anywhere in India. Use your location or type an area, then call ahead or get directions.</p>
 
+      <p class="sos-note"><i class="fas fa-circle-exclamation" style="color:var(--bad)"></i> In an emergency, call before you search:</p>
       <div class="sos" aria-label="Emergency numbers">
-        <a href="tel:108"><i class="fas fa-truck-medical" aria-hidden="true"></i> 108 Ambulance</a>
-        <a href="tel:112"><i class="fas fa-phone" aria-hidden="true"></i> 112 Emergency</a>
-        <a href="tel:104" style="color:var(--accent-2);background:color-mix(in srgb,var(--accent-2) 10%,var(--bg-2));border-color:color-mix(in srgb,var(--accent-2) 30%,var(--line))"><i class="fas fa-headset" aria-hidden="true"></i> 104 Health helpline</a>
+        <a href="tel:108" class="sos-btn sos-108"><span class="ic"><i class="fas fa-truck-medical" aria-hidden="true"></i></span><span><b class="num">108</b><span class="lab">Ambulance</span></span></a>
+        <a href="tel:112" class="sos-btn sos-112"><span class="ic"><i class="fas fa-phone" aria-hidden="true"></i></span><span><b class="num">112</b><span class="lab">Emergency</span></span></a>
+        <a href="tel:104" class="sos-btn sos-104"><span class="ic"><i class="fas fa-headset" aria-hidden="true"></i></span><span><b class="num">104</b><span class="lab">Health helpline</span></span></a>
       </div>
 
       <div class="card" style="margin-top:24px">
@@ -147,8 +165,13 @@
         var ja = /jan\s*aushadhi|pmbjp/i.test((t.name || '') + ' ' + (t.brand || '') + ' ' + (t.operator || ''));
         var badges = (t.emergency === 'yes' ? '<span class="badge b-er">Emergency</span>' : '') + (ja ? '<span class="badge b-ja">Jan Aushadhi</span>' : '');
         var firstPhone = phone.split(/[;,]/)[0].trim();
+        var chunks = [
+          { l: 'Distance', v: p.d.toFixed(1) + ' km away' },
+          addr ? { l: 'Address', v: addr } : null,
+          t.opening_hours ? { l: 'Hours', v: t.opening_hours } : null
+        ].filter(Boolean);
         return '<div class="place"><span class="ic" style="background:' + k.color + '"><i class="fas ' + k.icon + '" aria-hidden="true"></i></span><div style="flex:1">' +
-          '<h3>' + esc(t.name) + badges + '</h3><div class="meta">' + p.d.toFixed(1) + ' km away' + (addr ? ' · ' + esc(addr) : '') + (t.opening_hours ? ' · Hours: ' + esc(t.opening_hours) : '') + '</div>' +
+          '<h3>' + esc(t.name) + badges + '</h3><div class="meta"><div class="chunks">' + chunks.map(function (c) { return '<span class="chunk"><b>' + esc(c.l) + '</b><span>' + esc(c.v) + '</span></span>'; }).join('') + '</div></div>' +
           '<div class="acts">' + (firstPhone ? '<a class="btn btn-sm btn-primary" href="tel:' + esc(firstPhone.replace(/\s/g, '')) + '"><i class="fas fa-phone" aria-hidden="true"></i> ' + esc(firstPhone) + '</a>' : '') +
           '<a class="btn btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lon + '"><i class="fas fa-diamond-turn-right" aria-hidden="true"></i> Directions</a>' +
           (t.website ? '<a class="btn btn-sm" target="_blank" rel="noopener" href="' + esc(/^https?:/.test(t.website) ? t.website : 'https://' + t.website) + '">Website</a>' : '') + '</div></div></div>';

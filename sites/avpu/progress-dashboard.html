@@ -47,6 +47,56 @@
     .ev-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border, rgba(255,255,255,0.06)); font-size: 13px; }
     .ev-row:last-child { border-bottom: none; }
     @media print { .nav, .no-print { display: none !important; } }
+    /* ── Three-stage learning state ── */
+    .ls-wrap { margin-bottom: 24px; }
+    .ls-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+    .ls-head h2 { font-size:16px; font-weight:800; margin:0; color:var(--text,#fff); display:flex; align-items:center; gap:8px; }
+    .ls-counts { display:flex; gap:10px; font-size:12px; font-family:'JetBrains Mono',monospace; }
+    .ls-count { padding:4px 10px; border-radius:999px; border:1px solid var(--border-hi); background:var(--bg-2); color:var(--text-2); }
+    .ls-count .n { font-weight:800; color:var(--text); }
+    .ls-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+    .ls-card { background:var(--bg-1,#0c1222); border:1px solid var(--border,rgba(255,255,255,0.08)); border-radius:14px; padding:16px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .ls-card .ls-info { display:flex; align-items:center; gap:10px; min-width:0; }
+    .ls-emoji { font-size:22px; }
+    .ls-title { font-weight:700; font-size:14px; color:var(--text,#fff); min-width:0; }
+    .ls-title small { font-weight:500; font-size:11.5px; color:var(--text-2,#94a3b8); display:block; margin-top:2px; }
+    .ls-badge { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; padding:5px 12px; border-radius:8px; border:1px solid; white-space:nowrap; cursor:pointer; transition:all .18s; font-family:'JetBrains Mono',monospace; }
+    .ls-badge.want { background:rgba(100,116,139,0.12); color:var(--text-3,#94a3b8); border-color:rgba(100,116,139,0.35); }
+    .ls-badge.want:hover { background:var(--text-3); color:#fff; }
+    .ls-badge.learning { background:rgba(96,165,250,0.14); color:#60a5fa; border-color:rgba(96,165,250,0.4); }
+    .ls-badge.learning:hover { background:var(--primary-l,#60a5fa); color:#020617; }
+    .ls-badge.learned { background:rgba(16,185,129,0.14); color:#34d399; border-color:rgba(16,185,129,0.4); }
+    .ls-badge.learned:hover { background:var(--text-2,#94a3b8); color:#fff; }
+    /* ── Progress map ── */
+    .pm-wrap { margin-bottom:24px; }
+    .pm-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+    .pm-head h2 { font-size:16px; font-weight:800; margin:0; color:var(--text,#fff); display:flex; align-items:center; gap:8px; }
+    .pm-pct { font-family:'JetBrains Mono',monospace; font-weight:800; font-size:14px; color:var(--primary-l,#60a5fa); }
+    .pm-track { display:flex; align-items:center; gap:10px; overflow-x:auto; padding-bottom:8px; scrollbar-width:none; }
+    .pm-track::-webkit-scrollbar { display:none; }
+    .pm-step { flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:8px; position:relative; min-width:130px; }
+    .pm-step .pm-ring { width:42px; height:42px; border-radius:50%; border:3px solid var(--border,rgba(255,255,255,0.08)); display:grid; place-items:center; font-size:13px; font-weight:800; font-family:'JetBrains Mono',monospace; color:var(--text-3,#64748b); background:var(--bg-2); position:relative; z-index:2; transition:all .25s; }
+    .pm-step.done .pm-ring { border-color:#10b981; background:#10b981; color:#fff; box-shadow:0 0 0 8px rgba(16,185,129,0.2); }
+    .pm-step.current .pm-ring { border-color:var(--primary-l,#60a5fa); background:var(--primary-l,#60a5fa); color:#020617; box-shadow:0 0 0 8px rgba(99,102,241,0.2); }
+    .pm-step .pm-connector { position:absolute; top:19px; left:50%; width:calc(100% + 22px); height:3px; background:var(--border,rgba(255,255,255,0.08)); z-index:1; transform:translateX(-50%); }
+    .pm-step.done ~ .pm-step .pm-connector, .pm-step.done .pm-connector { background:#10b981; }
+    .pm-step .pm-label { font-size:11px; font-weight:700; color:var(--text,#fff); text-align:center; line-height:1.3; max-width:110px; }
+    .pm-step .pm-sub { font-size:10px; color:var(--text-3,#64748b); text-align:center; max-width:110px; }
+    .pm-step.done .pm-label { color:#34d399; }
+    .pm-step.current .pm-label { color:var(--primary-l,#60a5fa); }
+    /* ── Upcoming spaced-repetition reviews ── */
+    .sr-wrap { margin-bottom:24px; }
+    .sr-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+    .sr-head h2 { font-size:16px; font-weight:800; margin:0; color:var(--text,#fff); display:flex; align-items:center; gap:8px; }
+    .sr-list { display:flex; flex-direction:column; gap:10px; }
+    .sr-item { background:var(--bg-1,#0c1222); border:1px solid var(--border,rgba(255,255,255,0.08)); border-radius:12px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .sr-item .sr-info { min-width:0; display:flex; flex-direction:column; gap:4px; }
+    .sr-item .sr-q { font-weight:700; font-size:13.5px; color:var(--text,#fff); }
+    .sr-item .sr-deck { font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-2,#94a3b8); }
+    .sr-item .sr-due { font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:800; color:var(--primary-l,#60a5fa); white-space:nowrap; }
+    .sr-btn { padding:8px 14px; border-radius:8px; border:1px solid var(--primary); background:var(--primary); color:#fff; font-weight:700; font-size:13px; cursor:pointer; transition:all .18s; white-space:nowrap; }
+    .sr-btn:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(37,99,235,0.45); }
+    .sr-empty { padding:18px; text-align:center; color:var(--text-2,#94a3b8); font-size:13px; border:1px dashed rgba(255,255,255,0.1); border-radius:12px; background:var(--bg-2); }
   </style>
 </head>
 <body>
@@ -127,6 +177,35 @@
       <div class="pd-kpi-val" id="kBadges" style="color:#f472b6;">0 / 9</div>
       <div class="pd-kpi-sub" id="kHakeSub">Hake Gain &langle;g&rangle;: —</div>
     </div>
+  
+  <!-- Three-stage learning state (competitor: personal progress per topic) -->
+  <section class="ls-wrap">
+    <div class="ls-head">
+      <h2><i class="fas fa-book-open" style="color:var(--primary-l,#60a5fa);"></i> My Learning State</h2>
+      <div class="ls-counts" id="lsCounts"></div>
+    </div>
+    <div class="ls-grid" id="lsGrid"></div>
+    <p style="font-size:12px; color:var(--text-3,#94a3b8); margin-top:8px;">
+      Toggle each topic through <strong>Want to learn &rarr; Learning &rarr; Learned</strong>. State is saved locally and shown on course cards.
+    </p>
+  </section>
+
+  <!-- Progress map with completed steps highlighted (competitor: visual progress map) -->
+  <section class="pm-wrap">
+    <div class="pm-head">
+      <h2><i class="fas fa-route" style="color:#34d399;"></i> Learning Progress Map</h2>
+      <div class="pm-pct" id="pmPct">0%</div>
+    </div>
+    <div class="pm-track" id="pmTrack"></div>
+  </section>
+
+  <!-- Upcoming spaced-repetition reviews (competitor: Duolingo-style review reminders) -->
+  <section class="sr-wrap">
+    <div class="sr-head">
+      <h2><i class="fas fa-clock" style="color:#c084fc;"></i> Upcoming Spaced-Repetition Reviews</h2>
+      <a class="sr-btn" href="review-queue.html">Open Review Queue <i class="fas fa-arrow-right" style="margin-left:6px;"></i></a>
+    </div>
+    <div class="sr-list" id="srList"></div>
   </section>
 
   <!-- Heatmap & Smart Next Actions -->
@@ -165,6 +244,7 @@
 
 <script src="data/topics.js"></script>
 <script src="learner-store.js"></script>
+<script src="learning-state.js"></script>
 <script src="ui-fx.js"></script>
 <script>
 function esc(v) {
@@ -367,6 +447,141 @@ function importBackup(evt) {
 }
 
 renderDashboard();
+/* ── AVPU three-stage learning state + progress map + upcoming SM-2 reviews ── */
+function learningItems() {
+  var nodes = (window.AVPU_TOPICS && window.AVPU_TOPICS.nodes) || [];
+  var items = [];
+  nodes.forEach(function (n) {
+    items.push({ id: n.id, title: n.title, emoji: n.emoji || '\u{1F4D8}', deck: 'dag' });
+  });
+  items.push({ id: 'course-fullstack-ai', title: 'Full-Stack AI & Multi-Agent Systems', emoji: '\u{1F916}', deck: 'course' });
+  items.push({ id: 'course-cv-yolo', title: 'Computer Vision with YOLOv8 & OpenCV', emoji: '\u{1F441}\uFE0F', deck: 'course' });
+  items.push({ id: 'course-mlops-vllm', title: 'Production MLOps, Docker & vLLM', emoji: '\u{1F680}', deck: 'course' });
+  return items;
+}
+function stateRank(st) { return st === 'learned' ? 0 : (st === 'learning' ? 1 : 2); }
+
+function renderLearningState() {
+  var items = learningItems();
+  var counts = AvpuLearningState.counts();
+  var total = items.length;
+  var learned = counts.learned || 0;
+  var pct = total ? Math.round((learned / total) * 100) : 0;
+  var pctEl = document.getElementById('pmPct');
+  if (pctEl) pctEl.textContent = pct + '%';
+  var countsEl = document.getElementById('lsCounts');
+  if (countsEl) {
+    countsEl.innerHTML =
+      '<span class="ls-count"><span class="n">' + counts.learned + '</span> learned</span>' +
+      '<span class="ls-count"><span class="n">' + counts.learning + '</span> learning</span>' +
+      '<span class="ls-count"><span class="n">' + counts.want + '</span> want to learn</span>';
+  }
+  var grid = document.getElementById('lsGrid');
+  if (grid) {
+    grid.innerHTML = items.map(function (it) {
+      var st = AvpuLearningState.get(it.id);
+      return '<div class="ls-card">' +
+        '<div class="ls-info">' +
+        '<span class="ls-emoji">' + esc(it.emoji) + '</span>' +
+        '<div class="ls-title">' + esc(it.title) + '<small>' + (it.deck === 'course' ? 'Course track' : 'DAG node') + '</small></div>' +
+        '</div>' +
+        '<button class="ls-badge ' + st + '" data-id="' + it.id + '" aria-label="' + esc(it.title) + ': ' + AvpuLearningState.LABELS[st] + '">' + AvpuLearningState.LABELS[st] + '</button>' +
+        '</div>';
+    }).join('');
+  }
+  var track = document.getElementById('pmTrack');
+  if (track) {
+    var ordered = items.slice().sort(function (a, b) {
+      var r = stateRank(AvpuLearningState.get(a.id)) - stateRank(AvpuLearningState.get(b.id));
+      return r || (a.title < b.title ? -1 : (a.title > b.title ? 1 : 0));
+    });
+    track.innerHTML = ordered.map(function (it, i) {
+      var st = AvpuLearningState.get(it.id);
+      var cls = st === 'learned' ? 'done' : (st === 'learning' ? 'current' : '');
+      return '<div class="pm-step ' + cls + '">' +
+        '<div class="pm-connector"></div>' +
+        '<div class="pm-ring ' + cls + '">' + (i + 1) + '</div>' +
+        '<div class="pm-label">' + esc(it.title) + '</div>' +
+        '<div class="pm-sub">' + (st === 'learned' ? 'Completed' : st === 'learning' ? 'In progress' : 'Not started') + '</div>' +
+        '</div>';
+    }).join('');
+  }
+  renderUpcomingReviews();
+}
+
+function renderUpcomingReviews() {
+  var listEl = document.getElementById('srList');
+  if (!listEl) return;
+  var DECK_LABELS = { ai: 'AI Engineering', ux: 'Laws of UX', models: 'Mental Models', finance: 'Varsity Finance', custom: 'Custom Cards', video: 'Video Courses' };
+  var CARD_TITLES = {
+    ai1: 'Scaled dot-product attention', ai2: 'Multi-head attention', ai3: 'LoRA', ai4: 'HNSW index', ai5: 'Ragas metrics',
+    ai6: 'LangGraph vs DAG', ai7: 'Continuous batching', ai8: 'Autograd graph', ai9: 'YOLO grid cell', ai10: '4-bit quantisation',
+    ai11: 'Prompt injection defence', ai12: 'NumPy vectorisation',
+    ux1: "Fitt's Law", ux2: "Hick's Law", ux3: "Miller's Law", ux4: "Jakob's Law", ux5: 'Peak-End Rule', ux6: 'Aesthetic-Usability Effect',
+    ux7: 'Doherty Threshold', ux8: "Tesler's Law", ux9: 'Proximity vs Common Region', ux10: 'Zeigarnik Effect', ux11: 'Von Restorff effect', ux12: "Postel's Law",
+    mm1: 'Inversion', mm2: 'Second-order thinking', mm3: 'Map is not territory', mm4: 'Circle of competence', mm5: "Hanlon's Razor",
+    mm6: 'Margin of safety', mm7: 'Bayesian updating', mm8: 'Via negativa', mm9: 'Opportunity cost', mm10: "Occam's Razor",
+    fi1: 'P/E ratio', fi2: 'ROE / DuPont', fi3: 'Option theta', fi4: 'Stop-loss vs hedge', fi5: 'Compounding frequency', fi6: 'Free cash flow'
+  };
+  var DAY_MS = 86400000;
+  function daysUntil(key) {
+    if (!key) return 0;
+    var parts = key.split('-').map(Number);
+    var target = new Date(parts[0], parts[1] - 1, parts[2]);
+    var today = new Date();
+    today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    return Math.round((target - today) / DAY_MS);
+  }
+  var srs = (function () {
+    try { var r = localStorage.getItem('avpu_srs_state_v1'); return r ? JSON.parse(r) : { cards: {}, customCards: [] }; } catch (e) { return { cards: {}, customCards: [] }; }
+  })();
+  var cards = [];
+  Object.keys(srs.cards || {}).forEach(function (id) {
+    var due = daysUntil((srs.cards[id] || {}).due);
+    if (due <= 7) cards.push({ id: id, deck: id.slice(0, 2), due: due, sched: srs.cards[id] });
+  });
+  cards.sort(function (a, b) { return a.due - b.due; });
+  cards = cards.slice(0, 7);
+  if (cards.length === 0) {
+    listEl.innerHTML = '<div class="sr-empty">No reviews due in the next 7 days. Keep learning and the SM-2 scheduler will space them out for you.</div>';
+    return;
+  }
+  listEl.innerHTML = cards.map(function (c) {
+    var dueWord = c.due <= 0 ? (c.due === 0 ? 'Due today' : Math.abs(c.due) + ' day(s) overdue') : 'In ' + c.due + ' day' + (c.due === 1 ? '' : 's');
+    var title = CARD_TITLES[c.id] || c.id;
+    var deck = DECK_LABELS[c.deck] || c.deck;
+    var dueDate = '';
+    if (c.sched && c.sched.due) {
+      var parts = c.sched.due.split('-').map(Number);
+      dueDate = new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    }
+    return '<div class="sr-item">' +
+      '<div class="sr-info">' +
+      '<div class="sr-q">' + esc(title) + '</div>' +
+      '<div class="sr-deck">' + esc(deck) + (dueDate ? ' &middot; ' + dueDate : '') + '</div>' +
+      '</div>' +
+      '<div class="sr-due">' + esc(dueWord) + '</div>' +
+      '<a class="sr-btn" href="review-queue.html">Review</a>' +
+      '</div>';
+  }).join('');
+}
+
+document.getElementById('lsGrid').addEventListener('click', function (e) {
+  var btn = e.target && e.target.closest ? e.target.closest('.ls-badge') : null;
+  if (!btn) return;
+  var id = btn.getAttribute('data-id');
+  if (!id) return;
+  var nxt = AvpuLearningState.next(id);
+  btn.className = 'ls-badge ' + nxt;
+  btn.textContent = AvpuLearningState.LABELS[nxt];
+  btn.setAttribute('aria-label', esc(btn.textContent));
+  if (typeof AvpuLearner !== 'undefined') {
+    if (nxt === 'learned') AvpuLearner.recordEvent('topic_learned', 50, 'Marked learned: ' + id);
+    else if (nxt === 'learning') AvpuLearner.recordEvent('topic_started', 10, 'Started: ' + id);
+  }
+  renderLearningState();
+});
+
 
 (function () {
   var tBtn = document.getElementById('themeToggle');
@@ -382,4 +597,10 @@ renderDashboard();
 </script>
 </body>
 </html>
+
+
+
+
+
+
 

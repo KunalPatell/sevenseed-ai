@@ -22,6 +22,17 @@
     .pipe div { border:1px solid var(--line); border-radius:12px; padding:10px; text-align:center; background:var(--bg); }
     .pipe b { display:block; font:700 22px var(--display); } .pipe small { color:var(--mut); font-size:12px; }
     .meter { height:8px; border-radius:99px; background:var(--bg-3); overflow:hidden; } .meter i { display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); }
+    .streak-card{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);padding:26px;display:flex;flex-direction:column;gap:16px}
+    .streak-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+    .streak-number{font:800 40px var(--display);color:var(--tx)}
+    .streak-label{color:var(--tx-2);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+    .streak-activities{display:flex;gap:16px}
+    .streak-act{display:flex;flex-direction:column;align-items:center;gap:4px}
+    .streak-act-val{font:800 18px var(--display);color:var(--accent)}
+    .streak-act-lbl{font-size:12px;color:var(--mut)}
+    .streak-sub{color:var(--tx-2);font-size:14px;margin:0}
+    .streak-actions{display:flex;gap:10px;flex-wrap:wrap}
+    @media(max-width:640px){.streak-head{flex-direction:column;align-items:flex-start;gap:12px}.streak-activities{width:100%}}
   </style>
 </head>
 <body style="--accent:#6366f1;--accent-2:#a855f7">
@@ -76,6 +87,30 @@
       </div>
     </div>
   </header>
+
+  <section class="b-section alt" id="streak">
+    <div class="wrap">
+      <div class="streak-card">
+        <div class="streak-head">
+          <div>
+            <div class="streak-number" id="streakNumber">0</div>
+            <div class="streak-label">day streak</div>
+          </div>
+          <div class="streak-activities">
+            <div class="streak-act"><div class="streak-act-val" id="streakApply">0</div><div class="streak-act-lbl">Applications</div></div>
+            <div class="streak-act"><div class="streak-act-val" id="streakPractice">0</div><div class="streak-act-lbl">Skill practice</div></div>
+            <div class="streak-act"><div class="streak-act-val" id="streakInterview">0</div><div class="streak-act-lbl">Interview prep</div></div>
+          </div>
+        </div>
+        <p class="streak-sub" id="streakSub">Log activity each day to keep your streak alive.</p>
+        <div class="streak-actions">
+          <button class="btn btn-primary" onclick='logStreak("apply")'><i class="fas fa-file-lines"></i> Log application</button>
+          <button class="btn btn-ghost" onclick='logStreak("practice")'><i class="fas fa-code"></i> Log practice</button>
+          <button class="btn btn-ghost" onclick='logStreak("interview")'><i class="fas fa-microphone"></i> Log interview prep</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section class="b-section alt" id="features">
     <div class="wrap">
@@ -164,5 +199,28 @@
 <dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
 <script src="/tool-finder.js" defer></script>
 <script src="/brand.js" defer></script>
+<script>
+(function(){
+  var KEY="comonk_streak", st={streak:0,lastActivity:"",counts:{apply:0,practice:0,interview:0}};
+  try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)st=s;}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  function today(){return new Date().toISOString().slice(0,10);}
+  function render(){
+    document.getElementById("streakNumber").textContent=st.streak;
+    document.getElementById("streakApply").textContent=st.counts.apply;
+    document.getElementById("streakPractice").textContent=st.counts.practice;
+    document.getElementById("streakInterview").textContent=st.counts.interview;
+  }
+  window.logStreak=function(cat){
+    var td=today();
+    if(st.lastActivity!==td){st.streak+=1;st.lastActivity=td;}
+    st.counts[cat]=(st.counts[cat]||0)+1;
+    save();render();
+    var el=document.getElementById("streakSub");el.textContent="Streak kept alive — day "+st.streak+".";el.style.color="var(--good)";
+    setTimeout(function(){el.textContent="Log activity each day to keep your streak alive.";el.style.color="";},2000);
+  };
+  render();
+})();
+</script>
 </body>
 </html>

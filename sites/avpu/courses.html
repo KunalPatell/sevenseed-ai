@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
+<script src="learning-state.js"></script>
   <style>
     .courses-container { max-width: 1280px; margin: 0 auto; padding: 100px 24px 60px; }
     .courses-header { text-align: center; margin-bottom: 32px; }
@@ -49,7 +50,19 @@
     .curr-item i { color: var(--primary-l); font-size: 11px; }
 
     .course-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid var(--border); }
-    .course-price { font-size: 15px; font-weight: 700; color: #34d399; }
+    .course-price { font-size: 15px; font-weight: 700; color: #34d399; }    /* Learning-state badge on course cards (three-stage: want -> learning -> learned) */
+    .course-card .ls-badge {
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 4px 10px; border-radius: 6px; border: 1px solid; white-space: nowrap;
+      cursor: pointer; transition: all .18s; font-family:'JetBrains Mono',monospace;
+    }
+    .course-card .ls-badge.want { background: rgba(100,116,139,0.12); color: var(--text-3,#94a3b8); border-color: rgba(100,116,139,0.35); }
+    .course-card .ls-badge.want:hover { background: var(--text-3); color: #fff; }
+    .course-card .ls-badge.learning { background: rgba(96,165,250,0.14); color: #60a5fa; border-color: rgba(96,165,250,0.4); }
+    .course-card .ls-badge.learning:hover { background: var(--primary-l,#60a5fa); color: #020617; }
+    .course-card .ls-badge.learned { background: rgba(16,185,129,0.14); color: #34d399; border-color: rgba(16,185,129,0.4); }
+    .course-card .ls-badge.learned:hover { background: var(--text-2,#94a3b8); color: #fff; }
+    .course-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
   </style>
 </head>
 <body>
@@ -248,5 +261,80 @@ document.querySelectorAll('.cat-btn').forEach(btn => {
 })();
 </script>
 
+
+<script>
+/* ── Course learning-state badges (three-stage: want -> learning -> learned) ── */
+(function () {
+  var COURSE_MAP = [
+    { title: 'Full-Stack AI & Multi-Agent Systems', id: 'course-fullstack-ai' },
+    { title: 'Computer Vision with YOLOv8 & OpenCV', id: 'course-cv-yolo' },
+    { title: 'Production MLOps, Docker & vLLM', id: 'course-mlops-vllm' }
+  ];
+  function titleOf(card) {
+    var h = card.querySelector('.course-title');
+    return h ? h.textContent.trim() : '';
+  }
+  function insertBadges() {
+    document.querySelectorAll('.course-card').forEach(function (card) {
+      if (card.querySelector('.ls-badge[data-id]')) return;
+      var t = titleOf(card);
+      var m = COURSE_MAP.find(function (c) { return c.title === t; });
+      if (!m) return;
+      var top = card.querySelector('.course-topbar');
+      if (!top) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ls-badge want';
+      btn.setAttribute('data-id', m.id);
+      btn.setAttribute('aria-label', t + ': Want to learn');
+      btn.textContent = 'Want to learn';
+      top.appendChild(btn);
+    });
+    renderStates();
+  }
+  function renderStates() {
+    document.querySelectorAll('.ls-badge[data-id]').forEach(function (btn) {
+      var st = AvpuLearningState.get(btn.getAttribute('data-id'));
+      btn.className = 'ls-badge ' + st;
+      btn.textContent = AvpuLearningState.LABELS[st];
+      btn.setAttribute('aria-label', btn.textContent);
+    });
+  }
+  document.querySelectorAll('.ls-badge[data-id]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var nxt = AvpuLearningState.next(btn.getAttribute('data-id'));
+      btn.className = 'ls-badge ' + nxt;
+      btn.textContent = AvpuLearningState.LABELS[nxt];
+      btn.setAttribute('aria-label', btn.textContent);
+      if (typeof AvpuLearner !== 'undefined') {
+        if (nxt === 'learned') AvpuLearner.recordEvent('course_learned', 100, 'Course completed: ' + btn.textContent);
+        else if (nxt === 'learning') AvpuLearner.recordEvent('course_started', 20, 'Started course: ' + btn.textContent);
+      }
+    });
+  });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { insertBadges(); wireBadges(); });
+  } else {
+    insertBadges(); wireBadges();
+  }
+  function wireBadges() {
+    document.querySelectorAll('.ls-badge[data-id]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var nxt = AvpuLearningState.next(btn.getAttribute('data-id'));
+        btn.className = 'ls-badge ' + nxt;
+        btn.textContent = AvpuLearningState.LABELS[nxt];
+        btn.setAttribute('aria-label', btn.textContent);
+        if (typeof AvpuLearner !== 'undefined') {
+          if (nxt === 'learned') AvpuLearner.recordEvent('course_learned', 100, 'Course completed: ' + btn.textContent);
+          else if (nxt === 'learning') AvpuLearner.recordEvent('course_started', 20, 'Started course: ' + btn.textContent);
+        }
+      });
+    });
+  }
+})();
+</script>
 </body>
 </html>
+
+
+

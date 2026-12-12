@@ -9,7 +9,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🩺%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
 
@@ -187,7 +187,7 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* Urgency badge */
+    /* Urgency badge block */
     .sc-urgency-block {
       border-radius: 16px;
       padding: 28px 32px;
@@ -238,6 +238,11 @@
       color: var(--text-2, #94a3b8);
       margin-top: 6px;
       line-height: 1.5;
+    }
+    .sc-urgency-action {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 700;
     }
 
     /* Hospital CTA (Emergency only) */
@@ -489,9 +494,9 @@
 <div class="scroll-progress" id="scrollProgress"></div>
 <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
-<!-- ══════════════════════════════════════
+<!-- ═════════════════════════════════════════════════════════════════════════
      NAV
-════════════════════════════════════════ -->
+═══════════════════════════════════════════════════════════════════════════ -->
 <nav class="nav">
   <a class="logo" href="index.html">
     <span class="logo-icon"><i class="fas fa-mortar-pestle"></i></span>
@@ -503,6 +508,7 @@
     <a href="prescription-ocr.html"><i class="fas fa-file-prescription" style="color:var(--accent,#10b981)"></i> Prescription OCR</a>
     <a href="hospital-finder.html"><i class="fas fa-hospital" style="color:var(--accent,#10b981)"></i> Hospital Radar</a>
     <a href="symptom-checker.html" class="active"><i class="fas fa-stethoscope" style="color:var(--accent,#10b981)"></i> Symptom Checker</a>
+    <a href="care-plan.html"><i class="fas fa-target" style="color:var(--accent,#10b981)"></i> Care plan</a>
     <a href="medicine-reminder.html"><i class="fas fa-bell" style="color:var(--accent,#10b981)"></i> Med Reminders</a>
   </div>
   <div class="nav-right">
@@ -514,9 +520,9 @@
   </div>
 </nav>
 
-<!-- ══════════════════════════════════════
+<!-- ═════════════════════════════════════════════════════════════════════════
      MAIN CONTENT
-════════════════════════════════════════ -->
+═══════════════════════════════════════════════════════════════════════════ -->
 <main class="sc-container" id="main-content">
 
   <!-- Page header -->
@@ -549,6 +555,7 @@
     <div class="sc-error-msg" id="symptomsError" role="alert" aria-live="polite">
       <i class="fas fa-circle-exclamation"></i> Please describe at least one symptom before checking triage.
     </div>
+    <p id="symptomHint" class="mut" style="font-size:12px;margin-top:6px;display:none;"></p>
 
     <p class="sc-chips-label"><i class="fas fa-tags"></i> Quick-pick common symptoms:</p>
     <div class="sc-chips" id="quickChips" role="group" aria-label="Quick symptom chips">
@@ -573,7 +580,6 @@
       </button>
     </div>
   </div>
-
   <!-- ── Results panel (hidden until triage runs) ── -->
   <div class="sc-results" id="triageResults" aria-live="polite">
 
@@ -584,6 +590,7 @@
         <div class="sc-urgency-label" id="urgencyLabel">Triage Result</div>
         <div class="sc-urgency-level" id="urgencyLevel"></div>
         <div class="sc-urgency-desc" id="urgencyDesc"></div>
+        <div class="sc-urgency-action" id="urgencyAction"></div>
       </div>
     </div>
 
@@ -639,9 +646,9 @@
 
 </main>
 
-<!-- ══════════════════════════════════════
+<!-- ═════════════════════════════════════════════════════════════════════════
      FOOTER
-════════════════════════════════════════ -->
+═══════════════════════════════════════════════════════════════════════════ -->
 <footer class="foot">
   <div class="foot-grid">
     <div class="foot-brand">
@@ -692,10 +699,9 @@
 <div class="fab-stack">
   <button class="fab" id="backToTop" type="button" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
 </div>
-
-<!-- ══════════════════════════════════════
+<!-- ═════════════════════════════════════════════════════════════════════════
      TRIAGE ENGINE  (vanilla JS)
-════════════════════════════════════════ -->
+═══════════════════════════════════════════════════════════════════════════ -->
 <script>
 'use strict';
 
@@ -1173,6 +1179,23 @@ var TRIAGE_DB = {
     ]
   }
 };
+// ─────────────────────────────────────────────────────────────────────────────
+// INPUT NORMALIZATION  (Postel's Law — be forgiving of what users type)
+// ─────────────────────────────────────────────────────────────────────────────
+function normalizeSymptomText(t) {
+  return String(t || '')
+    .replace(/[’‘]/g, "'")
+    .replace(/[“”]/g, '"')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/throwing up|chucking up|puke|puking|being sick/g, 'vomiting')
+    .replace(/loose motions?|loose motion|runny tummy|stomach loose/g, 'diarrhoea')
+    .replace(/can.?t breathe|cannot breathe|trouble breathing/g, 'shortness of breath')
+    .replace(/high temp|running (a |)temperature|body temperature/g, 'fever')
+    .replace(/head is killing|splitting head|throbbing head/g, 'headache')
+    .replace(/passed out|knocked out|blacked out/g, 'unconscious')
+    .trim();
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TRIAGE ENGINE
@@ -1320,6 +1343,12 @@ function levelToDesc(level) {
   return 'Manage at home with rest, fluids, and over-the-counter remedies. Monitor for any worsening.';
 }
 
+function levelToAction(level) {
+  if (level === 'Emergency')  return '<i class="fas fa-phone"></i> Call 108 now — this may be life-threatening.';
+  if (level === 'See Doctor') return '<i class="fas fa-calendar-check"></i> Book a doctor within 24–48 hours.';
+  return '<i class="fas fa-bed"></i> Rest at home, stay hydrated, and monitor your symptoms.';
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // UI HELPERS
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1331,6 +1360,7 @@ function renderResults(result) {
   document.getElementById('urgencyLabel').textContent = 'Triage Result';
   document.getElementById('urgencyLevel').textContent = result.level;
   document.getElementById('urgencyDesc').textContent = result.desc;
+  document.getElementById('urgencyAction').innerHTML = levelToAction(result.level);
 
   // Hospital CTA
   var cta = document.getElementById('hospitalCta');
@@ -1394,6 +1424,7 @@ function escapeHtml(str) {
 document.addEventListener('DOMContentLoaded', function() {
   var textarea    = document.getElementById('symptomsInput');
   var errorMsg    = document.getElementById('symptomsError');
+  var hintMsg     = document.getElementById('symptomHint');
   var triageBtn   = document.getElementById('triageBtn');
   var clearBtn    = document.getElementById('clearBtn');
   var printBtn    = document.getElementById('printResultBtn');
@@ -1410,15 +1441,16 @@ document.addEventListener('DOMContentLoaded', function() {
       // Clear any validation error
       textarea.classList.remove('error');
       errorMsg.classList.remove('visible');
+      hintMsg.style.display = 'none';
     });
   });
 
   // Triage button
   triageBtn.addEventListener('click', function() {
-    var text = textarea.value.trim();
+    var raw = textarea.value.trim();
 
     // Validation
-    if (!text) {
+    if (!raw) {
       textarea.classList.add('error');
       errorMsg.classList.add('visible');
       textarea.focus();
@@ -1428,6 +1460,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // Clear any previous error
     textarea.classList.remove('error');
     errorMsg.classList.remove('visible');
+
+    // Forgiving input: normalize spacing and informal descriptions (Postel's Law)
+    var text = normalizeSymptomText(raw);
+    hintMsg.textContent = text !== raw.toLowerCase() ? ('We understood: ' + escapeHtml(text)) : '';
+    hintMsg.style.display = text !== raw.toLowerCase() ? 'block' : 'none';
 
     // Run triage
     var result = triage(text);
@@ -1455,6 +1492,7 @@ document.addEventListener('DOMContentLoaded', function() {
     textarea.value = '';
     textarea.classList.remove('error');
     errorMsg.classList.remove('visible');
+    hintMsg.style.display = 'none';
     document.getElementById('triageResults').classList.remove('visible');
     document.getElementById('hospitalCta').classList.remove('visible');
     textarea.focus();
@@ -1468,6 +1506,7 @@ document.addEventListener('DOMContentLoaded', function() {
     textarea.value = '';
     textarea.classList.remove('error');
     errorMsg.classList.remove('visible');
+    hintMsg.style.display = 'none';
     document.getElementById('triageFormCard').scrollIntoView({ behavior: 'smooth' });
     setTimeout(function() { textarea.focus(); }, 400);
   });

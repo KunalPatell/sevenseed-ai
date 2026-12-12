@@ -110,7 +110,15 @@
     .log-empty { color: var(--text-3); font-size: 12px; }
 
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(120%); background: var(--bg-2); border: 1px solid var(--border-hi); border-radius: 10px; padding: 12px 20px; font-size: 13px; font-weight: 600; color: var(--text); z-index: 300; transition: transform 0.3s ease; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
-    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.show { transform: translateX(-50%) translateY(0); }    /* Upcoming reviews list in side panel */
+    .up-wrap { margin-top: 10px; }
+    .up-head { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); margin: 0 0 8px; }
+    .up-list { display: flex; flex-direction: column; gap: 6px; }
+    .up-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 8px; background: var(--bg-2); border: 1px solid var(--border-hi); font-size: 12px; }
+    .up-item .up-q { color: var(--text); font-weight: 600; min-width: 0; }
+    .up-item .up-q small { font-weight: 500; font-size: 10.5px; color: var(--text-3); display: block; margin-top: 2px; }
+    .up-item .up-due { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--primary-l); white-space: nowrap; }
+    .up-item .up-deck { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); }
   </style>
 </head>
 <body>
@@ -297,7 +305,16 @@
         <div class="algo-row"><span>Current interval</span><span id="algoInterval">—</span></div>
         <div class="algo-row"><span>Lapses</span><span id="algoLapses">0</span></div>
         <div class="algo-row"><span>Next due</span><span id="algoDue">—</span></div>
+            <div class="panel-box">
+        <h3>Upcoming reviews (next 7 days)</h3>
+        <div class="up-wrap">
+          <div class="up-list" id="upcomingList">
+            <div style="padding:8px 10px; color:var(--text-3); font-size:12px;">No upcoming reviews.</div>
+          </div>
+        </div>
       </div>
+
+</div>
 
       <div class="panel-box">
         <h3>The SM-2 Update Rule</h3>
@@ -350,7 +367,7 @@ const DECK_LABELS = {
    queue reinforces the site rather than inventing a parallel curriculum. */
 const CARDS = [
   // ---- AI Engineering (mirrors the learn-dag.html node graph) ----
-  { id: 'ai1', deck: 'ai', front: 'Write the scaled dot-product attention equation.', back: 'Attention(Q,K,V) = softmax(QKᵀ / √d_k) · V — the √d_k divisor keeps the dot products out of the saturated region of softmax, where gradients would vanish.', src: 'learn-dag.html' },
+  { id: 'ai1', deck: 'ai', front: 'Write the scaled dot-product attention equation.', back: 'Attention(Q,K,V) = softmax(QKáµ€ / √d_k) · V — the √d_k divisor keeps the dot products out of the saturated region of softmax, where gradients would vanish.', src: 'learn-dag.html' },
   { id: 'ai2', deck: 'ai', front: 'Why does multi-head attention beat a single larger head?', back: 'Each head projects into its own lower-dimensional subspace, so different heads can specialise on different relations (syntax, coreference, position) at the same cost. One wide head has to average all of those into a single attention pattern.', src: 'learn-dag.html' },
   { id: 'ai3', deck: 'ai', front: 'What does LoRA actually train, and why is it so cheap?', back: 'It freezes the base weights W and learns a low-rank update ΔW = BA, where B is d×r and A is r×k with r ≪ d. You train r(d+k) parameters instead of d·k — typically well under 1% of the model — and can merge or swap adapters at inference.', src: 'learn-dag.html' },
   { id: 'ai4', deck: 'ai', front: 'In a RAG system, what does HNSW give you over a flat index?', back: 'A navigable small-world graph with logarithmic search instead of a linear scan. You trade exact nearest neighbours for approximate ones, getting sub-linear query time at high recall — the only way vector search stays fast past a few hundred thousand vectors.', src: 'learn-dag.html' },
@@ -364,8 +381,8 @@ const CARDS = [
   { id: 'ai12', deck: 'ai', front: 'Why is NumPy vectorisation faster than a Python loop over the same array?', back: 'The loop pays Python interpreter and object-boxing overhead per element. A vectorised op dispatches once into a compiled C kernel over a contiguous buffer, which also lets the CPU use SIMD instructions and predictable cache lines.', src: 'learn-dag.html' },
 
   // ---- Laws of UX ----
-  { id: 'ux1', deck: 'ux', front: 'State Fitts\'s Law and its one practical consequence.', back: 'Time to acquire a target is a function of its distance and size: T = a + b·log₂(2D/W). Consequence: primary actions should be large and near the user\'s current focus — which is why mobile primary buttons belong at the thumb, not the top corner.', src: 'laws-of-ux.html' },
-  { id: 'ux2', deck: 'ux', front: 'State Hick\'s Law.', back: 'Decision time rises logarithmically with the number of choices: T = b·log₂(n+1). Cutting options from 8 to 4 helps much less than from 2 to 1 hurts — so prune aggressively at the top of a funnel, and progressively disclose the rest.', src: 'laws-of-ux.html' },
+  { id: 'ux1', deck: 'ux', front: 'State Fitts\'s Law and its one practical consequence.', back: 'Time to acquire a target is a function of its distance and size: T = a + b·logâ‚‚(2D/W). Consequence: primary actions should be large and near the user\'s current focus — which is why mobile primary buttons belong at the thumb, not the top corner.', src: 'laws-of-ux.html' },
+  { id: 'ux2', deck: 'ux', front: 'State Hick\'s Law.', back: 'Decision time rises logarithmically with the number of choices: T = b·logâ‚‚(n+1). Cutting options from 8 to 4 helps much less than from 2 to 1 hurts — so prune aggressively at the top of a funnel, and progressively disclose the rest.', src: 'laws-of-ux.html' },
   { id: 'ux3', deck: 'ux', front: 'What does Miller\'s Law actually claim — and what does it not?', back: 'Working memory holds about 7±2 *chunks*. It does not justify "7 menu items": chunking is the lever, so a phone number split 3-3-4 is easier than 10 loose digits. Use it to argue for grouping, not for an arbitrary item count.', src: 'laws-of-ux.html' },
   { id: 'ux4', deck: 'ux', front: 'Jakob\'s Law — and when should you deliberately break it?', back: 'Users expect your site to work like the other sites they know, so conventional patterns cost less to learn. Break it only when the novel pattern is a genuine core differentiator and you can afford to teach it — never for chrome like navigation or checkout.', src: 'laws-of-ux.html' },
   { id: 'ux5', deck: 'ux', front: 'What is the Peak-End Rule, and where does it pay off most?', back: 'People judge an experience by its most intense moment and its ending, not its average. So invest in the emotional peak and the final screen — a delightful order-confirmation or empty-state does more for recalled satisfaction than shaving milliseconds off the middle.', src: 'laws-of-ux.html' },
@@ -1060,3 +1077,5 @@ renderLog();
 
 </body>
 </html>
+
+

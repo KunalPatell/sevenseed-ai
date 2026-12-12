@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Care plan — Decode Forest Pharmacy</title>
+  <meta name="description" content="Track your health goals with milestones and progress. Small steps, tracked — because every dose and every habit counts.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🎯%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;50;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/brand.css">
+  <style>
+    .layout { display:grid; grid-template-columns: 1fr 1.25fr; gap:20px; align-items:start; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    label { display:block; font-size:13px; font-weight:600; color:var(--tx-2); margin:12px 0 5px; }
+    input, select, textarea { width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--line-2); background:var(--bg); color:var(--tx); font:15px var(--font); }
+    .goal { display:flex; flex-direction:column; gap:10px; }
+    .goal-head { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+    .goal h3 { font-size:17px; margin:0; }
+    .goal-progress { height:10px; border-radius:99px; background:var(--bg-3); overflow:hidden; border:1px solid var(--line); }
+    .goal-bar { height:100%; background:var(--accent); width:0%; transition:width .5s ease; }
+    .milestones { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+    .mile { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:99px; border:1px solid var(--line-2); background:var(--bg-2); color:var(--tx-2); font-size:12px; cursor:pointer; }
+    .mile.done { background:color-mix(in srgb,var(--good) 15%,var(--bg-2)); color:var(--good); border-color:color-mix(in srgb,var(--good) 35%,var(--line)); }
+    .mile button { border:0; background:none; color:inherit; cursor:pointer; padding:0; font-size:14px; line-height:1; }
+    .goal-gradient { background:color-mix(in srgb,var(--accent) 10%,var(--bg-2)); border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line)); border-radius:12px; padding:12px 14px; font-size:14px; color:var(--tx-2); display:flex; align-items:flex-start; gap:10px; margin-top:16px; }
+    .goal-gradient b { color:var(--tx); }
+    /* Toast + confetti */
+    .toast { position:fixed; right:16px; bottom:16px; background:var(--bg-2); border:1px solid var(--line); border-radius:10px; padding:12px 14px; box-shadow:var(--shadow-lg); font-size:14px; color:var(--tx); z-index:1000; display:none; }
+    .toast.show { display:block; animation: toastIn .2s ease; }
+    @keyframes toastIn { from { transform: translateY(10px); opacity:0; } to { transform: none; opacity:1; } }
+    .confetti { position:fixed; inset:0; z-index:1000; pointer-events:none; }
+  </style>
+  <script src="/venture-wake.js"></script>
+</head>
+<body style="--accent:#059669;--accent-2:#0ea5e9">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="b-nav" aria-label="Primary">
+  <div class="wrap">
+    <a class="b-logo" href="/pharmacy/"><span class="mark"><i class="fas fa-heart-pulse" aria-hidden="true"></i></span><span>Decode Forest <small class="hide-sm">Pharmacy</small></span></a>
+    <div class="b-links" id="navLinks">
+      <a href="/pharmacy/medicine-reminders.html">Reminders</a>
+      <a href="/pharmacy/near-me.html">Care near me</a>
+      <a href="/pharmacy/symptom-checker.html">Symptom checker</a>
+      <a href="/pharmacy/care-plan.html" aria-current="page">Care plan</a>
+      <a href="/pharmacy/">All tools</a>
+    </div>
+    <div class="b-actions">
+      <button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button>
+      <a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/pharmacy/care-plan.html">Sign in</a>
+      <button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</nav>
+
+<main id="main-content" tabindex="-1">
+  <section class="b-section" style="padding-top:40px">
+    <div class="wrap">
+      <div class="b-head" style="margin-bottom:24px">
+        <span class="kicker">Care plan</span>
+        <h1 style="font-size:clamp(30px,4vw,44px);margin:10px 0">Your health goals</h1>
+        <p>Small steps, tracked. Mark each milestone as you complete it — progress compounds, and every step gets you closer.</p>
+      </div>
+
+      <div id="app" class="layout">
+        <div class="card" style="grid-column:1/-1">
+          <h3 style="margin:0 0 8px">Overall progress</h3>
+          <div class="goal-progress"><div class="goal-bar" id="overallBar"></div></div>
+          <div class="goal-gradient" id="goalGradient"><span id="goalGradientText">2 steps from your health goal.</span></div>
+        </div>
+        <div class="card"><div id="goals"></div></div>
+      </div>
+
+      <div class="mut" style="font-size:13px;margin-top:16px">Progress is saved in your browser. Sign in to keep your care plan across devices.</div>
+    </div>
+  </section>
+</main>
+
+<footer class="b-foot"><div class="wrap"><div class="legal" style="border:0;margin:0;padding:0"><span>© 2026 Sevenseed · Decode Forest Pharmacy</span><span>This tool supports — never replaces — your doctor's advice.</span></div></div></footer>
+
+<div class="toast" id="doseToast"><span id="doseToastMsg"></span></div>
+<canvas class="confetti" id="confetti"></canvas>
+
+<script src="/brand.js" defer></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+
+  var GOALS = [
+    { id: 'meds', title: 'Take medicines on time', target: 7, unit: 'doses on time', icon: 'fa-clock', milestones: ['Day 1', 'Day 3', 'Day 5', 'Day 7'] },
+    { id: 'walk', title: 'Daily walk (30 min)', target: 5, unit: 'days this week', icon: 'fa-person-walking', milestones: ['Day 1', 'Day 3', 'Day 5'] },
+    { id: 'water', title: 'Drink water', target: 8, unit: 'glasses today', icon: 'fa-glass-water', milestones: ['2 glasses', '4 glasses', '6 glasses', '8 glasses'] },
+    { id: 'bp', title: 'Blood pressure check', target: 1, unit: 'this week', icon: 'fa-heart-pulse', milestones: ['Checked'] }
+  ];
+
+  var store = {};
+  function loadStore() { try { store = JSON.parse(localStorage.getItem('ss_careplan_v1') || '{}'); } catch (e) { store = {}; } }
+  function saveStore() { try { localStorage.setItem('ss_careplan_v1', JSON.stringify(store)); } catch (e) { } }
+  function thresholds(g) { return g.milestones.map(function (_, i) { return Math.round((i + 1) * g.target / g.milestones.length); }); }
+  function doneCount(g) { var c = store[g.id] || 0; var t = thresholds(g); var n = 0; for (var i = 0; i < t.length; i++) { if (c >= t[i]) n++; } return n; }
+  function overallPct() {
+    var totalM = 0, totalD = 0;
+    GOALS.forEach(function (g) { var t = thresholds(g); totalM += t.length; totalD += doneCount(g); });
+    return totalM ? Math.round(totalD / totalM * 100) : 0;
+  }
+  function toast(msg) { var el = $('doseToast'); el.querySelector('span').textContent = msg; el.classList.add('show'); setTimeout(function () { el.classList.remove('show'); }, 2000); }
+  function confetti() {
+    var c = $('confetti'); var ctx = c.getContext('2d'); var w = c.width = window.innerWidth, h = c.height = window.innerHeight; var parts = [];
+    for (var i = 0; i < 50; i++) { parts.push({ x: w / 2, y: h / 2, vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.5) * 14 - 6, life: 1, color: i % 2 === 0 ? '#059669' : '#0ea5e9' }); }
+    function draw() { ctx.clearRect(0, 0, w, h); parts.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy += 0.5; p.life -= 0.015; ctx.fillStyle = p.color; ctx.globalAlpha = Math.max(0, p.life); ctx.fillRect(p.x, p.y, 5, 5); }); if (parts.some(function (p) { return p.life > 0; })) { requestAnimationFrame(draw); } else { ctx.clearRect(0, 0, w, h); } }
+    draw();
+  }
+  function render() {
+    var html = GOALS.map(function (g) {
+      var t = thresholds(g);
+      var c = Math.min(store[g.id] || 0, g.target);
+      var dc = doneCount(g);
+      var pct = t.length ? Math.round(dc / t.length * 100) : 0;
+      var miles = g.milestones.map(function (m, i) {
+        var done = c >= t[i];
+        return '<span class="mile ' + (done ? 'done' : '') + '" data-goal="' + g.id + '" data-idx="' + i + '">' + esc(m) + ' <button type="button" aria-label="' + (done ? 'Mark pending' : 'Mark done') + '">' + (done ? '\u2713' : '\u25cb') + '</button></span>';
+      }).join('');
+      return '<div class="goal card"><div class="goal-head"><div style="display:flex;align-items:center;gap:10px"><i class="fas ' + g.icon + '" style="color:var(--accent);width:20px"></i><h3>' + esc(g.title) + '</h3></div><span class="mut">' + dc + ' / ' + t.length + ' milestones</span></div><p class="mut" style="margin:4px 0 8px">Goal: ' + c + ' of ' + g.target + ' ' + g.unit + '.</p><div class="goal-progress"><div class="goal-bar" style="width:' + pct + '%"></div></div><div class="milestones">' + miles + '</div></div>';
+    }).join('');
+    $('goals').innerHTML = html;
+    $('overallBar').style.width = overallPct() + '%';
+    var remaining = GOALS.reduce(function (sum, g) { return sum + (thresholds(g).length - doneCount(g)); }, 0);
+    var el = $('goalGradientText');
+    if (remaining === 0) { el.textContent = 'You reached your health goal! Add a new milestone to keep going.'; }
+    else if (remaining <= 2) { el.textContent = 'You are ' + remaining + ' step' + (remaining > 1 ? 's' : '') + ' from your health goal — finish them today!'; }
+    else if (remaining <= 4) { el.textContent = 'You are ' + remaining + ' steps from your health goal — keep going, you are nearly there.'; }
+    else { el.textContent = 'You are ' + remaining + ' steps from your health goal. Every step counts.'; }
+    document.querySelectorAll('.mile button').forEach(function (b) {
+      b.onclick = function () {
+        var mile = b.closest('.mile');
+        var gId = mile.dataset.goal; var idx = +mile.dataset.idx;
+        var g = GOALS.find(function (x) { return x.id === gId; });
+        var t = thresholds(g);
+        if (mile.classList.contains('done')) { store[gId] = Math.max(0, t[idx] - 1); } else { store[gId] = t[idx]; }
+        saveStore(); render();
+        var g2 = GOALS.find(function (x) { return x.id === gId; });
+        if (doneCount(g2) === g2.milestones.length) { confetti(); toast('Goal complete: ' + esc(g2.title) + '!'); } else { toast('Milestone updated.'); }
+      };
+    });
+  }
+  loadStore(); render();
+})();
+</script>
+</body>
+</html>

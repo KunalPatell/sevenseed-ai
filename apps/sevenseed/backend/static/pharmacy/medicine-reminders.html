@@ -38,6 +38,16 @@
     .empty { color:var(--mut); padding:18px 0; text-align:center; }
     .stat { font:700 34px var(--display); }
     .warn-box { border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line)); background:color-mix(in srgb,var(--warn) 8%,var(--bg-2)); border-radius:12px; padding:12px 14px; font-size:14px; color:var(--tx-2); }
+    /* Adherence streak */
+    .streak { display:flex; align-items:baseline; gap:10px; }
+    .streak .num { font:700 38px var(--display); letter-spacing:-1px; }
+    .streak .meta { font-size:13px; display:flex; flex-direction:column; gap:2px; }
+    .streak .freeze { color:var(--warn); }
+    /* Toast + confetti */
+    .toast { position:fixed; right:16px; bottom:16px; background:var(--bg-2); border:1px solid var(--line); border-radius:10px; padding:12px 14px; box-shadow:var(--shadow-lg); font-size:14px; color:var(--tx); z-index:1000; display:none; }
+    .toast.show { display:block; animation: toastIn .2s ease; }
+    @keyframes toastIn { from { transform: translateY(10px); opacity:0; } to { transform: none; opacity:1; } }
+    .confetti { position:fixed; inset:0; z-index:1000; pointer-events:none; }
   </style>
   <script src="/venture-wake.js"></script>
 </head>
@@ -50,6 +60,7 @@
       <a href="/pharmacy/medicine-reminders.html" aria-current="page">Reminders</a>
       <a href="/pharmacy/near-me.html">Care near me</a>
       <a href="/pharmacy/symptom-checker.html">Symptom checker</a>
+      <a href="/pharmacy/care-plan.html">Care plan</a>
       <a href="/pharmacy/">All tools</a>
     </div>
     <div class="b-actions">
@@ -99,9 +110,11 @@
           <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center"><h3>Today</h3><span class="mut" id="todayDate"></span></div>
             <div id="today"><div class="empty">Loading…</div></div>
+            <div id="streakRisk" class="warn-box" style="display:none;margin-top:10px"></div>
           </div>
-          <div class="grid g2" style="gap:20px">
+          <div class="grid g3" style="gap:20px">
             <div class="card"><span class="mut" style="font-size:13px">Doses taken, last 7 days</span><div class="stat" id="adh">—</div><span class="mut" style="font-size:13px" id="adhSub"></span></div>
+            <div class="card"><span class="mut" style="font-size:13px">Adherence streak</span><div class="streak" id="streak"><span class="num" id="streakCur">—</span><div class="meta"><span id="streakLong">longest: —</span><span class="freeze" id="streakFreeze">freezes: —</span></div></div><p class="mut" id="streakMsg" style="font-size:13px;margin-top:8px">Earn 1 streak freeze for every 7-day streak.</p></div>
             <div class="card"><span class="mut" style="font-size:13px">Where reminders arrive</span><p style="font-size:14px;margin-top:6px">In your <a href="/account/" style="color:var(--accent);font-weight:600">Sevenseed notifications</a>, and by email when it's switched on there.</p></div>
           </div>
           <div class="card"><h3>Your medicines</h3><div id="meds"><div class="empty">Loading…</div></div></div>
@@ -113,6 +126,9 @@
 
 <footer class="b-foot"><div class="wrap"><div class="legal" style="border:0;margin:0;padding:0"><span>© 2026 Sevenseed · Decode Forest Pharmacy</span><span>In an emergency call <b>108</b> (ambulance) or <b>112</b></span></div></div></footer>
 
+<div class="toast" id="doseToast"><span id="doseToastMsg"></span></div>
+<canvas class="confetti" id="confetti"></canvas>
+
 <script src="/brand.js" defer></script>
 <script>
 (function () {
@@ -120,6 +136,38 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var times = ['08:00'], editing = null, data = null;
   var tz = -new Date().getTimezoneOffset();
+
+  /* ── Adherence streak (localStorage, client-side) ── */
+  var SKEY = 'ss_streak_v1';
+  function todayKey() { return new Date().toISOString().slice(0, 10); }
+  function sGet() { try { var s = JSON.parse(localStorage.getItem(SKEY) || '{}'); s.days = s.days || {}; return s; } catch (e) { return { days: {}, current: 0, longest: 0, freezes: 2 }; } }
+  function sSave(s) { try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) { } }
+  function streakCompute(s) { var c = 0, d = new Date(); while (s.days[d.toISOString().slice(0, 10)]) { c++; d.setDate(d.getDate() - 1); } return c; }
+  function streakCredit() { var s = sGet(); var k = todayKey(); var credited = !s.days[k]; if (credited) { s.days[k] = 1; var c = streakCompute(s); if (c > s.current) { s.current = c; if (c > s.longest) s.longest = c; } if (s.current > 0 && s.current % 7 === 0) s.freezes = (s.freezes || 0) + 1; sSave(s); } return { s: s, credited: credited }; }
+  function streakRender() {
+    var s = sGet();
+    $('streakCur').textContent = s.current;
+    $('streakLong').textContent = 'longest: ' + s.longest;
+    $('streakFreeze').textContent = 'freezes: ' + (s.freezes || 0);
+    var risk = $('streakRisk');
+    if (risk && data) {
+      var due = data.today.filter(function (d) { return d.status === 'due'; });
+      if (due.length && s.current > 0 && (!s.days[todayKey()])) {
+        risk.textContent = 'Your ' + s.current + '-day streak is at risk — take your dose today to keep it going.';
+        risk.style.display = 'block';
+      } else { risk.style.display = 'none'; }
+    }
+    var skipped = data ? data.today.filter(function (d) { return d.status === 'skipped'; }).length : 0;
+    $('streakMsg').textContent = skipped ? ('You skipped ' + skipped + ' dose' + (skipped > 1 ? 's' : '') + ' today. Take your next dose on time to protect your streak.') : 'Earn 1 streak freeze for every 7-day streak.';
+  }
+
+  function toast(msg) { var t = $('doseToast'); $('doseToastMsg').textContent = msg; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, 2200); }
+  function confetti() {
+    var c = $('confetti'); var ctx = c.getContext('2d'); var w = c.width = window.innerWidth, h = c.height = window.innerHeight; var parts = [];
+    for (var i = 0; i < 50; i++) { parts.push({ x: w / 2, y: h / 2, vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.5) * 14 - 6, life: 1, color: i % 2 === 0 ? '#059669' : '#0ea5e9' }); }
+    function draw() { ctx.clearRect(0, 0, w, h); parts.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy += 0.5; p.life -= 0.015; ctx.fillStyle = p.color; ctx.globalAlpha = Math.max(0, p.life); ctx.fillRect(p.x, p.y, 5, 5); }); if (parts.some(function (p) { return p.life > 0; })) { requestAnimationFrame(draw); } else { ctx.clearRect(0, 0, w, h); } }
+    draw();
+  }
 
   async function api(method, path, body) {
     var r = await fetch(API + path, { method: method, credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
@@ -164,7 +212,27 @@
       return '<div class="dose"><span class="t">' + fmt(d.time) + '</span><div class="m"><b>' + esc(d.medicine) + '</b><small>' + esc(d.dose || '') + '</small></div><span class="st ' + d.status + '">' + label + '</span>' + (acts ? '<span>' + acts + '</span>' : '') + '</div>';
     }).join('') : '<div class="empty">No doses today. Add a medicine to get started.</div>';
     document.querySelectorAll('[data-log]').forEach(function (b) {
-      b.onclick = async function () { b.disabled = true; try { await api('POST', '/' + b.dataset.id + '/log', { slot: b.dataset.slot, status: b.dataset.log }); load(); } catch (e) { b.disabled = false; b.title = e.message; b.textContent = 'Try again'; } };
+      b.onclick = async function () {
+        b.disabled = true;
+        try {
+          if (b.dataset.log === 'skipped') {
+            var s = sGet();
+            if ((s.freezes || 0) > 0) {
+              if (!confirm('Use a streak freeze to keep your streak alive? (' + s.freezes + ' left)')) { b.disabled = false; return; }
+              s.freezes--; s.days[todayKey()] = 1; sSave(s); toast('Streak freeze used — your streak stays alive.');
+            }
+          }
+          await api('POST', '/' + b.dataset.id + '/log', { slot: b.dataset.slot, status: b.dataset.log });
+          load();
+          if (b.dataset.log === 'taken') {
+            var allDone = data.today.every(function (d) { return d.status !== 'due'; });
+            if (allDone) {
+              var r = streakCredit();
+              if (r.credited) { toast('Dose taken — streak at ' + r.s.current + ' day' + (r.s.current !== 1 ? 's' : '') + ' 🔥'); confetti(); }
+            }
+          }
+        } catch (e) { b.disabled = false; b.title = e.message; b.textContent = 'Try again'; }
+      };
     });
     var a = data.adherence_7d;
     $('adh').textContent = a.rate == null ? '—' : Math.round(a.rate * 100) + '%';
@@ -185,6 +253,7 @@
         $('fMed').focus();
       };
     });
+    streakRender();
   }
   async function load() {
     try { data = await api('GET', ''); $('app').hidden = false; $('signedOut').hidden = true; render(); }
