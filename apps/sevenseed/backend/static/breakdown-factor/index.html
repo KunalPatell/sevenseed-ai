@@ -1,73 +1,403 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Breakdown Factor — Photo of the damage to a repair plan, cost and fix</title>
-  <meta name="description" content="Take a photo of damage in your home: see what it is, how to fix it and a rough cost, then ask our team to repair it. Plus free tools for builders.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Breakdown Factor — Photo of the damage to a repair plan, cost and fix">
-  <meta property="og:description" content="Take a photo of damage in your home: see what it is, how to fix it and a rough cost, then ask our team to repair it.">
-  <meta property="og:url" content="https://sevenseed.onrender.com/breakdown/">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🏗️%3C/text%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="/site-shell.css">
-  <link rel="stylesheet" href="/tool-finder.css">
-  <link rel="stylesheet" href="/brand.css">
-</head>
-<body style="--accent:#d97706;--accent-2:#dc2626">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Breakdown Factor — Photo of the damage to a repair plan, cost and fix</title>
+<meta content="Take a photo of damage in your home: see what it is, how to fix it and a rough cost, then ask our team to repair it. Plus free tools for builders." name="description"/>
+<meta content="website" property="og:type"/>
+<meta content="Breakdown Factor — Photo of the damage to a repair plan, cost and fix" property="og:title"/>
+<meta content="Take a photo of damage in your home: see what it is, how to fix it and a rough cost, then ask our team to repair it." property="og:description"/>
+<meta content="https://sevenseed.onrender.com/breakdown-factor/" property="og:url"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Breakdown Factor Construction — AI-Driven Construction &amp; Infrastructure" name="twitter:title"/>
+<meta content="A construction company where computer vision monitors site safety, AI forecasts cost and schedule, and intelligent project agents keep every residential, commercial, and industrial build on track." name="twitter:description"/>
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🏗️%3C/text%3E%3C/svg%3E" rel="icon"/>
+<script>document.documentElement.setAttribute('data-theme','dark');</script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<link href="style.css" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link href="/site-shell.css" rel="stylesheet"/>
+<link href="/tool-finder.css" rel="stylesheet"/>
+<style>@media(min-width:961px){.nav-links{flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 92%,transparent)}.nav-links::-webkit-scrollbar{display:none}}
+/* ── Old design, today's content ─────────────────────────────── */
+html[data-theme] #themeToggle{display:none!important}
+.ss-new{--line:var(--border);--line-2:var(--border-hi);--tx:var(--text);--tx-2:var(--text-2);--mut:var(--text-3);
+  --r:var(--radius);--display:'Space Grotesk','Inter',system-ui,sans-serif;--good:#34d399;--warn:#f59e0b;--bad:#f43f5e;
+  --accent:var(--primary);--accent-2:var(--secondary)}
+.ss-new .ss-wrap{max-width:var(--maxw);margin:0 auto}
+.ss-new .sandbox-subtitle{max-width:760px;margin:-4px auto 30px;color:var(--text-2);text-align:center;line-height:1.7}
+.ss-new .grid{display:grid;gap:18px}
+.ss-new .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ss-new .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ss-new .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:980px){.ss-new .g3,.ss-new .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.ss-new .g2,.ss-new .g3,.ss-new .g4{grid-template-columns:1fr}}
+.ss-new .card{position:relative;display:flex;flex-direction:column;gap:10px;padding:26px;border-radius:var(--radius);
+  background:linear-gradient(160deg,var(--glass-c),var(--glass-a));border:1px solid var(--border);color:var(--text);
+  text-decoration:none;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .3s,border-color .3s,box-shadow .3s;overflow:hidden}
+.ss-new .card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(135deg,rgba(var(--primary-rgb),.55),transparent 40%,rgba(var(--secondary-rgb),.45));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s}
+.ss-new a.card:hover,.ss-new .card:hover{transform:translateY(-5px);border-color:var(--border-hi);box-shadow:0 18px 50px rgba(var(--primary-rgb),.18)}
+.ss-new .card:hover::before{opacity:1}
+.ss-new .card h3{font-size:17px;font-weight:700;margin:0;color:var(--text)}
+.ss-new .card p{font-size:14px;color:var(--text-2);line-height:1.65;margin:0}
+.ss-new .card ul{margin:0;padding-left:18px;color:var(--text-2);font-size:14px;line-height:1.7}
+.ss-new .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:19px;color:#fff;
+  background:linear-gradient(135deg,var(--primary),var(--secondary));box-shadow:0 8px 24px rgba(var(--primary-rgb),.35)}
+.ss-new .more{margin-top:auto;font-size:13px;font-weight:700;color:var(--primary-l);display:inline-flex;gap:6px;align-items:center}
+.ss-new .mut{color:var(--text-3)}
+.ss-new p.mut{text-align:center;margin-top:22px}
+.ss-new .step{position:relative;padding:26px;border-radius:var(--radius);background:var(--bg-2);border:1px solid var(--border)}
+.ss-new .step h3{font-size:17px;margin:10px 0 6px;color:var(--text)} .ss-new .step p{color:var(--text-2);font-size:14px;line-height:1.65;margin:0}
+.ss-new .num{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--primary),var(--secondary))}
+.ss-new .tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--glass-d);color:var(--text-2)}
+.ss-new .tag-good{background:rgba(52,211,153,.14);color:#34d399}
+.ss-new .btn-lg{padding:14px 26px;font-size:15px}
+.ss-new .btn-sm{padding:8px 14px;font-size:13px}
+.ss-new .band{display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap;padding:34px 38px;border-radius:24px;
+  background:linear-gradient(135deg,rgba(var(--primary-rgb),.22),rgba(var(--secondary-rgb),.14));border:1px solid var(--border-hi)}
+.ss-new .band h2{margin:0 0 6px;font-size:24px} .ss-new .band p{margin:0;color:var(--text-2)}
+.ss-new .sos{padding:24px 28px;border-radius:20px;background:linear-gradient(135deg,rgba(244,63,94,.18),rgba(245,158,11,.1));border:1px solid rgba(244,63,94,.35)}
+.ss-new .sos a{color:#fda4af;font-weight:700}
+.ss-new .center{text-align:center}
+.ss-new img{max-width:100%}
+a.svc-card{color:inherit;text-decoration:none;display:block}
+.stats-row .hs-num i{font-size:22px;color:var(--primary-l)}
+.tnav,.tdots{display:none!important}
+@media(min-width:961px) and (max-width:1560px){.nav-links a,.nav-drop-btn{white-space:nowrap;font-size:13px;padding:7px 8px}.nav-links{gap:0}.logo,.nav-logo,.brand{white-space:nowrap}.nav-right .btn{padding:9px 12px;font-size:13px;white-space:nowrap}}
+.stats-row{flex-wrap:nowrap}.stats-row .hs{flex:1 1 0;min-width:0;padding:16px 18px}
+@media(max-width:640px){.stats-row{flex-wrap:wrap}.stats-row .hs{flex:1 1 50%}}
+
+/* today's page-specific styles */
+.ss-new{}
+</style></head>
+<body data-variant="industrial-blueprint" style="--font-display:'Oswald', system-ui, -apple-system, sans-serif">
 <a class="skip-link" href="#main-content">Skip to main content</a>
-<nav class="b-nav" aria-label="Primary">
-  <div class="wrap">
-    <a class="b-logo" href="/breakdown/"><span class="mark"><i class="fas fa-helmet-safety" aria-hidden="true"></i></span><span>Breakdown Factor <small class="hide-sm">by Sevenseed</small></span></a>
-    <div class="b-links" id="navLinks"><a href="/breakdown/fix-my-home.html">Fix my home</a><a href="#how">How it works</a><a href="/breakdown/fix-my-home.html#trackPanel">Track a repair</a><a href="#inspect">For builders</a><a href="/breakdown/partner.html">Work with us</a><a href="#faq">FAQ</a></div>
-    <div class="b-actions">
-      <a class="b-icon" id="searchBtn" href="/workstations.html" aria-label="Find a tool (Ctrl or Command + K)" title="Find a tool (Ctrl+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
-      <button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button>
-      <a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/breakdown/">Sign in</a>
-      <button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
-    </div>
-  </div>
+<span id="top"></span>
+<div class="preloader" id="preloader">
+<div class="pl-glow pl-glow-1"></div>
+<div class="pl-glow pl-glow-2"></div>
+<div class="pl-content">
+<div class="pl-logo">
+<div class="pl-icon-wrap"><i class="fas fa-helmet-safety pl-icon"></i><span class="pl-ring"></span></div>
+<div class="pl-name">Breakdown Factor Construction</div>
+</div>
+<div class="pl-progress">
+<div class="pl-bar-track"><div class="pl-bar" id="plBar"></div></div>
+<div class="pl-text">INITIALIZING SYSTEM… <span id="plPct">0</span>%</div>
+</div>
+</div>
+</div>
+<div aria-hidden="true" class="grain"></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+<div aria-hidden="true" class="cursor-ring" id="cursorRing"></div>
+<nav aria-label="Primary" class="nav">
+<a class="logo" href="#top">
+<span class="logo-icon"><i class="fas fa-helmet-safety"></i></span>
+<span class="logo-text">Breakdown Factor <span class="logo-accent">Construction</span></span>
+</a>
+<div class="nav-links" id="navLinks">
+<a href="/" style="color:#818cf8;font-weight:700;"><i class="fas fa-seedling"></i> Sevenseed Hub</a>
+<a href="boq-estimator.html"><i class="fas fa-calculator" style="color:var(--accent,#f59e0b)"></i> CPWD BOQ Estimator</a>
+<a href="plan-takeoff.html"><i class="fas fa-ruler-combined" style="color:var(--accent,#f59e0b)"></i> Plan Takeoff</a>
+<a href="safety-audit.html"><i class="fas fa-clipboard-check" style="color:var(--accent,#f59e0b)"></i> OSHA Safety Audit</a>
+<a href="cv-scanner.html"><i class="fas fa-camera" style="color:var(--accent,#f59e0b)"></i> CV Site Scanner</a>
+<a href="/byok.html" style="color:#f59e0b;font-weight:700;"><i class="fas fa-key"></i> BYOK Vault</a>
+<a href="#how">Tools</a>
+<a href="#faq">FAQ</a>
+</div>
+<div class="nav-right">
+<a aria-label="Find a tool" class="icon-btn" href="/workstations.html" id="searchBtn" title="Find a tool (Ctrl or Command+K)"><i aria-hidden="true" class="fas fa-magnifying-glass"></i></a>
+<button aria-label="Toggle light / dark theme" class="icon-btn" id="themeToggle" title="Toggle theme" type="button"><i class="fas fa-moon"></i></button>
+<a class="btn btn-ghost" href="/breakdown-factor/app/"><i class="fas fa-wand-magic-sparkles"></i> Launch App</a>
+<a class="btn btn-primary" href="#contact"><i class="fas fa-envelope"></i> Contact</a>
+<button aria-controls="navLinks" aria-expanded="false" aria-label="Toggle navigation menu" class="hamburger" id="hamburger" type="button"><i aria-hidden="true" class="fas fa-bars"></i></button><a aria-label="Sign in or open your account" class="btn btn-ghost" href="/account/?next=/breakdown/" id="accountLink" title="Sign in / your account"><i class="fas fa-user"></i></a>
+</div>
 </nav>
 <main id="main-content" tabindex="-1">
-  <header class="b-hero">
-    <div class="wrap">
-      <div>
-        <span class="eyebrow"><i class="fas fa-house-chimney-crack" aria-hidden="true"></i> Home damage, sorted</span>
-        <h1>Snap the damage. <em>Know the fix and the cost.</em> We repair it.</h1>
-        <p class="lead">Cracks, damp, leaks, broken tiles or glass, burnt switches, termites. Take a photo and see what it is, what you can do right now, how a professional fixes it and a rough cost. Then ask our team to fix it and track the repair.</p>
-        <div class="b-cta">
-          <a class="btn btn-primary btn-lg" href="/breakdown/fix-my-home.html"><i class="fas fa-camera" aria-hidden="true"></i> Check my damage</a>
-          <a class="btn btn-lg" href="/breakdown/fix-my-home.html#trackPanel">Track a repair <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-        </div>
-        <div class="b-proof"><span><i class="fas fa-circle-check" aria-hidden="true"></i> Free to use</span><span><i class="fas fa-mobile-screen" aria-hidden="true"></i> Works from your phone</span><span><i class="fas fa-screwdriver-wrench" aria-hidden="true"></i> Ask our team to fix it</span></div>
-      </div>
-      <div class="preview" aria-label="Example"><div class="preview-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span style="margin-left:8px">How a request moves</span></div><div class="preview-body"><div class="p-row"><span class="ic" style="background:#dc2626"><i class="fas fa-camera" aria-hidden="true"></i></span><div><b>1. Photo of the damage</b><small>From your phone, in seconds</small></div><span class="tag tag-info">You</span></div><div class="p-row"><span class="ic" style="background:#d97706"><i class="fas fa-list-check" aria-hidden="true"></i></span><div><b>2. Diagnosis, fix plan, rough cost</b><small>What it is, what to do now, how it&#x27;s repaired</small></div><span class="tag tag-warn">Instant</span></div><div class="p-row"><span class="ic" style="background:#059669"><i class="fas fa-screwdriver-wrench" aria-hidden="true"></i></span><div><b>3. Request the repair, track it</b><small>We call you, visit, quote, fix</small></div><span class="tag tag-good">Our team</span></div></div></div>
-    </div>
-  </header>
-<section class="b-section" id="how"><div class="wrap"><div class="b-head center"><span class="kicker">For home owners</span><h2>From photo to fixed</h2></div><div class="grid g3"><a class="card" href="/breakdown/fix-my-home.html"><span class="ic"><i class="fas fa-camera" aria-hidden="true"></i></span><h3>1 · Photo &amp; diagnosis</h3><p>Our damage model marks what it sees; with AI on, the whole photo is read. You get what it is, likely causes and safety warnings.</p><span class="more">Check my damage <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/breakdown/fix-my-home.html"><span class="ic"><i class="fas fa-indian-rupee-sign" aria-hidden="true"></i></span><h3>2 · Fix plan &amp; rough cost</h3><p>What you can do today, how a professional repairs it, materials, and a cost range for your size. Print it or share it.</p><span class="more">See an estimate <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/breakdown/fix-my-home.html#trackPanel"><span class="ic"><i class="fas fa-screwdriver-wrench" aria-hidden="true"></i></span><h3>3 · We fix it</h3><p>Send a repair request with your photo. Our team assigns a verified local technician, who arranges a visit and a quote, and you track every step with your request code.</p><span class="more">Track a repair <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a></div></div></section>
-<section class="b-section alt" id="inspect"><div class="wrap"><div class="b-head center"><span class="kicker">For builders &amp; engineers</span><h2>Find defects before they grow</h2></div><div class="grid g3"><a class="card" href="/breakdown/defect-scanner.html"><span class="ic"><i class="fas fa-camera" aria-hidden="true"></i></span><h3>Photo defect scanner</h3><p>Upload a site photo; AI marks likely cracks, spalling and other defects.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/breakdown/crack-forensics.html"><span class="ic"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></span><h3>Crack forensics</h3><p>Understand a crack&#x27;s likely cause and the repair it may need.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/breakdown/cv-scanner.html"><span class="ic"><i class="fas fa-building-circle-check" aria-hidden="true"></i></span><h3>Structural health check</h3><p>Review a structure photo for signs of distress.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a></div></div></section>
-<section class="b-section" id="estimate"><div class="wrap"><div class="b-head center"><span class="kicker">Estimate</span><h2>Quantities and costs, worked out</h2></div><div class="grid g3"><a class="card" href="/breakdown/boq-estimator.html"><span class="ic"><i class="fas fa-file-invoice" aria-hidden="true"></i></span><h3>BOQ estimator</h3><p>Build a bill of quantities with CPWD schedule rates.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/breakdown/rcc-estimator.html"><span class="ic"><i class="fas fa-cubes" aria-hidden="true"></i></span><h3>RCC quantity &amp; cost</h3><p>Concrete, steel and formwork for slabs, beams and columns.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/breakdown/plan-takeoff.html"><span class="ic"><i class="fas fa-ruler-combined" aria-hidden="true"></i></span><h3>Plan takeoff</h3><p>Measure areas and lengths from a drawing.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a></div></div></section>
-<section class="b-section alt" id="site"><div class="wrap"><div class="b-head center"><span class="kicker">On site</span><h2>Safer sites, clearer reports</h2></div><div class="grid g2"><a class="card" href="/breakdown/safety-audit.html"><span class="ic"><i class="fas fa-helmet-safety" aria-hidden="true"></i></span><h3>Site safety audit</h3><p>Walk the site with a checklist of common hazards and fixes.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/breakdown/site-visit-report.html"><span class="ic"><i class="fas fa-clipboard-list" aria-hidden="true"></i></span><h3>Site visit report</h3><p>Turn your notes and photos into a tidy inspection report.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a></div></div></section>
-
-  <section class="b-section" id="faq"><div class="wrap" style="max-width:820px"><div class="b-head center"><span class="kicker">Questions</span><h2>Frequently asked</h2></div><div class="faq"><details><summary>Who repairs the damage?</summary><p>When you send a repair request, the Breakdown Factor team reviews it, calls you and arranges a suitable tradesperson for your area. The price is agreed after a visit. If we can&#x27;t serve your area yet, we tell you.</p></details><details><summary>Can AI replace a structural engineer?</summary><p>No. The scanner highlights things worth a closer look. A qualified engineer must assess anything structural.</p></details><details><summary>Which rates do the estimators use?</summary><p>CPWD schedule rates as a starting point. Adjust them for your city and current market prices before you quote.</p></details><details><summary>Are my photos stored?</summary><p>Photos are processed to give you a result. Don&#x27;t upload photos showing people&#x27;s faces or private information.</p></details></div></div></section>
-  <section class="b-section" style="padding-top:0"><div class="wrap"><div class="band"><div><h2>Something broken at home?</h2><p>One photo is enough to start.</p></div><a class="btn btn-lg" href="/breakdown/fix-my-home.html"><i class="fas fa-camera" aria-hidden="true"></i> Check my damage</a></div></div></section>
+<header class="hero">
+<div class="hero-lamp"></div>
+<div class="hero-lamp-line"></div>
+<div class="liquid-mesh"></div>
+<div class="meteors-container">
+<span class="meteor" style="--top:8%; --left:22%; --delay:0s; --duration:3.8s;"></span>
+<span class="meteor" style="--top:26%; --left:68%; --delay:1.2s; --duration:5.2s;"></span>
+<span class="meteor" style="--top:6%; --left:88%; --delay:2.4s; --duration:4.1s;"></span>
+<span class="meteor" style="--top:38%; --left:14%; --delay:3.6s; --duration:4.8s;"></span>
+<span class="meteor" style="--top:16%; --left:52%; --delay:0.7s; --duration:5.5s;"></span>
+</div>
+<div class="hero-glow"></div>
+<div class="hero-grid" data-scroll-parallax="" style="--depth:.55"></div>
+<div class="hero-content">
+<div class="hero-pill" data-blur-in="" style="--i:0"><i class="fas fa-microchip"></i> <span class="">Home damage, sorted</span></div>
+<h1 class="hero-title" data-blur-in="" style="--i:1">Snap the damage. <span class="grad">Know the fix and the cost.</span> We repair it.</h1>
+<p class="hero-sub" data-blur-in="" style="--i:2">Cracks, damp, leaks, broken tiles or glass, burnt switches, termites. Take a photo and see what it is, what you can do right now, how a professional fixes it and a rough cost. Then ask our team to fix it and track the repair.</p>
+<div class="hero-actions" data-blur-in="" style="--i:3"><a class="btn btn-primary lg" href="/breakdown/fix-my-home.html"><i aria-hidden="true" class="fas fa-camera"></i> Check my damage</a><a class="btn btn-ghost lg" href="/breakdown/fix-my-home.html#trackPanel">Track a repair <i aria-hidden="true" class="fas fa-arrow-right"></i></a></div>
+<div class="stats-row" data-blur-in="" style="--i:4"><div class="hs"><div class="hs-num"><i aria-hidden="true" class="fas fa-circle-check"></i></div><div class="hs-lbl">Free to use</div></div><div class="hs-sep"></div><div class="hs"><div class="hs-num"><i aria-hidden="true" class="fas fa-mobile-screen"></i></div><div class="hs-lbl">Works from your phone</div></div><div class="hs-sep"></div><div class="hs"><div class="hs-num"><i aria-hidden="true" class="fas fa-screwdriver-wrench"></i></div><div class="hs-lbl">Ask our team to fix it</div></div></div>
+<div class="hero-marquee" data-blur-in="" style="--i:5"><div class="marquee-track"><span>1 · Photo &amp; diagnosis</span><span>2 · Fix plan &amp; rough cost</span><span>3 · We fix it</span><span>Photo defect scanner</span><span>Crack forensics</span><span>Structural health check</span><span>BOQ estimator</span><span>RCC quantity &amp; cost</span><span>Plan takeoff</span><span>Site safety audit</span><span>Site visit report</span><span>1 · Photo &amp; diagnosis</span><span>2 · Fix plan &amp; rough cost</span><span>3 · We fix it</span><span>Photo defect scanner</span><span>Crack forensics</span><span>Structural health check</span><span>BOQ estimator</span><span>RCC quantity &amp; cost</span><span>Plan takeoff</span><span>Site safety audit</span><span>Site visit report</span></div></div>
+</div>
+<div class="hero-3d-stage" id="hero3dStage">
+<canvas id="hero3dCanvas"></canvas>
+<div class="aura-telemetry left"><span class="aura-dot"></span> Interactive 3D · drag to explore</div>
+<div class="aura-telemetry right"><i class="fas fa-arrows-spin"></i> 360° Drag &amp; Orbit</div>
+</div>
+</header>
+<section class="pillars-band">
+<div class="pillars-inner"><a class="pillar reveal" href="/breakdown/fix-my-home.html" style="color:inherit;text-decoration:none"><div class="pillar-ic"><i class="fas fa-camera"></i></div><div class="pillar-txt"><strong>1 · Photo &amp; diagnosis</strong><span>Our damage model marks what it sees; with AI on, the whole photo is…</span></div></a><a class="pillar reveal" href="/breakdown/fix-my-home.html" style="color:inherit;text-decoration:none"><div class="pillar-ic"><i class="fas fa-indian-rupee-sign"></i></div><div class="pillar-txt"><strong>2 · Fix plan &amp; rough cost</strong><span>What you can do today, how a professional repairs it, materials, and…</span></div></a><a class="pillar reveal" href="/breakdown/fix-my-home.html#trackPanel" style="color:inherit;text-decoration:none"><div class="pillar-ic"><i class="fas fa-screwdriver-wrench"></i></div><div class="pillar-txt"><strong>3 · We fix it</strong><span>Send a repair request with your photo</span></div></a><a class="pillar reveal" href="/breakdown/defect-scanner.html" style="color:inherit;text-decoration:none"><div class="pillar-ic"><i class="fas fa-camera"></i></div><div class="pillar-txt"><strong>Photo defect scanner</strong><span>Upload a site photo; AI marks likely cracks, spalling and other…</span></div></a></div>
+</section><section class="section ss-new" id="how"><div class="eyebrow center">For home owners</div><h2 class="sec-title">From photo to fixed</h2><div class="ss-wrap"><div class="grid g3"><a class="card reveal" href="/breakdown/fix-my-home.html"><span class="ic"><i aria-hidden="true" class="fas fa-camera"></i></span><h3>1 · Photo &amp; diagnosis</h3><p>Our damage model marks what it sees; with AI on, the whole photo is read. You get what it is, likely causes and safety warnings.</p><span class="more">Check my damage <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a><a class="card reveal" href="/breakdown/fix-my-home.html"><span class="ic"><i aria-hidden="true" class="fas fa-indian-rupee-sign"></i></span><h3>2 · Fix plan &amp; rough cost</h3><p>What you can do today, how a professional repairs it, materials, and a cost range for your size. Print it or share it.</p><span class="more">See an estimate <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a><a class="card reveal" href="/breakdown/fix-my-home.html#trackPanel"><span class="ic"><i aria-hidden="true" class="fas fa-screwdriver-wrench"></i></span><h3>3 · We fix it</h3><p>Send a repair request with your photo. Our team assigns a verified local technician, who arranges a visit and a quote, and you track every step with your request code.</p><span class="more">Track a repair <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a></div></div></section><section class="section ss-new" id="inspect"><div class="eyebrow center">For builders &amp; engineers</div><h2 class="sec-title">Find defects before they grow</h2><div class="ss-wrap"><div class="grid g3"><a class="card reveal" href="/breakdown/defect-scanner.html"><span class="ic"><i aria-hidden="true" class="fas fa-camera"></i></span><h3>Photo defect scanner</h3><p>Upload a site photo; AI marks likely cracks, spalling and other defects.</p><span class="more">Open <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a><a class="card reveal" href="/breakdown/crack-forensics.html"><span class="ic"><i aria-hidden="true" class="fas fa-magnifying-glass"></i></span><h3>Crack forensics</h3><p>Understand a crack's likely cause and the repair it may need.</p><span class="more">Open <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a><a class="card reveal" href="/breakdown/cv-scanner.html"><span class="ic"><i aria-hidden="true" class="fas fa-building-circle-check"></i></span><h3>Structural health check</h3><p>Review a structure photo for signs of distress.</p><span class="more">Open <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a></div></div></section><section class="section ss-new" id="estimate"><div class="eyebrow center">Estimate</div><h2 class="sec-title">Quantities and costs, worked out</h2><div class="ss-wrap"><div class="grid g3"><a class="card reveal" href="/breakdown/boq-estimator.html"><span class="ic"><i aria-hidden="true" class="fas fa-file-invoice"></i></span><h3>BOQ estimator</h3><p>Build a bill of quantities with CPWD schedule rates.</p><span class="more">Open <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a><a class="card reveal" href="/breakdown/rcc-estimator.html"><span class="ic"><i aria-hidden="true" class="fas fa-cubes"></i></span><h3>RCC quantity &amp; cost</h3><p>Concrete, steel and formwork for slabs, beams and columns.</p><span class="more">Open <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a><a class="card reveal" href="/breakdown/plan-takeoff.html"><span class="ic"><i aria-hidden="true" class="fas fa-ruler-combined"></i></span><h3>Plan takeoff</h3><p>Measure areas and lengths from a drawing.</p><span class="more">Open <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a></div></div></section><section class="section ss-new" id="site"><div class="eyebrow center">On site</div><h2 class="sec-title">Safer sites, clearer reports</h2><div class="ss-wrap"><div class="grid g2"><a class="card reveal" href="/breakdown/safety-audit.html"><span class="ic"><i aria-hidden="true" class="fas fa-helmet-safety"></i></span><h3>Site safety audit</h3><p>Walk the site with a checklist of common hazards and fixes.</p><span class="more">Open <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a><a class="card reveal" href="/breakdown/site-visit-report.html"><span class="ic"><i aria-hidden="true" class="fas fa-clipboard-list"></i></span><h3>Site visit report</h3><p>Turn your notes and photos into a tidy inspection report.</p><span class="more">Open <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a></div></div></section>
+<section class="ai-strip">
+<span class="ai-strip-label"><i class="fas fa-key"></i> Works with your own AI key</span>
+<div class="ai-marquee"><div class="marquee-track ai-track"><span class="ai-chip"><i class="fas fa-microchip"></i>Groq</span><span class="ai-chip"><i class="fas fa-microchip"></i>Google Gemini</span><span class="ai-chip"><i class="fas fa-microchip"></i>OpenAI</span><span class="ai-chip"><i class="fas fa-microchip"></i>Anthropic Claude</span><span class="ai-chip"><i class="fas fa-microchip"></i>Mistral</span><span class="ai-chip"><i class="fas fa-microchip"></i>OpenRouter</span><span class="ai-chip"><i class="fas fa-microchip"></i>Groq</span><span class="ai-chip"><i class="fas fa-microchip"></i>Google Gemini</span><span class="ai-chip"><i class="fas fa-microchip"></i>OpenAI</span><span class="ai-chip"><i class="fas fa-microchip"></i>Anthropic Claude</span><span class="ai-chip"><i class="fas fa-microchip"></i>Mistral</span><span class="ai-chip"><i class="fas fa-microchip"></i>OpenRouter</span></div></div>
+</section>
+<section class="trust-strip">
+<div class="trust-item"><i class="fas fa-lock"></i> AI keys are stored encrypted and shown only masked</div>
+<div class="trust-item"><i class="fas fa-headset"></i> Questions? <a href="mailto:kunalpatel8702@gmail.com" style="color:inherit">kunalpatel8702@gmail.com</a></div>
+<div class="trust-item"><i class="fas fa-seedling"></i> Part of the Sevenseed AI venture portfolio</div>
+<button class="trust-item trust-print" id="printBtn" type="button"><i class="fas fa-file-arrow-down"></i> Download overview</button>
+</section>
+<section class="section about" id="about">
+<div class="about-grid">
+<div class="about-copy reveal">
+<div class="eyebrow">Est. 2026 · AI-Driven Construction &amp; Infrastructure</div>
+<h2 class="sec-title left">Snap the damage. Know the fix and the cost. We repair it.</h2>
+<p>Cracks, damp, leaks, broken tiles or glass, burnt switches, termites. Take a photo and see what it is, what you can do right now, how a professional fixes it and a rough cost. Then ask our team to fix it and track the repair.</p></div>
+<aside class="about-card glow reveal">
+<div class="about-card-ic"><i class="fas fa-helmet-safety"></i></div>
+<h3>Why Breakdown Factor?</h3>
+<ul class="hl-list"><li><i class="fas fa-check"></i>Free to use</li><li><i class="fas fa-check"></i>Works from your phone</li><li><i class="fas fa-check"></i>Ask our team to fix it</li></ul>
+</aside>
+</div>
+</section>
+<section class="section sandbox-sec" id="sandbox">
+<div class="eyebrow center">AI PLAYGROUND</div>
+<h2 class="sec-title">Try the AI Live</h2>
+<p class="sandbox-subtitle center">Calculate construction materials (cement, bricks, steel) and estimates. Enter the built-up area and quality grade.</p>
+<div class="sandbox-container reveal">
+<div class="sandbox-card glow">
+<div class="sandbox-card-header">
+<div class="sandbox-dot red"></div>
+<div class="sandbox-dot yellow"></div>
+<div class="sandbox-dot green"></div>
+<span class="sandbox-card-title">AI BOQ &amp; Material Cost Estimator</span>
+</div>
+<div class="sandbox-card-body">
+<form class="sandbox-form" data-endpoint="/breakdown/api/tools/boq" id="sandboxForm">
+<div class="sandbox-field">
+<label for="sb-area">Built-Up Area (sq ft)</label>
+<input id="sb-area" max="50000" min="100" placeholder="e.g. 1500" required="" type="number"/>
+</div>
+<div class="sandbox-field">
+<label for="sb-quality">Construction Quality</label>
+<select id="sb-quality">
+<option value="Standard">Standard (Quality local materials)</option>
+<option value="Premium">Premium (Branded modular fits)</option>
+<option value="Ultra-Premium">Ultra-Premium (Top international luxury imports)</option>
+</select>
+</div>
+<button class="btn btn-primary lg" id="sandboxBtn" type="submit">
+<i class="fas fa-play"></i> Run AI Model
+          </button>
+</form>
+<div class="sandbox-result">
+<div class="sandbox-result-header">
+<span>Terminal Output</span>
+<button aria-label="Copy output" class="sandbox-copy-btn" id="sandboxCopy" type="button">
+<i class="far fa-copy"></i>
+</button>
+</div>
+<div class="sandbox-pre-wrap">
+<pre class="sandbox-pre" id="sandboxOutput">// Output will be displayed here after you execute the model...</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="section process" id="process">
+<div class="eyebrow center">THE PROCESS</div>
+<h2 class="sec-title">How it works</h2>
+<div class="proc-grid"><div class="proc-step glow reveal" data-tilt=""><div class="proc-num">01</div><div class="proc-ic"><i class="fas fa-user-check"></i></div><h4>Sign in once</h4><p>One free Sevenseed account opens every venture, on any device.</p></div><div class="proc-step glow reveal" data-tilt=""><div class="proc-num">02</div><div class="proc-ic"><i class="fas fa-hand-pointer"></i></div><h4>Open a tool</h4><p>Pick what you need from the tools above. Most work right away.</p></div><div class="proc-step glow reveal" data-tilt=""><div class="proc-num">03</div><div class="proc-ic"><i class="fas fa-key"></i></div><h4>Add your AI key once</h4><p>Where a tool uses AI, it uses the key saved in your account. You pay your provider directly.</p></div><div class="proc-step glow reveal" data-tilt=""><div class="proc-num">04</div><div class="proc-ic"><i class="fas fa-floppy-disk"></i></div><h4>Your work is saved</h4><p>What you create is kept in your account, so you can pick up where you left off.</p></div></div>
+</section>
+<section class="impact" id="impact">
+<div class="impact-inner">
+<div class="eyebrow center">BY THE NUMBERS</div>
+<h2 class="sec-title">At a glance</h2>
+<div class="impact-grid"><div class="metric glow reveal" data-tilt=""><div class="metric-num">10</div><div class="metric-lbl">Tools on this page</div><div class="metric-sub">Each one opens in your browser</div></div><div class="metric glow reveal" data-tilt=""><div class="metric-num">₹0</div><div class="metric-lbl">To use</div><div class="metric-sub">Bring your own AI key; no markup</div></div><div class="metric glow reveal" data-tilt=""><div class="metric-num">1</div><div class="metric-lbl">Account</div><div class="metric-sub">The same sign-in for every venture</div></div></div>
+</div>
+</section>
+<section class="section" id="testimonials">
+<div class="eyebrow center">WHAT PEOPLE SAY</div>
+<h2 class="sec-title">In people's own words</h2>
+<div class="tcarousel">
+<button aria-label="Previous reviews" class="tnav tprev" id="tPrev" type="button"><i class="fas fa-chevron-left"></i></button>
+<div class="tgrid" id="tTrack"><figure class="tcard glow reveal" style="max-width:640px;margin:0 auto"><blockquote>Reviews from real users will appear here once they agree to share them. We don't publish made-up reviews.</blockquote><figcaption><span class="tavatar"><i class="fas fa-quote-left"></i></span><span class="tmeta"><strong>Your words could be here</strong><small>Shared with permission only</small></span></figcaption></figure></div>
+<button aria-label="Next reviews" class="tnav tnext" id="tNext" type="button"><i class="fas fa-chevron-right"></i></button>
+</div>
+<div aria-hidden="true" class="tdots" id="tDots"></div>
+</section>
+<section class="section faq-sec" id="faq">
+<div class="eyebrow center">FAQ</div>
+<h2 class="sec-title">Questions, answered</h2>
+<div class="faq-list"><details class="faq reveal"><summary>Who repairs the damage?<i class="fas fa-plus"></i></summary><div class="faq-a"><p>When you send a repair request, the Breakdown Factor team reviews it, calls you and arranges a suitable tradesperson for your area. The price is agreed after a visit. If we can't serve your area yet, we tell you.</p></div></details><details class="faq reveal"><summary>Can AI replace a structural engineer?<i class="fas fa-plus"></i></summary><div class="faq-a"><p>No. The scanner highlights things worth a closer look. A qualified engineer must assess anything structural.</p></div></details><details class="faq reveal"><summary>Which rates do the estimators use?<i class="fas fa-plus"></i></summary><div class="faq-a"><p>CPWD schedule rates as a starting point. Adjust them for your city and current market prices before you quote.</p></div></details><details class="faq reveal"><summary>Are my photos stored?<i class="fas fa-plus"></i></summary><div class="faq-a"><p>Photos are processed to give you a result. Don't upload photos showing people's faces or private information.</p></div></details></div>
+</section>
+<section class="section enterprise-sec" id="enterprise">
+<div class="ent-card reveal glow" data-tilt="">
+<div class="ent-copy">
+<div class="eyebrow"><i class="fas fa-building"></i> FOR TEAMS &amp; ENTERPRISE</div>
+<h2 class="sec-title left">Built for institutions, not just individuals</h2>
+<p>Need more than the self-serve tools? Teams, institutions and government offices can write to us for a point of contact, a custom rollout, or terms for several sites or years.</p>
+<ul class="ent-list">
+<li><i class="fas fa-user-tie"></i> A dedicated account contact, not a ticket queue</li>
+<li><i class="fas fa-gears"></i> Custom integration &amp; rollout for your existing workflows</li>
+<li><i class="fas fa-layer-group"></i> Volume, multi-site &amp; multi-year arrangements</li>
+<li><i class="fas fa-bolt"></i> Priority response and hands-on onboarding</li>
+</ul>
+<a class="btn btn-primary lg" href="#contact" id="enterpriseCta"><i class="fas fa-handshake"></i> Talk to our enterprise team</a>
+</div>
+</div>
+</section>
+<section class="cta" id="contact">
+<div class="cta-glow"></div>
+<div class="cta-content reveal">
+<div class="cta-badge"><i class="fas fa-microchip"></i> Est. 2026 · AI-Driven Construction &amp; Infrastructure</div>
+<h2>Something broken at home?</h2>
+<p>One photo is enough to start.</p>
+<div class="cta-actions">
+<a class="btn btn-primary lg" href="mailto:kunalpatel8702@gmail.com"><i class="fas fa-paper-plane"></i> Request a Quote</a>
+<a class="btn btn-ghost lg" href="tel:+918490861586"><i class="fas fa-phone"></i> +91 84908 61586</a>
+</div>
+<form class="contact-form" data-company="Breakdown Factor Construction" data-email="kunalpatel8702@gmail.com" id="contactForm">
+<select id="cf-type">
+<option value="">I'm reaching out about…</option>
+<option value="Individual">Individual enquiry</option>
+<option value="Business">Business enquiry</option>
+<option value="Enterprise / Government">Enterprise / Government partnership</option>
+<option value="Media / Press">Media / Press</option>
+</select>
+<div class="cf-row">
+<input autocomplete="name" id="cf-name" placeholder="Your name" required="" type="text"/>
+<input autocomplete="email" id="cf-email" placeholder="Your email" required="" type="email"/>
+</div>
+<div class="cf-row">
+<input autocomplete="organization" id="cf-org" placeholder="Company / organisation (optional)" type="text"/>
+<select id="cf-size">
+<option value="">Team size (optional)</option>
+<option value="Just me">Just me</option>
+<option value="2-10">2–10</option>
+<option value="11-50">11–50</option>
+<option value="51-200">51–200</option>
+<option value="200+">200+ (enterprise)</option>
+</select>
+</div>
+<input id="cf-subject" placeholder="Subject" type="text"/>
+<textarea id="cf-msg" placeholder="How can we help you?" required="" rows="4"></textarea>
+<button class="btn btn-primary lg" type="submit"><i class="fas fa-paper-plane"></i> Send message</button>
+<p class="cf-note" id="cf-note" role="status"></p>
+</form>
+<div class="cta-contact">
+<span><i class="fas fa-envelope"></i> kunalpatel8702@gmail.com</span>
+<span><i class="fas fa-location-dot"></i> Ahmedabad, Gujarat, India</span>
+</div>
+</div>
+</section>
 </main>
-<footer class="b-foot">
-  <div class="wrap">
-    <div class="cols">
-      <div><a class="b-logo" href="/breakdown/"><span class="mark"><i class="fas fa-helmet-safety" aria-hidden="true"></i></span>Breakdown Factor</a><p style="margin-top:12px;max-width:300px">Home repair and construction tools from the Sevenseed family.</p></div>
-      <div><h4>Tools</h4><ul><li><a href="/breakdown/fix-my-home.html">Fix my home</a></li><li><a href="/breakdown/defect-scanner.html">Defect scanner</a></li><li><a href="/breakdown/boq-estimator.html">BOQ estimator</a></li><li><a href="/breakdown/safety-audit.html">Safety audit</a></li><li><a href="/breakdown/partner.html">Repair professionals: work with us</a></li></ul></div>
-      <div><h4>Sevenseed</h4><ul><li><a href="/">All ventures</a></li><li><a href="/account/">Your account</a></li><li><a href="/workstations.html">All tools</a></li></ul></div>
-    </div>
-    <div class="legal"><span>© 2026 Sevenseed</span><span>Made in India 🇮🇳</span></div>
-  </div>
+<footer class="foot">
+<div class="foot-grid">
+<div class="foot-brand">
+<a class="logo" href="#top">
+<span class="logo-icon"><i class="fas fa-helmet-safety"></i></span>
+<span class="logo-text">Breakdown Factor <span class="logo-accent">Construction</span></span>
+</a>
+<p>Take a photo of damage in your home: see what it is, how to fix it and a rough cost, then ask our team to repair it. Plus free tools for builders.</p>
+<div class="foot-social">
+<a aria-label="Email" href="mailto:kunalpatel8702@gmail.com"><i class="fas fa-envelope"></i></a>
+</div>
+</div>
+<div class="foot-col">
+<h5>Explore</h5>
+<ul>
+<li><a href="#about">About</a></li>
+<li><a href="#how">AI Tools</a></li>
+<li><a href="#process">Process</a></li>
+<li><a href="#faq">FAQ</a></li>
+<li><a href="#enterprise">Enterprise</a></li>
+<li><a href="#contact">Contact</a></li>
+<li><button id="shortcutsBtn" type="button">Keyboard shortcuts</button></li>
+</ul>
+</div>
+<div class="foot-col">
+<h5>The AI Group</h5>
+<ul>
+<li><a href="../comonk/index.html">Comonk Technology</a></li>
+<li><a href="../sevenseed/index.html">Sevenseed</a></li>
+<li><a href="../sevenforce/index.html">Sevenforce</a></li>
+<li><a href="../avpu/index.html">Alpaben Vipulbhai Patel University</a></li>
+<li><a href="../decode-forest-pharmacy/index.html">Decode Forest Pharmacy</a></li>
+<li><span class="foot-current">Breakdown Factor Construction</span></li>
+<li><a href="../avp-charitable-trust/index.html">AVP Charitable Trust</a></li>
+<li><a href="../avp-emart/index.html">AVP Emart</a></li>
+<li><a href="../rakshak-ai/index.html">Rakshak AI Safety</a></li>
+</ul>
+</div>
+<div class="foot-col">
+<h5>Get in touch</h5>
+<ul class="foot-contact">
+<li><i class="fas fa-envelope"></i> kunalpatel8702@gmail.com</li>
+<li><i class="fas fa-phone"></i> +91 84908 61586</li>
+<li><i class="fas fa-location-dot"></i> Ahmedabad, Gujarat, India</li>
+</ul>
+</div>
+</div>
+<div class="foot-bottom">
+<span>© <span data-year=""></span> Breakdown Factor Construction. All rights reserved.</span>
+<span class="foot-venture"><i class="fas fa-seedling"></i> A Sevenseed AI venture</span>
+</div>
 </footer>
-<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
-<script src="/tool-finder.js" defer></script>
-<script src="/brand.js" defer></script>
+<div aria-live="polite" class="toast-stack" id="toastStack"></div>
+<div class="fab-stack">
+<button aria-label="Back to top" class="fab" id="backToTop" type="button"><i class="fas fa-arrow-up"></i></button>
+<button aria-label="Open AI assistant" class="fab fab-chat" id="chatToggle" type="button"><i class="fas fa-comment-dots"></i></button>
+</div>
+<div aria-hidden="true" class="chat-panel" id="chatPanel">
+<div class="chat-head">
+<span><i class="fas fa-helmet-safety"></i> Breakdown Factor AI Assistant</span>
+<button aria-label="Close assistant" class="chat-close" id="chatClose" type="button"><i class="fas fa-xmark"></i></button>
+</div>
+<div class="chat-body" id="chatBody">
+<div class="chat-msg bot">Hi, I'm the Breakdown Factor AI Assistant — ask me about our services, how it works, or how to get in touch.</div>
+</div>
+<div class="chat-keybar" id="chatKeybar">
+<span>Add a free Gemini API key for open-ended AI answers</span>
+<input autocomplete="off" id="chatKeyInput" placeholder="Gemini API key" type="password"/>
+<button class="btn btn-ghost" id="chatKeySave" type="button">Save</button>
+</div>
+<form class="chat-input-row" id="chatForm">
+<input autocomplete="off" id="chatInput" placeholder="Ask a question…" type="text"/>
+<button aria-label="Send message" class="btn btn-primary" type="submit"><i class="fas fa-paper-plane"></i></button>
+</form>
+</div>
+<dialog aria-labelledby="toolFinderTitle" class="tool-finder-dialog" id="cmdkOverlay"></dialog>
+<div aria-hidden="true" class="cmdk-overlay" id="shortcutsModal">
+<div class="cmdk-panel shortcuts-panel">
+<div class="shortcuts-head">Keyboard shortcuts</div>
+<div class="shortcuts-list">
+<div class="shortcuts-row"><span>Open search / command palette</span><span><kbd>Ctrl</kbd>+<kbd>K</kbd></span></div>
+<div class="shortcuts-row"><span>Toggle light / dark theme</span><span>click the sun/moon icon</span></div>
+<div class="shortcuts-row"><span>Open this list</span><span><kbd>?</kbd></span></div>
+<div class="shortcuts-row"><span>Close any dialog</span><span><kbd>esc</kbd></span></div>
+</div>
+</div>
+</div>
+<script id="ssData" type="application/json">{"site": "Breakdown Factor Construction", "sector": "AI-Driven Construction & Infrastructure", "summary": "Take a photo of damage in your home: see what it is, how to fix it and a rough cost, then ask our team to repair it. Plus free tools for builders.", "about": "Cracks, damp, leaks, broken tiles or glass, burnt switches, termites. Take a photo and see what it is, what you can do right now, how a professional fixes it and a rough cost. Then ask our team to fix it and track the repair.", "highlights": ["Free to use", "Works from your phone", "Ask our team to fix it"], "services": [{"name": "1 · Photo & diagnosis", "desc": "Our damage model marks what it sees; with AI on, the whole photo is read. You get what it is, likely causes and safety warnings.", "url": "/breakdown/fix-my-home.html"}, {"name": "2 · Fix plan & rough cost", "desc": "What you can do today, how a professional repairs it, materials, and a cost range for your size. Print it or share it.", "url": "/breakdown/fix-my-home.html"}, {"name": "3 · We fix it", "desc": "Send a repair request with your photo. Our team assigns a verified local technician, who arranges a visit and a quote, and you track every step with your request code.", "url": "/breakdown/fix-my-home.html#trackPanel"}, {"name": "Photo defect scanner", "desc": "Upload a site photo; AI marks likely cracks, spalling and other defects.", "url": "/breakdown/defect-scanner.html"}, {"name": "Crack forensics", "desc": "Understand a crack's likely cause and the repair it may need.", "url": "/breakdown/crack-forensics.html"}, {"name": "Structural health check", "desc": "Review a structure photo for signs of distress.", "url": "/breakdown/cv-scanner.html"}, {"name": "BOQ estimator", "desc": "Build a bill of quantities with CPWD schedule rates.", "url": "/breakdown/boq-estimator.html"}, {"name": "RCC quantity & cost", "desc": "Concrete, steel and formwork for slabs, beams and columns.", "url": "/breakdown/rcc-estimator.html"}, {"name": "Plan takeoff", "desc": "Measure areas and lengths from a drawing.", "url": "/breakdown/plan-takeoff.html"}, {"name": "Site safety audit", "desc": "Walk the site with a checklist of common hazards and fixes.", "url": "/breakdown/safety-audit.html"}, {"name": "Site visit report", "desc": "Turn your notes and photos into a tidy inspection report.", "url": "/breakdown/site-visit-report.html"}], "faqs": [{"q": "Who repairs the damage?", "a": "When you send a repair request, the Breakdown Factor team reviews it, calls you and arranges a suitable tradesperson for your area. The price is agreed after a visit. If we can't serve your area yet, we tell you."}, {"q": "Can AI replace a structural engineer?", "a": "No. The scanner highlights things worth a closer look. A qualified engineer must assess anything structural."}, {"q": "Which rates do the estimators use?", "a": "CPWD schedule rates as a starting point. Adjust them for your city and current market prices before you quote."}, {"q": "Are my photos stored?", "a": "Photos are processed to give you a result. Don't upload photos showing people's faces or private information."}], "contact": {"email": "kunalpatel8702@gmail.com", "phone": "+91 84908 61586", "location": "Ahmedabad, Gujarat, India"}, "sections": [{"label": "From photo to fixed", "hash": "#how"}, {"label": "Find defects before they grow", "hash": "#inspect"}, {"label": "Quantities and costs, worked out", "hash": "#estimate"}, {"label": "Safer sites, clearer reports", "hash": "#site"}, {"label": "Snap the damage. Know the fix and the cost. We repair it.", "hash": "#about"}, {"label": "Try the AI Live", "hash": "#sandbox"}, {"label": "How it works", "hash": "#process"}, {"label": "At a glance", "hash": "#impact"}, {"label": "In people's own words", "hash": "#testimonials"}, {"label": "Questions, answered", "hash": "#faq"}, {"label": "Built for institutions, not just individuals", "hash": "#enterprise"}], "ventures": [{"label": "Comonk Technology", "href": "/comonk-ai/"}, {"label": "Sevenseed", "href": "/"}, {"label": "Sevenforce", "href": "/sevenforce/"}, {"label": "Alpaben Vipulbhai Patel University", "href": "/avpu/"}, {"label": "Decode Forest Pharmacy", "href": "/pharmacy/"}, {"label": "AVP Charitable Trust", "href": "/trust/"}, {"label": "AVP Emart", "href": "/avp-emart/"}, {"label": "Rakshak AI Safety", "href": "/rakshak-ai/"}]}</script>
+<script src="app.js"></script>
+<script defer="" src="/tool-finder.js"></script>
 </body>
 </html>

@@ -1,77 +1,391 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Rakshak AI — Everyday safety and cyber protection</title>
-  <meta name="description" content="Free safety tools: check suspicious links, test password strength, draft a cyber-crime complaint for 1930, know your legal rights and find the nearest police station.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Rakshak AI — Everyday safety and cyber protection">
-  <meta property="og:description" content="Free safety tools: check suspicious links, test password strength, draft a cyber-crime complaint for 1930, know your legal rights and find the nearest police station.">
-  <meta property="og:url" content="https://sevenseed.onrender.com/rakshak-ai/">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🛡️%3C/text%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="/site-shell.css">
-  <link rel="stylesheet" href="/tool-finder.css">
-  <link rel="stylesheet" href="/brand.css">
-</head>
-<body style="--accent:#2563eb;--accent-2:#dc2626">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rakshak AI — Everyday safety and cyber protection</title>
+<meta content="Free safety tools: check suspicious links, test password strength, draft a cyber-crime complaint for 1930, know your legal rights and find the nearest police station." name="description"/>
+<meta content="website" property="og:type"/>
+<meta content="Rakshak AI — Everyday safety and cyber protection" property="og:title"/>
+<meta content="Free safety tools: check suspicious links, test password strength, draft a cyber-crime complaint for 1930, know your legal rights and find the nearest police station." property="og:description"/>
+<meta content="https://sevenseed.onrender.com/rakshak-ai/" property="og:url"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Rakshak AI — AI Public Safety &amp; Vision Security Platform" name="twitter:title"/>
+<meta content="Rakshak AI is a 5-in-1 public safety and computer vision platform combining automatic FIR generation (BNS/IPC), multilingual AI chatbot, cybercrime scam analyzer, safety mask PPE scanner, and YOLO occupancy detection." name="twitter:description"/>
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🛡️%3C/text%3E%3C/svg%3E" rel="icon"/>
+<script>document.documentElement.setAttribute('data-theme','dark');</script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<link href="style.css" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link href="/site-shell.css" rel="stylesheet"/>
+<link href="/tool-finder.css" rel="stylesheet"/>
+<style>@media(min-width:961px){.nav-links{flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 92%,transparent)}.nav-links::-webkit-scrollbar{display:none}}
+/* ── Old design, today's content ─────────────────────────────── */
+html[data-theme] #themeToggle{display:none!important}
+.ss-new{--line:var(--border);--line-2:var(--border-hi);--tx:var(--text);--tx-2:var(--text-2);--mut:var(--text-3);
+  --r:var(--radius);--display:'Space Grotesk','Inter',system-ui,sans-serif;--good:#34d399;--warn:#f59e0b;--bad:#f43f5e;
+  --accent:var(--primary);--accent-2:var(--secondary)}
+.ss-new .ss-wrap{max-width:var(--maxw);margin:0 auto}
+.ss-new .sandbox-subtitle{max-width:760px;margin:-4px auto 30px;color:var(--text-2);text-align:center;line-height:1.7}
+.ss-new .grid{display:grid;gap:18px}
+.ss-new .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ss-new .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ss-new .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:980px){.ss-new .g3,.ss-new .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.ss-new .g2,.ss-new .g3,.ss-new .g4{grid-template-columns:1fr}}
+.ss-new .card{position:relative;display:flex;flex-direction:column;gap:10px;padding:26px;border-radius:var(--radius);
+  background:linear-gradient(160deg,var(--glass-c),var(--glass-a));border:1px solid var(--border);color:var(--text);
+  text-decoration:none;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .3s,border-color .3s,box-shadow .3s;overflow:hidden}
+.ss-new .card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(135deg,rgba(var(--primary-rgb),.55),transparent 40%,rgba(var(--secondary-rgb),.45));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s}
+.ss-new a.card:hover,.ss-new .card:hover{transform:translateY(-5px);border-color:var(--border-hi);box-shadow:0 18px 50px rgba(var(--primary-rgb),.18)}
+.ss-new .card:hover::before{opacity:1}
+.ss-new .card h3{font-size:17px;font-weight:700;margin:0;color:var(--text)}
+.ss-new .card p{font-size:14px;color:var(--text-2);line-height:1.65;margin:0}
+.ss-new .card ul{margin:0;padding-left:18px;color:var(--text-2);font-size:14px;line-height:1.7}
+.ss-new .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:19px;color:#fff;
+  background:linear-gradient(135deg,var(--primary),var(--secondary));box-shadow:0 8px 24px rgba(var(--primary-rgb),.35)}
+.ss-new .more{margin-top:auto;font-size:13px;font-weight:700;color:var(--primary-l);display:inline-flex;gap:6px;align-items:center}
+.ss-new .mut{color:var(--text-3)}
+.ss-new p.mut{text-align:center;margin-top:22px}
+.ss-new .step{position:relative;padding:26px;border-radius:var(--radius);background:var(--bg-2);border:1px solid var(--border)}
+.ss-new .step h3{font-size:17px;margin:10px 0 6px;color:var(--text)} .ss-new .step p{color:var(--text-2);font-size:14px;line-height:1.65;margin:0}
+.ss-new .num{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--primary),var(--secondary))}
+.ss-new .tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--glass-d);color:var(--text-2)}
+.ss-new .tag-good{background:rgba(52,211,153,.14);color:#34d399}
+.ss-new .btn-lg{padding:14px 26px;font-size:15px}
+.ss-new .btn-sm{padding:8px 14px;font-size:13px}
+.ss-new .band{display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap;padding:34px 38px;border-radius:24px;
+  background:linear-gradient(135deg,rgba(var(--primary-rgb),.22),rgba(var(--secondary-rgb),.14));border:1px solid var(--border-hi)}
+.ss-new .band h2{margin:0 0 6px;font-size:24px} .ss-new .band p{margin:0;color:var(--text-2)}
+.ss-new .sos{padding:24px 28px;border-radius:20px;background:linear-gradient(135deg,rgba(244,63,94,.18),rgba(245,158,11,.1));border:1px solid rgba(244,63,94,.35)}
+.ss-new .sos a{color:#fda4af;font-weight:700}
+.ss-new .center{text-align:center}
+.ss-new img{max-width:100%}
+a.svc-card{color:inherit;text-decoration:none;display:block}
+.stats-row .hs-num i{font-size:22px;color:var(--primary-l)}
+.tnav,.tdots{display:none!important}
+@media(min-width:961px) and (max-width:1560px){.nav-links a,.nav-drop-btn{white-space:nowrap;font-size:13px;padding:7px 8px}.nav-links{gap:0}.logo,.nav-logo,.brand{white-space:nowrap}.nav-right .btn{padding:9px 12px;font-size:13px;white-space:nowrap}}
+.stats-row{flex-wrap:nowrap}.stats-row .hs{flex:1 1 0;min-width:0;padding:16px 18px}
+@media(max-width:640px){.stats-row{flex-wrap:wrap}.stats-row .hs{flex:1 1 50%}}
+
+/* today's page-specific styles */
+.ss-new{}
+</style></head>
+<body data-variant="tactical-alert" style="--font-display:'Rajdhani', system-ui, -apple-system, sans-serif">
 <a class="skip-link" href="#main-content">Skip to main content</a>
-<nav class="b-nav" aria-label="Primary">
-  <div class="wrap">
-    <a class="b-logo" href="/rakshak-ai/"><span class="mark"><i class="fas fa-shield-halved" aria-hidden="true"></i></span><span>Rakshak AI <small class="hide-sm">by Sevenseed</small></span></a>
-    <div class="b-links" id="navLinks"><a href="/rakshak-ai/help.html">Get help now</a><a href="#cyber">Cyber safety</a><a href="#report">Report &amp; rights</a><a href="#help">Find help</a><a href="#faq">FAQ</a></div>
-    <div class="b-actions">
-      <a class="b-icon" id="searchBtn" href="/workstations.html" aria-label="Find a tool (Ctrl or Command + K)" title="Find a tool (Ctrl+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
-      <button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button>
-      <a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/rakshak-ai/">Sign in</a>
-      <button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
-    </div>
-  </div>
+<span id="top"></span>
+<div class="preloader" id="preloader">
+<div class="pl-glow pl-glow-1"></div>
+<div class="pl-glow pl-glow-2"></div>
+<div class="pl-content">
+<div class="pl-logo">
+<div class="pl-icon-wrap"><i class="fas fa-shield-halved pl-icon"></i><span class="pl-ring"></span></div>
+<div class="pl-name">Rakshak AI</div>
+</div>
+<div class="pl-progress">
+<div class="pl-bar-track"><div class="pl-bar" id="plBar"></div></div>
+<div class="pl-text">INITIALIZING SYSTEM… <span id="plPct">0</span>%</div>
+</div>
+</div>
+</div>
+<div aria-hidden="true" class="grain"></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+<div aria-hidden="true" class="cursor-ring" id="cursorRing"></div>
+<nav aria-label="Primary" class="nav">
+<a class="logo" href="#top">
+<span class="logo-icon"><i class="fas fa-shield-halved"></i></span>
+<span class="logo-text">Rakshak <span class="logo-accent">AI</span></span>
+</a>
+<div class="nav-links" id="navLinks">
+<a href="/" style="color:#818cf8;font-weight:700;"><i class="fas fa-seedling"></i> Sevenseed Hub</a>
+<a href="fir-generator.html"><i class="fas fa-file-shield" style="color:var(--accent,#ef4444)"></i> BNS FIR Generator</a>
+<a href="sentinel-vision.html"><i class="fas fa-video" style="color:var(--accent,#ef4444)"></i> Vision Sentinel</a>
+<a href="threat-radar.html"><i class="fas fa-shield-virus" style="color:var(--accent,#ef4444)"></i> Cyber Threat Radar</a>
+<a href="/byok.html" style="color:#f59e0b;font-weight:700;"><i class="fas fa-key"></i> BYOK Vault</a>
+<a href="#cyber">Tools</a>
+<a href="#faq">FAQ</a>
+</div>
+<div class="nav-right">
+<a aria-label="Find a tool" class="icon-btn" href="/workstations.html" id="searchBtn" title="Find a tool (Ctrl or Command+K)"><i aria-hidden="true" class="fas fa-magnifying-glass"></i></a>
+<button aria-label="Toggle light / dark theme" class="icon-btn" id="themeToggle" title="Toggle theme" type="button"><i class="fas fa-moon"></i></button>
+<a class="btn btn-ghost" href="/rakshak-ai/app/"><i class="fas fa-wand-magic-sparkles"></i> Launch App</a>
+<a class="btn btn-primary" href="/rakshak-ai/app/"><i class="fas fa-rocket"></i> Launch</a>
+<button aria-controls="navLinks" aria-expanded="false" aria-label="Toggle navigation menu" class="hamburger" id="hamburger" type="button"><i aria-hidden="true" class="fas fa-bars"></i></button><a aria-label="Sign in or open your account" class="btn btn-ghost" href="/account/?next=/rakshak-ai/" id="accountLink" title="Sign in / your account"><i class="fas fa-user"></i></a>
+</div>
 </nav>
 <main id="main-content" tabindex="-1">
-  <header class="b-hero">
-    <div class="wrap">
-      <div>
-        <span class="eyebrow"><i class="fas fa-shield-halved" aria-hidden="true"></i> Stay safe online and offline</span>
-        <h1>Spot scams fast, <em>report them right</em></h1>
-        <p class="lead">Check a suspicious link before you tap it, make a strong password, and if something goes wrong, draft a clear cyber-crime complaint and know your rights. In danger? Call 112.</p>
-        <div class="b-cta">
-          <a class="btn btn-primary btn-lg" href="/rakshak-ai/help.html" style="background:#dc2626;border-color:#dc2626"><i class="fas fa-life-ring" aria-hidden="true"></i> Get help now: SOS &amp; helplines</a>
-          <a class="btn btn-lg" href="/rakshak-ai/url-risk-scanner.html"><i class="fas fa-link" aria-hidden="true"></i> Check a suspicious link</a>
-        </div>
-        <div class="b-proof"><span><i class="fas fa-phone" aria-hidden="true"></i> Emergency 112 · Women 181 · Cyber fraud 1930</span><span><i class="fas fa-circle-check" aria-hidden="true"></i> Free to use</span><span><i class="fas fa-scale-balanced" aria-hidden="true"></i> Plain-language legal help</span></div>
-      </div>
-      <div class="preview" aria-label="Example"><div class="preview-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span style="margin-left:8px">Example · safety checks</span></div><div class="preview-body"><div class="p-row"><span class="ic" style="background:#dc2626"><i class="fas fa-link-slash" aria-hidden="true"></i></span><div><b>Link looks risky</b><small>Misspelled bank name and a new domain</small></div><span class="tag tag-warn">Don&#x27;t open</span></div><div class="p-row"><span class="ic" style="background:#059669"><i class="fas fa-key" aria-hidden="true"></i></span><div><b>Password strength</b><small>Long passphrase, not found in common lists</small></div><span class="tag tag-good">Strong</span></div><div class="p-row"><span class="ic" style="background:#2563eb"><i class="fas fa-file-lines" aria-hidden="true"></i></span><div><b>Complaint draft ready</b><small>Copy it into cybercrime.gov.in or call 1930</small></div><span class="tag tag-info">Draft</span></div></div></div>
-    </div>
-  </header>
-  <section class="b-section" style="padding:0 0 40px"><div class="wrap"><div class="grid g3">
-    <a class="card" href="tel:112" style="--c:#dc2626"><span class="ic"><i class="fas fa-phone" aria-hidden="true"></i></span><h3>112 · Emergency</h3><p>Police, fire and ambulance, anywhere in India.</p></a>
-    <a class="card" href="tel:1930" style="--c:#2563eb"><span class="ic"><i class="fas fa-shield-halved" aria-hidden="true"></i></span><h3>1930 · Cyber fraud</h3><p>Call quickly after money is lost online; it can help freeze the transfer.</p></a>
-    <a class="card" href="https://cybercrime.gov.in/" target="_blank" rel="noopener" style="--c:#7c3aed"><span class="ic"><i class="fas fa-globe" aria-hidden="true"></i></span><h3>cybercrime.gov.in</h3><p>The official portal to file a cyber-crime complaint.</p></a>
-  </div></div></section>
-<section class="b-section alt" id="cyber"><div class="wrap"><div class="b-head center"><span class="kicker">Cyber safety</span><h2>Stop scams before they start</h2></div><div class="grid g3"><a class="card" href="/rakshak-ai/scam-message-checker.html"><span class="ic"><i class="fas fa-comment-sms" aria-hidden="true"></i></span><h3>Scam message checker</h3><p>Paste an SMS, WhatsApp or email to see the scam tricks in it and how to report it.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/rakshak-ai/url-risk-scanner.html"><span class="ic"><i class="fas fa-link" aria-hidden="true"></i></span><h3>Suspicious link checker</h3><p>Paste a link from an SMS or WhatsApp to see warning signs of phishing.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/rakshak-ai/password-checker.html"><span class="ic"><i class="fas fa-key" aria-hidden="true"></i></span><h3>Password strength checker</h3><p>Test a password and generate a stronger one, right in your browser.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/rakshak-ai/dpdp-auditor.html"><span class="ic"><i class="fas fa-user-shield" aria-hidden="true"></i></span><h3>Personal data check</h3><p>For small businesses: check what personal data you hold and how to protect it.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a></div></div></section>
-<section class="b-section" id="report"><div class="wrap"><div class="b-head center"><span class="kicker">Report &amp; rights</span><h2>If something goes wrong</h2></div><div class="grid g3"><a class="card" href="/rakshak-ai/cyber-complaint.html"><span class="ic"><i class="fas fa-file-lines" aria-hidden="true"></i></span><h3>Cyber complaint draft</h3><p>Turn what happened into a clear complaint to file on 1930 or cybercrime.gov.in.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/rakshak-ai/fir-generator.html"><span class="ic"><i class="fas fa-file-signature" aria-hidden="true"></i></span><h3>FIR draft helper</h3><p>Prepare the facts for a police complaint in a clear order.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/rakshak-ai/legal-rights.html"><span class="ic"><i class="fas fa-scale-balanced" aria-hidden="true"></i></span><h3>Know your rights</h3><p>Plain-language answers about your rights with the police and in common disputes.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a></div></div></section>
-<section class="b-section alt" id="help"><div class="wrap"><div class="b-head center"><span class="kicker">Find help</span><h2>Help near you</h2></div><div class="grid g2"><a class="card" href="/rakshak-ai/police-station-locator.html"><span class="ic"><i class="fas fa-building-shield" aria-hidden="true"></i></span><h3>Police station locator</h3><p>Find the police stations nearest to you.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a><a class="card" href="/rakshak-ai/missing-person.html"><span class="ic"><i class="fas fa-person-circle-question" aria-hidden="true"></i></span><h3>Missing person &amp; lost items</h3><p>What to do first, and how to share details quickly.</p><span class="more">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a></div></div></section>
-
-  <section class="b-section" id="faq"><div class="wrap" style="max-width:820px"><div class="b-head center"><span class="kicker">Questions</span><h2>Frequently asked</h2></div><div class="faq"><details><summary>Is a draft complaint the same as filing one?</summary><p>No. Rakshak helps you write it clearly. You still file it on cybercrime.gov.in, by calling 1930, or at a police station.</p></details><details><summary>Does the password checker send my password anywhere?</summary><p>No. It runs in your browser. Still, don&#x27;t type passwords you use for banking into any website you don&#x27;t trust.</p></details><details><summary>Is this legal advice?</summary><p>It&#x27;s general information to help you understand your options. For your specific case, talk to a lawyer or free legal aid (call 15100).</p></details></div></div></section>
-  <section class="b-section" style="padding-top:0"><div class="wrap"><div class="band"><div><h2>Got a suspicious message?</h2><p>Check the link before you tap it. It takes seconds.</p></div><a class="btn btn-lg" href="/rakshak-ai/url-risk-scanner.html"><i class="fas fa-link" aria-hidden="true"></i> Check a suspicious link</a></div></div></section>
+<header class="hero">
+<div class="hero-lamp"></div>
+<div class="hero-lamp-line"></div>
+<div class="liquid-mesh"></div>
+<div class="meteors-container">
+<span class="meteor" style="--top:8%; --left:22%; --delay:0s; --duration:3.8s;"></span>
+<span class="meteor" style="--top:26%; --left:68%; --delay:1.2s; --duration:5.2s;"></span>
+<span class="meteor" style="--top:6%; --left:88%; --delay:2.4s; --duration:4.1s;"></span>
+<span class="meteor" style="--top:38%; --left:14%; --delay:3.6s; --duration:4.8s;"></span>
+<span class="meteor" style="--top:16%; --left:52%; --delay:0.7s; --duration:5.5s;"></span>
+</div>
+<div class="hero-glow"></div>
+<div class="hero-grid" data-scroll-parallax="" style="--depth:.55"></div>
+<div class="hero-content">
+<div class="hero-pill" data-blur-in="" style="--i:0"><i class="fas fa-microchip"></i> <span class="">Stay safe online and offline</span></div>
+<h1 class="hero-title" data-blur-in="" style="--i:1">Spot scams fast, <span class="grad">report them right</span></h1>
+<p class="hero-sub" data-blur-in="" style="--i:2">Check a suspicious link before you tap it, make a strong password, and if something goes wrong, draft a clear cyber-crime complaint and know your rights. In danger? Call 112.</p>
+<div class="hero-actions" data-blur-in="" style="--i:3"><a class="btn btn-primary lg" href="/rakshak-ai/help.html" style="background:#dc2626;border-color:#dc2626"><i aria-hidden="true" class="fas fa-life-ring"></i> Get help now: SOS &amp; helplines</a><a class="btn btn-ghost lg" href="/rakshak-ai/url-risk-scanner.html"><i aria-hidden="true" class="fas fa-link"></i> Check a suspicious link</a></div>
+<div class="stats-row" data-blur-in="" style="--i:4"><div class="hs"><div class="hs-num"><i aria-hidden="true" class="fas fa-phone"></i></div><div class="hs-lbl">Emergency 112 · Women 181 · Cyber fraud 1930</div></div><div class="hs-sep"></div><div class="hs"><div class="hs-num"><i aria-hidden="true" class="fas fa-circle-check"></i></div><div class="hs-lbl">Free to use</div></div><div class="hs-sep"></div><div class="hs"><div class="hs-num"><i aria-hidden="true" class="fas fa-scale-balanced"></i></div><div class="hs-lbl">Plain-language legal help</div></div></div>
+<div class="hero-marquee" data-blur-in="" style="--i:5"><div class="marquee-track"><span>112 · Emergency</span><span>1930 · Cyber fraud</span><span>cybercrime.gov.in</span><span>Scam message checker</span><span>Suspicious link checker</span><span>Password strength checker</span><span>Personal data check</span><span>Cyber complaint draft</span><span>FIR draft helper</span><span>Know your rights</span><span>Police station locator</span><span>Missing person &amp; lost items</span><span>112 · Emergency</span><span>1930 · Cyber fraud</span><span>cybercrime.gov.in</span><span>Scam message checker</span><span>Suspicious link checker</span><span>Password strength checker</span><span>Personal data check</span><span>Cyber complaint draft</span><span>FIR draft helper</span><span>Know your rights</span><span>Police station locator</span><span>Missing person &amp; lost items</span></div></div>
+</div>
+<div class="hero-3d-stage" id="hero3dStage">
+<canvas id="hero3dCanvas"></canvas>
+<div class="aura-telemetry left"><span class="aura-dot"></span> Interactive 3D · drag to explore</div>
+<div class="aura-telemetry right"><i class="fas fa-arrows-spin"></i> 360° Drag &amp; Orbit</div>
+</div>
+</header><section class="section ss-new"><div class="ss-wrap"><div class="grid g3">
+<a class="card reveal" href="tel:112" style="--c:#dc2626"><span class="ic"><i aria-hidden="true" class="fas fa-phone"></i></span><h3>112 · Emergency</h3><p>Police, fire and ambulance, anywhere in India.</p></a>
+<a class="card reveal" href="tel:1930" style="--c:#2563eb"><span class="ic"><i aria-hidden="true" class="fas fa-shield-halved"></i></span><h3>1930 · Cyber fraud</h3><p>Call quickly after money is lost online; it can help freeze the transfer.</p></a>
+<a class="card reveal" href="https://cybercrime.gov.in/" rel="noopener" style="--c:#7c3aed" target="_blank"><span class="ic"><i aria-hidden="true" class="fas fa-globe"></i></span><h3>cybercrime.gov.in</h3><p>The official portal to file a cyber-crime complaint.</p></a>
+</div></div></section><section class="section ss-new" id="cyber"><div class="eyebrow center">Cyber safety</div><h2 class="sec-title">Stop scams before they start</h2><div class="ss-wrap"><div class="grid g3"><a class="card reveal" href="/rakshak-ai/scam-message-checker.html"><span class="ic"><i aria-hidden="true" class="fas fa-comment-sms"></i></span><h3>Scam message checker</h3><p>Paste an SMS, WhatsApp or email to see the scam tricks in it and how to report it.</p><span class="more">Open <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a><a class="card reveal" href="/rakshak-ai/url-risk-scanner.html"><span class="ic"><i aria-hidden="true" class="fas fa-link"></i></span><h3>Suspicious link checker</h3><p>Paste a link from an SMS or WhatsApp to see warning signs of phishing.</p><span class="more">Open <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a><a class="card reveal" href="/rakshak-ai/password-checker.html"><span class="ic"><i aria-hidden="true" class="fas fa-key"></i></span><h3>Password strength checker</h3><p>Test a password and generate a stronger one, right in your browser.</p><span class="more">Open <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a><a class="card reveal" href="/rakshak-ai/dpdp-auditor.html"><span class="ic"><i aria-hidden="true" class="fas fa-user-shield"></i></span><h3>Personal data check</h3><p>For small businesses: check what personal data you hold and how to protect it.</p><span class="more">Open <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a></div></div></section><section class="section ss-new" id="report"><div class="eyebrow center">Report &amp; rights</div><h2 class="sec-title">If something goes wrong</h2><div class="ss-wrap"><div class="grid g3"><a class="card reveal" href="/rakshak-ai/cyber-complaint.html"><span class="ic"><i aria-hidden="true" class="fas fa-file-lines"></i></span><h3>Cyber complaint draft</h3><p>Turn what happened into a clear complaint to file on 1930 or cybercrime.gov.in.</p><span class="more">Open <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a><a class="card reveal" href="/rakshak-ai/fir-generator.html"><span class="ic"><i aria-hidden="true" class="fas fa-file-signature"></i></span><h3>FIR draft helper</h3><p>Prepare the facts for a police complaint in a clear order.</p><span class="more">Open <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a><a class="card reveal" href="/rakshak-ai/legal-rights.html"><span class="ic"><i aria-hidden="true" class="fas fa-scale-balanced"></i></span><h3>Know your rights</h3><p>Plain-language answers about your rights with the police and in common disputes.</p><span class="more">Open <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a></div></div></section><section class="section ss-new" id="help"><div class="eyebrow center">Find help</div><h2 class="sec-title">Help near you</h2><div class="ss-wrap"><div class="grid g2"><a class="card reveal" href="/rakshak-ai/police-station-locator.html"><span class="ic"><i aria-hidden="true" class="fas fa-building-shield"></i></span><h3>Police station locator</h3><p>Find the police stations nearest to you.</p><span class="more">Open <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a><a class="card reveal" href="/rakshak-ai/missing-person.html"><span class="ic"><i aria-hidden="true" class="fas fa-person-circle-question"></i></span><h3>Missing person &amp; lost items</h3><p>What to do first, and how to share details quickly.</p><span class="more">Open <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a></div></div></section>
+<section class="ai-strip">
+<span class="ai-strip-label"><i class="fas fa-key"></i> Works with your own AI key</span>
+<div class="ai-marquee"><div class="marquee-track ai-track"><span class="ai-chip"><i class="fas fa-microchip"></i>Groq</span><span class="ai-chip"><i class="fas fa-microchip"></i>Google Gemini</span><span class="ai-chip"><i class="fas fa-microchip"></i>OpenAI</span><span class="ai-chip"><i class="fas fa-microchip"></i>Anthropic Claude</span><span class="ai-chip"><i class="fas fa-microchip"></i>Mistral</span><span class="ai-chip"><i class="fas fa-microchip"></i>OpenRouter</span><span class="ai-chip"><i class="fas fa-microchip"></i>Groq</span><span class="ai-chip"><i class="fas fa-microchip"></i>Google Gemini</span><span class="ai-chip"><i class="fas fa-microchip"></i>OpenAI</span><span class="ai-chip"><i class="fas fa-microchip"></i>Anthropic Claude</span><span class="ai-chip"><i class="fas fa-microchip"></i>Mistral</span><span class="ai-chip"><i class="fas fa-microchip"></i>OpenRouter</span></div></div>
+</section>
+<section class="trust-strip">
+<div class="trust-item"><i class="fas fa-lock"></i> AI keys are stored encrypted and shown only masked</div>
+<div class="trust-item"><i class="fas fa-headset"></i> Questions? <a href="mailto:kunalpatel8702@gmail.com" style="color:inherit">kunalpatel8702@gmail.com</a></div>
+<div class="trust-item"><i class="fas fa-seedling"></i> Part of the Sevenseed AI venture portfolio</div>
+<button class="trust-item trust-print" id="printBtn" type="button"><i class="fas fa-file-arrow-down"></i> Download overview</button>
+</section>
+<section class="section about" id="about">
+<div class="about-grid">
+<div class="about-copy reveal">
+<div class="eyebrow">Est. 2026 · AI Public Safety &amp; Vision Security Platform</div>
+<h2 class="sec-title left">Spot scams fast, report them right</h2>
+<p>Check a suspicious link before you tap it, make a strong password, and if something goes wrong, draft a clear cyber-crime complaint and know your rights. In danger? Call 112.</p></div>
+<aside class="about-card glow reveal">
+<div class="about-card-ic"><i class="fas fa-shield-halved"></i></div>
+<h3>Why Rakshak?</h3>
+<ul class="hl-list"><li><i class="fas fa-check"></i>Emergency 112 · Women 181 · Cyber fraud 1930</li><li><i class="fas fa-check"></i>Free to use</li><li><i class="fas fa-check"></i>Plain-language legal help</li></ul>
+</aside>
+</div>
+</section>
+<section class="section sandbox-sec" id="sandbox">
+<div class="eyebrow center">AI PLAYGROUND</div>
+<h2 class="sec-title">Try the AI Live</h2>
+<p class="sandbox-subtitle center"></p>
+<div class="sandbox-container reveal">
+<div class="sandbox-card glow">
+<div class="sandbox-card-header">
+<div class="sandbox-dot red"></div>
+<div class="sandbox-dot yellow"></div>
+<div class="sandbox-dot green"></div>
+<span class="sandbox-card-title"></span>
+</div>
+<div class="sandbox-card-body">
+<form class="sandbox-form" data-endpoint="" id="sandboxForm">
+<button class="btn btn-primary lg" id="sandboxBtn" type="submit">
+<i class="fas fa-play"></i> Run AI Model
+          </button>
+</form>
+<div class="sandbox-result">
+<div class="sandbox-result-header">
+<span>Terminal Output</span>
+<button aria-label="Copy output" class="sandbox-copy-btn" id="sandboxCopy" type="button">
+<i class="far fa-copy"></i>
+</button>
+</div>
+<div class="sandbox-pre-wrap">
+<pre class="sandbox-pre" id="sandboxOutput">// Output will be displayed here after you execute the model...</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="section process" id="process">
+<div class="eyebrow center">THE PROCESS</div>
+<h2 class="sec-title">How it works</h2>
+<div class="proc-grid"><div class="proc-step glow reveal" data-tilt=""><div class="proc-num">01</div><div class="proc-ic"><i class="fas fa-user-check"></i></div><h4>Sign in once</h4><p>One free Sevenseed account opens every venture, on any device.</p></div><div class="proc-step glow reveal" data-tilt=""><div class="proc-num">02</div><div class="proc-ic"><i class="fas fa-hand-pointer"></i></div><h4>Open a tool</h4><p>Pick what you need from the tools above. Most work right away.</p></div><div class="proc-step glow reveal" data-tilt=""><div class="proc-num">03</div><div class="proc-ic"><i class="fas fa-key"></i></div><h4>Add your AI key once</h4><p>Where a tool uses AI, it uses the key saved in your account. You pay your provider directly.</p></div><div class="proc-step glow reveal" data-tilt=""><div class="proc-num">04</div><div class="proc-ic"><i class="fas fa-floppy-disk"></i></div><h4>Your work is saved</h4><p>What you create is kept in your account, so you can pick up where you left off.</p></div></div>
+</section>
+<section class="impact" id="impact">
+<div class="impact-inner">
+<div class="eyebrow center">BY THE NUMBERS</div>
+<h2 class="sec-title">At a glance</h2>
+<div class="impact-grid"><div class="metric glow reveal" data-tilt=""><div class="metric-num">12</div><div class="metric-lbl">Tools on this page</div><div class="metric-sub">Each one opens in your browser</div></div><div class="metric glow reveal" data-tilt=""><div class="metric-num">₹0</div><div class="metric-lbl">To use</div><div class="metric-sub">Bring your own AI key; no markup</div></div><div class="metric glow reveal" data-tilt=""><div class="metric-num">1</div><div class="metric-lbl">Account</div><div class="metric-sub">The same sign-in for every venture</div></div></div>
+</div>
+</section>
+<section class="section" id="testimonials">
+<div class="eyebrow center">WHAT PEOPLE SAY</div>
+<h2 class="sec-title">In people's own words</h2>
+<div class="tcarousel">
+<button aria-label="Previous reviews" class="tnav tprev" id="tPrev" type="button"><i class="fas fa-chevron-left"></i></button>
+<div class="tgrid" id="tTrack"><figure class="tcard glow reveal" style="max-width:640px;margin:0 auto"><blockquote>Reviews from real users will appear here once they agree to share them. We don't publish made-up reviews.</blockquote><figcaption><span class="tavatar"><i class="fas fa-quote-left"></i></span><span class="tmeta"><strong>Your words could be here</strong><small>Shared with permission only</small></span></figcaption></figure></div>
+<button aria-label="Next reviews" class="tnav tnext" id="tNext" type="button"><i class="fas fa-chevron-right"></i></button>
+</div>
+<div aria-hidden="true" class="tdots" id="tDots"></div>
+</section>
+<section class="section faq-sec" id="faq">
+<div class="eyebrow center">FAQ</div>
+<h2 class="sec-title">Questions, answered</h2>
+<div class="faq-list"><details class="faq reveal"><summary>Is a draft complaint the same as filing one?<i class="fas fa-plus"></i></summary><div class="faq-a"><p>No. Rakshak helps you write it clearly. You still file it on cybercrime.gov.in, by calling 1930, or at a police station.</p></div></details><details class="faq reveal"><summary>Does the password checker send my password anywhere?<i class="fas fa-plus"></i></summary><div class="faq-a"><p>No. It runs in your browser. Still, don't type passwords you use for banking into any website you don't trust.</p></div></details><details class="faq reveal"><summary>Is this legal advice?<i class="fas fa-plus"></i></summary><div class="faq-a"><p>It's general information to help you understand your options. For your specific case, talk to a lawyer or free legal aid (call 15100).</p></div></details></div>
+</section>
+<section class="section enterprise-sec" id="enterprise">
+<div class="ent-card reveal glow" data-tilt="">
+<div class="ent-copy">
+<div class="eyebrow"><i class="fas fa-building"></i> FOR TEAMS &amp; ENTERPRISE</div>
+<h2 class="sec-title left">Built for institutions, not just individuals</h2>
+<p>Need more than the self-serve tools? Teams, institutions and government offices can write to us for a point of contact, a custom rollout, or terms for several sites or years.</p>
+<ul class="ent-list">
+<li><i class="fas fa-user-tie"></i> A dedicated account contact, not a ticket queue</li>
+<li><i class="fas fa-gears"></i> Custom integration &amp; rollout for your existing workflows</li>
+<li><i class="fas fa-layer-group"></i> Volume, multi-site &amp; multi-year arrangements</li>
+<li><i class="fas fa-bolt"></i> Priority response and hands-on onboarding</li>
+</ul>
+<a class="btn btn-primary lg" href="#contact" id="enterpriseCta"><i class="fas fa-handshake"></i> Talk to our enterprise team</a>
+</div>
+</div>
+</section>
+<section class="cta" id="contact">
+<div class="cta-glow"></div>
+<div class="cta-content reveal">
+<div class="cta-badge"><i class="fas fa-microchip"></i> Est. 2026 · AI Public Safety &amp; Vision Security Platform</div>
+<h2>Got a suspicious message?</h2>
+<p>Check the link before you tap it. It takes seconds.</p>
+<div class="cta-actions">
+<a class="btn btn-primary lg" href="https://sevenseed.onrender.com/rakshak-ai" rel="noopener" target="_blank"><i class="fas fa-rocket"></i> Launch Rakshak AI</a>
+<a class="btn btn-ghost lg" href="tel:+918490861586"><i class="fas fa-phone"></i> +91 84908 61586</a>
+</div>
+<form class="contact-form" data-company="Rakshak AI" data-email="kunalpatel8702@gmail.com" id="contactForm">
+<select id="cf-type">
+<option value="">I'm reaching out about…</option>
+<option value="Individual">Individual enquiry</option>
+<option value="Business">Business enquiry</option>
+<option value="Enterprise / Government">Enterprise / Government partnership</option>
+<option value="Media / Press">Media / Press</option>
+</select>
+<div class="cf-row">
+<input autocomplete="name" id="cf-name" placeholder="Your name" required="" type="text"/>
+<input autocomplete="email" id="cf-email" placeholder="Your email" required="" type="email"/>
+</div>
+<div class="cf-row">
+<input autocomplete="organization" id="cf-org" placeholder="Company / organisation (optional)" type="text"/>
+<select id="cf-size">
+<option value="">Team size (optional)</option>
+<option value="Just me">Just me</option>
+<option value="2-10">2–10</option>
+<option value="11-50">11–50</option>
+<option value="51-200">51–200</option>
+<option value="200+">200+ (enterprise)</option>
+</select>
+</div>
+<input id="cf-subject" placeholder="Subject" type="text"/>
+<textarea id="cf-msg" placeholder="How can we help you?" required="" rows="4"></textarea>
+<button class="btn btn-primary lg" type="submit"><i class="fas fa-paper-plane"></i> Send message</button>
+<p class="cf-note" id="cf-note" role="status"></p>
+</form>
+<div class="cta-contact">
+<span><i class="fas fa-envelope"></i> kunalpatel8702@gmail.com</span>
+<span><i class="fas fa-location-dot"></i> Ahmedabad, Gujarat, India</span>
+</div>
+</div>
+</section>
 </main>
-<footer class="b-foot">
-  <div class="wrap">
-    <div class="cols">
-      <div><a class="b-logo" href="/rakshak-ai/"><span class="mark"><i class="fas fa-shield-halved" aria-hidden="true"></i></span>Rakshak AI</a><p style="margin-top:12px;max-width:300px">Safety tools from the Sevenseed family.</p></div>
-      <div><h4>Tools</h4><ul><li><a href="/rakshak-ai/url-risk-scanner.html">Link checker</a></li><li><a href="/rakshak-ai/cyber-complaint.html">Cyber complaint</a></li><li><a href="/rakshak-ai/legal-rights.html">Your rights</a></li></ul></div>
-      <div><h4>Sevenseed</h4><ul><li><a href="/">All ventures</a></li><li><a href="/account/">Your account</a></li><li><a href="/workstations.html">All tools</a></li></ul></div>
-    </div>
-    <div class="legal"><span>© 2026 Sevenseed</span><span>Emergency 112 · Cyber fraud 1930</span></div>
-  </div>
+<footer class="foot">
+<div class="foot-grid">
+<div class="foot-brand">
+<a class="logo" href="#top">
+<span class="logo-icon"><i class="fas fa-shield-halved"></i></span>
+<span class="logo-text">Rakshak <span class="logo-accent">AI</span></span>
+</a>
+<p>Free safety tools: check suspicious links, test password strength, draft a cyber-crime complaint for 1930, know your legal rights and find the nearest police station.</p>
+<div class="foot-social">
+<a aria-label="Email" href="mailto:kunalpatel8702@gmail.com"><i class="fas fa-envelope"></i></a>
+</div>
+</div>
+<div class="foot-col">
+<h5>Explore</h5>
+<ul>
+<li><a href="#about">About</a></li>
+<li><a href="#cyber">AI Tools</a></li>
+<li><a href="#process">Process</a></li>
+<li><a href="#faq">FAQ</a></li>
+<li><a href="#enterprise">Enterprise</a></li>
+<li><a href="#contact">Contact</a></li>
+<li><button id="shortcutsBtn" type="button">Keyboard shortcuts</button></li>
+</ul>
+</div>
+<div class="foot-col">
+<h5>The AI Group</h5>
+<ul>
+<li><a href="../comonk/index.html">Comonk Technology</a></li>
+<li><a href="../sevenseed/index.html">Sevenseed</a></li>
+<li><a href="../sevenforce/index.html">Sevenforce</a></li>
+<li><a href="../avpu/index.html">Alpaben Vipulbhai Patel University</a></li>
+<li><a href="../decode-forest-pharmacy/index.html">Decode Forest Pharmacy</a></li>
+<li><a href="../breakdown-factor/index.html">Breakdown Factor Construction</a></li>
+<li><a href="../avp-charitable-trust/index.html">AVP Charitable Trust</a></li>
+<li><a href="../avp-emart/index.html">AVP Emart</a></li>
+<li><span class="foot-current">Rakshak AI Safety</span></li>
+</ul>
+</div>
+<div class="foot-col">
+<h5>Get in touch</h5>
+<ul class="foot-contact">
+<li><i class="fas fa-envelope"></i> kunalpatel8702@gmail.com</li>
+<li><i class="fas fa-phone"></i> +91 84908 61586</li>
+<li><i class="fas fa-location-dot"></i> Ahmedabad, Gujarat, India</li>
+</ul>
+</div>
+</div>
+<div class="foot-bottom">
+<span>© <span data-year=""></span> Rakshak AI. All rights reserved.</span>
+<span class="foot-venture"><i class="fas fa-seedling"></i> A Sevenseed AI venture</span>
+</div>
 </footer>
-<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
-<script src="/tool-finder.js" defer></script>
-<script src="/brand.js" defer></script>
+<div aria-live="polite" class="toast-stack" id="toastStack"></div>
+<div class="fab-stack">
+<button aria-label="Back to top" class="fab" id="backToTop" type="button"><i class="fas fa-arrow-up"></i></button>
+<button aria-label="Open AI assistant" class="fab fab-chat" id="chatToggle" type="button"><i class="fas fa-comment-dots"></i></button>
+</div>
+<div aria-hidden="true" class="chat-panel" id="chatPanel">
+<div class="chat-head">
+<span><i class="fas fa-shield-halved"></i> Rakshak AI Assistant</span>
+<button aria-label="Close assistant" class="chat-close" id="chatClose" type="button"><i class="fas fa-xmark"></i></button>
+</div>
+<div class="chat-body" id="chatBody">
+<div class="chat-msg bot">Hi, I'm the Rakshak AI Assistant — ask me about our services, how it works, or how to get in touch.</div>
+</div>
+<div class="chat-keybar" id="chatKeybar">
+<span>Add a free Gemini API key for open-ended AI answers</span>
+<input autocomplete="off" id="chatKeyInput" placeholder="Gemini API key" type="password"/>
+<button class="btn btn-ghost" id="chatKeySave" type="button">Save</button>
+</div>
+<form class="chat-input-row" id="chatForm">
+<input autocomplete="off" id="chatInput" placeholder="Ask a question…" type="text"/>
+<button aria-label="Send message" class="btn btn-primary" type="submit"><i class="fas fa-paper-plane"></i></button>
+</form>
+</div>
+<dialog aria-labelledby="toolFinderTitle" class="tool-finder-dialog" id="cmdkOverlay"></dialog>
+<div aria-hidden="true" class="cmdk-overlay" id="shortcutsModal">
+<div class="cmdk-panel shortcuts-panel">
+<div class="shortcuts-head">Keyboard shortcuts</div>
+<div class="shortcuts-list">
+<div class="shortcuts-row"><span>Open search / command palette</span><span><kbd>Ctrl</kbd>+<kbd>K</kbd></span></div>
+<div class="shortcuts-row"><span>Toggle light / dark theme</span><span>click the sun/moon icon</span></div>
+<div class="shortcuts-row"><span>Open this list</span><span><kbd>?</kbd></span></div>
+<div class="shortcuts-row"><span>Close any dialog</span><span><kbd>esc</kbd></span></div>
+</div>
+</div>
+</div>
+<script id="ssData" type="application/json">{"site": "Rakshak AI", "sector": "AI Public Safety & Vision Security Platform", "summary": "Free safety tools: check suspicious links, test password strength, draft a cyber-crime complaint for 1930, know your legal rights and find the nearest police station.", "about": "Check a suspicious link before you tap it, make a strong password, and if something goes wrong, draft a clear cyber-crime complaint and know your rights. In danger? Call 112.", "highlights": ["Emergency 112 · Women 181 · Cyber fraud 1930", "Free to use", "Plain-language legal help"], "services": [{"name": "112 · Emergency", "desc": "Police, fire and ambulance, anywhere in India.", "url": "tel:112"}, {"name": "1930 · Cyber fraud", "desc": "Call quickly after money is lost online; it can help freeze the transfer.", "url": "tel:1930"}, {"name": "cybercrime.gov.in", "desc": "The official portal to file a cyber-crime complaint.", "url": "https://cybercrime.gov.in/"}, {"name": "Scam message checker", "desc": "Paste an SMS, WhatsApp or email to see the scam tricks in it and how to report it.", "url": "/rakshak-ai/scam-message-checker.html"}, {"name": "Suspicious link checker", "desc": "Paste a link from an SMS or WhatsApp to see warning signs of phishing.", "url": "/rakshak-ai/url-risk-scanner.html"}, {"name": "Password strength checker", "desc": "Test a password and generate a stronger one, right in your browser.", "url": "/rakshak-ai/password-checker.html"}, {"name": "Personal data check", "desc": "For small businesses: check what personal data you hold and how to protect it.", "url": "/rakshak-ai/dpdp-auditor.html"}, {"name": "Cyber complaint draft", "desc": "Turn what happened into a clear complaint to file on 1930 or cybercrime.gov.in.", "url": "/rakshak-ai/cyber-complaint.html"}, {"name": "FIR draft helper", "desc": "Prepare the facts for a police complaint in a clear order.", "url": "/rakshak-ai/fir-generator.html"}, {"name": "Know your rights", "desc": "Plain-language answers about your rights with the police and in common disputes.", "url": "/rakshak-ai/legal-rights.html"}, {"name": "Police station locator", "desc": "Find the police stations nearest to you.", "url": "/rakshak-ai/police-station-locator.html"}, {"name": "Missing person & lost items", "desc": "What to do first, and how to share details quickly.", "url": "/rakshak-ai/missing-person.html"}], "faqs": [{"q": "Is a draft complaint the same as filing one?", "a": "No. Rakshak helps you write it clearly. You still file it on cybercrime.gov.in, by calling 1930, or at a police station."}, {"q": "Does the password checker send my password anywhere?", "a": "No. It runs in your browser. Still, don't type passwords you use for banking into any website you don't trust."}, {"q": "Is this legal advice?", "a": "It's general information to help you understand your options. For your specific case, talk to a lawyer or free legal aid (call 15100)."}], "contact": {"email": "kunalpatel8702@gmail.com", "phone": "+91 84908 61586", "location": "Ahmedabad, Gujarat, India"}, "sections": [{"label": "Stop scams before they start", "hash": "#cyber"}, {"label": "If something goes wrong", "hash": "#report"}, {"label": "Help near you", "hash": "#help"}, {"label": "Spot scams fast, report them right", "hash": "#about"}, {"label": "Try the AI Live", "hash": "#sandbox"}, {"label": "How it works", "hash": "#process"}, {"label": "At a glance", "hash": "#impact"}, {"label": "In people's own words", "hash": "#testimonials"}, {"label": "Questions, answered", "hash": "#faq"}, {"label": "Built for institutions, not just individuals", "hash": "#enterprise"}], "ventures": [{"label": "Comonk Technology", "href": "/comonk-ai/"}, {"label": "Sevenseed", "href": "/"}, {"label": "Sevenforce", "href": "/sevenforce/"}, {"label": "Alpaben Vipulbhai Patel University", "href": "/avpu/"}, {"label": "Decode Forest Pharmacy", "href": "/pharmacy/"}, {"label": "Breakdown Factor Construction", "href": "/breakdown/"}, {"label": "AVP Charitable Trust", "href": "/trust/"}, {"label": "AVP Emart", "href": "/avp-emart/"}]}</script>
+<script src="app.js"></script>
+<script defer="" src="/tool-finder.js"></script>
 </body>
 </html>

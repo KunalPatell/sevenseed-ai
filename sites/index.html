@@ -1,210 +1,1826 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Sevenseed — AI tools that take work off your plate</title>
-  <meta name="description" content="One free Sevenseed account for eight AI ventures: WhatsApp automation for your business, career tools, free health help, learning, shopping, construction, safety and charity. Free when you bring your own AI key.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Sevenseed — AI tools that take work off your plate">
-  <meta property="og:description" content="One free account for eight AI ventures. Free when you bring your own AI key.">
-  <meta property="og:url" content="https://sevenseed.onrender.com/">
-  <meta name="twitter:card" content="summary">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🌱%3C/text%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="/site-shell.css">
-  <link rel="stylesheet" href="/tool-finder.css">
-  <link rel="stylesheet" href="/brand.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-</head>
-<body style="--accent:#10b981;--accent-2:#0ea5e9">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>Sevenseed — AI tools that take work off your plate</title>
+<meta content="One free Sevenseed account for eight AI ventures: WhatsApp automation for your business, career tools, free health help, learning, shopping, construction, safety and charity. Free when you bring your own AI key." name="description"/>
+<meta content="website" property="og:type"/>
+<meta content="Sevenseed — AI tools that take work off your plate" property="og:title"/>
+<meta content="One free account for eight AI ventures. Free when you bring your own AI key." property="og:description"/>
+<meta content="https://sevenseed.onrender.com/" property="og:url"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Sevenseed — AI Venture Studio &amp; Startup Incubator" name="twitter:title"/>
+<meta content="An AI-first startup studio that ideates, incubates, and launches ventures powered by LLM agents, RAG, and computer vision — on a shared AI infrastructure used across the entire portfolio." name="twitter:description"/>
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🌱%3C/text%3E%3C/svg%3E" rel="icon"/>
+<script>document.documentElement.setAttribute('data-theme','dark');</script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<link href="style.css" rel="stylesheet"/>
+<link href="manifest.json" rel="manifest"/>
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🌱%3C/text%3E%3C/svg%3E" rel="apple-touch-icon"/>
+<meta content="#060609" name="theme-color"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style id="suites-style">
+/* ════════════════════════════════════════════════════════════════════
+   SEVENSEED — PREMIUM BEAUTY UPGRADE
+   Nav Dropdowns · Feature Suites · Cards · Filter Controls
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── Custom properties ─────────────────────────────────────────────── */
+:root {
+  --accent-cyan:  #06b6d4; --accent-cyan-rgb: 6,182,212;
+  --accent-green: #10b981; --accent-green-rgb: 16,185,129;
+  --accent-pink:  #ec4899; --accent-pink-rgb: 236,72,153;
+  --accent-amber: #f59e0b; --accent-amber-rgb: 245,158,11;
+  --suite-radius: 18px;
+  --suite-gap: 28px;
+}
+
+/* ── Nav Dropdown Architecture ──────────────────────────────────────── */
+.nav-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.nav-drop-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: color .2s, background .2s;
+  white-space: nowrap;
+}
+.nav-drop-btn:hover,
+.nav-dropdown:hover > .nav-drop-btn {
+  color: var(--text);
+  background: rgba(255,255,255,.07);
+}
+.drop-arrow {
+  font-size: 9px;
+  opacity: .6;
+  transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+}
+.nav-dropdown:hover > .nav-drop-btn .drop-arrow {
+  transform: rotate(180deg);
+}
+
+/* Dropdown panel */
+.nav-drop-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  background: rgba(10,10,20,.96);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255,255,255,.11);
+  border-radius: 16px;
+  padding: 8px;
+  min-width: 256px;
+  box-shadow:
+    0 4px 6px -1px rgba(0,0,0,.3),
+    0 20px 60px -8px rgba(0,0,0,.7),
+    inset 0 1px 0 rgba(255,255,255,.08);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px) scale(.98);
+  transform-origin: top left;
+  transition: opacity .2s ease, transform .2s cubic-bezier(.34,1.56,.64,1), visibility .2s;
+  z-index: 1001;
+}
+.nav-dropdown:hover > .nav-drop-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+/* Dropdown items */
+.drop-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  color: var(--text-2);
+  text-decoration: none;
+  font-size: 13px;
+  transition: background .15s, color .15s, transform .15s;
+  position: relative;
+}
+.drop-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(var(--primary-rgb),.08), rgba(var(--secondary-rgb),.06));
+  opacity: 0;
+  transition: opacity .15s;
+}
+.drop-item:hover {
+  color: #fff;
+  transform: translateX(2px);
+}
+.drop-item:hover::before { opacity: 1; }
+.drop-item strong {
+  display: block;
+  font-size: 13.5px;
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.drop-item span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-2);
+  margin-top: 1px;
+  line-height: 1.4;
+}
+.drop-item > i:first-child {
+  font-size: 15px;
+  width: 22px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* ── Workstations Mega Menu ─────────────────────────────────────────── */
+.nav-mega-menu {
+  min-width: 920px;
+  left: -240px;
+  padding: 20px;
+  transform-origin: top center;
+}
+.mega-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  font-size: 12px;
+  color: var(--text-2);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+}
+.mega-all-link {
+  color: #34d399;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: 0;
+  text-transform: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: color .15s, gap .15s;
+}
+.mega-all-link:hover { color: #6ee7b7; gap: 8px; }
+.mega-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.mega-col { display: flex; flex-direction: column; gap: 2px; }
+.mega-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #a5b4fc;
+  font-weight: 800;
+  margin-bottom: 8px;
+  padding: 4px 8px;
+  background: rgba(99,102,241,.12);
+  border-radius: 6px;
+  border-left: 2px solid rgba(99,102,241,.5);
+}
+.mega-col a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-2);
+  text-decoration: none;
+  transition: background .15s, color .15s, padding-left .15s;
+}
+.mega-col a:hover {
+  background: rgba(255,255,255,.07);
+  color: #fff;
+  padding-left: 13px;
+}
+.mega-col a > i { font-size: 13px; width: 16px; flex-shrink: 0; }
+
+/* Badge in nav */
+.nav-count-badge {
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(52,211,153,.18);
+  color: #34d399;
+  border: 1px solid rgba(52,211,153,.4);
+  border-radius: 99px;
+  padding: 2px 7px;
+  letter-spacing: .2px;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   FEATURE SUITES SECTION — Full Visual Makeover
+   ════════════════════════════════════════════════════════════════════ */
+
+/* Section wrapper: deep ambient gradient */
+#feature-suites {
+  position: relative;
+  overflow: hidden;
+}
+#feature-suites::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 10% 20%, rgba(var(--primary-rgb),.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 90% 80%, rgba(var(--secondary-rgb),.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 50% 0%, rgba(6,182,212,.06) 0%, transparent 55%);
+  pointer-events: none;
+  z-index: 0;
+}
+#feature-suites > * { position: relative; z-index: 1; }
+
+/* Section heading */
+#feature-suites .sec-title {
+  background: linear-gradient(130deg, #fff 30%, var(--primary-l) 65%, var(--secondary-l) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ── Filter Control Bar ─────────────────────────────────────────────── */
+.suites-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Glass pill backdrop behind all filter pills */
+.suites-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 99px;
+  padding: 7px 10px;
+  width: fit-content;
+  margin: 0 auto;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Individual filter pill */
+.suite-filter-pill {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 20px;
+  border-radius: 99px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all .25s cubic-bezier(.4,0,.2,1);
+  letter-spacing: .1px;
+  white-space: nowrap;
+}
+.suite-filter-pill:hover {
+  background: rgba(255,255,255,.08);
+  color: var(--text);
+  border-color: rgba(255,255,255,.12);
+}
+.suite-filter-pill.active {
+  background: linear-gradient(135deg, rgba(var(--primary-rgb),.22), rgba(var(--secondary-rgb),.18));
+  border-color: rgba(var(--primary-rgb),.55);
+  color: #fff;
+  box-shadow:
+    0 0 0 1px rgba(var(--primary-rgb),.2),
+    0 4px 20px rgba(var(--primary-rgb),.3),
+    inset 0 1px 0 rgba(255,255,255,.12);
+}
+.suite-filter-pill i { font-size: 12px; opacity: .85; }
+.pill-count {
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(255,255,255,.12);
+  padding: 1px 8px;
+  border-radius: 99px;
+  line-height: 1.6;
+  letter-spacing: .1px;
+}
+.suite-filter-pill.active .pill-count {
+  background: rgba(255,255,255,.22);
+  color: #fff;
+}
+
+/* Search row */
+.suites-search-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.suites-search-box {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+}
+.suites-search-box .fa-magnifying-glass {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-3);
+  font-size: 13px;
+  pointer-events: none;
+}
+.suites-search-box input {
+  width: 100%;
+  background: rgba(14,14,26,.7);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 14px;
+  padding: 14px 48px 14px 48px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.suites-search-box input::placeholder { color: var(--text-3); }
+.suites-search-box input:focus {
+  border-color: rgba(var(--primary-rgb),.6);
+  background: rgba(18,18,34,.85);
+  box-shadow: 0 0 0 3px rgba(var(--primary-rgb),.15), 0 8px 30px rgba(0,0,0,.3);
+}
+.suite-clear-btn {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255,255,255,.08);
+  border: none;
+  color: var(--text-2);
+  cursor: pointer;
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 99px;
+  transition: background .15s, color .15s;
+  line-height: 1;
+}
+.suite-clear-btn:hover { background: rgba(255,255,255,.18); color: #fff; }
+.suites-counter {
+  font-size: 12.5px;
+  color: var(--text-3);
+  font-weight: 500;
+  white-space: nowrap;
+  font-family: 'JetBrains Mono', monospace;
+}
+.suites-counter strong { color: var(--primary-l); }
+
+/* ── Suite Card Grid ────────────────────────────────────────────────── */
+.suites-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(370px, 1fr));
+  gap: var(--suite-gap);
+}
+
+/* Card: full glass + animated gradient border + spotlight */
+.suite-card {
+  position: relative;
+  background:
+    radial-gradient(600px circle at var(--mouse-x,50%) var(--mouse-y,50%), rgba(var(--primary-rgb),.1), transparent 40%),
+    linear-gradient(160deg, rgba(255,255,255,.04) 0%, rgba(255,255,255,.015) 100%);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: var(--suite-radius);
+  padding: 32px 32px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0;
+  overflow: hidden;
+  transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s ease, border-color .25s ease;
+  cursor: default;
+  will-change: transform;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+/* Animated conic border beam */
+.suite-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: var(--suite-radius);
+  padding: 1px;
+  background: conic-gradient(
+    from var(--beam-angle, 0deg),
+    transparent 55%,
+    rgba(var(--primary-rgb), .8) 75%,
+    rgba(var(--secondary-rgb), .9) 88%,
+    transparent 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .35s ease;
+  animation: suiteBorderSpin 5s linear infinite;
+}
+@keyframes suiteBorderSpin {
+  to { --beam-angle: 360deg; }
+}
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* Top corner: decorative glow dot */
+.suite-card::before {
+  content: '';
+  position: absolute;
+  top: -30px;
+  right: -20px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--primary-rgb),.15), transparent 70%);
+  pointer-events: none;
+  transition: opacity .3s;
+}
+
+.suite-card:hover {
+  transform: translateY(-5px) scale(1.012);
+  box-shadow:
+    0 0 0 1px rgba(var(--primary-rgb),.25),
+    0 20px 60px rgba(0,0,0,.6),
+    0 8px 24px rgba(var(--primary-rgb),.12);
+  border-color: rgba(var(--primary-rgb),.35);
+}
+.suite-card:hover::after { opacity: 1; }
+
+/* Card inner layout */
+.suite-card > div:first-child {
+  flex: 1;
+}
+
+/* Emoji icon container */
+.suite-icon-wrap {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-bottom: 14px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.08);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,.2);
+  flex-shrink: 0;
+}
+
+/* Card top-row: icon + badge */
+.suite-card-toprow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+/* Technology badge */
+.suite-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 99px;
+  border: 1px solid rgba(255,255,255,.12);
+  letter-spacing: .1px;
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Card title */
+.suite-card h3 {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  color: #fff !important;
+  margin-bottom: 8px !important;
+  line-height: 1.35 !important;
+  letter-spacing: -.2px;
+}
+
+/* Card description */
+.suite-card p {
+  font-size: 13px !important;
+  color: var(--text-2) !important;
+  line-height: 1.65 !important;
+  margin-bottom: 24px !important;
+}
+
+/* Card CTA button — full width at bottom */
+.suite-card .btn {
+  width: 100%;
+  justify-content: center;
+  font-size: 13px !important;
+  padding: 12px 20px !important;
+  border-radius: 12px !important;
+  transition: transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease !important;
+  background: linear-gradient(120deg, rgba(var(--primary-rgb),.18), rgba(var(--secondary-rgb),.14)) !important;
+  color: var(--primary-l) !important;
+  border: 1px solid rgba(var(--primary-rgb),.3) !important;
+  box-shadow: none !important;
+}
+.suite-card .btn:hover {
+  transform: translateY(-2px) !important;
+  background: linear-gradient(120deg, var(--primary), var(--secondary)) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 24px rgba(var(--primary-rgb),.4) !important;
+  border-color: transparent !important;
+}
+
+/* Card hide animation */
+.suite-card {
+  transition:
+    transform .25s cubic-bezier(.34,1.56,.64,1),
+    box-shadow .25s ease,
+    border-color .25s ease,
+    opacity .2s ease;
+}
+.suite-card.hide {
+  display: none !important;
+}
+
+/* ── Section divider line between category groups ─────────────────── */
+.suites-divider {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 28px 0 14px;
+}
+.suites-divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.1), transparent);
+}
+.suites-divider-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-3);
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.suites-divider-label i { font-size: 10px; }
+
+/* ── Workstation callout banner ─────────────────────────────────────── */
+.ws-callout-banner {
+  background: linear-gradient(135deg,
+    rgba(var(--accent-green-rgb),.06) 0%,
+    rgba(var(--primary-rgb),.06) 50%,
+    rgba(var(--secondary-rgb),.05) 100%);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 20px;
+  padding: 36px 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  position: relative;
+  overflow: hidden;
+}
+.ws-callout-banner::after {
+  content: '';
+  position: absolute;
+  top: -1px; left: -1px; right: -1px; bottom: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg,
+    rgba(52,211,153,.15),
+    transparent 40%,
+    transparent 60%,
+    rgba(var(--primary-rgb),.12));
+  pointer-events: none;
+  opacity: .5;
+}
+
+/* ── Empty search state ─────────────────────────────────────────────── */
+#suitesEmptyState {
+  text-align: center;
+  padding: 60px 30px;
+  background: rgba(255,255,255,.02);
+  border: 1px dashed rgba(255,255,255,.1);
+  border-radius: 20px;
+  margin-bottom: 48px;
+}
+#suitesEmptyState .empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  display: block;
+  opacity: .7;
+}
+#suitesEmptyState h4 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 8px;
+}
+#suitesEmptyState p {
+  color: var(--text-2);
+  font-size: 14.5px;
+  margin-bottom: 20px;
+}
+
+/* ── Media Queries ──────────────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .nav-mega-menu { min-width: calc(100vw - 40px); left: -80px; }
+  .mega-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .suites-grid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+}
+@media (max-width: 768px) {
+  .suites-filter-bar {
+    border-radius: 16px;
+    padding: 8px;
+    gap: 6px;
+  }
+  .suite-filter-pill { padding: 7px 13px; font-size: 12px; }
+  .suites-grid { grid-template-columns: 1fr 1fr; gap: 18px; }
+  .suite-card { padding: 24px 22px 20px; }
+}
+@media (max-width: 560px) {
+  .suites-grid { grid-template-columns: 1fr; gap: 18px; }
+  .ws-callout-banner { padding: 22px 20px; flex-direction: column; align-items: flex-start; }
+  .mega-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Mobile nav drawer ──────────────────────────────────────────────── */
+@media (max-width: 860px) {
+  .nav-dropdown {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .nav-drop-btn {
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 10px;
+  }
+  .nav-drop-menu {
+    position: static;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    box-shadow: none !important;
+    border: none;
+    background: rgba(255,255,255,.03);
+    border-radius: 10px;
+    padding-left: 14px;
+    margin-top: 4px;
+    display: none;
+  }
+  .nav-dropdown.mobile-open > .nav-drop-menu { display: block; }
+  .nav-dropdown.mobile-open .drop-arrow { transform: rotate(180deg); }
+  .nav-mega-menu { min-width: unset; left: 0; }
+  .mega-grid { grid-template-columns: 1fr; gap: 8px; }
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   DECONGESTION & PROGRESSIVE DISCLOSURE SUITE
+   Frosted Glass Expanders · Gallery Card CTAs · Glowing Dividers
+   ════════════════════════════════════════════════════════════════════ */
+
+/* Atmospheric Section Divider */
+.section-divider-glow {
+  height: 1px;
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  background: linear-gradient(90deg, transparent 0%, rgba(99,102,241,0.2) 20%, rgba(168,85,247,0.3) 50%, rgba(6,182,212,0.2) 80%, transparent 100%);
+  pointer-events: none;
+}
+
+/* Progressive Disclosure: Collapsed cards in default "all" view */
+.suite-card.suite-collapsed,
+.bm-card.bm-collapsed {
+  display: none !important;
+}
+
+/* Expander Button Containers */
+.suites-expand-wrap,
+.bm-expand-wrap {
+  text-align: center;
+  margin: 10px auto 44px;
+  position: relative;
+  z-index: 10;
+}
+
+.suites-expand-btn,
+.bm-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(14, 14, 26, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  padding: 14px 34px;
+  border-radius: 99px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.suites-expand-btn:hover,
+.bm-expand-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(22, 22, 40, 0.9);
+  border-color: rgba(var(--primary-rgb), 0.5);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(var(--primary-rgb), 0.25);
+  color: #fff;
+}
+
+.suites-expand-badge {
+  background: rgba(99, 102, 241, 0.18);
+  color: #a5b4fc;
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: 99px;
+  letter-spacing: 0.2px;
+}
+
+.bm-expand-badge {
+  background: rgba(168, 85, 247, 0.18);
+  color: #d8b4fe;
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: 99px;
+  letter-spacing: 0.2px;
+}
+
+.suites-expand-btn.expanded #suitesExpandChevron,
+.bm-expand-btn.expanded #bmExpandChevron {
+  transform: rotate(180deg);
+}
+
+#suitesExpandChevron,
+#bmExpandChevron {
+  font-size: 12px;
+  opacity: 0.7;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── Card Visual Calming: Gallery Resting State vs Hover Pop ── */
+.suite-card .btn {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--text-2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+  transition: all 0.25s ease !important;
+}
+
+.suite-card:hover .btn {
+  background: linear-gradient(120deg, var(--primary), var(--secondary)) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+  box-shadow: 0 8px 24px rgba(var(--primary-rgb), 0.45) !important;
+  transform: translateY(-2px) !important;
+}
+
+.bm-card .btn {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--text-2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  transition: all 0.25s ease !important;
+}
+
+.bm-card:hover .btn {
+  background: linear-gradient(120deg, var(--primary), var(--secondary)) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+  box-shadow: 0 8px 24px rgba(var(--primary-rgb), 0.45) !important;
+  transform: translateY(-2px) !important;
+}
+
+</style>
+<link href="/site-shell.css" rel="stylesheet"/>
+<link href="/tool-finder.css" rel="stylesheet"/>
+<style>@media(min-width:961px) and (max-width:1560px){.nav-right a[href='/ecosystem/']{display:none}}
+/* ── Old design, today's content ─────────────────────────────── */
+html[data-theme] #themeToggle{display:none!important}
+.ss-new{--line:var(--border);--line-2:var(--border-hi);--tx:var(--text);--tx-2:var(--text-2);--mut:var(--text-3);
+  --r:var(--radius);--display:'Space Grotesk','Inter',system-ui,sans-serif;--good:#34d399;--warn:#f59e0b;--bad:#f43f5e;
+  --accent:var(--primary);--accent-2:var(--secondary)}
+.ss-new .ss-wrap{max-width:var(--maxw);margin:0 auto}
+.ss-new .sandbox-subtitle{max-width:760px;margin:-4px auto 30px;color:var(--text-2);text-align:center;line-height:1.7}
+.ss-new .grid{display:grid;gap:18px}
+.ss-new .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ss-new .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ss-new .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:980px){.ss-new .g3,.ss-new .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.ss-new .g2,.ss-new .g3,.ss-new .g4{grid-template-columns:1fr}}
+.ss-new .card{position:relative;display:flex;flex-direction:column;gap:10px;padding:26px;border-radius:var(--radius);
+  background:linear-gradient(160deg,var(--glass-c),var(--glass-a));border:1px solid var(--border);color:var(--text);
+  text-decoration:none;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .3s,border-color .3s,box-shadow .3s;overflow:hidden}
+.ss-new .card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(135deg,rgba(var(--primary-rgb),.55),transparent 40%,rgba(var(--secondary-rgb),.45));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s}
+.ss-new a.card:hover,.ss-new .card:hover{transform:translateY(-5px);border-color:var(--border-hi);box-shadow:0 18px 50px rgba(var(--primary-rgb),.18)}
+.ss-new .card:hover::before{opacity:1}
+.ss-new .card h3{font-size:17px;font-weight:700;margin:0;color:var(--text)}
+.ss-new .card p{font-size:14px;color:var(--text-2);line-height:1.65;margin:0}
+.ss-new .card ul{margin:0;padding-left:18px;color:var(--text-2);font-size:14px;line-height:1.7}
+.ss-new .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:19px;color:#fff;
+  background:linear-gradient(135deg,var(--primary),var(--secondary));box-shadow:0 8px 24px rgba(var(--primary-rgb),.35)}
+.ss-new .more{margin-top:auto;font-size:13px;font-weight:700;color:var(--primary-l);display:inline-flex;gap:6px;align-items:center}
+.ss-new .mut{color:var(--text-3)}
+.ss-new p.mut{text-align:center;margin-top:22px}
+.ss-new .step{position:relative;padding:26px;border-radius:var(--radius);background:var(--bg-2);border:1px solid var(--border)}
+.ss-new .step h3{font-size:17px;margin:10px 0 6px;color:var(--text)} .ss-new .step p{color:var(--text-2);font-size:14px;line-height:1.65;margin:0}
+.ss-new .num{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--primary),var(--secondary))}
+.ss-new .tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--glass-d);color:var(--text-2)}
+.ss-new .tag-good{background:rgba(52,211,153,.14);color:#34d399}
+.ss-new .btn-lg{padding:14px 26px;font-size:15px}
+.ss-new .btn-sm{padding:8px 14px;font-size:13px}
+.ss-new .band{display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap;padding:34px 38px;border-radius:24px;
+  background:linear-gradient(135deg,rgba(var(--primary-rgb),.22),rgba(var(--secondary-rgb),.14));border:1px solid var(--border-hi)}
+.ss-new .band h2{margin:0 0 6px;font-size:24px} .ss-new .band p{margin:0;color:var(--text-2)}
+.ss-new .sos{padding:24px 28px;border-radius:20px;background:linear-gradient(135deg,rgba(244,63,94,.18),rgba(245,158,11,.1));border:1px solid rgba(244,63,94,.35)}
+.ss-new .sos a{color:#fda4af;font-weight:700}
+.ss-new .center{text-align:center}
+.ss-new img{max-width:100%}
+a.svc-card{color:inherit;text-decoration:none;display:block}
+.stats-row .hs-num i{font-size:22px;color:var(--primary-l)}
+.tnav,.tdots{display:none!important}
+@media(min-width:961px) and (max-width:1560px){.nav-links a,.nav-drop-btn{white-space:nowrap;font-size:13px;padding:7px 8px}.nav-links{gap:0}.logo,.nav-logo,.brand{white-space:nowrap}.nav-right .btn{padding:9px 12px;font-size:13px;white-space:nowrap}}
+.stats-row{flex-wrap:nowrap}.stats-row .hs{flex:1 1 0;min-width:0;padding:16px 18px}
+@media(max-width:640px){.stats-row{flex-wrap:wrap}.stats-row .hs{flex:1 1 50%}}
+
+/* today's page-specific styles */
+.ss-new{}
+</style></head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<body data-variant="bold-centered" style="--font-display:'Inter', system-ui, -apple-system, sans-serif">
 <a class="skip-link" href="#main-content">Skip to main content</a>
-
-<nav class="b-nav" aria-label="Primary">
-  <div class="wrap">
-    <a class="b-logo" href="/"><span class="mark"><i class="fas fa-seedling" aria-hidden="true"></i></span>Sevenseed</a>
-    <div class="b-links" id="navLinks">
-      <a href="#ventures">Ventures</a>
-      <a href="/assistant/">Assistant</a>
-      <a href="#how">How it works</a>
-      <a href="/workstations.html">All tools</a>
-      <a href="/universal-crm.html">CRM</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#faq">FAQ</a>
-    </div>
-    <div class="b-actions">
-      <a class="b-icon" id="searchBtn" href="/workstations.html" aria-label="Find a tool (Ctrl or Command + K)" title="Find a tool (Ctrl+K)"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
-      <button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button>
-      <a class="btn btn-primary btn-sm" id="accountLink" href="/account/">Sign in</a>
-      <button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
-    </div>
-  </div>
+<span id="top"></span>
+<div class="preloader" id="preloader">
+<div class="pl-glow pl-glow-1"></div>
+<div class="pl-glow pl-glow-2"></div>
+<div class="pl-content">
+<div class="pl-logo">
+<div class="pl-icon-wrap"><i class="fas fa-seedling pl-icon"></i><span class="pl-ring"></span></div>
+<div class="pl-name">Sevenseed</div>
+</div>
+<div class="pl-progress">
+<div class="pl-bar-track"><div class="pl-bar" id="plBar"></div></div>
+<div class="pl-text">INITIALIZING SYSTEM… <span id="plPct">0</span>%</div>
+</div>
+</div>
+</div>
+<div aria-hidden="true" class="grain"></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+<div aria-hidden="true" class="cursor-ring" id="cursorRing"></div>
+<nav aria-label="Primary" class="nav">
+<a class="logo" href="#top">
+<span class="logo-icon"><i class="fas fa-seedling"></i></span>
+<span class="logo-text">Seven <span class="logo-accent">seed</span></span>
+</a>
+<!-- Top-Level Organized Desktop Navigation -->
+<div class="nav-links" id="navLinks">
+<!-- Ecosystem Dropdown -->
+<div class="nav-dropdown">
+<button class="nav-drop-btn" type="button"><i class="fas fa-cubes-stacked" style="color:#10b981"></i> Ecosystem <i class="fas fa-chevron-down drop-arrow"></i></button>
+<div class="nav-drop-menu">
+<a class="drop-item" href="/ecosystem/"><i class="fas fa-cubes-stacked" style="color:#10b981"></i> <div><strong>Ecosystem</strong><span>Shared venture infrastructure</span></div></a>
+<a class="drop-item" href="ventures.html"><i class="fas fa-cubes" style="color:#818cf8"></i> <div><strong>Portfolio Showcase</strong><span>All 8 incubated startups</span></div></a>
+<a class="drop-item" href="/ecosystem/galaxy-explorer.html"><i class="fas fa-globe" style="color:#38bdf8"></i> <div><strong>3D Galaxy Cosmos</strong><span>Three.js spatial cosmos</span></div></a>
+<a class="drop-item" href="/ecosystem/design-system.html"><i class="fas fa-palette" style="color:#ec4899"></i> <div><strong>UI Studio</strong><span>Token design system</span></div></a>
+</div>
+</div>
+<!-- AI & Swarm Dropdown -->
+<div class="nav-dropdown">
+<button class="nav-drop-btn" type="button"><i class="fas fa-robot" style="color:#6366f1"></i> AI Swarm <i class="fas fa-chevron-down drop-arrow"></i></button>
+<div class="nav-drop-menu">
+<a class="drop-item" href="ask-ai.html"><i class="fas fa-comments" style="color:#10b981"></i> <div><strong>Ask AI Copilot</strong><span>Socratic venture assistant</span></div></a>
+<a class="drop-item" href="/agentic-ai-studio.html"><i class="fas fa-circle-nodes" style="color:#818cf8"></i> <div><strong>Agentic AI Studio</strong><span>Agent orchestrator</span></div></a>
+<a class="drop-item" href="byok.html"><i class="fas fa-key" style="color:#f59e0b"></i> <div><strong>Zero-Margin BYOK Vault</strong><span>AES-GCM client security</span></div></a>
+<a class="drop-item" href="/sevenforce/app/"><i class="fas fa-wand-magic-sparkles" style="color:#ec4899"></i> <div><strong>Sevenforce Cockpit</strong><span>Autonomous agent suite</span></div></a>
+</div>
+</div>
+<!-- Workstations Mega Dropdown (All 38 Workstations) -->
+<div class="nav-dropdown nav-dropdown-wide">
+<button class="nav-drop-btn" style="color:#34d399;font-weight:700;" type="button"><i class="fas fa-grid-2" style="color:#34d399"></i> Workstations  <i class="fas fa-chevron-down drop-arrow"></i></button>
+<div class="nav-drop-menu nav-mega-menu">
+<div class="mega-header">
+<span><i class="fas fa-code-branch"></i> Specialized Venture &amp; Developer Workstations</span>
+<a class="mega-all-link" href="workstations.html">Browse Full Directory →</a>
+</div>
+<div class="mega-grid">
+<div class="mega-col">
+<span class="mega-label">Build &amp; Engineering</span>
+<a href="architecture-studio.html"><i class="fas fa-sitemap" style="color:#38bdf8"></i> Architecture Studio</a>
+<a href="coding-agent-studio.html"><i class="fas fa-terminal" style="color:#38bdf8"></i> Coding Agent</a>
+<a href="testable-qa-studio.html"><i class="fas fa-vial-circle-check" style="color:#10b981"></i> Testable QA Lab</a>
+<a href="spine-canvas.html"><i class="fas fa-person-running" style="color:#a855f7"></i> Spine 2D Rigging</a>
+<a href="/ai-ui-builder/"><i class="fas fa-wand-magic-sparkles" style="color:#38bdf8"></i> AI UI Builder</a>
+<a href="/infinite-canvas/"><i class="fas fa-diagram-project" style="color:#818cf8"></i> Infinite System Canvas</a>
+<a href="/canva-studio/"><i class="fas fa-bezier-curve" style="color:#ec4899"></i> Vector Studio</a>
+<a href="/framer-studio/"><i class="fas fa-layer-group" style="color:#a855f7"></i> Motion Studio</a>
+<a href="/shader-3d-lab/"><i class="fas fa-cube" style="color:#06b6d4"></i> WebGL &amp; GLSL Lab</a>
+</div>
+<div class="mega-col">
+<span class="mega-label">Growth &amp; Marketing</span>
+<a href="email-cleaner.html"><i class="fas fa-envelope-circle-check" style="color:#10b981"></i> Email Cleaner Radar</a>
+<a href="outreach-sequence-studio.html"><i class="fas fa-paper-plane" style="color:#06b6d4"></i> Outreach Sequences</a>
+<a href="socialhub-studio.html"><i class="fas fa-share-nodes" style="color:#3b82f6"></i> SocialHub Syndicator</a>
+<a href="ai-blog-studio.html"><i class="fas fa-feather-pointed" style="color:#ec4899"></i> AI Blog Studio</a>
+<a href="whatsapp-crm-studio.html"><i class="fab fa-whatsapp" style="color:#25d366"></i> WhatsWay CRM</a>
+<a href="/sevenforce/waba-automation-hub.html"><i class="fab fa-whatsapp" style="color:#10b981"></i> Sevenforce WhatsApp Workspace</a>
+<a href="/perplexity-research/"><i class="fas fa-magnifying-glass-chart" style="color:#38bdf8"></i> Cited Deep Research</a>
+<a href="/stripe-atlas/"><i class="fas fa-building-columns" style="color:#fbbf24"></i> Incorporation &amp; 83(b)</a>
+<a href="/proptech-studio/"><i class="fas fa-city" style="color:#10b981"></i> PropTech DCF Studio</a>
+<a href="/advance-site/vite-app.html"><i class="fas fa-compass" style="color:#818cf8"></i> Advance Multi-App Suite</a>
+</div>
+<div class="mega-col">
+<span class="mega-label">Operations &amp; Hardware</span>
+<a href="operations-intelligence.html"><i class="fas fa-database" style="color:#f59e0b"></i> Operations NL</a>
+<a href="meeting-diarization-studio.html"><i class="fas fa-headphones-simple" style="color:#c084fc"></i> MeetBot Diarization</a>
+<a href="interview-radar.html"><i class="fas fa-chart-pie" style="color:#c084fc"></i> Radar Scorecard</a>
+<a href="edge-telemetry.html"><i class="fas fa-microchip" style="color:#06b6d4"></i> IMU Telemetry Lab</a>
+<a href="karting-telemetry.html"><i class="fas fa-flag-checkered" style="color:#10b981"></i> Karting Telemetry</a>
+<a href="/linear-os/"><i class="fas fa-bolt" style="color:#f59e0b"></i> Sprint Forecast OS</a>
+<a href="/quant-terminal/"><i class="fas fa-chart-line" style="color:#10b981"></i> Quant &amp; Options Greeks</a>
+<a href="/langgraph-studio/"><i class="fas fa-circle-nodes" style="color:#818cf8"></i> Agent Studio</a>
+<a href="/web3-studio/"><i class="fas fa-link" style="color:#38bdf8"></i> Web3 &amp; RWA Studio</a>
+</div>
+<div class="mega-col">
+<span class="mega-label" style="color:#34d399;background:rgba(16,185,129,.12);border-left-color:rgba(16,185,129,.5);">Venture &amp; Public Good</span>
+<a href="price-comparator.html"><i class="fas fa-cart-shopping" style="color:#10b981"></i> Emart Price Radar</a>
+<a href="resume-matcher.html"><i class="fas fa-file-invoice" style="color:#818cf8"></i> Resume-JD Matcher</a>
+<a href="damage-vision.html"><i class="fas fa-triangle-exclamation" style="color:#f59e0b"></i> Damage Vision (YOLO)</a>
+<a href="vision-security.html"><i class="fas fa-shield-halved" style="color:#ef4444"></i> Rakshak PPE &amp; Face</a>
+<a href="pharmacy-studio.html"><i class="fas fa-heart-pulse" style="color:#ec4899"></i> Pharmacy &amp; Trauma</a>
+<a href="charitable-trust.html"><i class="fas fa-hand-holding-heart" style="color:#38bdf8"></i> AVP Trust Grants</a>
+<a href="/climate-agritech/"><i class="fas fa-leaf" style="color:#10b981"></i> Climate &amp; AgriTech AI</a>
+<a href="/pharmacy/pregnancy-lactation-safety/"><i class="fas fa-prescription-bottle-medical" style="color:#ec4899"></i> Lactation &amp; Drug Safety</a>
+<a href="/trust/crowdfunding-milestones/"><i class="fas fa-hand-holding-dollar" style="color:#38bdf8"></i> Milestone Escrow Planner</a>
+<a href="/quantum-deck/"><i class="fas fa-atom" style="color:#c084fc"></i> Quantum Telemetry Deck</a>
+</div>
+</div>
+</div>
+</div>
+<!-- Finance & Models Dropdown -->
+<div class="nav-dropdown">
+<button class="nav-drop-btn" type="button"><i class="fas fa-chart-line" style="color:#fbbf24"></i> Finance &amp; Specs <i class="fas fa-chevron-down drop-arrow"></i></button>
+<div class="nav-drop-menu">
+<a class="drop-item" href="syndicate-ruv.html"><i class="fas fa-chart-pie" style="color:#818cf8"></i> <div><strong>Syndicate &amp; RUV</strong><span>Syndicate waterfalls</span></div></a>
+<a class="drop-item" href="market-sizing.html"><i class="fas fa-calculator" style="color:#fbbf24"></i> <div><strong>TAM / SAM / SOM</strong><span>Market sizing</span></div></a>
+<a class="drop-item" href="startup-runway.html"><i class="fas fa-fire-flame-curved" style="color:#f87171"></i> <div><strong>Startup Runway</strong><span>Burn rate calculator</span></div></a>
+<a class="drop-item" href="prd-architect.html"><i class="fas fa-file-invoice" style="color:#c084fc"></i> <div><strong>PRD Architect</strong><span>Product spec generator</span></div></a>
+</div>
+</div>
+<a href="pricing.html"><i class="fas fa-tag"></i> Pricing</a>
+<a href="#ventures"><i class="fas fa-layer-group"></i> All tools</a>
+<a href="universal-crm.html"><i class="fas fa-address-book"></i> Universal CRM</a>
+<a href="#faq"><i class="fas fa-circle-question"></i> FAQ</a>
+<!-- Mobile Drawer Actions -->
+<div class="nav-mobile-actions">
+<a class="btn btn-primary" href="/sevenforce/app/"><i class="fas fa-wand-magic-sparkles"></i> Launch App</a>
+<a class="btn btn-ghost" href="#contact"><i class="fas fa-envelope"></i> Contact Us</a>
+</div>
+</div>
+<div class="nav-right">
+<a aria-label="Find a tool" class="icon-btn" href="/workstations.html" id="searchBtn" title="Find a tool (Ctrl or Command+K)"><i aria-hidden="true" class="fas fa-magnifying-glass"></i></a>
+<button aria-label="Toggle light / dark theme" class="icon-btn" id="themeToggle" title="Toggle theme" type="button"><i class="fas fa-moon"></i></button>
+<a class="btn btn-ghost sm nav-btn-platform" href="/ecosystem/" style="border-color:rgba(16,185,129,0.35);"><i class="fas fa-cubes-stacked" style="color:#10b981;"></i> Ecosystem</a>
+<a class="btn btn-primary sm nav-btn-app" href="/sevenforce/app/"><i class="fas fa-wand-magic-sparkles"></i> Launch App</a>
+<button aria-controls="navLinks" aria-expanded="false" aria-label="Toggle navigation menu" class="hamburger" id="hamburger" type="button"><i aria-hidden="true" class="fas fa-bars"></i></button><a aria-label="Sign in or open your account" class="btn btn-ghost" href="/account/" id="accountLink" title="Sign in / your account"><i class="fas fa-user"></i></a>
+</div>
 </nav>
-
+<div aria-hidden="true" class="nav-overlay" id="navOverlay"></div>
 <main id="main-content" tabindex="-1">
-  <header class="b-hero">
-    <div class="wrap">
-      <div>
-        <span class="eyebrow"><i class="fas fa-seedling" aria-hidden="true"></i> One account · eight AI ventures</span>
-        <h1>AI that takes work <em>off your plate</em></h1>
-        <p class="lead">Sevenseed builds practical AI tools for business, careers, health, learning and everyday life. Sign in once, add your own AI key once, and every tool works for you, even while you're away.</p>
-        <div class="b-cta">
-          <a class="btn btn-primary btn-lg" href="/account/" data-signed-out><i class="fas fa-user-plus" aria-hidden="true"></i> Create a free account</a>
-          <a class="btn btn-primary btn-lg" href="/assistant/" data-signed-in hidden><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Open your Assistant</a>
-          <a class="btn btn-lg" href="#ventures">Explore the ventures <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-        </div>
-        <div class="b-proof">
-          <span><i class="fas fa-key" aria-hidden="true"></i> Free with your own AI key</span>
-          <span><i class="fas fa-database" aria-hidden="true"></i> Your work is saved permanently</span>
-          <span><i class="fas fa-lock" aria-hidden="true"></i> Keys stored encrypted</span>
-        </div>
-      </div>
-      <div class="preview" aria-label="Example of a Sevenseed account">
-        <div class="preview-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span style="margin-left:8px">Example · your Sevenseed account</span></div>
-        <div class="preview-body">
-          <div class="p-row"><span class="ic" style="background:#25d366"><i class="fab fa-whatsapp" aria-hidden="true"></i></span><div><b>A customer is waiting on WhatsApp</b><small>The bot handed the chat to your team</small></div><span class="tag tag-warn">Needs you</span></div>
-          <div class="p-row"><span class="ic" style="background:#0ea5e9"><i class="fas fa-clock" aria-hidden="true"></i></span><div><b>Festival offer broadcast</b><small>Scheduled · sends by itself tomorrow 10:00</small></div><span class="tag tag-info">Scheduled</span></div>
-          <div class="p-row"><span class="ic" style="background:#8b5cf6"><i class="fas fa-file-lines" aria-hidden="true"></i></span><div><b>Resume checked</b><small>Comonk found 4 things to improve</small></div><span class="tag tag-good">Done</span></div>
-          <div class="p-row"><span class="ic" style="background:#f59e0b"><i class="fas fa-key" aria-hidden="true"></i></span><div><b>Your AI key</b><small>Saved once, used by every venture</small></div><span class="tag tag-good">Active</span></div>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <section class="b-section alt" id="ventures">
-    <div class="wrap">
-      <div class="b-head center">
-        <span class="kicker">The ventures</span>
-        <h2>Eight AI companies, one login</h2>
-        <p>Each venture solves a real everyday problem. Open any of them with the same Sevenseed account.</p>
-      </div>
-      <div class="grid g4">
-        <a class="card" href="/sevenforce/" style="--c:#10b981"><span class="ic"><i class="fas fa-users-gear" aria-hidden="true"></i></span><h3>Sevenforce</h3><p>Everyday work for any organisation, made lighter.</p>
-          <ul><li>Shared inbox and chat assignment</li><li>Scheduled broadcasts</li><li>Bot that answers from your documents</li></ul><span class="more">Open Sevenforce <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
-        <a class="card" href="/comonk-ai/" style="--c:#6366f1"><span class="ic"><i class="fas fa-compass" aria-hidden="true"></i></span><h3>Comonk</h3><p>Find a job, any kind of work, with help from search to offer.</p>
-          <ul><li>Where to apply: govt, local, trades, IT and more</li><li>Resume builder and job match</li><li>Interview practice and job tracker</li></ul><span class="more">Open Comonk <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
-        <a class="card" href="/pharmacy/" style="--c:#059669"><span class="ic"><i class="fas fa-heart-pulse" aria-hidden="true"></i></span><h3>Decode Forest Pharmacy</h3><p>Cheaper medicines and free health help for everyone.</p>
-          <ul><li>Jan Aushadhi generic finder and savings</li><li>Hospital finder and health camps</li><li>Medicine reminders and interaction checks</li></ul><span class="more">Open Pharmacy <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
-        <a class="card" href="/avpu/" style="--c:#2563eb"><span class="ic"><i class="fas fa-graduation-cap" aria-hidden="true"></i></span><h3>AVP University</h3><p>A free university for everyone, with a study buddy.</p>
-          <ul><li>Free lessons: school, college, skills, exams</li><li>AI study buddy and learning paths</li><li>Study planner and scholarships</li></ul><span class="more">Open AVPU <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
-        <a class="card" href="/avp-emart/" style="--c:#ea580c"><span class="ic"><i class="fas fa-cart-shopping" aria-hidden="true"></i></span><h3>AVP Emart</h3><p>Shop online, pay on delivery or UPI, and spend less.</p>
-          <ul><li>The AVP Emart store with order tracking</li><li>Is this deal real? checker</li><li>Price watchlist and spec comparison</li></ul><span class="more">Open Emart <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
-        <a class="card" href="/breakdown/" style="--c:#d97706"><span class="ic"><i class="fas fa-helmet-safety" aria-hidden="true"></i></span><h3>Breakdown Factor</h3><p>Photo of the damage → what it is, how to fix it, the cost. Then we repair it.</p>
-          <ul><li>Damage check from a photo</li><li>Repair plan and rough cost</li><li>Request and track the repair</li></ul><span class="more">Open Breakdown <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
-        <a class="card" href="/trust/" style="--c:#e11d48"><span class="ic"><i class="fas fa-hand-holding-heart" aria-hidden="true"></i></span><h3>AVP Charitable Trust</h3><p>Help that reaches people, free of cost.</p>
-          <ul><li>Ask the trust for help, track it</li><li>Volunteer portal</li><li>80G donation calculator</li></ul><span class="more">Open the Trust <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
-        <a class="card" href="/rakshak-ai/" style="--c:#dc2626"><span class="ic"><i class="fas fa-shield-halved" aria-hidden="true"></i></span><h3>Rakshak AI</h3><p>Protection from threats, and the right help fast.</p>
-          <ul><li>SOS: call 112, send your location</li><li>Women&#x27;s safety and every helpline</li><li>Scam and cyber fraud help (1930)</li></ul><span class="more">Open Rakshak <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
-      </div>
-      <p class="mut" style="text-align:center;margin-top:28px">Looking for something specific? <a href="/workstations.html" style="color:var(--accent);font-weight:600">Browse all tools</a> or press <kbd>Ctrl</kbd> + <kbd>K</kbd>.</p>
-    </div>
-  </section>
-
-  <section class="b-section" id="how">
-    <div class="wrap">
-      <div class="b-head">
-        <span class="kicker">How it works</span>
-        <h2>Set it up once. It keeps working.</h2>
-        <p>No installs and no separate sign-ups for each tool.</p>
-      </div>
-      <div class="grid g3">
-        <div class="step"><div class="num">1</div><h3>Create your free account</h3><p>One Sevenseed account opens every venture, on any device.</p></div>
-        <div class="step"><div class="num">2</div><h3>Add your AI key once</h3><p>Paste a Groq, Gemini, OpenAI or other key in your account. Every tool uses it automatically.</p></div>
-        <div class="step"><div class="num">3</div><h3>Let it work for you</h3><p>Schedule broadcasts, get alerted when a customer needs you, and pick up where you left off.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="b-section alt">
-    <div class="wrap grid g2" style="align-items:center;gap:48px">
-      <div class="b-head" style="margin:0">
-        <span class="kicker">Works while you're away</span>
-        <h2>Lighter work, not more apps</h2>
-        <p>Sevenseed runs tasks on the server so you don't have to keep a page open, and it tells you only when something needs you.</p>
-      </div>
-      <div class="grid" style="gap:12px">
-        <div class="card" style="flex-direction:row;align-items:center;gap:16px"><span class="ic"><i class="fas fa-bell" aria-hidden="true"></i></span><div><h3 style="font-size:16px">Alerts that matter</h3><p>A customer is waiting, a chat was assigned to you, or a task finished.</p></div></div>
-        <div class="card" style="flex-direction:row;align-items:center;gap:16px"><span class="ic"><i class="fas fa-calendar-check" aria-hidden="true"></i></span><div><h3 style="font-size:16px">Scheduled work</h3><p>Messages go out at the time you choose, and skip anyone who opted out.</p></div></div>
-        <div class="card" style="flex-direction:row;align-items:center;gap:16px"><span class="ic"><i class="fas fa-user-group" aria-hidden="true"></i></span><div><h3 style="font-size:16px">Built for teams</h3><p>Invite your staff, assign chats and leave notes for each other.</p></div></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="b-section" id="trust">
-    <div class="wrap">
-      <div class="b-head center">
-        <span class="kicker">Honest by design</span>
-        <h2>Tools you can trust</h2>
-      </div>
-      <div class="grid g3">
-        <div class="card"><span class="ic"><i class="fas fa-chart-simple" aria-hidden="true"></i></span><h3>No made-up numbers</h3><p>Reports are counted from your own data. Where we show an example, we label it as one.</p></div>
-        <div class="card"><span class="ic"><i class="fas fa-lock" aria-hidden="true"></i></span><h3>Your keys stay yours</h3><p>AI keys are encrypted, shown only masked, and you can remove them any time.</p></div>
-        <div class="card"><span class="ic"><i class="fas fa-database" aria-hidden="true"></i></span><h3>Nothing gets lost</h3><p>Your account and work are kept in a permanent database, not on a temporary server disk.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="b-section alt" id="pricing">
-    <div class="wrap">
-      <div class="b-head center">
-        <span class="kicker">Pricing</span>
-        <h2>Free, when you bring your own key</h2>
-        <p>You pay your AI provider directly for what you use. Sevenseed adds no markup.</p>
-      </div>
-      <div class="grid g2" style="max-width:860px;margin:0 auto">
-        <div class="card price featured"><span class="kicker">Free</span><div class="amt">₹0 <small>/ month</small></div><p>Every venture and every tool, with your own AI key.</p>
-          <ul><li>One account for all eight ventures</li><li>Team inbox, scheduling and alerts</li><li>Your data saved permanently</li></ul>
-          <a class="btn btn-primary" href="/account/">Create a free account</a></div>
-        <div class="card price"><span class="kicker" style="color:var(--mut)">Sevenseed AI</span><div class="amt">Coming soon</div><p>We provide the AI, so you don't need a key of your own.</p>
-          <ul><li>Everything in Free</li><li>No AI key needed</li><li>Price not announced yet</li></ul>
-          <span class="btn" aria-disabled="true" style="cursor:default;opacity:.7">Not available yet</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="b-section" id="faq">
-    <div class="wrap" style="max-width:820px">
-      <div class="b-head center"><span class="kicker">Questions</span><h2>Frequently asked</h2></div>
-      <div class="faq">
-        <details><summary>What is an AI key, and where do I get one?</summary><p>It's a personal password that lets tools use an AI model on your account. Groq and Google Gemini both offer free keys: create one on their website, then paste it into your Sevenseed account once.</p></details>
-        <details><summary>Is it really free?</summary><p>Yes. Sevenseed doesn't charge for the tools. If your AI provider charges for usage, you pay them directly. Many people stay within the providers' free limits.</p></details>
-        <details><summary>Do I need a separate account for each venture?</summary><p>No. One Sevenseed account works across Sevenforce, Comonk, Pharmacy, AVPU, Emart, Breakdown Factor, the Trust and Rakshak AI.</p></details>
-        <details><summary>Can my team use it?</summary><p>Yes. In Sevenforce you can invite teammates by email. They sign in with their own Sevenseed account and answer chats, while you keep control of settings.</p></details>
-        <details><summary>Is my data safe?</summary><p>Your work is stored in a permanent database, AI keys are encrypted, and you can delete workspaces and keys whenever you want.</p></details>
-      </div>
-    </div>
-  </section>
-
-  <section class="b-section" id="contact" style="padding-top:0">
-    <div class="wrap">
-      <div class="band">
-        <div><h2>Start with one free account</h2><p>Takes a minute. Add your AI key and try any venture right away.</p></div>
-        <a class="btn btn-lg" href="/account/"><i class="fas fa-user-plus" aria-hidden="true"></i> Create a free account</a>
-      </div>
-    </div>
-  </section>
+<header class="hero">
+<div class="hero-lamp"></div>
+<div class="hero-lamp-line"></div>
+<div class="liquid-mesh"></div>
+<div class="meteors-container">
+<span class="meteor" style="--top:8%; --left:22%; --delay:0s; --duration:3.8s;"></span>
+<span class="meteor" style="--top:26%; --left:68%; --delay:1.2s; --duration:5.2s;"></span>
+<span class="meteor" style="--top:6%; --left:88%; --delay:2.4s; --duration:4.1s;"></span>
+<span class="meteor" style="--top:38%; --left:14%; --delay:3.6s; --duration:4.8s;"></span>
+<span class="meteor" style="--top:16%; --left:52%; --delay:0.7s; --duration:5.5s;"></span>
+</div>
+<div class="hero-glow"></div>
+<div class="hero-grid"></div>
+<div class="hero-content">
+<div class="hero-pill" data-blur-in="" style="--i:0"><i class="fas fa-microchip"></i> <span class="">One account · eight AI ventures</span></div>
+<h1 class="hero-title" data-blur-in="" style="--i:1">AI that takes work <span class="grad">off your plate</span></h1>
+<p class="hero-sub" data-blur-in="" style="--i:2">Sevenseed builds practical AI tools for business, careers, health, learning and everyday life. Sign in once, add your own AI key once, and every tool works for you, even while you're away.</p>
+<div class="hero-actions" data-blur-in="" style="--i:3; gap:16px;"><a class="btn btn-primary lg" data-signed-out="" href="/account/"><i aria-hidden="true" class="fas fa-user-plus"></i> Create a free account</a><a class="btn btn-ghost lg" data-signed-in="" hidden="" href="/assistant/"><i aria-hidden="true" class="fas fa-wand-magic-sparkles"></i> Open your Assistant</a><a class="btn btn-ghost lg" href="#ventures">Explore the ventures <i aria-hidden="true" class="fas fa-arrow-right"></i></a></div>
+<div class="stats-row" data-blur-in="" style="--i:4"><div class="hs"><div class="hs-num"><i aria-hidden="true" class="fas fa-key"></i></div><div class="hs-lbl">Free with your own AI key</div></div><div class="hs-sep"></div><div class="hs"><div class="hs-num"><i aria-hidden="true" class="fas fa-database"></i></div><div class="hs-lbl">Your work is saved permanently</div></div><div class="hs-sep"></div><div class="hs"><div class="hs-num"><i aria-hidden="true" class="fas fa-lock"></i></div><div class="hs-lbl">Keys stored encrypted</div></div></div>
+<div class="hero-marquee" data-blur-in="" style="--i:5"><div class="marquee-track"><span>Sevenforce</span><span>Comonk</span><span>Decode Forest Pharmacy</span><span>AVP University</span><span>AVP Emart</span><span>Breakdown Factor</span><span>AVP Charitable Trust</span><span>Rakshak AI</span><span>Alerts that matter</span><span>Scheduled work</span><span>Built for teams</span><span>No made-up numbers</span><span>Sevenforce</span><span>Comonk</span><span>Decode Forest Pharmacy</span><span>AVP University</span><span>AVP Emart</span><span>Breakdown Factor</span><span>AVP Charitable Trust</span><span>Rakshak AI</span><span>Alerts that matter</span><span>Scheduled work</span><span>Built for teams</span><span>No made-up numbers</span></div></div>
+</div>
+<div class="hero-3d-stage" id="hero3dStage">
+<div class="qc-aura"></div>
+<div class="qc-card">
+<div class="qc-hud-top">
+<div class="qc-title-wrap">
+<span class="qc-status-dot"><span class="qc-ping"></span><span class="qc-solid"></span></span>
+<span class="qc-title">3D QUANTUM CORE <i class="fas fa-sparkles qc-sparkle"></i></span>
+</div>
+<div class="qc-badges">
+<span class="qc-badge-fps" id="qcFps">60 FPS</span>
+<span class="qc-badge-webgl">HARDWARE WEBGL</span>
+</div>
+</div>
+<div class="qc-viewport" id="qcViewport">
+<canvas class="qc-canvas" id="hero3dCanvas"></canvas>
+<div class="qc-hint-pill">✦ Drag to Orbit • Click to Pulse ✦</div>
+</div>
+<div class="qc-hud-bottom">
+<div class="qc-row-shapes">
+<div class="qc-shapes-btns" id="qcShapes">
+<button class="qc-shape-btn active" data-geom="icosahedron" type="button">Seed</button>
+<button class="qc-shape-btn" data-geom="torusknot" type="button">Torus Knot</button>
+<button class="qc-shape-btn" data-geom="tesseract" type="button">Tesseract</button>
+<button class="qc-shape-btn" data-geom="helix" type="button">DNA Helix</button>
+<button class="qc-shape-btn" data-geom="octahedron" type="button">Crystal</button>
+</div>
+<div class="qc-edges-tag" id="qcEdges">30 Edges</div>
+</div>
+<div class="qc-row-modes">
+<div class="qc-modes-group">
+<span class="qc-modes-label">Mode:</span>
+<button class="qc-mode-btn active" data-mode="crystal" type="button">Crystal Core</button>
+<button class="qc-mode-btn" data-mode="wireframe" type="button">Wireframe</button>
+<button class="qc-mode-btn" data-mode="synapse" type="button">Deep Synapse</button>
+</div>
+<div class="qc-satellites-status">
+<span class="qc-sat-dot"></span>
+<span>7 Satellites Online</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</header>
+<section class="pillars-band">
+<div class="pillars-inner"><a class="pillar reveal" href="/sevenforce/" style="color:inherit;text-decoration:none"><div class="pillar-ic"><i class="fas fa-users-gear"></i></div><div class="pillar-txt"><strong>Sevenforce</strong><span>Everyday work for any organisation, made lighter</span></div></a><a class="pillar reveal" href="/comonk-ai/" style="color:inherit;text-decoration:none"><div class="pillar-ic"><i class="fas fa-compass"></i></div><div class="pillar-txt"><strong>Comonk</strong><span>Find a job, any kind of work, with help from search to offer</span></div></a><a class="pillar reveal" href="/pharmacy/" style="color:inherit;text-decoration:none"><div class="pillar-ic"><i class="fas fa-heart-pulse"></i></div><div class="pillar-txt"><strong>Decode Forest Pharmacy</strong><span>Cheaper medicines and free health help for everyone</span></div></a><a class="pillar reveal" href="/avpu/" style="color:inherit;text-decoration:none"><div class="pillar-ic"><i class="fas fa-graduation-cap"></i></div><div class="pillar-txt"><strong>AVP University</strong><span>A free university for everyone, with a study buddy</span></div></a></div>
+</section><section class="section ss-new" id="ventures"><div class="eyebrow center">The ventures</div><h2 class="sec-title">Eight AI companies, one login</h2><div class="ss-wrap"><p class="sandbox-subtitle center">Each venture solves a real everyday problem. Open any of them with the same Sevenseed account.</p><div class="grid g4">
+<a class="card reveal" href="/sevenforce/" style="--c:#10b981"><span class="ic"><i aria-hidden="true" class="fas fa-users-gear"></i></span><h3>Sevenforce</h3><p>Everyday work for any organisation, made lighter.</p>
+<ul><li>Shared inbox and chat assignment</li><li>Scheduled broadcasts</li><li>Bot that answers from your documents</li></ul><span class="more">Open Sevenforce <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a>
+<a class="card reveal" href="/comonk-ai/" style="--c:#6366f1"><span class="ic"><i aria-hidden="true" class="fas fa-compass"></i></span><h3>Comonk</h3><p>Find a job, any kind of work, with help from search to offer.</p>
+<ul><li>Where to apply: govt, local, trades, IT and more</li><li>Resume builder and job match</li><li>Interview practice and job tracker</li></ul><span class="more">Open Comonk <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a>
+<a class="card reveal" href="/pharmacy/" style="--c:#059669"><span class="ic"><i aria-hidden="true" class="fas fa-heart-pulse"></i></span><h3>Decode Forest Pharmacy</h3><p>Cheaper medicines and free health help for everyone.</p>
+<ul><li>Jan Aushadhi generic finder and savings</li><li>Hospital finder and health camps</li><li>Medicine reminders and interaction checks</li></ul><span class="more">Open Pharmacy <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a>
+<a class="card reveal" href="/avpu/" style="--c:#2563eb"><span class="ic"><i aria-hidden="true" class="fas fa-graduation-cap"></i></span><h3>AVP University</h3><p>A free university for everyone, with a study buddy.</p>
+<ul><li>Free lessons: school, college, skills, exams</li><li>AI study buddy and learning paths</li><li>Study planner and scholarships</li></ul><span class="more">Open AVPU <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a>
+<a class="card reveal" href="/avp-emart/" style="--c:#ea580c"><span class="ic"><i aria-hidden="true" class="fas fa-cart-shopping"></i></span><h3>AVP Emart</h3><p>Shop online, pay on delivery or UPI, and spend less.</p>
+<ul><li>The AVP Emart store with order tracking</li><li>Is this deal real? checker</li><li>Price watchlist and spec comparison</li></ul><span class="more">Open Emart <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a>
+<a class="card reveal" href="/breakdown/" style="--c:#d97706"><span class="ic"><i aria-hidden="true" class="fas fa-helmet-safety"></i></span><h3>Breakdown Factor</h3><p>Photo of the damage → what it is, how to fix it, the cost. Then we repair it.</p>
+<ul><li>Damage check from a photo</li><li>Repair plan and rough cost</li><li>Request and track the repair</li></ul><span class="more">Open Breakdown <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a>
+<a class="card reveal" href="/trust/" style="--c:#e11d48"><span class="ic"><i aria-hidden="true" class="fas fa-hand-holding-heart"></i></span><h3>AVP Charitable Trust</h3><p>Help that reaches people, free of cost.</p>
+<ul><li>Ask the trust for help, track it</li><li>Volunteer portal</li><li>80G donation calculator</li></ul><span class="more">Open the Trust <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a>
+<a class="card reveal" href="/rakshak-ai/" style="--c:#dc2626"><span class="ic"><i aria-hidden="true" class="fas fa-shield-halved"></i></span><h3>Rakshak AI</h3><p>Protection from threats, and the right help fast.</p>
+<ul><li>SOS: call 112, send your location</li><li>Women's safety and every helpline</li><li>Scam and cyber fraud help (1930)</li></ul><span class="more">Open Rakshak <i aria-hidden="true" class="fas fa-arrow-right"></i></span></a>
+</div><p class="mut" style="text-align:center;margin-top:28px">Looking for something specific? <a href="/workstations.html" style="color:var(--accent);font-weight:600">Browse all tools</a> or press <kbd>Ctrl</kbd> + <kbd>K</kbd>.</p></div></section><section class="section ss-new" id="how"><div class="eyebrow center">How it works</div><h2 class="sec-title">Set it up once. It keeps working.</h2><div class="ss-wrap"><p class="sandbox-subtitle center">No installs and no separate sign-ups for each tool.</p><div class="grid g3">
+<div class="step reveal"><div class="num">1</div><h3>Create your free account</h3><p>One Sevenseed account opens every venture, on any device.</p></div>
+<div class="step reveal"><div class="num">2</div><h3>Add your AI key once</h3><p>Paste a Groq, Gemini, OpenAI or other key in your account. Every tool uses it automatically.</p></div>
+<div class="step reveal"><div class="num">3</div><h3>Let it work for you</h3><p>Schedule broadcasts, get alerted when a customer needs you, and pick up where you left off.</p></div>
+</div></div></section><section class="section ss-new"><div class="eyebrow center">Works while you're away</div><h2 class="sec-title">Lighter work, not more apps</h2><div class="ss-wrap"><p class="sandbox-subtitle center">Sevenseed runs tasks on the server so you don't have to keep a page open, and it tells you only when something needs you.</p><div class="grid" style="gap:12px">
+<div class="card reveal" style="flex-direction:row;align-items:center;gap:16px"><span class="ic"><i aria-hidden="true" class="fas fa-bell"></i></span><div><h3 style="font-size:16px">Alerts that matter</h3><p>A customer is waiting, a chat was assigned to you, or a task finished.</p></div></div>
+<div class="card reveal" style="flex-direction:row;align-items:center;gap:16px"><span class="ic"><i aria-hidden="true" class="fas fa-calendar-check"></i></span><div><h3 style="font-size:16px">Scheduled work</h3><p>Messages go out at the time you choose, and skip anyone who opted out.</p></div></div>
+<div class="card reveal" style="flex-direction:row;align-items:center;gap:16px"><span class="ic"><i aria-hidden="true" class="fas fa-user-group"></i></span><div><h3 style="font-size:16px">Built for teams</h3><p>Invite your staff, assign chats and leave notes for each other.</p></div></div>
+</div></div></section><section class="section ss-new" id="trust"><div class="eyebrow center">Honest by design</div><h2 class="sec-title">Tools you can trust</h2><div class="ss-wrap"><div class="grid g3">
+<div class="card reveal"><span class="ic"><i aria-hidden="true" class="fas fa-chart-simple"></i></span><h3>No made-up numbers</h3><p>Reports are counted from your own data. Where we show an example, we label it as one.</p></div>
+<div class="card reveal"><span class="ic"><i aria-hidden="true" class="fas fa-lock"></i></span><h3>Your keys stay yours</h3><p>AI keys are encrypted, shown only masked, and you can remove them any time.</p></div>
+<div class="card reveal"><span class="ic"><i aria-hidden="true" class="fas fa-database"></i></span><h3>Nothing gets lost</h3><p>Your account and work are kept in a permanent database, not on a temporary server disk.</p></div>
+</div></div></section><section class="section ss-new" id="pricing"><div class="eyebrow center">Pricing</div><h2 class="sec-title">Free, when you bring your own key</h2><div class="ss-wrap"><p class="sandbox-subtitle center">You pay your AI provider directly for what you use. Sevenseed adds no markup.</p><div class="grid g2" style="max-width:860px;margin:0 auto">
+<div class="card price featured reveal"><span class="kicker">Free</span><div class="amt">₹0 <small>/ month</small></div><p>Every venture and every tool, with your own AI key.</p>
+<ul><li>One account for all eight ventures</li><li>Team inbox, scheduling and alerts</li><li>Your data saved permanently</li></ul>
+<a class="btn btn-primary" href="/account/">Create a free account</a></div>
+<div class="card price reveal"><span class="kicker" style="color:var(--mut)">Sevenseed AI</span><div class="amt">Coming soon</div><p>We provide the AI, so you don't need a key of your own.</p>
+<ul><li>Everything in Free</li><li>No AI key needed</li><li>Price not announced yet</li></ul>
+<span aria-disabled="true" class="btn" style="cursor:default;opacity:.7">Not available yet</span></div>
+</div></div></section>
+<div aria-hidden="true" class="section-divider-glow"></div>
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     24 MASTER REFERENCE BENCHMARK ARCHITECTURE SECTION
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<section class="ai-strip">
+<span class="ai-strip-label"><i class="fas fa-key"></i> Works with your own AI key</span>
+<div class="ai-marquee"><div class="marquee-track ai-track"><span class="ai-chip"><i class="fas fa-microchip"></i>Groq</span><span class="ai-chip"><i class="fas fa-microchip"></i>Google Gemini</span><span class="ai-chip"><i class="fas fa-microchip"></i>OpenAI</span><span class="ai-chip"><i class="fas fa-microchip"></i>Anthropic Claude</span><span class="ai-chip"><i class="fas fa-microchip"></i>Mistral</span><span class="ai-chip"><i class="fas fa-microchip"></i>OpenRouter</span><span class="ai-chip"><i class="fas fa-microchip"></i>Groq</span><span class="ai-chip"><i class="fas fa-microchip"></i>Google Gemini</span><span class="ai-chip"><i class="fas fa-microchip"></i>OpenAI</span><span class="ai-chip"><i class="fas fa-microchip"></i>Anthropic Claude</span><span class="ai-chip"><i class="fas fa-microchip"></i>Mistral</span><span class="ai-chip"><i class="fas fa-microchip"></i>OpenRouter</span></div></div>
+</section>
+<section class="trust-strip">
+<div class="trust-item"><i class="fas fa-lock"></i> AI keys are stored encrypted and shown only masked</div>
+<div class="trust-item"><i class="fas fa-headset"></i> Questions? <a href="mailto:kunalpatel8702@gmail.com" style="color:inherit">kunalpatel8702@gmail.com</a></div>
+<div class="trust-item"><i class="fas fa-seedling"></i> Part of the Sevenseed AI venture portfolio</div>
+<button class="trust-item trust-print" id="printBtn" type="button"><i class="fas fa-file-arrow-down"></i> Download overview</button>
+</section>
+<section class="section about" id="about">
+<div class="about-grid">
+<div class="about-copy reveal">
+<div class="eyebrow">Est. 2026 · AI Venture Studio &amp; Startup Incubator</div>
+<h2 class="sec-title left">AI that takes work off your plate</h2>
+<p>Sevenseed builds practical AI tools for business, careers, health, learning and everyday life. Sign in once, add your own AI key once, and every tool works for you, even while you're away.</p></div>
+<aside class="about-card glow reveal">
+<div class="about-card-ic"><i class="fas fa-seedling"></i></div>
+<h3>Why Seven?</h3>
+<ul class="hl-list"><li><i class="fas fa-check"></i>Free with your own AI key</li><li><i class="fas fa-check"></i>Your work is saved permanently</li><li><i class="fas fa-check"></i>Keys stored encrypted</li></ul>
+</aside>
+</div>
+</section>
+<div aria-hidden="true" class="section-divider-glow"></div>
+<section class="section sandbox-sec" id="sandbox">
+<div class="eyebrow center">AI PLAYGROUND</div>
+<h2 class="sec-title">Try the AI Live</h2>
+<p class="sandbox-subtitle center">Validate your AI startup concept instantly. Our LLM-driven evaluation system checks viability, market potential, and alignment with the studio's portfolio.</p>
+<div class="sandbox-container reveal">
+<div class="sandbox-card glow">
+<div class="sandbox-card-header">
+<div class="sandbox-dot red"></div>
+<div class="sandbox-dot yellow"></div>
+<div class="sandbox-dot green"></div>
+<span class="sandbox-card-title">AI Venture Idea Evaluator</span>
+</div>
+<div class="sandbox-card-body">
+<form class="sandbox-form" data-endpoint="/api/tools/evaluate" id="sandboxForm">
+<div class="sandbox-field">
+<label for="sb-name">Venture Name</label>
+<input id="sb-name" placeholder="e.g. EcoSphere" required="" type="text"/>
+</div>
+<div class="sandbox-field">
+<label for="sb-sector">Industry Sector</label>
+<input id="sb-sector" placeholder="e.g. ClimateTech / Carbon Reporting" required="" type="text"/>
+</div>
+<div class="sandbox-field">
+<label for="sb-description">Description &amp; AI Angle</label>
+<textarea id="sb-description" placeholder="Describe the problem, target audience, and how AI solves it..." required="" rows="4"></textarea>
+</div>
+<button class="btn btn-primary lg" id="sandboxBtn" type="submit">
+<i class="fas fa-play"></i> Run AI Model
+          </button>
+</form>
+<div class="sandbox-result">
+<div class="sandbox-result-header">
+<span>Terminal Output</span>
+<button aria-label="Copy output" class="sandbox-copy-btn" id="sandboxCopy" type="button">
+<i class="far fa-copy"></i>
+</button>
+</div>
+<div class="sandbox-pre-wrap">
+<pre class="sandbox-pre" id="sandboxOutput">// Output will be displayed here after you execute the model...</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="section process" id="process">
+<div class="eyebrow center">THE PROCESS</div>
+<h2 class="sec-title">How it works</h2>
+<div class="proc-grid"><div class="proc-step glow reveal" data-tilt=""><div class="proc-num">01</div><div class="proc-ic"><i class="fas fa-user-check"></i></div><h4>Sign in once</h4><p>One free Sevenseed account opens every venture, on any device.</p></div><div class="proc-step glow reveal" data-tilt=""><div class="proc-num">02</div><div class="proc-ic"><i class="fas fa-hand-pointer"></i></div><h4>Open a tool</h4><p>Pick what you need from the tools above. Most work right away.</p></div><div class="proc-step glow reveal" data-tilt=""><div class="proc-num">03</div><div class="proc-ic"><i class="fas fa-key"></i></div><h4>Add your AI key once</h4><p>Where a tool uses AI, it uses the key saved in your account. You pay your provider directly.</p></div><div class="proc-step glow reveal" data-tilt=""><div class="proc-num">04</div><div class="proc-ic"><i class="fas fa-floppy-disk"></i></div><h4>Your work is saved</h4><p>What you create is kept in your account, so you can pick up where you left off.</p></div></div>
+</section>
+<section class="impact" id="impact">
+<div class="impact-inner">
+<div class="eyebrow center">BY THE NUMBERS</div>
+<h2 class="sec-title">At a glance</h2>
+<div class="impact-grid"><div class="metric glow reveal" data-tilt=""><div class="metric-num">9</div><div class="metric-lbl">Ventures</div><div class="metric-sub">Each one opens in your browser</div></div><div class="metric glow reveal" data-tilt=""><div class="metric-num">₹0</div><div class="metric-lbl">To use</div><div class="metric-sub">Bring your own AI key; no markup</div></div><div class="metric glow reveal" data-tilt=""><div class="metric-num">1</div><div class="metric-lbl">Account</div><div class="metric-sub">The same sign-in for every venture</div></div></div>
+</div>
+</section>
+<section class="section" id="testimonials">
+<div class="eyebrow center">WHAT PEOPLE SAY</div>
+<h2 class="sec-title">In people's own words</h2>
+<div class="tcarousel">
+<button aria-label="Previous reviews" class="tnav tprev" id="tPrev" type="button"><i class="fas fa-chevron-left"></i></button>
+<div class="tgrid" id="tTrack"><figure class="tcard glow reveal" style="max-width:640px;margin:0 auto"><blockquote>Reviews from real users will appear here once they agree to share them. We don't publish made-up reviews.</blockquote><figcaption><span class="tavatar"><i class="fas fa-quote-left"></i></span><span class="tmeta"><strong>Your words could be here</strong><small>Shared with permission only</small></span></figcaption></figure></div>
+<button aria-label="Next reviews" class="tnav tnext" id="tNext" type="button"><i class="fas fa-chevron-right"></i></button>
+</div>
+<div aria-hidden="true" class="tdots" id="tDots"></div>
+</section>
+<section class="section faq-sec" id="faq">
+<div class="eyebrow center">FAQ</div>
+<h2 class="sec-title">Questions, answered</h2>
+<div class="faq-list"><details class="faq reveal"><summary>What is an AI key, and where do I get one?<i class="fas fa-plus"></i></summary><div class="faq-a"><p>It's a personal password that lets tools use an AI model on your account. Groq and Google Gemini both offer free keys: create one on their website, then paste it into your Sevenseed account once.</p></div></details><details class="faq reveal"><summary>Is it really free?<i class="fas fa-plus"></i></summary><div class="faq-a"><p>Yes. Sevenseed doesn't charge for the tools. If your AI provider charges for usage, you pay them directly. Many people stay within the providers' free limits.</p></div></details><details class="faq reveal"><summary>Do I need a separate account for each venture?<i class="fas fa-plus"></i></summary><div class="faq-a"><p>No. One Sevenseed account works across Sevenforce, Comonk, Pharmacy, AVPU, Emart, Breakdown Factor, the Trust and Rakshak AI.</p></div></details><details class="faq reveal"><summary>Can my team use it?<i class="fas fa-plus"></i></summary><div class="faq-a"><p>Yes. In Sevenforce you can invite teammates by email. They sign in with their own Sevenseed account and answer chats, while you keep control of settings.</p></div></details><details class="faq reveal"><summary>Is my data safe?<i class="fas fa-plus"></i></summary><div class="faq-a"><p>Your work is stored in a permanent database, AI keys are encrypted, and you can delete workspaces and keys whenever you want.</p></div></details></div>
+</section>
+<section class="section enterprise-sec" id="enterprise">
+<div class="ent-card reveal glow" data-tilt="">
+<div class="ent-copy">
+<div class="eyebrow"><i class="fas fa-building"></i> FOR TEAMS &amp; ENTERPRISE</div>
+<h2 class="sec-title left">Built for institutions, not just individuals</h2>
+<p>Need more than the self-serve tools? Teams, institutions and government offices can write to us for a point of contact, a custom rollout, or terms for several sites or years.</p>
+<ul class="ent-list">
+<li><i class="fas fa-user-tie"></i> A dedicated account contact, not a ticket queue</li>
+<li><i class="fas fa-gears"></i> Custom integration &amp; rollout for your existing workflows</li>
+<li><i class="fas fa-layer-group"></i> Volume, multi-site &amp; multi-year arrangements</li>
+<li><i class="fas fa-bolt"></i> Priority response and hands-on onboarding</li>
+</ul>
+<a class="btn btn-primary lg" href="#contact" id="enterpriseCta"><i class="fas fa-handshake"></i> Talk to our enterprise team</a>
+</div>
+</div>
+</section>
+<section class="cta" id="contact">
+<div class="cta-glow"></div>
+<div class="cta-content reveal">
+<div class="cta-badge"><i class="fas fa-microchip"></i> Est. 2026 · AI Venture Studio &amp; Startup Incubator</div>
+<h2>Start with one free account</h2>
+<p>Takes a minute. Add your AI key and try any venture right away.</p>
+<div class="cta-actions">
+<a class="btn btn-primary lg" href="mailto:kunalpatel8702@gmail.com"><i class="fas fa-paper-plane"></i> Partner with Sevenseed</a>
+<a class="btn btn-ghost lg" href="tel:+918490861586"><i class="fas fa-phone"></i> +91 84908 61586</a>
+</div>
+<form class="contact-form" data-company="Sevenseed" data-email="kunalpatel8702@gmail.com" id="contactForm">
+<select id="cf-type">
+<option value="">I'm reaching out about…</option>
+<option value="Individual">Individual enquiry</option>
+<option value="Business">Business enquiry</option>
+<option value="Enterprise / Government">Enterprise / Government partnership</option>
+<option value="Media / Press">Media / Press</option>
+</select>
+<div class="cf-row">
+<input autocomplete="name" id="cf-name" placeholder="Your name" required="" type="text"/>
+<input autocomplete="email" id="cf-email" placeholder="Your email" required="" type="email"/>
+</div>
+<div class="cf-row">
+<input autocomplete="organization" id="cf-org" placeholder="Company / organisation (optional)" type="text"/>
+<select id="cf-size">
+<option value="">Team size (optional)</option>
+<option value="Just me">Just me</option>
+<option value="2-10">2–10</option>
+<option value="11-50">11–50</option>
+<option value="51-200">51–200</option>
+<option value="200+">200+ (enterprise)</option>
+</select>
+</div>
+<input id="cf-subject" placeholder="Subject" type="text"/>
+<textarea id="cf-msg" placeholder="How can we help you?" required="" rows="4"></textarea>
+<button class="btn btn-primary lg" type="submit"><i class="fas fa-paper-plane"></i> Send message</button>
+<p class="cf-note" id="cf-note" role="status"></p>
+</form>
+<div class="cta-contact">
+<span><i class="fas fa-envelope"></i> kunalpatel8702@gmail.com</span>
+<span><i class="fas fa-location-dot"></i> Ahmedabad, Gujarat, India</span>
+</div>
+</div>
+</section>
 </main>
-
-<footer class="b-foot">
-  <div class="wrap">
-    <div class="cols">
-      <div><a class="b-logo" href="/"><span class="mark"><i class="fas fa-seedling" aria-hidden="true"></i></span>Sevenseed</a>
-        <p style="margin-top:12px;max-width:300px">Practical AI tools that make work smarter and lighter. Based in Ahmedabad, India.</p></div>
-      <div><h4>Ventures</h4><ul><li><a href="/sevenforce/">Sevenforce</a></li><li><a href="/comonk-ai/">Comonk</a></li><li><a href="/pharmacy/">Decode Forest Pharmacy</a></li><li><a href="/avpu/">AVP University</a></li></ul></div>
-      <div><h4>&nbsp;</h4><ul><li><a href="/avp-emart/">AVP Emart</a></li><li><a href="/breakdown/">Breakdown Factor</a></li><li><a href="/trust/">AVP Charitable Trust</a></li><li><a href="/rakshak-ai/">Rakshak AI</a></li></ul></div>
-      <div><h4>Your account</h4><ul><li><a href="/account/">Sign in or sign up</a></li><li><a href="/account/">AI keys</a></li><li><a href="/workstations.html">All tools</a></li><li><a href="/universal-crm.html">CRM</a></li><li><a href="#faq">FAQ</a></li></ul></div>
-    </div>
-    <div class="legal"><span>© 2026 Sevenseed</span><span>Made in India 🇮🇳</span></div>
-  </div>
+<footer class="foot">
+<div class="foot-grid">
+<div class="foot-brand">
+<a class="logo" href="#top">
+<span class="logo-icon"><i class="fas fa-seedling"></i></span>
+<span class="logo-text">Seven <span class="logo-accent">seed</span></span>
+</a>
+<p>One free Sevenseed account for eight AI ventures: WhatsApp automation for your business, career tools, free health help, learning, shopping, construction, safety and charity. Free when you bring your own AI key.</p>
+<div class="foot-social">
+<a aria-label="Email" href="mailto:kunalpatel8702@gmail.com"><i class="fas fa-envelope"></i></a>
+</div>
+</div>
+<div class="foot-col">
+<h5>Explore</h5>
+<ul>
+<li><a href="#about">About</a></li>
+<li><a href="#ventures">AI Tools</a></li>
+<li><a href="#process">Process</a></li>
+<li><a href="#faq">FAQ</a></li>
+<li><a href="#enterprise">Enterprise</a></li>
+<li><a href="#contact">Contact</a></li>
+<li><button id="shortcutsBtn" type="button">Keyboard shortcuts</button></li>
+</ul>
+</div>
+<div class="foot-col">
+<h5>The AI Group</h5>
+<ul>
+<li><a href="/comonk/">Comonk Technology</a></li>
+<li><span class="foot-current">Sevenseed</span></li>
+<li><a href="/sevenforce/">Sevenforce</a></li>
+<li><a href="/avpu/">Alpaben Vipulbhai Patel University</a></li>
+<li><a href="/decode-forest-pharmacy/">Decode Forest Pharmacy</a></li>
+<li><a href="/breakdown-factor/">Breakdown Factor Construction</a></li>
+<li><a href="/avp-charitable-trust/">AVP Charitable Trust</a></li>
+<li><a href="/avp-emart/">AVP Emart</a></li>
+<li><a href="/rakshak-ai/">Rakshak AI Safety</a></li>
+</ul>
+</div>
+<div class="foot-col">
+<h5>Get in touch</h5>
+<ul class="foot-contact">
+<li><i class="fas fa-envelope"></i> kunalpatel8702@gmail.com</li>
+<li><i class="fas fa-phone"></i> +91 84908 61586</li>
+<li><i class="fas fa-location-dot"></i> Ahmedabad, Gujarat, India</li>
+</ul>
+</div>
+</div>
+<div class="foot-bottom">
+<span>© <span data-year=""></span> Sevenseed. All rights reserved.</span>
+<span class="foot-venture"><i class="fas fa-seedling"></i> A Sevenseed AI venture</span>
+</div>
 </footer>
+<div aria-live="polite" class="toast-stack" id="toastStack"></div>
+<div class="fab-stack">
+<button aria-label="Back to top" class="fab" id="backToTop" type="button"><i class="fas fa-arrow-up"></i></button>
+<button aria-label="Open AI assistant" class="fab fab-chat" id="chatToggle" type="button"><i class="fas fa-comment-dots"></i></button>
+</div>
+<div aria-hidden="true" class="chat-panel" id="chatPanel">
+<div class="chat-head">
+<span><i class="fas fa-seedling"></i> Seven AI Assistant</span>
+<button aria-label="Close assistant" class="chat-close" id="chatClose" type="button"><i class="fas fa-xmark"></i></button>
+</div>
+<div class="chat-body" id="chatBody">
+<div class="chat-msg bot">Hi, I'm the Seven AI Assistant — ask me about our services, how it works, or how to get in touch.</div>
+</div>
+<div class="chat-keybar" id="chatKeybar">
+<span>Add a free Gemini API key for open-ended AI answers</span>
+<input autocomplete="off" id="chatKeyInput" placeholder="Gemini API key" type="password"/>
+<button class="btn btn-ghost" id="chatKeySave" type="button">Save</button>
+</div>
+<form class="chat-input-row" id="chatForm">
+<input autocomplete="off" id="chatInput" placeholder="Ask a question…" type="text"/>
+<button aria-label="Send message" class="btn btn-primary" type="submit"><i class="fas fa-paper-plane"></i></button>
+</form>
+</div>
+<dialog aria-labelledby="toolFinderTitle" class="tool-finder-dialog" id="cmdkOverlay"></dialog>
+<div aria-hidden="true" class="cmdk-overlay" id="shortcutsModal">
+<div class="cmdk-panel shortcuts-panel">
+<div class="shortcuts-head">Keyboard shortcuts</div>
+<div class="shortcuts-list">
+<div class="shortcuts-row"><span>Open search / command palette</span><span><kbd>Ctrl</kbd>+<kbd>K</kbd></span></div>
+<div class="shortcuts-row"><span>Toggle light / dark theme</span><span>click the sun/moon icon</span></div>
+<div class="shortcuts-row"><span>Open this list</span><span><kbd>?</kbd></span></div>
+<div class="shortcuts-row"><span>Close any dialog</span><span><kbd>esc</kbd></span></div>
+</div>
+</div>
+</div>
+<script id="ssData" type="application/json">{"site": "Sevenseed", "sector": "AI Venture Studio & Startup Incubator", "summary": "One free Sevenseed account for eight AI ventures: WhatsApp automation for your business, career tools, free health help, learning, shopping, construction, safety and charity. Free when you bring your own AI key.", "about": "Sevenseed builds practical AI tools for business, careers, health, learning and everyday life. Sign in once, add your own AI key once, and every tool works for you, even while you're away.", "highlights": ["Free with your own AI key", "Your work is saved permanently", "Keys stored encrypted"], "services": [{"name": "Sevenforce", "desc": "Everyday work for any organisation, made lighter.", "url": "/sevenforce/"}, {"name": "Comonk", "desc": "Find a job, any kind of work, with help from search to offer.", "url": "/comonk-ai/"}, {"name": "Decode Forest Pharmacy", "desc": "Cheaper medicines and free health help for everyone.", "url": "/pharmacy/"}, {"name": "AVP University", "desc": "A free university for everyone, with a study buddy.", "url": "/avpu/"}, {"name": "AVP Emart", "desc": "Shop online, pay on delivery or UPI, and spend less.", "url": "/avp-emart/"}, {"name": "Breakdown Factor", "desc": "Photo of the damage → what it is, how to fix it, the cost. Then we repair it.", "url": "/breakdown/"}, {"name": "AVP Charitable Trust", "desc": "Help that reaches people, free of cost.", "url": "/trust/"}, {"name": "Rakshak AI", "desc": "Protection from threats, and the right help fast.", "url": "/rakshak-ai/"}, {"name": "Alerts that matter", "desc": "A customer is waiting, a chat was assigned to you, or a task finished."}, {"name": "Scheduled work", "desc": "Messages go out at the time you choose, and skip anyone who opted out."}, {"name": "Built for teams", "desc": "Invite your staff, assign chats and leave notes for each other."}, {"name": "No made-up numbers", "desc": "Reports are counted from your own data. Where we show an example, we label it as one."}, {"name": "Your keys stay yours", "desc": "AI keys are encrypted, shown only masked, and you can remove them any time."}, {"name": "Nothing gets lost", "desc": "Your account and work are kept in a permanent database, not on a temporary server disk."}], "faqs": [{"q": "What is an AI key, and where do I get one?", "a": "It's a personal password that lets tools use an AI model on your account. Groq and Google Gemini both offer free keys: create one on their website, then paste it into your Sevenseed account once."}, {"q": "Is it really free?", "a": "Yes. Sevenseed doesn't charge for the tools. If your AI provider charges for usage, you pay them directly. Many people stay within the providers' free limits."}, {"q": "Do I need a separate account for each venture?", "a": "No. One Sevenseed account works across Sevenforce, Comonk, Pharmacy, AVPU, Emart, Breakdown Factor, the Trust and Rakshak AI."}, {"q": "Can my team use it?", "a": "Yes. In Sevenforce you can invite teammates by email. They sign in with their own Sevenseed account and answer chats, while you keep control of settings."}, {"q": "Is my data safe?", "a": "Your work is stored in a permanent database, AI keys are encrypted, and you can delete workspaces and keys whenever you want."}], "contact": {"email": "kunalpatel8702@gmail.com", "phone": "+91 84908 61586", "location": "Ahmedabad, Gujarat, India"}, "sections": [{"label": "Eight AI companies, one login", "hash": "#ventures"}, {"label": "Set it up once. It keeps working.", "hash": "#how"}, {"label": "Tools you can trust", "hash": "#trust"}, {"label": "Free, when you bring your own key", "hash": "#pricing"}, {"label": "AI that takes work off your plate", "hash": "#about"}, {"label": "Try the AI Live", "hash": "#sandbox"}, {"label": "How it works", "hash": "#process"}, {"label": "At a glance", "hash": "#impact"}, {"label": "In people's own words", "hash": "#testimonials"}, {"label": "Questions, answered", "hash": "#faq"}, {"label": "Built for institutions, not just individuals", "hash": "#enterprise"}], "ventures": [{"label": "Comonk Technology", "href": "/comonk-ai/"}, {"label": "Sevenforce", "href": "/sevenforce/"}, {"label": "Alpaben Vipulbhai Patel University", "href": "/avpu/"}, {"label": "Decode Forest Pharmacy", "href": "/pharmacy/"}, {"label": "Breakdown Factor Construction", "href": "/breakdown/"}, {"label": "AVP Charitable Trust", "href": "/trust/"}, {"label": "AVP Emart", "href": "/avp-emart/"}, {"label": "Rakshak AI Safety", "href": "/rakshak-ai/"}]}</script>
+<script src="app.js"></script>
+<script defer="" src="/tool-finder.js"></script>
+<script>
+// ── Interactive Category Filtering & Real-Time Search for 35 Suites ──────
+(function() {
+  function initSuiteFilter() {
+    var pills = document.querySelectorAll('.suite-filter-pill');
+    var cards = document.querySelectorAll('.suite-card');
+    var searchInput = document.getElementById('suiteSearchInput');
+    var searchClear = document.getElementById('suiteSearchClear');
+    var countDisplay = document.getElementById('suiteCountDisplay');
+    var emptyState = document.getElementById('suitesEmptyState');
+    var resetBtn = document.getElementById('resetSuiteFilterBtn');
 
-<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
-<script src="/tool-finder.js" defer></script>
-<script src="/brand.js" defer></script>
+    if (!cards.length) return;
+
+    var currentFilter = 'all';
+    var currentQuery = '';
+
+    function filterCards() {
+      var visibleCount = 0;
+      var q = currentQuery.toLowerCase().trim();
+
+      cards.forEach(function(card) {
+        var cat = card.getAttribute('data-category');
+        var tags = (card.getAttribute('data-tags') || '').toLowerCase();
+        
+        var matchesCat = (currentFilter === 'all' || cat === currentFilter);
+        var matchesQuery = (!q || tags.indexOf(q) !== -1);
+
+        if (matchesCat && matchesQuery) {
+          card.classList.remove('hide');
+          visibleCount++;
+        } else {
+          card.classList.add('hide');
+        }
+      });
+
+      if (countDisplay) {
+        countDisplay.innerHTML = 'Showing <strong>' + visibleCount + '</strong> of ' + cards.length + ' suites';
+      }
+
+      if (emptyState) {
+        emptyState.style.display = (visibleCount === 0) ? 'block' : 'none';
+      }
+
+      if (searchClear) {
+        searchClear.style.display = q ? 'block' : 'none';
+      }
+    }
+
+    pills.forEach(function(pill) {
+      pill.addEventListener('click', function() {
+        pills.forEach(function(p) { p.classList.remove('active'); });
+        pill.classList.add('active');
+        currentFilter = pill.getAttribute('data-filter') || 'all';
+        filterCards();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', function() {
+        currentQuery = searchInput.value;
+        filterCards();
+      });
+    }
+
+    if (searchClear) {
+      searchClear.addEventListener('click', function() {
+        if (searchInput) searchInput.value = '';
+        currentQuery = '';
+        filterCards();
+        if (searchInput) searchInput.focus();
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function() {
+        currentFilter = 'all';
+        currentQuery = '';
+        if (searchInput) searchInput.value = '';
+        pills.forEach(function(p) {
+          if (p.getAttribute('data-filter') === 'all') p.classList.add('active');
+          else p.classList.remove('active');
+        });
+        filterCards();
+      });
+    }
+
+    // Setup mobile dropdown toggles inside drawer
+    var dropBtns = document.querySelectorAll('.nav-dropdown .nav-drop-btn');
+    dropBtns.forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
+        if (window.innerWidth <= 860) {
+          e.preventDefault();
+          var parent = btn.closest('.nav-dropdown');
+          if (parent) parent.classList.toggle('mobile-open');
+        }
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSuiteFilter);
+  } else {
+    initSuiteFilter();
+  }
+})();
+</script>
+<script id="suite-beauty-js">
+// ── Premium Card Mouse Tracking Spotlight ─────────────────────────────
+(function() {
+  function initCardSpotlight() {
+    var cards = document.querySelectorAll('.suite-card');
+    cards.forEach(function(card) {
+      card.addEventListener('mousemove', function(e) {
+        var rect = card.getBoundingClientRect();
+        var x = ((e.clientX - rect.left) / rect.width * 100).toFixed(1) + '%';
+        var y = ((e.clientY - rect.top) / rect.height * 100).toFixed(1) + '%';
+        card.style.setProperty('--mouse-x', x);
+        card.style.setProperty('--mouse-y', y);
+      });
+    });
+  }
+
+  // ── Insert visual category dividers between card groups ───────────
+  function insertDividers() {
+    var grid = document.getElementById('suitesGrid');
+    if (!grid) return;
+
+    var GROUPS = [
+      { filter: 'studio',      label: 'Studio & Finance',     icon: 'fa-chart-pie',    count: 7  },
+      { filter: 'sevenforce',  label: 'Sevenforce AI Suite',  icon: 'fa-robot',         count: 6  },
+      { filter: 'venture',     label: 'Incubated Venture Labs',icon: 'fa-flask',        count: 8  },
+      { filter: 'workstation', label: '14 GitHub Workstations',icon: 'fa-grid-2',       count: 14 },
+    ];
+
+    var cards = Array.from(grid.querySelectorAll('.suite-card'));
+    var inserted = {};
+
+    GROUPS.forEach(function(g) {
+      var firstCard = null;
+      for (var i = 0; i < cards.length; i++) {
+        if (cards[i].getAttribute('data-category') === g.filter) {
+          firstCard = cards[i];
+          break;
+        }
+      }
+      if (!firstCard || inserted[g.filter]) return;
+      inserted[g.filter] = true;
+
+      var div = document.createElement('div');
+      div.className = 'suites-divider suite-category-div';
+      div.setAttribute('data-div-cat', g.filter);
+      div.innerHTML =
+        '<div class="suites-divider-line"></div>' +
+        '<div class="suites-divider-label">' +
+          '<i class="fas ' + g.icon + '"></i>' +
+          g.label + ' <span style="opacity:.55;">(' + g.count + ')</span>' +
+        '</div>' +
+        '<div class="suites-divider-line"></div>';
+
+      grid.insertBefore(div, firstCard);
+    });
+  }
+
+  // ── Hide dividers when search/filter is active ─────────────────────
+  function syncDividerVisibility() {
+    var dividers = document.querySelectorAll('.suite-category-div');
+    var pills = document.querySelectorAll('.suite-filter-pill');
+    var active = document.querySelector('.suite-filter-pill.active');
+    var searchInput = document.getElementById('suiteSearchInput');
+    var hasQuery = searchInput && searchInput.value.trim().length > 0;
+    var filter = active ? active.getAttribute('data-filter') : 'all';
+    var showDivs = (filter === 'all') && !hasQuery;
+
+    dividers.forEach(function(d) {
+      d.style.display = showDivs ? '' : 'none';
+    });
+  }
+
+  // Patch the existing filter & search to also sync dividers
+  function patchFilters() {
+    var pills = document.querySelectorAll('.suite-filter-pill');
+    var searchInput = document.getElementById('suiteSearchInput');
+    var searchClear = document.getElementById('suiteSearchClear');
+    var resetBtn = document.getElementById('resetSuiteFilterBtn');
+
+    pills.forEach(function(pill) {
+      pill.addEventListener('click', function() {
+        setTimeout(syncDividerVisibility, 10);
+      });
+    });
+    if (searchInput) {
+      searchInput.addEventListener('input', function() {
+        setTimeout(syncDividerVisibility, 10);
+      });
+    }
+    if (searchClear) {
+      searchClear.addEventListener('click', function() {
+        setTimeout(syncDividerVisibility, 50);
+      });
+    }
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function() {
+        setTimeout(syncDividerVisibility, 50);
+      });
+    }
+  }
+
+  function init() {
+    initCardSpotlight();
+    insertDividers();
+    patchFilters();
+    syncDividerVisibility();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+<script id="progressive-disclosure-js">
+// ═══════════════════════════════════════════════════════════════════════════
+// SEVENSEED BEST-SOLUTION DECONGESTION CONTROLLER
+// Progressive Disclosure for 35 Feature Suites & 24 Benchmarks
+// ═══════════════════════════════════════════════════════════════════════════
+(function() {
+  var INITIAL_SUITES_LIMIT = 6;
+  var INITIAL_BM_LIMIT = 6;
+
+  var suitesExpanded = false;
+  var bmExpanded = false;
+
+  // ── 1. Suites Progressive Disclosure ──────────────────────────────────────
+  function updateSuitesVisibility() {
+    var grid = document.getElementById('suitesGrid');
+    var expandWrap = document.getElementById('suitesExpandWrap');
+    var expandBtn = document.getElementById('suitesExpandBtn');
+    var expandText = document.getElementById('suitesExpandText');
+    var expandBadge = document.getElementById('suitesExpandBadge');
+    var searchInput = document.getElementById('suiteSearchInput');
+    var activePill = document.querySelector('.suite-filter-pill.active');
+
+    if (!grid) return;
+
+    var filter = activePill ? activePill.getAttribute('data-filter') : 'all';
+    var hasQuery = searchInput && searchInput.value.trim().length > 0;
+    var cards = Array.from(grid.querySelectorAll('.suite-card'));
+
+    // If user is filtering or searching, auto-reveal all matching cards & hide expander
+    if (filter !== 'all' || hasQuery) {
+      if (expandWrap) expandWrap.style.display = 'none';
+      cards.forEach(function(c) { c.classList.remove('suite-collapsed'); });
+      return;
+    }
+
+    // "All" filter and no search query: apply progressive disclosure
+    if (expandWrap) expandWrap.style.display = 'block';
+
+    if (suitesExpanded) {
+      cards.forEach(function(c) { c.classList.remove('suite-collapsed'); });
+      if (expandBtn) expandBtn.classList.add('expanded');
+      if (expandText) expandText.textContent = 'Show Less Production Engines';
+      if (expandBadge) {
+        expandBadge.textContent = 'Collapse';
+        expandBadge.style.background = 'rgba(255,255,255,0.1)';
+        expandBadge.style.color = '#fff';
+      }
+    } else {
+      cards.forEach(function(c, idx) {
+        if (idx >= INITIAL_SUITES_LIMIT) {
+          c.classList.add('suite-collapsed');
+        } else {
+          c.classList.remove('suite-collapsed');
+        }
+      });
+      if (expandBtn) expandBtn.classList.remove('expanded');
+      if (expandText) expandText.textContent = 'Explore All 35 Production Engines';
+      if (expandBadge) {
+        expandBadge.textContent = '+29 More';
+        expandBadge.style.background = 'rgba(99,102,241,0.18)';
+        expandBadge.style.color = '#a5b4fc';
+      }
+    }
+  }
+
+  // ── 2. Benchmarks Progressive Disclosure ──────────────────────────────────
+  function updateBmVisibility() {
+    var grid = document.getElementById('bmGrid');
+    var expandWrap = document.getElementById('bmExpandWrap');
+    var expandBtn = document.getElementById('bmExpandBtn');
+    var expandText = document.getElementById('bmExpandText');
+    var expandBadge = document.getElementById('bmExpandBadge');
+    var activePill = document.querySelector('.bm-filter-pill.active');
+
+    if (!grid) return;
+
+    var isAll = !activePill || activePill.textContent.indexOf('All') !== -1;
+
+    // If specific category is selected, auto-reveal all matching and hide expander
+    if (!isAll) {
+      if (expandWrap) expandWrap.style.display = 'none';
+      var cards = Array.from(grid.querySelectorAll('.bm-card'));
+      cards.forEach(function(c) { c.classList.remove('bm-collapsed'); });
+      return;
+    }
+
+    if (expandWrap) expandWrap.style.display = 'block';
+
+    var allCards = Array.from(grid.querySelectorAll('.bm-card'));
+    if (bmExpanded) {
+      allCards.forEach(function(c) { c.classList.remove('bm-collapsed'); });
+      if (expandBtn) expandBtn.classList.add('expanded');
+      if (expandText) expandText.textContent = 'Show Less Benchmarks';
+      if (expandBadge) {
+        expandBadge.textContent = 'Collapse';
+        expandBadge.style.background = 'rgba(255,255,255,0.1)';
+        expandBadge.style.color = '#fff';
+      }
+    } else {
+      allCards.forEach(function(c, idx) {
+        if (idx >= INITIAL_BM_LIMIT) {
+          c.classList.add('bm-collapsed');
+        } else {
+          c.classList.remove('bm-collapsed');
+        }
+      });
+      if (expandBtn) expandBtn.classList.remove('expanded');
+      if (expandText) expandText.textContent = 'Explore All 24 Master Benchmarks';
+      if (expandBadge) {
+        expandBadge.textContent = '+10 More';
+        expandBadge.style.background = 'rgba(168,85,247,0.18)';
+        expandBadge.style.color = '#d8b4fe';
+      }
+    }
+  }
+
+  function init() {
+    // Suites Expander Click Handler
+    var sBtn = document.getElementById('suitesExpandBtn');
+    if (sBtn) {
+      sBtn.addEventListener('click', function() {
+        suitesExpanded = !suitesExpanded;
+        updateSuitesVisibility();
+        if (!suitesExpanded) {
+          var target = document.getElementById('feature-suites');
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+
+    // Benchmarks Expander Click Handler
+    var bBtn = document.getElementById('bmExpandBtn');
+    if (bBtn) {
+      bBtn.addEventListener('click', function() {
+        bmExpanded = !bmExpanded;
+        updateBmVisibility();
+        if (!bmExpanded) {
+          var target = document.getElementById('benchmarks');
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+
+    // Hook into suites filter pills and search input
+    var pills = document.querySelectorAll('.suite-filter-pill');
+    pills.forEach(function(p) {
+      p.addEventListener('click', function() {
+        setTimeout(updateSuitesVisibility, 20);
+      });
+    });
+
+    var sInput = document.getElementById('suiteSearchInput');
+    if (sInput) {
+      sInput.addEventListener('input', function() {
+        setTimeout(updateSuitesVisibility, 20);
+      });
+    }
+
+    var sClear = document.getElementById('suiteSearchClear');
+    if (sClear) {
+      sClear.addEventListener('click', function() {
+        setTimeout(updateSuitesVisibility, 60);
+      });
+    }
+
+    var rBtn = document.getElementById('resetSuiteFilterBtn');
+    if (rBtn) {
+      rBtn.addEventListener('click', function() {
+        setTimeout(updateSuitesVisibility, 60);
+      });
+    }
+
+    // Hook into benchmark filter buttons
+    var bmPills = document.querySelectorAll('.bm-filter-pill');
+    bmPills.forEach(function(bp) {
+      bp.addEventListener('click', function() {
+        setTimeout(updateBmVisibility, 20);
+      });
+    });
+
+    // Initial run
+    updateSuitesVisibility();
+    updateBmVisibility();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').then(function(reg) {
+      console.log('SW registered', reg.scope);
+    }).catch(function(err) {
+      console.log('SW registration failed', err);
+    });
+  }
+  </script>
 </body>
 </html>
-
