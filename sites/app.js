@@ -1974,3 +1974,34 @@ if (!window._ssOrigAlert) {
     });
   }
 })();
+
+// GSAP animation layer (shared design system)
+// Fail-safe: if GSAP fails to load, nothing breaks
+(function(){
+  try {
+    if (typeof gsap === 'undefined') return;
+    gsap.registerPlugin(ScrollTrigger);
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    gsap.utils.toArray('.reveal-up').forEach(function(el){
+      gsap.fromTo(el,{ opacity: 0, y: 30 },{ opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' } });
+    });
+    gsap.utils.toArray('.reveal-fade').forEach(function(el){
+      gsap.fromTo(el,{ opacity: 0 },{ opacity: 1, duration: 0.6, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' } });
+    });
+    gsap.utils.toArray('.stagger-child').forEach(function(el){
+      gsap.fromTo(el.querySelectorAll('>*'),{ opacity: 0, y: 20 },{ opacity: 1, y: 0, duration: 0.5, stagger: 0.1, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' } });
+    });
+    gsap.utils.toArray('.btn-magnetic').forEach(function(btn){
+      btn.addEventListener('mousemove',function(e){
+        var rect=btn.getBoundingClientRect();
+        var x=e.clientX-rect.left-rect.width/2;
+        var y=e.clientY-rect.top-rect.height/2;
+        gsap.to(btn,{ x: x*0.3, y: y*0.3, duration: 0.4, ease: 'power2.out' });
+      });
+      btn.addEventListener('mouseleave',function(){
+        gsap.to(btn,{ x: 0, y: 0, duration: 0.4, ease: 'power2.out' });
+      });
+    });
+  }catch(e){}
+})();

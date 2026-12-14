@@ -1,13 +1,213 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Price Watchlist — AVP Emart</title>
-  <meta http-equiv="refresh" content="0; url=/avp-emart/price-tracker.html">
-  <link rel="canonical" href="/avp-emart/price-tracker.html">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Price Radar — AVP Emart</title>
+  <meta name="description" content="Every product you track, at a glance: price history sparklines, lowest and average price you recorded, your target price and fake-discount warnings.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .radar-container { max-width: 1100px; margin: 0 auto; padding: 100px 20px 80px; }
+    .radar-header { margin-bottom: 26px; }
+    .radar-header h1 { font-size: clamp(28px, 4vw, 44px); margin: 0 0 8px; }
+    .radar-header p { color: var(--text-2); }
+    .radar-filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+    .radar-chip { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--text-2); font-size: 13px; cursor: pointer; transition: all var(--t); }
+    .radar-chip:hover { border-color: var(--border-hi); color: var(--text); }
+    .radar-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .radar-list { display: grid; gap: 16px; }
+    .radar-card { background: var(--bg-2); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+    .radar-card.featured { border-color: var(--border-hi); background: var(--bg-3); }
+    .radar-media { position: relative; height: 190px; overflow: hidden; background: var(--bg); }
+    .radar-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .radar-tag { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,.55); color: #fff; backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.12); }
+    .radar-body { padding: 18px 20px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .radar-title { font-size: 16px; font-weight: 800; margin: 0; }
+    .radar-meta { font-size: 12.5px; color: var(--text-2); margin: 0; }
+    .spark-wrap { position: relative; height: 64px; display: flex; align-items: flex-end; gap: 6px; padding: 8px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .spark-bar { flex: 1; min-height: 6px; border-radius: 3px 3px 0 0; background: var(--bg-3); position: relative; }
+    .spark-bar.fill { background: linear-gradient(180deg, var(--primary), var(--secondary)); }
+    .spark-label { position: absolute; top: -14px; left: 0; font-size: 11px; color: var(--text-2); font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+    .spark-label.low { color: #34d399; font-weight: 700; }
+    .spark-label.high { color: #f87171; }
+    .radar-stats { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
+    .radar-stat { font-size: 13px; color: var(--text-2); }
+    .radar-stat strong { color: var(--text); font-family: 'JetBrains Mono', monospace; }
+    .radar-stat.good strong { color: #34d399; }
+    .radar-stat.warn strong { color: #fbbf24; }
+    .radar-actions { display: flex; gap: 10px; margin-top: 8px; }
+    .btn-buy { flex: 1; }
+    .store-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .store-pill { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-size: 11.5px; color: var(--text-2); }
+    .store-pill.best { border-color: rgba(52, 211, 153, .4); color: #34d399; background: rgba(52, 211, 153, .1); }
+    .empty { grid-column: 1 / -1; padding: 48px; text-align: center; color: var(--text-3); border: 1px dashed var(--border); border-radius: 14px; }
+  </style>
 </head>
 <body>
-  <p>This page has moved to <a href="/avp-emart/price-tracker.html">Price Watchlist</a>.</p>
+<nav class="nav" id="mainNav">
+  <div class="nav-inner" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+    <a class="nav-brand" href="index.html" style="display:flex; align-items:center; gap:10px;">
+      <span style="width:34px; height:34px; border-radius:8px; background:linear-gradient(135deg,#f59e0b,#d97706); display:flex; align-items:center; justify-content:center; color:#fff;"><i class="fas fa-cart-shopping"></i></span>
+      <span style="font-weight:700; font-size:18px;">AVP Emart</span>
+    </a>
+    <div class="nav-links" style="display:flex; gap:18px; font-size:14px;">
+      <a href="index.html">Home</a>
+      <a href="/avp-emart/price-tracker.html">Price Tracker</a>
+      <a href="price-radar.html" style="color:#fbbf24; font-weight:600;">Price Radar</a>
+      <a href="deal-scorer.html">Deal Scorer</a>
+      <a href="smart-compare.html">Smart Compare</a>
+      <a href="qcommerce.html">Quick Commerce</a>
+    </div>
+    <div class="nav-actions" style="display:flex; align-items:center; gap:8px;">
+      <a class="btn btn-ghost sm" href="/" style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px; font-size:12px;"><i class="fas fa-seedling" style="color:#10b981;"></i> Sevenseed Hub</a>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme" style="width:36px; height:36px; border-radius:8px; background:var(--bg-2, #1e293b); border:1px solid var(--border, rgba(255,255,255,0.1)); color:var(--text, #fff); cursor:pointer; display:inline-flex; align-items:center; justify-content:center;"><i class="fas fa-moon"></i></button>
+      <a class="btn btn-primary sm" href="index.html"><i class="fas fa-home"></i> Home</a>
+    </div>
+  </div>
+</nav>
+
+<main class="radar-container">
+  <header class="radar-header">
+    <h1>Price Radar</h1>
+    <p>Every product you track in the <a href="/avp-emart/price-tracker.html">Price Tracker</a>, at a glance: a sparkline of the prices you recorded, your lowest and average price, your target and fake-discount warnings. Only prices you entered are shown; nothing here is a live store feed.</p>
+  </header>
+
+  <div class="radar-filters" role="group" aria-label="Filter">
+    <button type="button" class="radar-chip active" data-cat="all">All</button>
+    <button type="button" class="radar-chip" data-cat="target">Target reached</button>
+    <button type="button" class="radar-chip" data-cat="low">At your lowest</button>
+    <button type="button" class="radar-chip" data-cat="warn">Discount looks inflated</button>
+  </div>
+
+  <div class="radar-list" id="radarList"></div>
+</main>
+
+<script>
+(function() {
+  var tBtn = document.getElementById('themeToggle');
+  if (tBtn) {
+    function updateIcon(theme) {
+      var ic = tBtn.querySelector('i');
+      if (ic) ic.className = theme === 'light' ? 'fas fa-sun' : 'fas fa-moon';
+    }
+    var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    updateIcon(cur);
+    tBtn.addEventListener('click', function() {
+      var now = document.documentElement.getAttribute('data-theme') || 'dark';
+      var next = now === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('ss-theme', next);
+      updateIcon(next);
+    });
+  }
+})();
+
+const priceFormat = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+const listEl = document.getElementById('radarList');
+let products = [];
+let cat = 'all';
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+// Same private scope the Price Tracker uses, so this page shows exactly your tracked items.
+function scope() {
+  try { const s = localStorage.getItem('avp_price_watch_scope'); return /^[0-9a-f]{64}$/.test(s || '') ? s : ''; } catch (e) { return ''; }
+}
+
+async function load() {
+  const sc = scope();
+  if (!sc) { products = []; render(); return; }
+  try {
+    const res = await fetch('/api/emart/price-watch', { headers: { 'X-Price-Watch-Scope': sc }, cache: 'no-store' });
+    const data = await res.json();
+    products = (data.products || []).map(normalize);
+  } catch (e) {
+    listEl.innerHTML = '<div class="empty">Your tracked prices could not be loaded right now. Try again in a moment.</div>';
+    return;
+  }
+  render();
+}
+
+function normalize(p) {
+  const hist = (p.history || []).map(h => ({ store: h.store, price: Number(h.price_inr), at: h.at })).filter(h => h.price > 0);
+  const byStore = {};
+  hist.forEach(h => { byStore[h.store] = h; });
+  const stores = Object.values(byStore).sort((a, b) => a.price - b.price);
+  return {
+    title: p.product_name, count: p.observations_count,
+    latest: p.latest_price_inr, latestStore: p.latest_store,
+    low: p.min_price_inr, high: p.max_price_inr, average: p.avg_price_inr,
+    mrp: p.mrp_inr, discount: p.claimed_discount_pct, inflated: p.mrp_inflation_warning,
+    target: p.target_price_inr, targetMet: p.target_met,
+    history: hist, stores: stores,
+    since: hist.length ? hist[0].at : '', last: hist.length ? hist[hist.length - 1].at : ''
+  };
+}
+
+function sparkSeries(points) {
+  const vals = points.map(p => p.price);
+  if (!vals.length) return { heights: [] };
+  const min = Math.min(...vals), max = Math.max(...vals), range = Math.max(1, max - min);
+  return { heights: vals.map(v => Math.round(30 + (v - min) / range * 34)), low: min, high: max };
+}
+
+function matches(p) {
+  if (cat === 'target') return p.targetMet;
+  if (cat === 'low') return p.count > 1 && p.latest <= p.low;
+  if (cat === 'warn') return p.inflated;
+  return true;
+}
+function day(iso) { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
+
+function render() {
+  document.querySelectorAll('.radar-chip').forEach(chip => chip.classList.toggle('active', chip.dataset.cat === cat));
+  if (!products.length) {
+    listEl.innerHTML = '<div class="empty">You are not tracking any prices yet. Add a product and the price you see in the <a href="/avp-emart/price-tracker.html">Price Tracker</a>, and it will appear here with its history.</div>';
+    return;
+  }
+  const filtered = products.filter(matches);
+  if (!filtered.length) { listEl.innerHTML = '<div class="empty">None of your tracked products match this filter.</div>'; return; }
+  listEl.innerHTML = filtered.map((p, idx) => {
+    const spark = sparkSeries(p.history);
+    const vsAvg = p.latest <= p.average ? 'good' : 'warn';
+    return `
+    <article class="radar-card ${idx === 0 ? 'featured' : ''}">
+      <div class="radar-body">
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:10px">
+          <h2 class="radar-title">${esc(p.title)}</h2>
+          ${p.discount > 0 ? `<span class="store-pill ${p.inflated ? '' : 'best'}">${p.discount}% below MRP</span>` : ''}
+        </div>
+        <p class="radar-meta">Latest ${priceFormat.format(p.latest)} at ${esc(p.latestStore)} · ${p.count} price${p.count === 1 ? '' : 's'} recorded${p.since ? ' · ' + day(p.since) + ' to ' + day(p.last) : ''}</p>
+        ${spark.heights.length > 1 ? `<div class="spark-wrap" aria-label="Prices you recorded, oldest to newest">
+          ${spark.heights.map((h, i) => `<div class="spark-bar fill" style="height:${h}px" title="${priceFormat.format(p.history[i].price)} · ${esc(p.history[i].store)} · ${day(p.history[i].at)}"></div>`).join('')}
+        </div>` : '<p class="radar-meta">Record a few more prices over time to see a trend.</p>'}
+        <div class="radar-stats">
+          <div class="radar-stat good"><span>Your lowest</span> <strong>${priceFormat.format(p.low)}</strong></div>
+          <div class="radar-stat ${vsAvg}"><span>Your average</span> <strong>${priceFormat.format(Math.round(p.average))}</strong></div>
+          ${p.target > 0 ? `<div class="radar-stat ${p.targetMet ? 'good' : ''}"><span>Target</span> <strong>${priceFormat.format(p.target)}${p.targetMet ? ' ✓' : ''}</strong></div>` : ''}
+          ${p.inflated ? '<div class="radar-stat warn"><span>Fake-discount watch</span> <strong>MRP looks inflated</strong></div>' : ''}
+        </div>
+        ${p.stores.length ? `<div class="store-pills" style="margin-top:6px">${p.stores.map((s, i) => `<span class="store-pill ${i === 0 && p.stores.length > 1 ? 'best' : ''}">${esc(s.store)}: <strong>${priceFormat.format(s.price)}</strong></span>`).join('')}</div>` : ''}
+        <div class="radar-actions">
+          <a href="https://www.google.com/search?q=${encodeURIComponent(p.title + ' price')}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg btn-buy"><i class="fas fa-magnifying-glass" style="margin-right:6px"></i> Check today's prices</a>
+          <a href="/avp-emart/price-tracker.html" class="btn btn-ghost btn-lg">Record a new price</a>
+          <a href="deal-scorer.html" class="btn btn-ghost btn-lg">Score this deal</a>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+document.querySelectorAll('.radar-chip').forEach(chip => {
+  chip.addEventListener('click', function () { cat = this.dataset.cat; render(); });
+});
+
+load();
+</script>
 </body>
 </html>
+

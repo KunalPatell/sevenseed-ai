@@ -62,9 +62,19 @@
     .bot-step { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; font-size: 13px; color: #cbd5e1; }
     .bot-step:last-child { margin-bottom: 0; }
     .bot-num { width: 22px; height: 22px; border-radius: 50%; background: rgba(37,211,102,0.15); border: 1px solid #25d366; color: #25d366; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+    /* AI draft reply panel - teacher-in-the-loop */
+    .wa-draft-panel { border:1px solid var(--border-hi); border-radius:16px; background:var(--bg-2); margin-top:22px; padding:18px; }
+    .wa-draft-head { display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:12px; font-weight:700; color:var(--text-2); text-transform:uppercase; letter-spacing:.6px; }
+    .wa-draft-head i { color:var(--primary); }
+    .wa-cust-msg { background:var(--bg-1); border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:13px; color:var(--text); margin-bottom:12px; white-space:pre-wrap; }
+    .wa-draft-body { width:100%; min-height:80px; background:var(--bg-1); border:1px solid var(--border); border-radius:10px; padding:10px 12px; color:var(--text); font:13px 'Inter',sans-serif; resize:vertical; }
+    .wa-draft-actions { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+    .wa-draft-actions .btn { flex:1 1 150px; justify-content:center; font-size:13px; padding:10px 14px; }
+    .wa-instant { font-size:12px; font-weight:700; color:var(--primary-l); min-height:16px; margin-top:8px; }
+    .wa-draft-note { margin-top:10px; font-size:12px; color:var(--text-2); }
   </style>
 </head>
-<body>
+<body data-variant="dashboard">
 
 <nav class="nav">
   <a class="logo" href="index.html">
@@ -199,6 +209,20 @@
           </div>
           <div id="interactiveFollowupContainer"></div>
         </div>
+      </div>
+
+      <div class="wa-draft-panel">
+        <div class="wa-draft-head"><i class="fas fa-robot"></i> Suggested reply (you review before sending)</div>
+        <div class="wa-cust-msg" id="waDraftCustomer"></div>
+        <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-2);margin-bottom:6px;">Your reply (edit freely)</label>
+        <textarea id="waDraftBody" class="wa-draft-body" placeholder="Type your response..."></textarea>
+        <div class="wa-draft-actions">
+          <button type="button" class="btn btn-primary" id="waDraftAccept"><i class="fas fa-check"></i> Accept &amp; preview in chat</button>
+          <button type="button" class="btn" id="waDraftEdit"><i class="fas fa-pen"></i> Edit draft</button>
+          <button type="button" class="btn" id="waDraftReject"><i class="fas fa-times"></i> Discard draft</button>
+        </div>
+        <div class="wa-instant" id="waDraftStatus"></div>
+        <div class="wa-draft-note">This is a starting reply picked from the customer's words; add your real details before using it. Nothing is sent from this preview. For replies drafted from your own documents, use the inbox in the WhatsApp workspace.</div>
       </div>
 
       <!-- Autonomous Lead Qualification Dialogue Flow -->
@@ -353,6 +377,7 @@
       html += `<div class="wa-btn-pill" style="color:#25d366;" onclick="simulateButtonTap('${safeCta}')"><i class="fas fa-arrow-up-right-from-square"></i> ${c.cta_button.text}</div>`;
     }
     btnContainer.innerHTML = html;
+    buildWaDraft();
 
     if (c.lead_qualification_bot && Array.isArray(c.lead_qualification_bot)) {
       const tree = document.getElementById('botTreeSteps');
@@ -375,6 +400,43 @@
   }
 
   calcWhatsAppRoas();
+
+  function waDraftOf(text){
+    var l = String(text || "").toLowerCase();
+    if (/demo|sandbox/.test(l)) return "Thanks for your interest! I can set up a demo for you. Which part matters most to you right now?";
+    if (/price|cost|tier/.test(l)) return "Happy to help with pricing. Shall I send you our current price list here?";
+    if (/bug|issue|broken|error/.test(l)) return "I am sorry you are running into this. Can you share a screenshot or the steps so I can escalate it right away?";
+    return "Thanks for reaching out! How can I help you today?";
+  }
+  function buildWaDraft(){
+    var customerEl = document.getElementById('waDraftCustomer');
+    var draftEl = document.getElementById('waDraftBody');
+    var statusEl = document.getElementById('waDraftStatus');
+    if (!customerEl || !draftEl) return;
+    var bubble = document.getElementById('bubbleBody');
+    var text = bubble ? (bubble.textContent || "") : "";
+    customerEl.textContent = "Customer said: " + text;
+    draftEl.value = waDraftOf(text);
+    if (statusEl) statusEl.textContent = "";
+  }
+  (function(){
+    var accept = document.getElementById('waDraftAccept');
+    var edit = document.getElementById('waDraftEdit');
+    var reject = document.getElementById('waDraftReject');
+    var statusEl = document.getElementById('waDraftStatus');
+    var draftEl = document.getElementById('waDraftBody');
+    if (!accept || !edit || !reject) return;
+    accept.addEventListener('click', function(){
+      var t = (draftEl.value || "").trim();
+      if (!t) return;
+      if (statusEl) statusEl.textContent = "Draft accepted and previewed in the chat thread.";
+      var bubble = document.getElementById('bubbleBody');
+      if (bubble) bubble.textContent = t;
+    });
+    edit.addEventListener('click', function(){ if (draftEl) draftEl.focus(); if (statusEl) statusEl.textContent = ""; });
+    reject.addEventListener('click', function(){ if (draftEl) draftEl.value = ""; if (statusEl) statusEl.textContent = "Draft discarded."; });
+  })();
+  buildWaDraft();
 </script>
 </body>
 </html>

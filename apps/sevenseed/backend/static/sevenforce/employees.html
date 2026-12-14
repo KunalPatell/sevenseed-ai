@@ -29,21 +29,28 @@
     .term-input-row { display:flex; gap:12px; margin:14px 0; flex-wrap:wrap; }
     .term-input { flex:1; min-width:260px; padding:13px 16px; background:var(--bg-2); border:1px solid var(--border-hi); border-radius:10px; color:#fff; font-family:inherit; font-size:14px; outline:none; }
     .term-output-box { background:#020617; border:1px solid #1e293b; border-radius:12px; padding:22px; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.7; color:#cbd5e1; min-height:240px; max-height:520px; overflow-y:auto; white-space:pre-wrap; }
-    .rv-section { margin:32px 0 0; }
-    .rv-section h2 { margin:0 0 6px; font-size:18px; font-weight:800; color:#fff; display:flex; align-items:center; gap:8px; }
-    .rv-section h2 i { color:var(--primary); }
-    .rv-note { font-size:13px; color:var(--text-2); margin:0 0 14px; max-width:760px; }
-    .rv-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
-    .rv-card { background:var(--bg-2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:16px; }
-    .rv-card.active { border-color:var(--primary); }
-    .rv-card h4 { margin:0 0 10px; font-size:15px; color:#fff; }
-    .rv-item { font-size:13px; line-height:1.55; color:var(--text-2); margin:0 0 10px; padding-left:10px; border-left:2px solid var(--border-hi); }
-    .rv-item:last-child { margin-bottom:0; }
-    .rv-item b { color:var(--text); font-weight:700; }
+    /* Decision guide: what the reviewer checks for each AI employee */
+    .dt-section { margin:32px 0 0; }
+    .dt-head { margin-bottom:14px; }
+    .dt-head h2 { margin:0 0 6px; font-size:18px; font-weight:800; color:#fff; display:flex; align-items:center; gap:8px; }
+    .dt-head h2 i { color:var(--primary); }
+    .dt-note { font-size:12.5px; color:var(--text-2); margin:0; }
+    .dt-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
+    .dt-card { background:var(--bg-2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:16px; }
+    .dt-card h4 { margin:0 0 10px; font-size:15px; color:#fff; display:flex; align-items:center; gap:8px; }
+    .dt-card h4 i { color:var(--accent-l); }
+    .dt-node { display:flex; gap:8px; align-items:flex-start; font-size:13px; line-height:1.5; margin-bottom:10px; }
+    .dt-node:last-child { margin-bottom:0; }
+    .dt-chip { flex:0 0 60px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:800; border-radius:6px; padding:0 6px; text-transform:uppercase; letter-spacing:.4px; color:#fff; }
+    .dt-node.if .dt-chip { background:var(--primary); }
+    .dt-node.consider .dt-chip { background:var(--secondary); }
+    .dt-node.then .dt-chip { background:var(--accent); }
+    .dt-text { color:var(--text-2); }
+    .dt-arrow { align-self:center; color:var(--text-3); font-size:12px; }
   </style>
   <script src="/venture-wake.js"></script>
 </head>
-<body>
+<body data-variant="dashboard">
 <nav class="nav">
   <div class="nav-inner" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
     <a class="logo" href="index.html" style="display:flex; align-items:center; gap:10px; text-decoration:none;">
@@ -71,11 +78,13 @@
 
   <div class="emp-grid" id="employeesGrid"></div>
 
-  <section class="rv-section" aria-labelledby="rvTitle">
-    <h2 id="rvTitle"><i class="fas fa-list-check"></i> Before you use a draft: what to check</h2>
-    <p class="rv-note">Every employee's output is a draft for you to review. These are the checks worth doing for each one before anything goes to a customer or into production. They are review guidance for you, not rules the AI follows on its own.</p>
-    <div class="rv-grid" id="reviewChecks"></div>
-  </section>
+  <div class="dt-section">
+    <div class="dt-head">
+      <h2><i class="fas fa-sitemap"></i> Decision guide: what to check before you use a draft</h2>
+      <p class="dt-note">Second-order thinking for the person reviewing: "if the draft does X, consider Y first" (inversion: what would make this answer wrong?). Every employee's output is a draft, and you have the final say. This is guidance for you, not rules the AI follows on its own.</p>
+    </div>
+    <div class="dt-grid" id="decisionTrees"></div>
+  </div>
 
   <div class="studio-terminal-wrap" id="executionStudio">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -125,24 +134,65 @@ async function init(){
   }
   renderCards();
 }
-const REVIEW_CHECKS = {
-  Maya: [['A discount or price is mentioned', 'it matches your real rate card. Remove any offer you have not approved.'], ['The copy makes a claim', 'you can back it up. Delete numbers or results you cannot prove.']],
-  Vibe: [['A competitor is named or implied', 'the post compares on facts you can show, or leave them out.'], ['It follows a trend', 'the trend suits your customers and brand voice. Skip it if not.']],
-  Wave: [['A lead asked for a lower price', 'the reply offers value you can deliver, not a cut you have not approved.'], ['The sequence has many follow-ups', 'each one adds something new. One polite nudge beats a chain.']],
-  Nova: [['The request was vague', 'the draft lists its assumptions. Confirm them with the person who asked.'], ['The deadline is tight', 'what can be cut without breaking the outcome is marked.']],
-  Echo: [['Decisions conflict', 'each item has one owner and a date.'], ['An action item is vague', 'it says what done looks like for that owner.']],
-  Scout: [['A resume is full of keywords', 'there is evidence of real work. Plan a practical skills check.'], ['A candidate looks perfect', 'references, gaps and consistency are checked before advancing.']],
-  Sage: [['It gives a forecast', 'it shows a range and the assumptions, not a single number.'], ['A metric looks surprising', 'how it is defined and collected before you report it.']],
-  Atlas: [['Users stall at one step', 'the plan fixes that step, not only adds reminder emails.'], ['Activation is low', 'the first action that predicts retention comes first.']],
-  Pixel: [['Ad image prompts', 'each has one channel and one clear call to action.'], ['Real people or brands appear', 'you have the rights to use them.']],
-  Forge: [['Webhook or API code', 'signature checks, input validation and rate limits are in place before it ships.'], ['It was written fast', 'what breaks if the input is malicious. Run the tests.']]
-};
-function renderReviewChecks(){
-  const grid = document.getElementById('reviewChecks');
-  const names = roster.map(e => e.name).filter(n => REVIEW_CHECKS[n]);
-  grid.innerHTML = names.map(n => `<div class="rv-card ${n === currentAgent ? 'active' : ''}"><h4>${n}</h4>` +
-    REVIEW_CHECKS[n].map(c => `<p class="rv-item"><b>If:</b> ${c[0]}. <b>Check:</b> ${c[1]}</p>`).join('') + '</div>').join('');
-}
+
+  const DECISION_TREES = {
+    Maya: [
+      { if: "Customer asks for a discount", consider: "Check the current rate card and approval matrix first", then: "Quote the approved price or offer a value-add; never invent a discount" },
+      { if: "Customer sounds upset or angry", consider: "Acknowledge the issue before answering anything else", then: "Apologize briefly, then give a concrete next step" }
+    ],
+    Vibe: [
+      { if: "Post mentions a competitor", consider: "Compare outcomes without naming them", then: "Lead with the customer result our work produced" },
+      { if: "Asked to chase trends", consider: "Whether the trend fits the ICP and brand voice", then: "Skip it if it does not; consistency wins" }
+    ],
+    Wave: [
+      { if: "Lead asks for a lower price", consider: "The value of the problem we solve, not the cost", then: "Offer a value-add instead of a price cut" },
+      { if: "Prospect goes silent", consider: "Why they stalled (inversion)", then: "Send one low-friction nudge, not a chain" }
+    ],
+    Nova: [
+      { if: "Spec is ambiguous", consider: "What could go wrong if we build it exactly as asked", then: "List assumptions and confirm with the stakeholder first" },
+      { if: "Deadline is tight", consider: "Scope that can be cut without breaking the outcome", then: "Ship a slim version and iterate" }
+    ],
+    Echo: [
+      { if: "Transcript has conflicting decisions", consider: "Who owns each item and by when", then: "List decisions, risks, and owner action items" },
+      { if: "Action item is vague", consider: "What done looks like for that owner", then: "Rewrite it with an owner and a date" }
+    ],
+    Scout: [
+      { if: "Resume is keyword-stuffed", consider: "Evidence of real work, not keywords", then: "Run a practical skills check first" },
+      { if: "Candidate looks great on paper", consider: "What could be wrong (inversion): references, gaps, consistency", then: "Verify before advancing" }
+    ],
+    Sage: [
+      { if: "Asked for a forecast", consider: "Data quality and seasonality", then: "Give a range with assumptions, never a single number" },
+      { if: "Metric looks surprising", consider: "How the metric is defined and collected", then: "Check the definition before reporting" }
+    ],
+    Atlas: [
+      { if: "New user stalls at step two", consider: "What is confusing them about that step (inversion)", then: "Rewrite the step instead of emailing them again" },
+      { if: "Activation is low", consider: "The first action that predicts retention", then: "Make that action the first thing they do" }
+    ],
+    Pixel: [
+      { if: "Asked for ad images", consider: "The channel and the single action wanted", then: "Generate variants with one clear call to action each" },
+      { if: "Stakeholder wants make it pop", consider: "What conversion problem the visual must solve", then: "Propose a layout, not just colors" }
+    ],
+    Forge: [
+      { if: "Building a webhook receiver", consider: "HMAC signature verification and rate limiting first", then: "Write the handler code, security first" },
+      { if: "Asked to move fast", consider: "What breaks if this input is malicious", then: "Validate and sanitize before anything else" }
+    ]
+  };
+
+  function renderDecisionTrees(){
+    var grid = document.getElementById("decisionTrees");
+    var names = Object.keys(DECISION_TREES);
+    grid.innerHTML = names.map(function (name){
+      var tree = DECISION_TREES[name] || [{ if: "Customer messages in", consider: "Customer context and history first", then: "Reply helpfully and hand off when unsure" }];
+      var nodes = tree.map(function (n){
+        return `<div class="dt-node if"><div class="dt-chip">IF</div><div class="dt-text">${n.if}</div></div>` +
+          `<div class="dt-arrow">&rarr;</div><div class="dt-node consider"><div class="dt-chip">CONSIDER</div><div class="dt-text">${n.consider}</div></div>` +
+          `<div class="dt-arrow">&rarr;</div><div class="dt-node then"><div class="dt-chip">THEN</div><div class="dt-text">${n.then}</div></div>`;
+      }).join('');
+      return `<div class="dt-card"><h4><i class="fas fa-robot"></i> ${name}</h4>${nodes}</div>`;
+    }).join('');
+  }
+  renderDecisionTrees();
+
 function renderCards(){
   const grid = document.getElementById('employeesGrid');
   grid.innerHTML = roster.map(emp => `
@@ -152,7 +202,6 @@ function renderCards(){
       <p class="emp-bio">${emp.specialty}</p>
       <button class="emp-btn-deploy" onclick="selectAgent('${emp.name}')"><i class="fas fa-play"></i> Assign to ${emp.name}</button>
     </div>`).join('');
-  renderReviewChecks();
 }
 function selectAgent(name){
   currentAgent = name;

@@ -244,6 +244,17 @@
 
   function init() { Object.keys(PF).forEach(function (id) { $(id).value = state.profile[PF[id]] || ''; }); render(); }
   load(); init();
+  // Arriving from the resume scorer's "Add to portfolio": pre-fill an entry to review.
+  (function () {
+    var id = null, card = null;
+    try { id = localStorage.getItem('comonk_pending_cert'); } catch (e) {}
+    if (!id) return;
+    try { localStorage.removeItem('comonk_pending_cert'); } catch (e) {}
+    try { card = (JSON.parse(localStorage.getItem('comonk_certificates') || '[]') || []).find(function (c) { return c.id === id; }); } catch (e) {}
+    if (!card) return;
+    fill({ title: 'Resume rewritten for applicant tracking systems', role: 'Self', what: 'Reworked my resume using the Comonk resume scorer.', result: 'Scored ' + card.score + '/100 on the Comonk resume scorer (' + new Date(card.issuedAt).toLocaleDateString('en-IN') + ')', link: '', skills: ['Resume writing'], when: new Date(card.issuedAt).getFullYear() + '' });
+    var t = $('jTitle'); if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.focus({ preventScroll: true }); }
+  })();
 })();
 </script>
 </body>

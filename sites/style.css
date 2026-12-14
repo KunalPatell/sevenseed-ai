@@ -2534,3 +2534,31 @@ body[data-variant="industrial-blueprint"] .proc-step::after { opacity: 1; }
 @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .float { animation: float 4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .reveal, .float, .shimmer { transition: none; animation: none; opacity: 1; transform: none; } }
+/* Scroll-reveal animations */
+.reveal-up{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.reveal-up.in{opacity:1;transform:none}
+.reveal-fade{opacity:0;transition:opacity .6s ease}
+.reveal-fade.in{opacity:1}
+.stagger-child > *{opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease}
+.stagger-child.in > *{opacity:1;transform:none}
+
+/* Glassmorphism surfaces */
+.glass{background:var(--glass-a);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border-hi);border-radius:var(--radius)}
+.glass-sm{background:var(--glass-b);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:var(--radius-sm)}
+
+/* 3D card tilt effect */
+.card-3d{perspective:1000px;transform-style:preserve-3d}
+.card-3d-inner{transform-style:preserve-3d;transition:transform .3s ease}
+
+/* Magnetic button */
+.btn-magnetic{position:relative;overflow:hidden;transition:transform .2s cubic-bezier(.25,.46,.45,.94)}
+
+/* Accent glow / section header */
+.section-kicker{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:30px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--primary-l);background:rgba(var(--primary-rgb),.1);border:1px solid rgba(var(--primary-rgb),.25);margin-bottom:16px}
+.section-header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:28px}
+
+/* prefers-reduced-motion */
+@media(prefers-reduced-motion:reduce){
+  .reveal-up,.reveal-fade,.stagger-child > *{opacity:1 !important;transform:none !important;transition:none !important}
+  .btn-magnetic{transition:none !important}
+}

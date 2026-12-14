@@ -588,6 +588,70 @@
         padding: 0 !important;
       }
     }
+    /* ── Resume score card ── */
+    .cert-wrap {
+      background: rgba(15, 23, 42, .75);
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: var(--radius);
+      padding: 28px;
+      backdrop-filter: blur(16px);
+      margin-bottom: 24px;
+    }
+    .cert-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cert-title i { color: var(--primary-l); }
+    .cert-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, .12);
+      border: 1px solid rgba(16, 185, 129, .35);
+      color: #34d399;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: .05em;
+      font-family: 'JetBrains Mono', monospace;
+      margin: 12px 0 16px;
+    }
+    .cert-verify {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-2);
+      margin-bottom: 16px;
+    }
+    .cert-verify code {
+      flex: 1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      background: rgba(2, 6, 23, .6);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      color: var(--text);
+      word-break: break-all;
+    }
+    .cert-note {
+      font-size: 12.5px;
+      color: var(--text-3);
+      margin-top: 10px;
+    }
+    .cert-locked {
+      text-align: center;
+      padding: 30px 10px;
+      color: var(--text-2);
+    }
+    .cert-locked .lock-emoji { font-size: 44px; display: block; margin-bottom: 10px; }
+    .cert-locked b { color: var(--primary-l); }
   </style>
 </head>
 
@@ -732,6 +796,27 @@
           <div id="backendMatchCard" style="display:none; margin-top:16px; padding:12px 14px; border-radius:10px; background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.28); font-size:13px; line-height:1.55;"></div>
         </div>
 
+        <!-- Resume score card -->
+        <div class="cert-wrap" id="certificateCard">
+          <div class="cert-title"><i class="fas fa-certificate"></i> Resume Score Card</div>
+          <div id="certStateUnlocked" style="display:none;">
+            <p style="color:var(--text-2);font-size:14px;margin:0 0 14px;">Your resume scored 60 or more. A score card with its own ID is saved in this browser so you can track how your resume improves.</p>
+            <div class="cert-badge"><i class="fas fa-shield-halved"></i> <span id="certId">COM-SKL-......</span></div>
+            <div class="cert-verify"><span>Your score cards:</span> <code id="certUrl"><a href="verify-certificate.html" style="color:inherit">verify-certificate.html</a></code></div>
+            <div class="btn-row" style="margin-top:12px; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-ghost sm" onclick="copyCertUrl()" type="button"><i class="fas fa-copy"></i> Copy score summary</button>
+              <button class="btn btn-ghost sm" onclick="window.print()" type="button"><i class="fas fa-print"></i> Print score card</button>
+              <button class="btn btn-ghost sm" onclick="addCertToPortfolio()" type="button"><i class="fas fa-layer-group"></i> Add to portfolio</button>
+            </div>
+            <p class="cert-note">Saved only in this browser. This is the score Comonk's scorer gave your resume, not a certificate or proof of skills, so describe it that way if you share it.</p>
+          </div>
+          <div id="certStateLocked" class="cert-locked" style="display:none;">
+            <div class="lock-emoji">🔒</div>
+            <p style="margin:0 0 8px;">Score <b id="certNeedScore">60+</b> to save a score card.</p>
+            <p style="color:#94a3b8;font-size:13px;margin:0;">Your current score: <b id="certCurrentScore" style="color:var(--text)">0</b>/100</p>
+          </div>
+        </div>
+
         <!-- Before / After -->
         <div class="panel-card">
           <div class="panel-title"><i class="fas fa-arrows-left-right"></i> Before / After Improvements</div>
@@ -763,6 +848,9 @@
       </div>
     </div>
   </footer>
+
+    <!-- Toast stack (reuses style.css .toast tokens) -->
+  <div class="toast-stack" id="toastStack"></div>
 
   <div class="fab-stack">
     <button class="fab" id="backToTop" type="button" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
@@ -1208,10 +1296,109 @@
         });
       }
 
+      /* ── Score card: saved in this browser when score >= 60 ── */
+      (function () {
+        var certWrap = document.getElementById('certificateCard');
+        var certUnlocked = document.getElementById('certStateUnlocked');
+        var certLocked = document.getElementById('certStateLocked');
+        var certIdEl = document.getElementById('certId');
+        var certUrlEl = document.getElementById('certUrl');
+        var certNeedEl = document.getElementById('certNeedScore');
+        var certCurrentEl = document.getElementById('certCurrentScore');
+        if (!certWrap) return;
+        certWrap.style.display = 'block';
+        if (score >= 60) {
+          var cert = issueCertificate(score);
+          certUnlocked.style.display = 'block';
+          certLocked.style.display = 'none';
+          certIdEl.textContent = cert.id;
+          certUrlEl.innerHTML = '<a href="verify-certificate.html?id=' + encodeURIComponent(cert.id) + '" style="color:inherit">Open score card ' + escapeHtml(cert.id) + '</a>';
+          certNeedEl.textContent = '60+';
+          certCurrentEl.textContent = score;
+          showToast('Score card saved: ' + cert.id);
+        } else {
+          certUnlocked.style.display = 'none';
+          certLocked.style.display = 'block';
+          certNeedEl.textContent = '60+';
+          certCurrentEl.textContent = score;
+        }
+      })();
+
       // Smooth scroll to results
       setTimeout(function () {
         document.getElementById('gaugeCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 80);
+    }
+    /* ─────────────────────────────────────────────────────────
+       RESUME SCORE CARDS — saved in this browser to track progress
+       ───────────────────────────────────────────────────────── */
+    var CERTS_KEY = 'comonk_certificates';
+
+    function certIdExists(id) {
+      try {
+        var list = JSON.parse(localStorage.getItem(CERTS_KEY) || '[]');
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === id) return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function generateCertId() {
+      var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      var id;
+      do {
+        id = 'COM-SKL-';
+        for (var i = 0; i < 6; i++) id += chars.charAt(Math.floor(Math.random() * chars.length));
+      } while (certIdExists(id));
+      return id;
+    }
+
+    function issueCertificate(score) {
+      var cert = {
+        id: generateCertId(),
+        score: score,
+        type: 'ATS-Ready Resume',
+        title: 'Resume score card',
+        issuedAt: new Date().toISOString()
+      };
+      try {
+        var list = JSON.parse(localStorage.getItem(CERTS_KEY) || '[]');
+        list.unshift(cert);
+        localStorage.setItem(CERTS_KEY, JSON.stringify(list.slice(0, 100)));
+      } catch (e) {}
+      return cert;
+    }
+
+    function copyCertUrl() {
+      var id = document.getElementById('certId').textContent;
+      var sc = document.getElementById('certCurrentScore').textContent;
+      var txt = 'My resume scored ' + sc + '/100 on the Comonk resume scorer (score card ' + id + ', ' + new Date().toLocaleDateString('en-IN') + ').';
+      navigator.clipboard.writeText(txt).then(function () {
+        showToast('Score summary copied');
+      }, function () {
+        showToast('Could not copy link');
+      });
+    }
+
+    function addCertToPortfolio() {
+      var id = document.getElementById('certId').textContent;
+      try { localStorage.setItem('comonk_pending_cert', id); } catch (e) {}
+      location.href = 'portfolio.html';
+    }
+
+    function showToast(msg) {
+      var stack = document.getElementById('toastStack');
+      if (!stack) return;
+      var el = document.createElement('div');
+      el.className = 'toast show';
+      el.setAttribute('role', 'alert');
+      el.innerHTML = '<i class="fas fa-check-circle" style="margin-right:8px;color:var(--primary-l);"></i>' + escapeHtml(msg);
+      stack.appendChild(el);
+      setTimeout(function () {
+        el.classList.remove('show');
+        setTimeout(function () { if (el.parentElement) el.parentElement.removeChild(el); }, 250);
+      }, 3000);
     }
   </script>
 

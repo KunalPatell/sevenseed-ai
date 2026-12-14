@@ -92,11 +92,51 @@
         </div>
         <p class="ch-guide" style="margin-top:14px">The "common guide" lines are rules of thumb that donors and evaluators often use. They are not legal limits and they are not a rating. A young charity, one that builds infrastructure, or one in a difficult year can look weak on these ratios for good reasons. Ask the charity before drawing conclusions.</p>
       </section>
+      <section class="ch-card" aria-labelledby="regH">
+        <h2 id="regH">Registrations to check before you give</h2>
+        <p class="ch-guide" style="margin-top:0">Tick what you have seen yourself. Your ticks stay in this browser.</p>
+        <div id="regList"></div>
+        <p class="ch-guide" id="regCount"></p>
+        <ul class="ch-guide" style="padding-left:18px;line-height:1.7">
+          <li>Search the name on <a href="https://ngodarpan.gov.in/" target="_blank" rel="noopener noreferrer">NGO Darpan</a>, NITI Aayog's registry of voluntary organisations, and note its unique ID.</li>
+          <li>A charity with 80G approval reports donations in Form 10BD and gives each donor a certificate in Form 10BE. See the <a href="https://www.incometax.gov.in/iec/foportal/newformpage/forms/form10bd-be/10bd-UM" target="_blank" rel="noopener noreferrer">official Form 10BD / 10BE guide</a>.</li>
+          <li>A charity that takes money from abroad must be registered under FCRA: check on the <a href="https://fcraonline.nic.in/" target="_blank" rel="noopener noreferrer">FCRA portal</a>.</li>
+          <li>For the deduction itself, see <a href="tax-exemption.html">80G / 12A help</a> and the <a href="donation-80g-calculator.html">80G calculator</a>.</li>
+        </ul>
+      </section>
     </div>
   </div>
 </main>
 
 <script>
+(function () {
+  var REG_KEY = 'trust_charity_health_regs_v1';
+  var REGS = [
+    ['r12ab', '12A / 12AB registration order from the Income Tax Department'],
+    ['r80g', '80G approval order valid for the year you give, if you want a tax deduction'],
+    ['rdarpan', 'Listed on NGO Darpan with a unique ID'],
+    ['rfcra', 'FCRA registration, if it accepts money from abroad'],
+    ['raudit', 'Audited accounts published or shared with you'],
+    ['rreport', 'An annual report that says what the work achieved']
+  ];
+  var r = {};
+  try { r = JSON.parse(localStorage.getItem(REG_KEY)) || {}; } catch (e) { r = {}; }
+  var box = document.getElementById('regList');
+  function count() {
+    var n = REGS.filter(function (x) { return r[x[0]]; }).length;
+    document.getElementById('regCount').textContent = n + ' of ' + REGS.length + ' checked.' + (n < REGS.length ? ' Ask the charity for anything you could not find.' : '');
+  }
+  REGS.forEach(function (x) {
+    var l = document.createElement('label');
+    l.style.cssText = 'display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:6px 0;cursor:pointer';
+    var c = document.createElement('input');
+    c.type = 'checkbox'; c.checked = !!r[x[0]]; c.style.cssText = 'width:auto;margin-top:3px';
+    c.onchange = function () { r[x[0]] = c.checked; try { localStorage.setItem(REG_KEY, JSON.stringify(r)); } catch (e) {} count(); };
+    var t = document.createElement('span'); t.textContent = x[1];
+    l.append(c, t); box.appendChild(l);
+  });
+  count();
+})();
 (function () {
   'use strict';
   var KEY = 'trust_charity_health_v1';

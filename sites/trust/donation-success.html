@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Your giving plan — AVP Charitable Trust</title>
+  <meta name="description" content="Plan a gift to AVP Charitable Trust: the amount, the area it goes towards, what to check for 80G, and a summary you can print or share.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🤭%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .su-wrap{max-width:860px;margin:0 auto;padding:90px 20px 100px}
+    .su-head{text-align:center;margin-bottom:30px}
+    .su-badge{display:inline-flex;align-items:center;gap:10px;padding:8px 18px;border-radius:999px;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.35);color:#34d399;font-size:12.5px;font-weight:700;margin-bottom:14px}
+    .su-head h1{font-size:clamp(30px,5vw,46px);font-weight:800;letter-spacing:-1px;margin:0 0 10px}
+    .su-head p{color:var(--text-2);max-width:640px;margin:0 auto;line-height:1.7}
+    .confetti{position:fixed;inset:0;z-index:10;pointer-events:none;overflow:hidden}
+    .conf-piece{position:absolute;width:10px;height:10px;background:#f43f5e;opacity:0;animation:confFall 2.2s ease-out forwards}
+    @keyframes confFall{0%{transform:translateY(-60px) rotate(0deg);opacity:1}100%{transform:translateY(720px) rotate(720deg);opacity:0}}
+    .su-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;margin-top:10px}
+    @media(max-width:860px){.su-grid{grid-template-columns:1fr}}
+    .su-card{background:var(--bg-1);border:1px solid var(--border);border-radius:var(--radius);padding:26px}
+    .su-card h2{font-size:18px;font-weight:700;margin:0 0 14px;display:flex;gap:8px;align-items:center}
+    .su-card h2 i{color:var(--primary-l)}
+    .su-receipt{background:linear-gradient(160deg,var(--bg-2),var(--bg-1));border:1px solid var(--border);border-radius:var(--radius-sm);padding:22px;margin-top:14px}
+    .su-row{display:flex;justify-content:space-between;padding:7px 0;font-size:13.5px;border-bottom:1px solid var(--border)}
+    .su-row:last-child{border-bottom:none}
+    .su-row .k{color:var(--text-2)}
+    .su-row .v{color:var(--text);font-weight:700}
+    .su-row .v.big{font-size:19px;font-family:'JetBrains Mono',monospace}
+    .su-outcome{margin-top:18px;padding:16px;border-radius:12px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25)}
+    .su-outcome h3{font-size:15px;margin:0 0 6px;color:var(--text)}
+    .su-outcome p{font-size:13px;color:var(--text-2);margin:0;line-height:1.6}
+    .su-note{font-size:12px;color:var(--text-3);margin-top:10px;line-height:1.6}
+    .su-actions{display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+    .su-link{font-size:12.5px;color:var(--primary-l);font-weight:700}
+    .su-link:hover{color:#fda4af}
+    .su-keep{margin-top:26px;padding-top:18px;border-top:1px solid var(--border)}
+    .su-keep h4{font-size:13px;color:var(--text-2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
+    .su-keep ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+    .su-keep li{font-size:13px;color:var(--text-2);line-height:1.6;padding-left:20px;position:relative}
+    .su-keep li::before{content:'';position:absolute;left:4px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--primary)}
+    .share-row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  </style>
+</head>
+<body>
+<nav class="nav" id="mainNav">
+  <div style="display:flex;justify-content:space-between;align-items:center;width:100%;padding:0 20px;">
+    <a href="index.html" style="display:flex;align-items:center;gap:10px;">
+      <span style="width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#ec4899,#db2777);display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;"><i class="fas fa-hand-holding-heart"></i></span>
+      <span style="font-weight:700;font-size:16px;white-space:nowrap;">AVP <span style="color:#fda4af;">Charitable Trust</span></span>
+    </a>
+    <div class="nav-links" style="display:flex;gap:4px;flex-wrap:wrap;font-size:13px;">
+      <a href="index.html">Home</a>
+      <a href="donation-success.html" style="color:#fda4af;font-weight:700;background:rgba(244,63,94,.1);border-radius:8px;">Giving plan</a>
+      <a href="impact-estimator.html">Impact Estimator</a>
+      <a href="referral.html">Spread the word</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+      <a class="btn btn-primary sm" href="index.html"><i class="fas fa-home"></i> Home</a>
+    </div>
+  </div>
+</nav>
+<main class="su-wrap">
+  <div class="confetti" id="confetti"></div>
+  <div class="su-head">
+    <div class="su-badge"><i class="fas fa-circle-check"></i> Thank you for planning to give</div>
+    <h1 id="suTitle">Thank you</h1>
+    <p id="suLine">Here is a summary of the gift you are planning. No payment has been made from this page.</p>
+  </div>
+  <div class="su-grid">
+    <div>
+      <div class="su-card">
+        <h2><i class="fas fa-clipboard-list" aria-hidden="true"></i> Your giving plan</h2>
+        <div class="su-receipt">
+          <div class="su-row"><span class="k">Trust</span><span class="v">AVP Charitable Trust</span></div>
+          <div class="su-row"><span class="k">Amount</span><span class="v big" id="suAmount">₹0</span></div>
+          <div class="su-row"><span class="k">Planned on</span><span class="v" id="suDate">—</span></div>
+          <div class="su-row"><span class="k">80G</span><span class="v" style="font-weight:700">Ask for the trust's 80G approval before you give</span></div>
+          <div class="su-row"><span class="k">Payment mode</span><span class="v">Bank, UPI or cheque (cash over ₹2,000 gets no 80G deduction)</span></div>
+        </div>
+        <div id="suOutcome" class="su-outcome"><h3 id="suOutcomeTitle">Where it goes</h3><p id="suOutcomeText">—</p></div>
+        <div class="share-row">
+          <a class="btn btn-ghost" id="shareWa"><i class="fab fa-whatsapp"></i> Share impact</a>
+          <a class="btn btn-ghost" id="shareTw"><i class="fab fa-x-twitter"></i> Post</a>
+          <button class="btn btn-ghost" onclick="window.print()"><i class="fas fa-print"></i> Print plan</button>
+        </div>
+        <p class="su-note">This is a plan, not a receipt. When you give, ask the trust for a receipt with its PAN and 80G registration number. A charity with 80G approval reports your gift in Form 10BD and then gives you a certificate in Form 10BE; keep it for your tax return. Work out the saving with the <a class="su-link" href="donation-80g-calculator.html">80G calculator</a>.</p>
+      </div>
+      <div class="su-card">
+        <h2><i class="fas fa-hands-helping" aria-hidden="true"></i> Keep helping</h2>
+        <div class="su-actions">
+          <a class="btn btn-primary" href="volunteer-portal.html"><i class="fas fa-hands-helping"></i> Volunteer</a>
+          <a class="btn btn-ghost" href="referral.html"><i class="fas fa-users"></i> Spread the word</a>
+        </div>
+        <p class="su-note" style="margin-top:14px;font-size:12.5px">Change the amount or the split? <a class="su-link" href="impact-estimator.html">Open the impact estimator</a>.</p>
+      </div>
+    </div>
+    <div class="su-card" style="position:sticky;top:26px">
+      <h2><i class="fas fa-heart" aria-hidden="true"></i> Why it matters</h2>
+      <p style="font-size:14px;color:var(--text-2);line-height:1.75;margin-bottom:18px;">AVP Charitable Trust helps people with medicines, health camps, school support and food. Every rupee is published in the <a class="su-link" href="impact-tracker.html">public impact ledger</a> with receipts chained by SHA-256, so you can verify exactly where your gift went.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn btn-ghost" href="impact-tracker.html"><i class="fas fa-shield-halved"></i> Verify ledger</a>
+        <a class="btn btn-ghost" href="donation-ledger.html"><i class="fas fa-book-open"></i> Donation ledger</a>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="footer"><div class="foot-inner"><div class="foot-col"><div class="foot-brand"><i class="fas fa-hand-holding-heart"></i> AVP Charitable Trust</div><p class="foot-tag">Helping people in need, from the Sevenseed family.</p><div class="foot-copy">© 2026 AVP Charitable Trust. 100% Free · All Services Non-Profit.</div></div></div></footer>
+<script>
+(function(){
+  var R="\u20b9";
+  var $=function(id){return document.getElementById(id);};
+  var qs=function(){var o={};location.search.slice(1).split('&').forEach(function(p){var kv=p.split('=');if(kv.length===2)o[decodeURIComponent(kv[0])]=decodeURIComponent(kv[1]);});return o;}();
+  var amount=parseInt(qs.amount||qs.q||'0',10)||0;
+  var date=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  // Areas the trust spends on. No fixed promises: the ledger shows what was actually paid.
+  var areas={medicines:'Medicines',camps:'Health camps',school:'School support',meals:'Meals and rations'};
+  var area=areas[qs.area]||'';
+  var byAmount=amount>=10000?'Meals and rations':amount>=5000?'School support':amount>=2000?'Health camps':'Medicines';
+  $('suAmount').textContent=R+amount.toLocaleString('en-IN');
+  $('suDate').textContent=date;
+  $('suOutcomeTitle').textContent='Where it goes: '+(area||byAmount);
+  $('suOutcomeText').innerHTML='Your gift goes towards '+(area||byAmount).toLowerCase()+' for people the trust helps. Every payment the trust makes is published with its receipt in the <a class="su-link" href="impact-tracker.html">ledger</a>, so you can see what was actually paid.';
+  if(amount>0){ $('suTitle').textContent='Your plan to give '+$('suAmount').textContent; }
+  var match={title:area||byAmount};
+  function confetti(){
+    var c=$('confetti');var colors=['#f43f5e','#f59e0b','#34d399','#fda4af','#a5b4fc'];
+    for(var i=0;i<40;i++){
+      var p=document.createElement('div');p.className='conf-piece';
+      p.style.left=Math.random()*100+'%';p.style.background=colors[Math.floor(Math.random()*colors.length)];
+      p.style.animationDelay=(Math.random()*1.2)+'s';p.style.animationDuration=(1.6+Math.random()*1.4)+'s';
+      c.appendChild(p);
+    }
+    setTimeout(function(){c.innerHTML='';},2600);
+  }
+  confetti();
+  function share(text,url){
+    var wa='https://wa.me/?text='+encodeURIComponent(text+'%0A%0A'+url);
+    var tw='https://x.com/intent/tweet?text='+encodeURIComponent(text+' '+url);
+    $('shareWa').href=wa;$('shareTw').href=tw;
+  }
+  var text='I am planning to give to AVP Charitable Trust, towards '+match.title.toLowerCase()+'. See what a gift could do:';
+  share(text,location.origin+'/trust/impact-estimator.html');
+})();
+</script>
+</body>
+</html>

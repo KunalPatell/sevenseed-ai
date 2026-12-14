@@ -71,9 +71,38 @@
     <div class="stat-badge-box">
       <h5>Platform User Charges</h5>
       <div class="val" style="color:#fb7185;">₹0 (Free)</div>
+      <div class="val" style="color:#38bdf8;"><a href="/trust/referral.html" style="color:inherit">Spread the word &rarr;</a></div>
     </div>
   </div>
   <p style="margin:-6px 0 22px; font-size:14px; color:#94a3b8;">Want to help without giving money? <a href="/trust/volunteer-portal.html" style="color:#fb7185; font-weight:600;">Volunteer your time</a> or <a href="/trust/referral.html" style="color:#38bdf8; font-weight:600;">send the trust's details to someone who needs help</a>.</p>
+
+  <section class="ct-outcome">
+    <h2><i class="fas fa-hand-holding-heart" aria-hidden="true"></i> Where your donation can go</h2>
+    <p>Pick an area and an amount to see what it could fund, using costs you can edit. Every payment the trust makes is published with its receipt in the ledger. Check whether your gift qualifies for 80G with the calculator.</p>
+    <div class="ct-grid">
+      <a class="ct-card" href="/trust/impact-estimator.html?amount=500"><span class="ct-tag"><i class="fas fa-prescription-bottle-medical" aria-hidden="true"></i> Medicines</span><div class="ct-amt">₹<span>500</span></div><div class="ct-title">Towards medicines</div><div class="ct-desc">Medicines for people the trust helps, paid against pharmacy receipts.</div><span class="ct-give">See what ₹500 could fund <i class="fas fa-arrow-right"></i></span></a>
+      <a class="ct-card" href="/trust/impact-estimator.html?amount=2000"><span class="ct-tag"><i class="fas fa-people-group" aria-hidden="true"></i> Health camp</span><div class="ct-amt">₹<span>2,000</span></div><div class="ct-title">Towards health camps</div><div class="ct-desc">Free check-up camps where there is no nearby clinic.</div><span class="ct-give">See what ₹2,000 could fund <i class="fas fa-arrow-right"></i></span></a>
+      <a class="ct-card" href="/trust/impact-estimator.html?amount=5000"><span class="ct-tag"><i class="fas fa-graduation-cap" aria-hidden="true"></i> School support</span><div class="ct-amt">₹<span>5,000</span></div><div class="ct-title">Towards school support</div><div class="ct-desc">Fees, books and uniforms for children who need them.</div><span class="ct-give">See what ₹5,000 could fund <i class="fas fa-arrow-right"></i></span></a>
+      <a class="ct-card" href="/trust/impact-estimator.html?amount=10000"><span class="ct-tag"><i class="fas fa-bowl-rice" aria-hidden="true"></i> Meals</span><div class="ct-amt">₹<span>10,000</span></div><div class="ct-title">Towards meals</div><div class="ct-desc">Food and rations for families going through a hard time.</div><span class="ct-give">See what ₹10,000 could fund <i class="fas fa-arrow-right"></i></span></a>
+    </div>
+  </section>
+
+  <section class="ct-proof">
+    <h2>From the published ledger</h2>
+    <div class="ct-stats" id="ctStats"></div>
+    <div class="ct-donors">
+      <h3><i class="fas fa-users" aria-hidden="true"></i> Supporters</h3>
+      <div class="ct-donor-list" id="ctDonors">
+        <div class="ct-donor"><div class="ct-av"><i class="fas fa-seedling" aria-hidden="true"></i></div><div class="ct-d">Supporters are listed here only with their permission. None are published yet. <a href="/trust/volunteer-portal.html">Volunteer</a> or <a href="/trust/referral.html">spread the word</a> to be among the first.</div></div>
+      </div>
+    </div>
+    <div class="ct-twrap">
+      <div class="ct-tcard">
+        <blockquote>Words from donors, volunteers and people the trust has helped will appear here once they agree to share them. We don't publish made-up reviews.</blockquote>
+        <div class="ct-foot"><div class="ct-av2"><i class="fas fa-quote-left" aria-hidden="true"></i></div><div class="ct-meta"><b>Your story could be here</b><small>Shared with permission only</small></div></div>
+      </div>
+    </div>
+  </section>
 
   <div class="grid-layout">
     <!-- Left: 100% Free Ecosystem Funding Ledger -->
@@ -199,6 +228,16 @@ fetch('/trust/data/impact_metrics.json',{cache:'no-store'}).then(r=>r.ok?r.json(
   document.getElementById('ledgerBeneficiaries').textContent=e.length?String(e.length):'None yet';
   const t=e.reduce((s,x)=>s+Number(x.amount_inr||0),0);
   document.getElementById('ledgerMedicine').textContent=e.length?('₹'+t.toLocaleString('en-IN')):'—';
+});
+</script>
+
+<script>
+fetch('/trust/data/impact_metrics.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():{entries:[]};}).catch(function(){return {entries:[]};}).then(function(d){
+  var entries=Array.isArray(d.entries)?d.entries:[];
+  var funds=0,camps=0,people=0;
+  entries.forEach(function(e){funds+=Number(e.amount_inr||0);if((e.project||'').toLowerCase().indexOf('camp')>=0)camps++;people+=Number(e.people_helped||0);});
+  var boxes=[['Published payments',entries.length],['Spent with receipts','₹'+funds.toLocaleString('en-IN')],['Camp payments',camps],['People helped (as recorded)',people]];
+  document.getElementById('ctStats').innerHTML=boxes.map(function(b){return '<div class="ct-stat"><h5>'+b[0]+'</h5><div class="val">'+b[1]+'</div></div>';}).join('');
 });
 </script>
 </body>

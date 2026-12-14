@@ -222,6 +222,22 @@
     }
 
     /* Live Certificate Generator Studio */
+    .cert-strip { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:0 0 14px; }
+    .stat-cell { background:rgba(15,23,42,.6); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:12px 14px; }
+    .sc-lbl { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:#9aa0b8; font-weight:700; }
+    .sc-val { font-size:22px; font-weight:800; color:#fff; margin-top:2px; }
+    .sc-valid .sc-val { color:#34d399; } .sc-withdrawn .sc-val { color:#f59e0b; }
+    .cert-offline { font-size:12.5px; color:#fbbf24; background:rgba(245,158,11,.08); border:1px solid rgba(245,158,11,.3); border-radius:10px; padding:8px 12px; margin-bottom:10px; }
+    .rec-list { display:flex; flex-direction:column; gap:8px; }
+    .rec-row { display:grid; grid-template-columns:minmax(150px,auto) 1fr auto; gap:10px 16px; align-items:center; padding:12px 14px; border:1px solid rgba(255,255,255,.08); border-radius:12px; background:rgba(2,6,23,.45); font-size:13px; }
+    @media (max-width:720px) { .rec-row { grid-template-columns:1fr; } }
+    .rec-id { font-family:'JetBrains Mono',monospace; font-weight:700; color:#6ee7b7; font-size:12.5px; }
+    .rec-meta strong { color:#fff; } .rec-meta div { color:#9aa0b8; font-size:12px; margin-top:2px; }
+    .chip { display:inline-block; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; padding:2px 8px; border-radius:99px; margin-left:6px; }
+    .chip-valid { background:rgba(52,211,153,.12); color:#34d399; border:1px solid rgba(52,211,153,.35); }
+    .chip-withdrawn { background:rgba(245,158,11,.12); color:#f59e0b; border:1px solid rgba(245,158,11,.35); }
+    .chip-altered { background:rgba(239,68,68,.12); color:#ef4444; border:1px solid rgba(239,68,68,.35); }
+    .rec-acts { display:flex; gap:6px; flex-wrap:wrap; }
     .studio-section {
       background: #0a0a14;
       border: 1px solid rgba(255,255,255,0.09);
@@ -600,8 +616,14 @@
 
   <!-- Certificate Canvas Studio -->
   <section class="studio-section" id="myRecordsSection" style="margin-bottom:24px;">
-    <div class="studio-head"><h2><i class="fas fa-list-check"></i> My records</h2></div>
-    <div id="myRecords"><p style="color:#9aa0b8;font-size:13px;">Loading…</p></div>
+    <div class="studio-head"><h2><i class="fas fa-list-check"></i> My completion records</h2><span id="certSyncNote" style="font-size:12px; color:#9aa0b8; margin-left:10px;"></span></div>
+    <div class="cert-strip" id="certStatsStrip">
+      <div class="stat-cell sc-total"><div class="sc-lbl">Records</div><div class="sc-val" id="statCertTotal">-</div></div>
+      <div class="stat-cell sc-valid"><div class="sc-lbl">Valid</div><div class="sc-val" id="statCertValid">-</div></div>
+      <div class="stat-cell sc-withdrawn"><div class="sc-lbl">Withdrawn</div><div class="sc-val" id="statCertWithdrawn">-</div></div>
+    </div>
+    <div id="certOffline" class="cert-offline" style="display:none;"><i class="fas fa-wifi" style="margin-right:6px;"></i>The assessment server could not be reached. Showing the records this device saw last time; check pages may show a newer status.</div>
+    <div id="myRecords" class="rec-list"><p style="color:#9aa0b8;font-size:13px;">Loading…</p></div>
   </section>
 
   <section class="studio-section" id="certStudio">
@@ -817,26 +839,58 @@ async function gradeExam() {
   }
 }
 
+const CERT_CACHE_KEY = 'avpu_cert_records_cache_v1';
+function certAge(iso) {
+  const d = Math.floor((Date.now() - Date.parse(iso + 'T00:00:00Z')) / 86400000);
+  if (!(d >= 0)) return '';
+  if (d < 1) return 'issued today';
+  if (d < 60) return 'issued ' + d + ' day' + (d === 1 ? '' : 's') + ' ago';
+  const m = Math.round(d / 30.4);
+  return m < 24 ? 'issued ' + m + ' months ago' : 'issued ' + (Math.round(d / 36.5) / 10) + ' years ago';
+}
+function setCertStats(recs) {
+  document.getElementById('statCertTotal').textContent = recs.length;
+  document.getElementById('statCertValid').textContent = recs.filter(r => r.status === 'valid').length;
+  document.getElementById('statCertWithdrawn').textContent = recs.filter(r => r.status === 'withdrawn').length;
+}
 async function loadMyRecords() {
   const el = document.getElementById('myRecords');
+  const note = document.getElementById('certSyncNote');
+  const offline = document.getElementById('certOffline');
   if (!el) return;
-  let data;
+  let records = null, fromCache = false;
   try {
     const r = await fetch('/api/certificates/mine', { credentials: 'same-origin' });
-    if (r.status === 401) { el.innerHTML = '<p style="color:#9aa0b8;font-size:13px;">Sign in before an assessment to receive records that others can check. <a href="/account/?next=/avpu/certifications.html" style="color:#818cf8;">Sign in</a></p>'; return; }
-    data = await r.json();
-    if (!r.ok || !Array.isArray(data.records)) { el.innerHTML = '<p style="color:#9aa0b8;font-size:13px;">Your records could not be loaded right now. Try again later.</p>'; return; }
-  } catch (e) { return; }
-  if (!data.records.length) { el.innerHTML = '<p style="color:#9aa0b8;font-size:13px;">No records yet. Pass an assessment with 80% or more to receive one.</p>'; return; }
+    if (r.status === 401) {
+      el.innerHTML = '<p style="color:#9aa0b8;font-size:13px;">Sign in before an assessment to receive records that others can check. <a href="/account/?next=/avpu/certifications.html" style="color:#818cf8;">Sign in</a></p>';
+      setCertStats([]); note.textContent = ''; return;
+    }
+    const data = await r.json();
+    if (!r.ok || !Array.isArray(data.records)) throw new Error('bad');
+    records = data.records;
+    try { localStorage.setItem(CERT_CACHE_KEY, JSON.stringify({ at: new Date().toISOString(), records: records })); } catch (e) {}
+    note.textContent = 'Up to date with the assessment server.';
+    offline.style.display = 'none';
+  } catch (e) {
+    try { const c = JSON.parse(localStorage.getItem(CERT_CACHE_KEY) || 'null'); if (c && Array.isArray(c.records)) { records = c.records; fromCache = true; note.textContent = 'Last synced ' + new Date(c.at).toLocaleString(); } } catch (e2) {}
+    offline.style.display = 'block';
+    if (!records) { el.innerHTML = '<p style="color:#9aa0b8;font-size:13px;">Your records could not be loaded right now. Try again later.</p>'; return; }
+  }
+  setCertStats(records);
+  if (!records.length) { el.innerHTML = '<p style="color:#9aa0b8;font-size:13px;">No records yet. Pass an assessment with 80% or more to receive one with a public check page.</p>'; return; }
   el.innerHTML = '';
-  data.records.forEach(rec => {
-    const row = document.createElement('div');
-    row.style.cssText = 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;';
-    const t = document.createElement('span'); t.style.flex = '1';
-    t.textContent = rec.id + ' · ' + rec.title + ' · ' + rec.score + '% · ' + rec.issued + (rec.status !== 'valid' ? ' · ' + rec.status : '');
-    const link = document.createElement('a'); link.href = '/avpu/verify.html?id=' + encodeURIComponent(rec.id); link.textContent = 'Check page'; link.style.color = '#818cf8';
-    row.append(t, link);
-    if (rec.status === 'valid') {
+  records.forEach(rec => {
+    const row = document.createElement('div'); row.className = 'rec-row';
+    const id = document.createElement('div'); id.className = 'rec-id'; id.textContent = rec.id;
+    const meta = document.createElement('div'); meta.className = 'rec-meta';
+    const t = document.createElement('strong'); t.textContent = rec.title;
+    const chip = document.createElement('span'); chip.className = 'chip chip-' + (rec.status || 'valid'); chip.textContent = rec.status;
+    const sub = document.createElement('div'); sub.textContent = 'Score ' + rec.score + '% · ' + rec.issued + ' · ' + certAge(rec.issued);
+    meta.append(t, chip, sub);
+    const acts = document.createElement('div'); acts.className = 'rec-acts';
+    const link = document.createElement('a'); link.href = '/avpu/verify.html?id=' + encodeURIComponent(rec.id); link.textContent = 'Check page'; link.className = 'btn-act btn-act-ghost'; link.style.textDecoration = 'none';
+    acts.append(link);
+    if (rec.status === 'valid' && !fromCache) {
       const show = document.createElement('button'); show.className = 'btn-act btn-act-ghost'; show.textContent = 'Show';
       show.onclick = () => {
         issuedRecord = rec;
@@ -854,8 +908,15 @@ async function loadMyRecords() {
         showToast(r.ok ? 'Record withdrawn' : 'Could not withdraw the record');
         loadMyRecords();
       };
-      row.append(show, wd);
+      acts.append(show, wd);
     }
+    if (rec.track && !fromCache) {
+      const re = document.createElement('button'); re.className = 'btn-act btn-act-ghost'; re.textContent = 'Retake to refresh';
+      re.title = 'Take this assessment again. A pass gives a new record with today\'s date; the old one stays as it is.';
+      re.onclick = () => startExam(rec.track);
+      acts.append(re);
+    }
+    row.append(id, meta, acts);
     el.appendChild(row);
   });
 }
