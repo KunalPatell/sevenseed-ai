@@ -12,7 +12,8 @@
       b.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
     }
   }
-  setTheme(root.getAttribute('data-theme') || 'light');
+  // The classic Sevenseed look is dark only.
+  setTheme('dark');
   var tt = document.getElementById('themeToggle');
   if (tt) tt.addEventListener('click', function () { setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); });
 

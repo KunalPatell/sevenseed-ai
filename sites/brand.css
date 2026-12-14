@@ -170,3 +170,99 @@ a.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* ═══════════════════════════════════════════════════════════════════
+   Classic Sevenseed look (the original dark-glass design).
+   Restores the pre-29-Nov style on every brand page without touching
+   their markup or features: deep night background with an aurora glow,
+   glass cards with a gradient edge, gradient buttons and headings.
+   ═══════════════════════════════════════════════════════════════════ */
+:root, [data-theme="light"], [data-theme="dark"] {
+  --bg: #060609; --bg-2: #12121e; --bg-3: #18182a;
+  --tx: #eeeef8; --tx-2: #aab0c8; --mut: #7d82a0;
+  --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.16);
+  --good: #34d399; --warn: #fbbf24; --bad: #f87171;
+  --shadow: 0 10px 40px rgba(0,0,0,.45);
+  --shadow-lg: 0 24px 70px rgba(0,0,0,.6);
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Inter', system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+html { background: var(--bg); }
+body { background: transparent; color: var(--tx); font-size: 15px; line-height: 1.65; }
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 12% -8%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    radial-gradient(800px 520px at 92% 8%, color-mix(in srgb, var(--accent-2) 18%, transparent), transparent 70%),
+    radial-gradient(700px 500px at 50% 110%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+    var(--bg); }
+body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+  background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 56px 56px; -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%); }
+h1, h2, h3 { letter-spacing: -.03em; font-weight: 800; }
+::selection { background: color-mix(in srgb, var(--accent) 45%, transparent); color: #fff; }
+#themeToggle { display: none !important; }
+
+/* nav: floating glass bar */
+.b-nav { background: rgba(8,8,14,.62); border-bottom: 1px solid var(--line); backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px); }
+.b-logo .mark { box-shadow: 0 6px 22px color-mix(in srgb, var(--accent) 45%, transparent); }
+.b-links a { color: var(--tx-2); font-size: 14px; }
+.b-links a:hover, .b-links a[aria-current="page"] { color: #fff; background: rgba(255,255,255,.06); }
+.b-icon { background: rgba(255,255,255,.04); border-color: var(--line); }
+@media (max-width: 900px) { .b-links { background: rgba(8,8,14,.97); } }
+
+/* buttons: gradient primary with glow, glass secondary */
+.btn { background: rgba(255,255,255,.05); border-color: var(--line-2); color: var(--tx); backdrop-filter: blur(8px); }
+.btn:hover { background: rgba(255,255,255,.09); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: #fff;
+  box-shadow: 0 8px 26px color-mix(in srgb, var(--accent) 38%, transparent); }
+.btn-primary:hover { background: linear-gradient(135deg, var(--accent), var(--accent-2)); filter: brightness(1.08);
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--accent) 50%, transparent); }
+
+/* hero */
+.b-hero::before { inset: -30% -10% auto; height: 760px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
+              radial-gradient(closest-side at 80% 40%, color-mix(in srgb, var(--accent-2) 26%, transparent), transparent 70%); }
+.b-hero h1 { font-weight: 900; letter-spacing: -.04em; }
+.b-hero h1 em { background: linear-gradient(110deg, color-mix(in srgb, var(--accent) 70%, #fff), var(--accent-2), color-mix(in srgb, var(--accent) 60%, #fff));
+  background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: ssShine 6s linear infinite; }
+@keyframes ssShine { to { background-position: 200% center; } }
+.eyebrow { color: color-mix(in srgb, var(--accent) 60%, #fff); background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent); backdrop-filter: blur(8px); }
+.kicker { color: color-mix(in srgb, var(--accent) 60%, #fff); }
+.b-proof i { color: color-mix(in srgb, var(--accent) 65%, #fff); }
+
+/* glass surfaces */
+.card, .preview, .price {
+  background: linear-gradient(160deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+  border: 1px solid var(--line); box-shadow: 0 10px 40px rgba(0,0,0,.35);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.card { position: relative; }
+.card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c, var(--accent)) 70%, transparent), transparent 45%, color-mix(in srgb, var(--accent-2) 60%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+a.card:hover { transform: translateY(-5px); box-shadow: 0 20px 55px color-mix(in srgb, var(--c, var(--accent)) 22%, transparent); }
+.card:hover::before { opacity: 1; }
+.card .ic { color: #fff; background: linear-gradient(135deg, var(--c, var(--accent)), var(--accent-2));
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--c, var(--accent)) 35%, transparent); }
+.card .more, .card ul li::before { color: color-mix(in srgb, var(--c, var(--accent)) 65%, #fff); }
+.p-row { background: rgba(255,255,255,.03); border-color: var(--line); }
+.b-section.alt { background: rgba(255,255,255,.02); border-color: var(--line); }
+.step .num { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 40%, transparent); }
+.band { position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,.14);
+  background: radial-gradient(600px 300px at 0% 0%, rgba(255,255,255,.18), transparent 60%), linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 24px 70px color-mix(in srgb, var(--accent) 30%, transparent); }
+.price.featured { border-color: color-mix(in srgb, var(--accent) 60%, transparent); box-shadow: 0 20px 60px color-mix(in srgb, var(--accent) 25%, transparent); }
+.faq details { border-color: var(--line); }
+.faq summary::after { color: color-mix(in srgb, var(--accent) 60%, #fff); }
+
+/* form fields used by the tools */
+input, select, textarea { color-scheme: dark; }
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea {
+  background-color: rgba(255,255,255,.04); color: var(--tx); border-color: var(--line-2); }
+input::placeholder, textarea::placeholder { color: var(--mut); }
+table { border-color: var(--line); }
+
+/* footer */
+.b-foot { background: linear-gradient(180deg, transparent, rgba(0,0,0,.35)); border-color: var(--line); }
+.b-foot h4 { color: #fff; }
