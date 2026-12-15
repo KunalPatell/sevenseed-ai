@@ -694,7 +694,7 @@
             .join("")}
         </div>
       </div>
-      <pre id="adv-page-output" class="mt-4 p-4 rounded-2xl bg-black/70 border border-slate-800 text-[11px] font-mono text-emerald-300 overflow-x-auto max-h-56">Click "⛓️ Mint / Execute ${v.contract}" or "⚡ Run Live Reference API" above to inspect live RPC chain status or execute backend reference math...</pre>
+      <pre id="adv-page-output" style="white-space:pre-wrap;word-break:break-word;max-width:100%;overflow-x:auto" class="mt-4 p-4 rounded-2xl bg-black/70 border border-slate-800 text-[11px] font-mono text-emerald-300 overflow-x-auto max-h-56">Click "⛓️ Mint / Execute ${v.contract}" or "⚡ Run Live Reference API" above to inspect live RPC chain status or execute backend reference math...</pre>
     `;
 
     if (footerEl && footerEl.parentNode === mainEl) {

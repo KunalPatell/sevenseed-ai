@@ -420,5 +420,15 @@ a.svc-card{color:inherit;text-decoration:none;display:block}
       }).join('') : '<p class="mut" style="grid-column:1/-1;text-align:center">The shelves are being stocked. Products appear here as the store team adds them.</p>';
     }).catch(function () { document.getElementById('storeNew').innerHTML = '<p class="mut">The store could not be loaded right now.</p>'; });
   })();
-  </script></body>
+  </script><script>
+/* Signed in? Show the first name (and unread alerts) on the account button. */
+(function(){var a=document.getElementById('accountLink');if(!a||!window.fetch)return;
+fetch('/api/auth/session',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(me){
+if(!me||!me.signed_in)return;var n=((me.user&&(me.user.full_name||me.user.email))||'').split(' ')[0].replace(/[<>&"]/g,'');
+a.innerHTML='<i class="fas fa-circle-user" aria-hidden="true"></i> '+n;a.title='Your account';a.setAttribute('aria-label','Your account');
+return fetch('/api/platform/notifications',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(x){
+if(x&&x.unread)a.insertAdjacentHTML('beforeend',' <span style="background:#f43f5e;color:#fff;border-radius:99px;padding:0 7px;font-size:12px">'+(+x.unread)+'</span>')});
+}).catch(function(){});})();
+</script>
+</body>
 </html>
