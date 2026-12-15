@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Free health cover finder — government health insurance you may get | Decode Forest</title>
+  <meta name="description" content="Answer six questions to see which free or low-cost government health cover may apply to you — Ayushman Bharat PM-JAY, the 70+ Vay Vandana card, ESIC, free delivery care and more — with how to check and what to carry.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E💊%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/tool-finder.css">
+  <link rel="stylesheet" href="/brand.css">
+<style>
+.fi-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:22px;padding:22px}
+.fi-form label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.fi-form select,.fi-form input{width:100%;padding:11px 12px;border:1px solid var(--line-2);border-radius:10px;font:inherit;background:var(--bg-2);color:var(--tx)}
+.fi-actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+.fi-group{margin-top:28px}
+.fi-group h2{font-size:22px;margin-bottom:4px}
+.fi-list{display:grid;gap:14px;margin-top:14px}
+.fi-card h3{font-size:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fi-why{font-size:14px;color:var(--good)}
+.fi-card dl{margin:4px 0 0;display:grid;grid-template-columns:120px 1fr;gap:6px 14px;font-size:14.5px}
+.fi-card dt{color:var(--mut);font-weight:600}.fi-card dd{margin:0;color:var(--tx-2)}
+.fi-card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.fi-note{margin-top:16px;padding:12px 16px;border-radius:12px;border:1px solid rgba(217,119,6,.45);background:rgba(245,158,11,.08);font-size:14.5px;line-height:1.6}
+@media(max-width:560px){.fi-card dl{grid-template-columns:1fr}.fi-card dt{margin-top:6px}}
+@media print{.b-nav,.b-foot,.fi-form,.fi-actions,.no-print{display:none!important}body::before,body::after{display:none}}
+</style>
+</head>
+<body style="--accent:#059669;--accent-2:#0ea5e9">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="b-nav" aria-label="Primary"><div class="wrap">
+  <a class="b-logo" href="/pharmacy/"><span class="mark"><i class="fas fa-leaf" aria-hidden="true"></i></span><span>Decode Forest <small class="hide-sm">Pharmacy</small></span></a>
+  <div class="b-links" id="navLinks"><a href="/pharmacy/jan-aushadhi.html">Cheaper medicines</a><a href="/pharmacy/free-insurance.html" aria-current="page">Free health cover</a><a href="/pharmacy/near-me.html">Care near me</a><a href="/pharmacy/ask.html">Ask us</a></div>
+  <div class="b-actions"><button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button><a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/pharmacy/free-insurance.html">Sign in</a><button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><i class="fas fa-bars" aria-hidden="true"></i></button></div>
+</div></nav>
+<main id="main-content" tabindex="-1"><div style="max-width:1000px;margin:0 auto;padding:28px 20px 60px">
+  <span class="eyebrow"><i class="fas fa-shield-heart" aria-hidden="true"></i> Free health cover</span>
+  <h1 style="margin-top:12px">Find free health cover you may get</h1>
+  <p class="lead" style="margin-top:8px">The government pays for hospital treatment for crores of families, but many people never find out they qualify. Answer six questions and we'll show which schemes to check, how to check, and what to carry.</p>
+  <div class="fi-note" role="note"><strong>Good to know.</strong> This page only points you to the right scheme. The final answer always comes from the official website, helpline or the hospital's Ayushman help desk. Sevenseed is not part of these schemes, and nothing you type here leaves your phone.</div>
+
+  <form class="card fi-form" id="fiForm" autocomplete="off">
+    <div><label for="fiAge">Age of the person who needs cover</label><input id="fiAge" type="number" min="0" max="120" inputmode="numeric" placeholder="e.g. 45" required></div>
+    <div><label for="fiState">State</label><select id="fiState"><option value="gj">Gujarat</option><option value="other">Another state</option></select></div>
+    <div><label for="fiCard">Ration card</label><select id="fiCard"><option value="aay">Antyodaya (AAY) card</option><option value="phh">Priority household / BPL card</option><option value="apl">Other ration card</option><option value="none">No ration card</option></select></div>
+    <div><label for="fiIncome">Family income in a year</label><select id="fiIncome"><option value="low">Up to ₹2.5 lakh</option><option value="mid">₹2.5 – 5 lakh</option><option value="high">More than ₹5 lakh</option></select></div>
+    <div><label for="fiWork">Work</label><select id="fiWork">
+      <option value="none">None of these</option>
+      <option value="esic">Salaried, earning up to ₹21,000 a month</option>
+      <option value="central">Central government employee or pensioner</option>
+      <option value="exs">Ex-serviceman (armed forces)</option>
+      <option value="unorg">Daily wage, farm, construction or other informal work</option>
+    </select></div>
+    <div><label for="fiMother">Pregnant, or a baby under 1 year?</label><select id="fiMother"><option value="no">No</option><option value="yes">Yes</option></select></div>
+    <div class="fi-actions"><button class="btn btn-primary" type="submit"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Show what I may get</button><button class="btn" type="button" id="fiReset">Start again</button></div>
+  </form>
+
+  <div id="fiOut" aria-live="polite"></div>
+
+  <section class="fi-group no-print" style="margin-top:36px">
+    <h2>Everyone, every state</h2>
+    <p class="mut">These are open to all, whatever your answers.</p>
+    <ul style="margin:12px 0 0 18px;line-height:1.8;color:var(--tx-2)">
+      <li>Government hospitals and primary health centres treat everyone free or at very low cost.</li>
+      <li>Free online doctor consultation on <a href="https://esanjeevani.mohfw.gov.in/" target="_blank" rel="noopener">eSanjeevani</a>.</li>
+      <li>Generic medicines at much lower prices at Jan Aushadhi Kendras: <a href="/pharmacy/jan-aushadhi.html">compare here</a>.</li>
+      <li>In an emergency, call <a href="tel:108">108</a> for a free ambulance.</li>
+    </ul>
+  </section>
+</div></main>
+<footer class="b-foot"><div class="wrap">
+  <div class="cols"><div><a class="b-logo" href="/pharmacy/"><span class="mark"><i class="fas fa-leaf" aria-hidden="true"></i></span>Decode Forest Pharmacy</a><p style="margin-top:12px;max-width:300px">Free health help from the Sevenseed family.</p></div>
+  <div><h4>Health</h4><ul><li><a href="/pharmacy/ask.html">Ask us</a></li><li><a href="/pharmacy/jan-aushadhi.html">Cheaper medicines</a></li><li><a href="/pharmacy/free-insurance.html">Free health cover</a></li></ul></div>
+  <div><h4>Sevenseed</h4><ul><li><a href="/">All ventures</a></li><li><a href="/account/">Your account</a></li></ul></div></div>
+  <div class="legal"><span>© 2026 Sevenseed</span><span>Not medical or legal advice · Emergency: 108 / 112</span></div>
+</div></footer>
+<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
+<script src="/tool-finder.js" defer></script>
+<script src="/brand.js" defer></script>
+<script>
+(function () {
+  var KEY = 'pharmacy_free_cover_answers_v1';
+  var form = document.getElementById('fiForm'), out = document.getElementById('fiOut');
+  var F = { age: 'fiAge', state: 'fiState', card: 'fiCard', income: 'fiIncome', work: 'fiWork', mother: 'fiMother' };
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // Scheme facts are kept short and point to the official place to confirm.
+  var S = {
+    pmjay: { name: 'Ayushman Bharat PM-JAY', icon: 'fa-id-card',
+      gives: 'Cashless hospital treatment up to ₹5 lakh per family per year at government and listed private hospitals.',
+      check: 'Search your name on the official beneficiary site, or ask the Ayushman help desk (Arogya Mitra) at a listed hospital.',
+      carry: 'Aadhaar card and ration card.',
+      links: [['Check your name', 'https://beneficiary.nha.gov.in/'], ['Official site', 'https://pmjay.gov.in/']], phone: '14555' },
+    gj: { name: 'Gujarat PMJAY-MA (Mukhyamantri Amrutum)', icon: 'fa-hospital',
+      gives: 'In Gujarat, PM-JAY is joined with the state scheme. Eligible families get cover up to ₹10 lakh a year.',
+      check: 'The state sets its own income limit and card rules. Ask the Arogya Mitra at a listed hospital or your taluka health office; the beneficiary site also shows Gujarat cards.',
+      carry: 'Aadhaar, ration card and an income certificate from the mamlatdar or taluka office.',
+      links: [['Check your name', 'https://beneficiary.nha.gov.in/']], phone: '14555' },
+    vay: { name: 'Ayushman Vay Vandana card (age 70 and above)', icon: 'fa-person-cane',
+      gives: 'Every person aged 70 or more can get cover up to ₹5 lakh a year, whatever the family income. If the family already has PM-JAY, the senior gets an extra ₹5 lakh of their own.',
+      check: 'Enrol on the beneficiary site or the Ayushman app with Aadhaar. People with CGHS or ECHS can choose either their scheme or this card.',
+      carry: 'Aadhaar card showing the date of birth.',
+      links: [['Enrol', 'https://beneficiary.nha.gov.in/']], phone: '14555' },
+    esic: { name: 'ESIC (Employees’ State Insurance)', icon: 'fa-briefcase-medical',
+      gives: 'Full medical care for you and your family at ESIC dispensaries and hospitals, plus paid sick leave and maternity benefit.',
+      check: 'If your employer has 10 or more workers and you earn up to ₹21,000 a month, they must register you. Ask HR for your ESIC (IP) number or check your salary slip.',
+      carry: 'ESIC e-Pehchan card or IP number, Aadhaar.',
+      links: [['Official site', 'https://www.esic.gov.in/']], phone: '1800-11-2526' },
+    cghs: { name: 'CGHS (Central Government Health Scheme)', icon: 'fa-building-columns',
+      gives: 'Treatment at CGHS wellness centres and listed hospitals for central government employees, pensioners and their families. A small monthly contribution is taken.',
+      check: 'Apply through your office or, for pensioners, through the CGHS portal.',
+      carry: 'CGHS card, PPO (for pensioners).',
+      links: [['Official site', 'https://cghs.mohfw.gov.in/']] },
+    echs: { name: 'ECHS (Ex-Servicemen Contributory Health Scheme)', icon: 'fa-medal',
+      gives: 'Cashless treatment at ECHS polyclinics and listed hospitals for ex-servicemen and their dependants.',
+      check: 'Apply through the ECHS polyclinic or station headquarters near you.',
+      carry: 'ECHS card, discharge book / PPO.',
+      links: [['Official site', 'https://echs.gov.in/']] },
+    jssk: { name: 'Free delivery and newborn care (JSSK)', icon: 'fa-baby',
+      gives: 'At government hospitals: free delivery, including caesarean, with free medicines, tests, food and transport. Sick babies under 1 year are treated free.',
+      check: 'Register the pregnancy at your nearest government health centre or with the ASHA worker. Call 102 for a free ambulance.',
+      carry: 'Mother and child protection (MCP) card, Aadhaar.',
+      links: [['National Health Mission', 'https://nhm.gov.in/']], phone: '102' },
+    pmsby: { name: 'PM Suraksha Bima Yojana (accident cover)', icon: 'fa-user-shield',
+      gives: 'Not free, but very cheap: ₹20 a year gives ₹2 lakh accident cover for death or full disability, ₹1 lakh for partial disability. For ages 18 to 70.',
+      check: 'Ask your bank or post office to enrol you; the premium is auto-debited once a year.',
+      carry: 'Savings bank account and Aadhaar.',
+      links: [['Official site', 'https://jansuraksha.gov.in/']] },
+    ran: { name: 'Rashtriya Arogya Nidhi (help for serious illness)', icon: 'fa-hand-holding-medical',
+      gives: 'One-time money help for families below the poverty line who need treatment for a life-threatening illness at a government super-speciality hospital.',
+      check: 'Ask the medical superintendent or social welfare office of the government hospital treating you; they forward the application.',
+      carry: 'BPL / ration card, income certificate, doctor’s estimate.',
+      links: [['Health ministry', 'https://mohfw.gov.in/']] }
+  };
+
+  function pick(a) {
+    var likely = [], check = [], cheap = [];
+    var poorCard = a.card === 'aay' || a.card === 'phh';
+    var lowInc = a.income === 'low';
+    var why = {};
+    if (poorCard) { likely.push('pmjay'); why.pmjay = 'You have ' + (a.card === 'aay' ? 'an Antyodaya' : 'a priority household') + ' ration card; these families are usually covered.'; }
+    else if (lowInc || a.work === 'unorg') { check.push('pmjay'); why.pmjay = 'Families with low income or informal work are often on the list. Search your name to be sure.'; }
+    if (a.state === 'gj' && (poorCard || a.income !== 'high')) { (poorCard ? likely : check).push('gj'); why.gj = 'You live in Gujarat and your family income is within the range the state usually covers.'; }
+    if (a.age >= 70) { likely.unshift('vay'); why.vay = 'You are 70 or older. Income does not matter for this card.'; }
+    if (a.work === 'esic') { likely.push('esic'); why.esic = 'You earn up to ₹21,000 a month in a salaried job.'; }
+    if (a.work === 'central') { likely.push('cghs'); why.cghs = 'You are a central government employee or pensioner.'; }
+    if (a.work === 'exs') { likely.push('echs'); why.echs = 'You are an ex-serviceman.'; }
+    if (a.mother === 'yes') { likely.push('jssk'); why.jssk = 'For every pregnant woman and every baby under 1, at government hospitals, whatever the income.'; }
+    if (poorCard) { check.push('ran'); why.ran = 'For families below the poverty line facing a serious illness.'; }
+    if (a.age >= 18 && a.age <= 70) { cheap.push('pmsby'); why.pmsby = 'You are between 18 and 70.'; }
+    return { likely: likely, check: check, cheap: cheap, why: why };
+  }
+
+  function card(k, why) {
+    var s = S[k];
+    var links = s.links.map(function (l) { return '<a class="btn btn-sm" href="' + l[1] + '" target="_blank" rel="noopener">' + esc(l[0]) + ' <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>'; }).join('');
+    if (s.phone) links += '<a class="btn btn-sm" href="tel:' + s.phone.replace(/-/g, '') + '"><i class="fas fa-phone" aria-hidden="true"></i> ' + esc(s.phone) + '</a>';
+    return '<article class="card fi-card"><h3><span class="ic" style="width:40px;height:40px;font-size:16px"><i class="fas ' + s.icon + '" aria-hidden="true"></i></span>' + esc(s.name) + '</h3>' +
+      (why ? '<p class="fi-why"><i class="fas fa-circle-check" aria-hidden="true"></i> ' + esc(why) + '</p>' : '') +
+      '<dl><dt>What you get</dt><dd>' + esc(s.gives) + '</dd><dt>How to check</dt><dd>' + esc(s.check) + '</dd><dt>Carry</dt><dd>' + esc(s.carry) + '</dd></dl>' +
+      '<div class="row">' + links + '</div></article>';
+  }
+
+  function group(title, sub, keys, why) {
+    if (!keys.length) return '';
+    return '<section class="fi-group"><h2>' + title + '</h2><p class="mut">' + sub + '</p><div class="fi-list">' + keys.map(function (k) { return card(k, why[k]); }).join('') + '</div></section>';
+  }
+
+  function read() {
+    var a = {}; Object.keys(F).forEach(function (k) { a[k] = el(F[k]).value; });
+    a.age = parseInt(a.age, 10); return a;
+  }
+
+  function show(a) {
+    var r = pick(a);
+    var html = group('Likely for you', 'Based on your answers, you probably qualify. Confirm on the official site.', r.likely, r.why) +
+      group('Worth checking', 'You may qualify. It depends on lists and rules we can’t see.', r.check, r.why) +
+      group('Low cost, not free', 'Cheap cover worth having.', r.cheap, r.why);
+    if (!r.likely.length && !r.check.length) {
+      html = '<div class="fi-note" style="margin-top:24px">From your answers, the big free schemes may not apply to you. You can still use free government hospitals, eSanjeevani and Jan Aushadhi below. If your situation changes (income, age 70, a new job), check again.</div>' + html;
+    }
+    html += '<div class="no-print" style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="fiPrint"><i class="fas fa-print" aria-hidden="true"></i> Print or save this list</button><a class="btn" href="/pharmacy/ask.html"><i class="fas fa-comments" aria-hidden="true"></i> Need help applying? Ask us</a></div>';
+    out.innerHTML = html;
+    var p = document.getElementById('fiPrint'); if (p) p.onclick = function () { window.print(); };
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var a = read();
+    if (isNaN(a.age) || a.age < 0 || a.age > 120) { el('fiAge').focus(); return; }
+    try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (er) {}
+    show(a);
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  document.getElementById('fiReset').addEventListener('click', function () {
+    form.reset(); out.innerHTML = ''; try { localStorage.removeItem(KEY); } catch (er) {}
+  });
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved) { Object.keys(F).forEach(function (k) { if (saved[k] != null) el(F[k]).value = saved[k]; }); show(read()); }
+  } catch (er) {}
+})();
+</script>
+</body>
+</html>
