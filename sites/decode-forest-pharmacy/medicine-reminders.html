@@ -118,7 +118,7 @@
             <div class="card"><span class="mut" style="font-size:13px">Adherence streak</span><div class="streak" id="streak"><span class="num" id="streakCur">—</span><div class="meta"><span id="streakLong">longest: —</span><span class="freeze" id="streakFreeze">freezes: —</span></div></div><p class="mut" id="streakMsg" style="font-size:13px;margin-top:8px">Earn 1 streak freeze for every 7-day streak.</p></div>
             <div class="card"><span class="mut" style="font-size:13px">Where reminders arrive</span><p style="font-size:14px;margin-top:6px">In your <a href="/account/" style="color:var(--accent);font-weight:600">Sevenseed notifications</a>, and by email when it's switched on there.</p></div>
           </div>
-          <div class="card"><h3>Your medicines</h3><div id="meds"><div class="empty">Loading…</div></div></div>
+          <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>Your medicines</h3><button class="btn btn-sm" type="button" id="icsBtn" hidden title="Download a calendar file; your phone calendar will ring at each dose, even offline"><i class="fas fa-calendar-plus" aria-hidden="true"></i> Add to phone calendar</button></div><div id="meds"><div class="empty">Loading…</div></div></div>
         </div>
       </div>
     </div>
@@ -254,8 +254,37 @@
         $('fMed').focus();
       };
     });
+    $('icsBtn').hidden = !data.schedules.some(function (s) { return s.active; });
     streakRender();
   }
+  // Calendar file (.ics): every phone calendar can import it and will ring at each dose, even with no internet.
+  function icsText(sch) {
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var esc2 = function (s) { return String(s || '').replace(/\\/g, '\\\\').replace(/[,;]/g, function (c) { return '\\' + c; }).replace(/\r?\n/g, '\\n'); };
+    var now = new Date(), stamp = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + 'T' + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + pad(now.getUTCSeconds()) + 'Z';
+    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sevenseed//Medicine reminders//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Medicine reminders'];
+    sch.filter(function (s) { return s.active; }).forEach(function (s) {
+      var start = (s.start_date || todayKey()).replace(/-/g, '');
+      s.times.forEach(function (t) {
+        var hm = t.replace(':', '').slice(0, 4);
+        var rule = 'RRULE:FREQ=DAILY' + (s.end_date ? ';UNTIL=' + s.end_date.replace(/-/g, '') + 'T235959' : '');
+        L.push('BEGIN:VEVENT', 'UID:sevenseed-med-' + s.id + '-' + hm + '@sevenseed', 'DTSTAMP:' + stamp,
+          'DTSTART:' + start + 'T' + hm + '00', 'DURATION:PT10M', rule,
+          'SUMMARY:' + esc2('Take ' + s.medicine + (s.dose ? ' (' + s.dose + ')' : '')),
+          'DESCRIPTION:' + esc2((s.notes ? s.notes + '\n' : '') + 'Mark it taken: ' + location.origin + '/pharmacy/medicine-reminders.html'),
+          'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc2('Time for ' + s.medicine), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
+      });
+    });
+    L.push('END:VCALENDAR');
+    return L.join('\r\n') + '\r\n';
+  }
+  $('icsBtn').onclick = function () {
+    if (!data || !data.schedules) return;
+    var url = URL.createObjectURL(new Blob([icsText(data.schedules)], { type: 'text/calendar;charset=utf-8' }));
+    var a = document.createElement('a'); a.href = url; a.download = 'medicine-reminders.ics'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    toast('Calendar file saved. Open it to add the reminders to your phone calendar.');
+  };
   async function load() {
     try { data = await api('GET', ''); $('app').hidden = false; $('signedOut').hidden = true; render(); }
     catch (e) {

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>(function(){try{var t=localStorage.getItem('ss-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>GST invoice maker — free bills with CGST, SGST or IGST | Sevenforce</title>
+  <meta name="description" content="Make GST invoices in a minute: your business details saved once, CGST + SGST or IGST worked out from the place of supply, amount in words, print or save as PDF, and a list of who still owes you.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🧾%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/site-shell.css">
+  <link rel="stylesheet" href="/tool-finder.css">
+  <link rel="stylesheet" href="/brand.css">
+  <script src="/sync.js" data-ns="sevenforce-invoices" data-prefixes="sf_inv_"></script>
+<style>
+.iv{max-width:1200px;margin:0 auto;padding:28px 20px 60px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+.tabs button{padding:9px 14px;border-radius:10px;border:1px solid var(--line-2);background:transparent;color:var(--tx-2);font:600 14px var(--font);cursor:pointer}
+.tabs button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent}
+.pane{margin-top:18px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.f label{display:block;font-weight:600;font-size:13px;margin-bottom:5px;color:var(--tx-2)}
+.f input,.f select,.f textarea,.items input,.items select{width:100%;padding:10px 11px;border:1px solid var(--line-2);border-radius:9px;font:inherit;font-size:14px;background:var(--bg-2);color:var(--tx)}
+.f textarea{min-height:64px;resize:vertical}
+.full{grid-column:1/-1}
+.items{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+.items th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:6px 4px}
+.items td{padding:4px}
+.items .num{width:90px}.items .rate{width:84px}.items .hsn{width:100px}
+.tot{display:grid;grid-template-columns:1fr auto;gap:6px 18px;max-width:360px;margin-left:auto;margin-top:14px;font-size:15px}
+.tot b{text-align:right}.tot .grand{font-size:19px;border-top:1px solid var(--line-2);padding-top:8px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.msg{margin-top:10px;font-size:14px}.msg.err{color:var(--bad)}.msg.ok{color:var(--good)}
+.list{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.list th,.list td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+.list th{font-size:12px;color:var(--mut)}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}
+.pill.paid{background:rgba(52,211,153,.15);color:var(--good)}.pill.due{background:rgba(251,191,36,.15);color:var(--warn)}.pill.late{background:rgba(248,113,113,.15);color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:14px}
+.stats .card b{font-size:24px;display:block}
+.note{margin-top:14px;padding:12px 16px;border-radius:12px;border:1px solid rgba(217,119,6,.45);background:rgba(245,158,11,.08);font-size:14px;line-height:1.6}
+/* the printed invoice is always black on white */
+#sheet{display:none}
+@media print{
+  body *{visibility:hidden}#sheet,#sheet *{visibility:visible}
+  #sheet{display:block;position:absolute;left:0;top:0;width:100%;color:#000;background:#fff;font:13px/1.45 Arial,sans-serif;padding:0}
+  body::before,body::after{display:none!important}html,body{background:#fff!important}
+  @page{size:A4;margin:14mm}
+}
+#sheet h1{font-size:20px;margin:0;text-align:center;letter-spacing:.04em}
+#sheet table{width:100%;border-collapse:collapse;margin-top:10px}
+#sheet th,#sheet td{border:1px solid #999;padding:5px 6px;vertical-align:top}
+#sheet th{background:#f2f2f2;font-size:12px}
+#sheet .r{text-align:right}
+#sheet .two{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:10px;border:1px solid #999}
+#sheet .two>div{padding:8px}#sheet .two>div+div{border-left:1px solid #999}
+#sheet .sign{margin-top:36px;text-align:right}
+@media(max-width:640px){.items thead{display:none}.items tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}.items td.desc{grid-column:1/-1}.items .num,.items .rate,.items .hsn{width:100%}}
+</style>
+</head>
+<body style="--accent:#0d9488;--accent-2:#22c55e">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="b-nav" aria-label="Primary"><div class="wrap">
+  <a class="b-logo" href="/sevenforce/"><span class="mark"><i class="fas fa-users-gear" aria-hidden="true"></i></span><span>Sevenforce <small class="hide-sm">by Sevenseed</small></span></a>
+  <div class="b-links" id="navLinks"><a href="/sevenforce/team.html">Team Work</a><a href="/sevenforce/invoice.html" aria-current="page">Invoices</a><a href="/sevenforce/waba-automation-hub.html">WhatsApp</a><a href="/sevenforce/employees.html">AI employees</a></div>
+  <div class="b-actions"><button class="b-icon" id="themeToggle" type="button" aria-label="Switch theme"></button><a class="btn btn-primary btn-sm" id="accountLink" href="/account/?next=/sevenforce/invoice.html">Sign in</a><button class="b-icon b-menu" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><i class="fas fa-bars" aria-hidden="true"></i></button></div>
+</div></nav>
+<main id="main-content" tabindex="-1"><div class="iv">
+  <span class="eyebrow"><i class="fas fa-file-invoice" aria-hidden="true"></i> Sevenforce · Invoices</span>
+  <h1 style="margin-top:12px">GST invoices in a minute</h1>
+  <p class="lead" style="margin-top:8px">Save your business details once. For each bill, add the customer and items: CGST + SGST or IGST is worked out from the place of supply, with the amount in words. Print it or save it as a PDF, and see who still owes you.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="new" id="tabNew"><i class="fas fa-plus" aria-hidden="true"></i> New invoice</button>
+    <button role="tab" aria-selected="false" data-tab="list"><i class="fas fa-list" aria-hidden="true"></i> Invoices &amp; payments</button>
+    <button role="tab" aria-selected="false" data-tab="biz"><i class="fas fa-store" aria-hidden="true"></i> My business</button>
+  </div>
+
+  <!-- New / edit invoice -->
+  <section class="pane card" data-pane="new" aria-labelledby="tabNew">
+    <div class="f">
+      <div><label for="iNo">Invoice number</label><input id="iNo" maxlength="16" placeholder="e.g. INV-0001"></div>
+      <div><label for="iDate">Invoice date</label><input id="iDate" type="date"></div>
+      <div><label for="iDue">Payment due by</label><input id="iDue" type="date"></div>
+      <div><label for="iPos">Place of supply</label><select id="iPos"></select></div>
+    </div>
+    <h3 style="margin-top:18px;font-size:16px">Bill to</h3>
+    <div class="f" style="margin-top:8px">
+      <div><label for="cName">Customer name</label><input id="cName" list="custList" maxlength="120" placeholder="Business or person"><datalist id="custList"></datalist></div>
+      <div><label for="cGst">Customer GSTIN (if registered)</label><input id="cGst" maxlength="15" placeholder="15 characters" style="text-transform:uppercase"></div>
+      <div><label for="cPhone">Phone or email (optional)</label><input id="cPhone" maxlength="80"></div>
+      <div class="full"><label for="cAddr">Address</label><textarea id="cAddr" maxlength="300"></textarea></div>
+    </div>
+    <h3 style="margin-top:18px;font-size:16px">Items</h3>
+    <table class="items" aria-label="Invoice items">
+      <thead><tr><th>Description</th><th>HSN/SAC</th><th>Qty</th><th>Rate (₹)</th><th>GST %</th><th>Amount</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <datalist id="gstRates"><option value="0"><option value="0.25"><option value="3"><option value="5"><option value="18"><option value="40"></datalist>
+    <button class="btn btn-sm" type="button" id="addRow" style="margin-top:8px;width:auto;display:inline-flex"><i class="fas fa-plus" aria-hidden="true"></i> Add item</button>
+    <div class="tot" id="totals"></div>
+    <div class="f" style="margin-top:14px">
+      <div class="full"><label for="iNotes">Notes / terms (optional)</label><textarea id="iNotes" maxlength="500" placeholder="e.g. Thank you for your business. Goods once sold will be taken back within 7 days."></textarea></div>
+    </div>
+    <div class="bar">
+      <button class="btn btn-primary" type="button" id="save"><i class="fas fa-floppy-disk" aria-hidden="true"></i> Save invoice</button>
+      <button class="btn" type="button" id="print"><i class="fas fa-print" aria-hidden="true"></i> Print / save as PDF</button>
+      <button class="btn" type="button" id="share"><i class="fab fa-whatsapp" aria-hidden="true"></i> Send summary on WhatsApp</button>
+      <button class="btn" type="button" id="clear">New blank invoice</button>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+  </section>
+
+  <!-- Invoices list -->
+  <section class="pane" data-pane="list" hidden>
+    <div class="stats">
+      <div class="card"><span class="mut">Still to collect</span><b id="sDue">₹0</b></div>
+      <div class="card"><span class="mut">Overdue</span><b id="sLate">₹0</b></div>
+      <div class="card"><span class="mut">Billed this month</span><b id="sMonth">₹0</b></div>
+      <div class="card"><span class="mut">GST on this month's bills</span><b id="sTax">₹0</b></div>
+    </div>
+    <div class="card" style="margin-top:14px;overflow-x:auto">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+        <input id="q" type="search" placeholder="Search customer or number" style="max-width:280px;padding:9px 11px;border:1px solid var(--line-2);border-radius:9px;background:var(--bg-2);color:var(--tx);font:inherit">
+        <button class="btn btn-sm" type="button" id="csv"><i class="fas fa-file-csv" aria-hidden="true"></i> Export CSV for your accountant</button>
+      </div>
+      <table class="list"><thead><tr><th>No.</th><th>Date</th><th>Customer</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody id="invRows"></tbody></table>
+      <p class="mut" id="empty" style="margin-top:12px">No invoices yet. Make your first one in the "New invoice" tab.</p>
+    </div>
+  </section>
+
+  <!-- Business profile -->
+  <section class="pane card" data-pane="biz" hidden>
+    <div class="f">
+      <div><label for="bName">Business name</label><input id="bName" maxlength="120"></div>
+      <div><label for="bGst">Your GSTIN</label><input id="bGst" maxlength="15" style="text-transform:uppercase" placeholder="Leave empty if not registered"></div>
+      <div><label for="bState">Your state</label><select id="bState"></select></div>
+      <div><label for="bPhone">Phone / email</label><input id="bPhone" maxlength="80"></div>
+      <div class="full"><label for="bAddr">Address</label><textarea id="bAddr" maxlength="300"></textarea></div>
+      <div><label for="bUpi">UPI ID for payments (optional)</label><input id="bUpi" maxlength="60" placeholder="name@bank"></div>
+      <div><label for="bBank">Bank details (optional)</label><input id="bBank" maxlength="160" placeholder="A/c no., IFSC, bank"></div>
+      <div><label for="bPrefix">Invoice number prefix</label><input id="bPrefix" maxlength="8" placeholder="INV-"></div>
+    </div>
+    <div class="bar"><button class="btn btn-primary" type="button" id="saveBiz"><i class="fas fa-floppy-disk" aria-hidden="true"></i> Save my details</button></div>
+    <div class="msg" id="bizMsg" role="status"></div>
+    <div class="note">Not registered for GST? Leave your GSTIN empty: the invoice is printed as a <b>Bill of Supply</b> with no tax lines. Registered businesses get a <b>Tax Invoice</b>. Your invoices are saved on this device, and in your Sevenseed account when you are signed in. This tool helps you prepare bills; check rates and rules with your accountant, and file returns on the <a href="https://www.gst.gov.in/" target="_blank" rel="noopener">GST portal</a>.</div>
+  </section>
+
+  <div id="sheet" aria-hidden="true"></div>
+</div></main>
+<footer class="b-foot"><div class="wrap">
+  <div class="cols"><div><a class="b-logo" href="/sevenforce/"><span class="mark"><i class="fas fa-users-gear" aria-hidden="true"></i></span>Sevenforce</a><p style="margin-top:12px;max-width:300px">Lighter daily work for every team, from the Sevenseed family.</p></div>
+  <div><h4>Work</h4><ul><li><a href="/sevenforce/team.html">Team Work</a></li><li><a href="/sevenforce/invoice.html">Invoices</a></li></ul></div>
+  <div><h4>Sevenseed</h4><ul><li><a href="/">All ventures</a></li><li><a href="/account/">Your account</a></li></ul></div></div>
+  <div class="legal"><span>© 2026 Sevenseed</span><span>Free to use</span></div>
+</div></footer>
+<dialog class="tool-finder-dialog" id="cmdkOverlay" aria-labelledby="toolFinderTitle"></dialog>
+<script src="/tool-finder.js" defer></script>
+<script src="/brand.js" defer></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var K = { biz: 'sf_inv_business', inv: 'sf_inv_invoices', cust: 'sf_inv_customers' };
+  var STATES = [['01','Jammu & Kashmir'],['02','Himachal Pradesh'],['03','Punjab'],['04','Chandigarh'],['05','Uttarakhand'],['06','Haryana'],['07','Delhi'],['08','Rajasthan'],['09','Uttar Pradesh'],['10','Bihar'],['11','Sikkim'],['12','Arunachal Pradesh'],['13','Nagaland'],['14','Manipur'],['15','Mizoram'],['16','Tripura'],['17','Meghalaya'],['18','Assam'],['19','West Bengal'],['20','Jharkhand'],['21','Odisha'],['22','Chhattisgarh'],['23','Madhya Pradesh'],['24','Gujarat'],['26','Dadra & Nagar Haveli and Daman & Diu'],['27','Maharashtra'],['29','Karnataka'],['30','Goa'],['31','Lakshadweep'],['32','Kerala'],['33','Tamil Nadu'],['34','Puducherry'],['35','Andaman & Nicobar Islands'],['36','Telangana'],['37','Andhra Pradesh'],['38','Ladakh'],['97','Other Territory']];
+  function stateName(c) { for (var i = 0; i < STATES.length; i++) if (STATES[i][0] === c) return STATES[i][1]; return ''; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function r2(n) { return Math.round((+n || 0) * 100) / 100; }
+  function inr(n) { return '₹' + r2(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+  function addDays(iso, n) { var d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+  function fmtDate(iso) { if (!iso) return ''; var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+
+  // GSTIN: 2-digit state code, PAN, entity number, 'Z', check character (mod-36 checksum).
+  var CH = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  function gstinOk(g) {
+    if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(g)) return false;
+    var sum = 0;
+    for (var i = 0; i < 14; i++) { var p = CH.indexOf(g[i]) * (i % 2 ? 2 : 1); sum += Math.floor(p / 36) + (p % 36); }
+    return CH[(36 - (sum % 36)) % 36] === g[14];
+  }
+
+  // Amount in words, Indian system (thousand, lakh, crore).
+  var ONES = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  var TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  function two(n) { return n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? ' ' + ONES[n % 10] : ''); }
+  function three(n) { var h = Math.floor(n / 100), r = n % 100; return (h ? ONES[h] + ' Hundred' + (r ? ' ' : '') : '') + (r ? two(r) : ''); }
+  function words(n) {
+    if (n === 0) return 'Zero';
+    var out = [], cr = Math.floor(n / 10000000); n %= 10000000;
+    var lk = Math.floor(n / 100000); n %= 100000; var th = Math.floor(n / 1000); n %= 1000;
+    if (cr) out.push((cr > 999 ? words(cr) : three(cr)) + ' Crore');
+    if (lk) out.push(two(lk) + ' Lakh'); if (th) out.push(two(th) + ' Thousand'); if (n) out.push(three(n));
+    return out.join(' ');
+  }
+  function amountWords(x) { var rs = Math.floor(r2(x)), p = Math.round((r2(x) - rs) * 100); return 'Rupees ' + words(rs) + (p ? ' and ' + two(p) + ' Paise' : '') + ' Only'; }
+
+  // ---- state ----
+  var biz = load(K.biz, { name: '', gstin: '', state: '24', phone: '', addr: '', upi: '', bank: '', prefix: 'INV-' });
+  var invoices = load(K.inv, []);
+  var customers = load(K.cust, []);
+  var editingId = null;
+
+  function opts(sel, val) { sel.innerHTML = STATES.map(function (s) { return '<option value="' + s[0] + '">' + s[0] + ' · ' + esc(s[1]) + '</option>'; }).join(''); sel.value = val || '24'; }
+  opts($('bState'), biz.state); opts($('iPos'), biz.state);
+
+  function nextNo() {
+    var pre = biz.prefix || '', max = 0;
+    invoices.forEach(function (v) { if (v.no.indexOf(pre) === 0) { var n = parseInt(v.no.slice(pre.length), 10); if (n > max) max = n; } });
+    var s = String(max + 1); while (s.length < 4) s = '0' + s;
+    return (pre + s).slice(0, 16);
+  }
+
+  // ---- items ----
+  function rowHtml(it) {
+    // GST % stays filled in even before you register: it is ignored (and greyed out) until you add a GSTIN.
+    it = it || { d: '', h: '', q: 1, r: '', g: 18 };
+    return '<tr><td class="desc"><input data-k="d" maxlength="160" placeholder="Item or service" value="' + esc(it.d) + '" aria-label="Description"></td>' +
+      '<td><input class="hsn" data-k="h" maxlength="8" inputmode="numeric" placeholder="HSN/SAC" value="' + esc(it.h) + '" aria-label="HSN or SAC code"></td>' +
+      '<td><input class="num" data-k="q" type="number" min="0" step="any" value="' + esc(it.q) + '" aria-label="Quantity"></td>' +
+      '<td><input class="num" data-k="r" type="number" min="0" step="any" placeholder="0.00" value="' + esc(it.r) + '" aria-label="Rate in rupees"></td>' +
+      '<td><input class="rate" data-k="g" type="number" min="0" max="100" step="any" list="gstRates" value="' + esc(it.g) + '" aria-label="GST percent"></td>' +
+      '<td class="amt" style="white-space:nowrap"></td><td><button class="b-icon" type="button" data-del aria-label="Remove item" style="width:34px;height:34px"><i class="fas fa-xmark" aria-hidden="true"></i></button></td></tr>';
+  }
+  function readItems() {
+    return [].map.call($('rows').querySelectorAll('tr'), function (tr) {
+      var o = {}; tr.querySelectorAll('input').forEach(function (i) { o[i.dataset.k] = i.dataset.k === 'd' || i.dataset.k === 'h' ? i.value.trim() : i.value; }); return o;
+    }).filter(function (o) { return o.d || +o.r; });
+  }
+  function calc(items, pos, sellerState, registered) {
+    var inter = pos !== sellerState, taxable = 0, tax = 0, byRate = {};
+    items.forEach(function (it) {
+      var amt = r2((+it.q || 0) * (+it.r || 0)), g = registered ? (+it.g || 0) : 0, t = r2(amt * g / 100);
+      taxable += amt; tax += t; byRate[g] = byRate[g] || { taxable: 0, tax: 0 }; byRate[g].taxable += amt; byRate[g].tax += t;
+    });
+    taxable = r2(taxable); tax = r2(tax);
+    var raw = taxable + tax, total = Math.round(raw);
+    return { inter: inter, taxable: taxable, tax: tax, cgst: inter ? 0 : r2(tax / 2), sgst: inter ? 0 : r2(tax - r2(tax / 2)), igst: inter ? tax : 0, round: r2(total - raw), total: total, byRate: byRate };
+  }
+  function refresh() {
+    var registered = !!biz.gstin, pos = $('iPos').value, c;
+    $('rows').querySelectorAll('tr').forEach(function (tr) {
+      var q = +tr.querySelector('[data-k=q]').value || 0, r = +tr.querySelector('[data-k=r]').value || 0;
+      tr.querySelector('.amt').textContent = inr(q * r);
+      tr.querySelector('[data-k=g]').disabled = !registered;
+    });
+    c = calc(readItems(), pos, biz.state, registered);
+    var h = '<span>Taxable value</span><b>' + inr(c.taxable) + '</b>';
+    if (registered) h += c.inter ? '<span>IGST</span><b>' + inr(c.igst) + '</b>' : '<span>CGST</span><b>' + inr(c.cgst) + '</b><span>SGST / UTGST</span><b>' + inr(c.sgst) + '</b>';
+    if (c.round) h += '<span>Round off</span><b>' + (c.round > 0 ? '+' : '') + c.round.toFixed(2) + '</b>';
+    h += '<span class="grand">Total</span><b class="grand">' + inr(c.total) + '</b>';
+    $('totals').innerHTML = h + '<span class="mut" style="grid-column:1/-1;font-size:13px;text-align:right">' + esc(amountWords(c.total)) + '</span>' +
+      (registered ? '<span class="mut" style="grid-column:1/-1;font-size:12px;text-align:right">' + (c.inter ? 'Different state from yours: IGST applies.' : 'Same state as yours: CGST + SGST apply.') + '</span>' : '');
+    return c;
+  }
+  $('rows').addEventListener('input', refresh);
+  $('rows').addEventListener('click', function (e) { var b = e.target.closest('[data-del]'); if (b) { b.closest('tr').remove(); if (!$('rows').children.length) addRow(); refresh(); } });
+  $('iPos').addEventListener('change', refresh);
+  function addRow(it) { $('rows').insertAdjacentHTML('beforeend', rowHtml(it)); }
+  $('addRow').onclick = function () { addRow(); refresh(); $('rows').lastElementChild.querySelector('input').focus(); };
+
+  // ---- customers ----
+  function custList() { $('custList').innerHTML = customers.map(function (c) { return '<option value="' + esc(c.name) + '">'; }).join(''); }
+  $('cName').addEventListener('change', function () {
+    var c = customers.filter(function (x) { return x.name === $('cName').value; })[0]; if (!c) return;
+    $('cGst').value = c.gstin || ''; $('cAddr').value = c.addr || ''; $('cPhone').value = c.phone || ''; if (c.pos) $('iPos').value = c.pos; refresh();
+  });
+  $('cGst').addEventListener('input', function () {
+    var g = $('cGst').value.toUpperCase(); if (g.length >= 2 && stateName(g.slice(0, 2))) { $('iPos').value = g.slice(0, 2); refresh(); }
+  });
+
+  // ---- form ----
+  function blank() {
+    editingId = null; $('iNo').value = nextNo(); $('iDate').value = today(); $('iDue').value = addDays(today(), 15); $('iPos').value = biz.state;
+    ['cName', 'cGst', 'cAddr', 'cPhone', 'iNotes'].forEach(function (id) { $(id).value = ''; });
+    $('rows').innerHTML = ''; addRow(); refresh(); say('', true); $('save').innerHTML = '<i class="fas fa-floppy-disk" aria-hidden="true"></i> Save invoice';
+  }
+  function say(t, ok) { $('msg').className = 'msg ' + (ok ? 'ok' : 'err'); $('msg').textContent = t; }
+  function current() {
+    var registered = !!biz.gstin, items = readItems();
+    return { id: editingId || ('i' + Date.now().toString(36)), no: $('iNo').value.trim(), date: $('iDate').value, due: $('iDue').value, pos: $('iPos').value,
+      cust: { name: $('cName').value.trim(), gstin: $('cGst').value.trim().toUpperCase(), addr: $('cAddr').value.trim(), phone: $('cPhone').value.trim() },
+      items: items, notes: $('iNotes').value.trim(), registered: registered, seller: JSON.parse(JSON.stringify(biz)),
+      calc: calc(items, $('iPos').value, biz.state, registered) };
+  }
+  function check(v) {
+    if (!biz.name) return 'Add your business name in "My business" first.';
+    if (!v.no) return 'Give the invoice a number.';
+    if (!/^[A-Za-z0-9\/-]{1,16}$/.test(v.no)) return 'Invoice numbers can use letters, numbers, - and / only, up to 16 characters.';
+    if (invoices.some(function (x) { return x.no === v.no && x.id !== v.id; })) return 'Invoice ' + v.no + ' already exists. Each number must be used once.';
+    if (!v.date) return 'Pick the invoice date.';
+    if (!v.cust.name) return 'Add the customer name.';
+    if (v.cust.gstin && !gstinOk(v.cust.gstin)) return 'The customer GSTIN doesn\'t look right. Check it, or leave it empty.';
+    if (!v.items.length) return 'Add at least one item with a rate.';
+    return '';
+  }
+  $('save').onclick = function () {
+    var v = current(), err = check(v); if (err) { say(err, false); return; }
+    var old = invoices.filter(function (x) { return x.id === v.id; })[0];
+    v.paid = old ? old.paid : 0; v.paidOn = old ? old.paidOn : '';
+    invoices = invoices.filter(function (x) { return x.id !== v.id; }); invoices.push(v);
+    invoices.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.no < b.no ? 1 : -1); });
+    var c = { name: v.cust.name, gstin: v.cust.gstin, addr: v.cust.addr, phone: v.cust.phone, pos: v.pos };
+    customers = customers.filter(function (x) { return x.name !== c.name; }); customers.unshift(c); customers = customers.slice(0, 300);
+    var ok = store(K.inv, invoices) && store(K.cust, customers);
+    editingId = v.id; custList(); renderList();
+    say(ok ? 'Saved invoice ' + v.no + '.' : 'Couldn\'t save: this device\'s storage is full. Export a CSV and delete old invoices.', ok);
+    $('save').innerHTML = '<i class="fas fa-floppy-disk" aria-hidden="true"></i> Save changes';
+  };
+  $('clear').onclick = blank;
+  $('print').onclick = function () { var v = current(), err = check(v); if (err) { say(err, false); return; } printSheet(v); };
+  $('share').onclick = function () {
+    var v = current(), err = check(v); if (err) { say(err, false); return; }
+    var t = (v.seller.name ? v.seller.name + '\n' : '') + 'Invoice ' + v.no + ' dated ' + fmtDate(v.date) + '\nAmount: ' + inr(v.calc.total) + (v.due ? '\nDue by: ' + fmtDate(v.due) : '') + (biz.upi ? '\nPay by UPI: ' + biz.upi : '') + '\nThank you!';
+    var phone = (v.cust.phone || '').replace(/\D/g, ''); if (phone.length === 10) phone = '91' + phone;
+    window.open('https://wa.me/' + (phone.length >= 11 ? phone : '') + '?text=' + encodeURIComponent(t), '_blank', 'noopener');
+  };
+
+  // ---- printable invoice ----
+  function printSheet(v) {
+    var s = v.seller, c = v.calc, reg = v.registered, title = reg ? 'TAX INVOICE' : 'BILL OF SUPPLY';
+    var rows = v.items.map(function (it, i) {
+      var amt = r2((+it.q || 0) * (+it.r || 0)), g = reg ? (+it.g || 0) : 0;
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(it.d) + '</td><td>' + esc(it.h) + '</td><td class="r">' + esc(it.q) + '</td><td class="r">' + r2(it.r).toFixed(2) + '</td><td class="r">' + amt.toFixed(2) + '</td>' + (reg ? '<td class="r">' + g + '%</td>' : '') + '</tr>';
+    }).join('');
+    var taxRows = reg ? Object.keys(c.byRate).map(function (g) {
+      var b = c.byRate[g], t = r2(b.tax);
+      return '<tr><td class="r">' + g + '%</td><td class="r">' + r2(b.taxable).toFixed(2) + '</td>' + (c.inter ? '<td class="r">' + t.toFixed(2) + '</td>' : '<td class="r">' + r2(t / 2).toFixed(2) + '</td><td class="r">' + r2(t - r2(t / 2)).toFixed(2) + '</td>') + '</tr>';
+    }).join('') : '';
+    var h = '<h1>' + title + '</h1>' +
+      '<div class="two"><div><b style="font-size:15px">' + esc(s.name) + '</b><br>' + esc(s.addr).replace(/\n/g, '<br>') + (s.phone ? '<br>' + esc(s.phone) : '') + (s.gstin ? '<br><b>GSTIN:</b> ' + esc(s.gstin) : '') + '<br><b>State:</b> ' + esc(stateName(s.state)) + ' (' + esc(s.state) + ')</div>' +
+      '<div><b>Invoice no.:</b> ' + esc(v.no) + '<br><b>Date:</b> ' + fmtDate(v.date) + (v.due ? '<br><b>Due by:</b> ' + fmtDate(v.due) : '') + '<br><b>Place of supply:</b> ' + esc(stateName(v.pos)) + ' (' + esc(v.pos) + ')</div></div>' +
+      '<div class="two"><div><b>Bill to</b><br>' + esc(v.cust.name) + (v.cust.addr ? '<br>' + esc(v.cust.addr).replace(/\n/g, '<br>') : '') + (v.cust.phone ? '<br>' + esc(v.cust.phone) : '') + (v.cust.gstin ? '<br><b>GSTIN:</b> ' + esc(v.cust.gstin) : '') + '</div><div></div></div>' +
+      '<table><thead><tr><th>#</th><th>Description</th><th>HSN/SAC</th><th>Qty</th><th>Rate</th><th>Amount</th>' + (reg ? '<th>GST</th>' : '') + '</tr></thead><tbody>' + rows + '</tbody></table>' +
+      (reg ? '<table><thead><tr><th>GST rate</th><th>Taxable value</th>' + (c.inter ? '<th>IGST</th>' : '<th>CGST</th><th>SGST/UTGST</th>') + '</tr></thead><tbody>' + taxRows + '</tbody></table>' : '') +
+      '<table><tbody><tr><td>Taxable value</td><td class="r">' + c.taxable.toFixed(2) + '</td></tr>' +
+      (reg ? (c.inter ? '<tr><td>IGST</td><td class="r">' + c.igst.toFixed(2) + '</td></tr>' : '<tr><td>CGST</td><td class="r">' + c.cgst.toFixed(2) + '</td></tr><tr><td>SGST / UTGST</td><td class="r">' + c.sgst.toFixed(2) + '</td></tr>') : '') +
+      (c.round ? '<tr><td>Round off</td><td class="r">' + c.round.toFixed(2) + '</td></tr>' : '') +
+      '<tr><th style="text-align:left">Total (₹)</th><th class="r">' + c.total.toFixed(2) + '</th></tr>' +
+      '<tr><td colspan="2"><b>In words:</b> ' + esc(amountWords(c.total)) + '</td></tr></tbody></table>' +
+      ((s.upi || s.bank) ? '<p><b>Payment:</b> ' + (s.upi ? 'UPI ' + esc(s.upi) : '') + (s.upi && s.bank ? ' · ' : '') + esc(s.bank) + '</p>' : '') +
+      (v.notes ? '<p>' + esc(v.notes).replace(/\n/g, '<br>') + '</p>' : '') +
+      (!reg ? '<p style="font-size:12px">Supplier not registered under GST; no tax charged.</p>' : '') +
+      '<div class="sign">For ' + esc(s.name) + '<br><br><br>Authorised signatory</div>';
+    $('sheet').innerHTML = h;
+    window.print();
+  }
+
+  // ---- list ----
+  function status(v) { if (v.paid >= v.calc.total) return ['paid', 'Paid']; if (v.due && v.due < today()) return ['late', 'Overdue']; return ['due', 'Unpaid']; }
+  function renderList() {
+    var q = ($('q').value || '').toLowerCase(), m = today().slice(0, 7), sDue = 0, sLate = 0, sMonth = 0, sTax = 0;
+    invoices.forEach(function (v) {
+      var left = v.calc.total - (v.paid || 0), st = status(v)[0];
+      if (st !== 'paid') { sDue += left; if (st === 'late') sLate += left; }
+      if (v.date.slice(0, 7) === m) { sMonth += v.calc.total; sTax += v.calc.tax; }
+    });
+    $('sDue').textContent = inr(sDue); $('sLate').textContent = inr(sLate); $('sMonth').textContent = inr(sMonth); $('sTax').textContent = inr(sTax);
+    var list = invoices.filter(function (v) { return !q || v.no.toLowerCase().indexOf(q) >= 0 || v.cust.name.toLowerCase().indexOf(q) >= 0; });
+    $('empty').hidden = invoices.length > 0;
+    $('invRows').innerHTML = list.map(function (v) {
+      var st = status(v);
+      return '<tr><td>' + esc(v.no) + '</td><td>' + fmtDate(v.date) + '</td><td>' + esc(v.cust.name) + '</td><td>' + inr(v.calc.total) + '</td>' +
+        '<td><span class="pill ' + st[0] + '">' + st[1] + '</span>' + (st[0] === 'late' ? ' <small class="mut">due ' + fmtDate(v.due) + '</small>' : '') + '</td>' +
+        '<td style="white-space:nowrap"><button class="btn btn-sm" data-act="paid" data-id="' + v.id + '">' + (st[0] === 'paid' ? 'Mark unpaid' : 'Mark paid') + '</button> ' +
+        '<button class="btn btn-sm" data-act="open" data-id="' + v.id + '">Open</button> <button class="btn btn-sm" data-act="copy" data-id="' + v.id + '" title="Copy into a new invoice">Copy</button> ' +
+        '<button class="btn btn-sm" data-act="del" data-id="' + v.id + '" style="color:var(--bad)">Delete</button></td></tr>';
+    }).join('');
+  }
+  $('q').addEventListener('input', renderList);
+  $('invRows').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var v = invoices.filter(function (x) { return x.id === b.dataset.id; })[0]; if (!v) return;
+    if (b.dataset.act === 'paid') { if (v.paid >= v.calc.total) { v.paid = 0; v.paidOn = ''; } else { v.paid = v.calc.total; v.paidOn = today(); } store(K.inv, invoices); renderList(); }
+    else if (b.dataset.act === 'del') { if (!confirm('Delete invoice ' + v.no + '? This can\'t be undone.')) return; invoices = invoices.filter(function (x) { return x.id !== v.id; }); store(K.inv, invoices); renderList(); }
+    else { fill(v, b.dataset.act === 'copy'); show('new'); }
+  });
+  function fill(v, asCopy) {
+    editingId = asCopy ? null : v.id;
+    $('iNo').value = asCopy ? nextNo() : v.no; $('iDate').value = asCopy ? today() : v.date; $('iDue').value = asCopy ? addDays(today(), 15) : v.due; $('iPos').value = v.pos;
+    $('cName').value = v.cust.name; $('cGst').value = v.cust.gstin; $('cAddr').value = v.cust.addr; $('cPhone').value = v.cust.phone; $('iNotes').value = v.notes;
+    $('rows').innerHTML = ''; v.items.forEach(addRow); if (!v.items.length) addRow(); refresh();
+    say(asCopy ? 'Copied. Check the details and save as a new invoice.' : 'Editing invoice ' + v.no + '.', true);
+    $('save').innerHTML = '<i class="fas fa-floppy-disk" aria-hidden="true"></i> ' + (asCopy ? 'Save invoice' : 'Save changes');
+  }
+  $('csv').onclick = function () {
+    var q = function (s) { s = String(s == null ? '' : s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    var L = [['Invoice no', 'Date', 'Customer', 'Customer GSTIN', 'Place of supply', 'Taxable value', 'CGST', 'SGST/UTGST', 'IGST', 'Round off', 'Total', 'Due by', 'Status', 'Paid on'].join(',')];
+    invoices.slice().reverse().forEach(function (v) {
+      var c = v.calc; L.push([v.no, v.date, v.cust.name, v.cust.gstin, v.pos + ' ' + stateName(v.pos), c.taxable, c.cgst, c.sgst, c.igst, c.round, c.total, v.due, status(v)[1], v.paidOn || ''].map(q).join(','));
+    });
+    var url = URL.createObjectURL(new Blob(['﻿' + L.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    var a = document.createElement('a'); a.href = url; a.download = 'invoices-' + today() + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  };
+
+  // ---- business profile ----
+  function fillBiz() { $('bName').value = biz.name; $('bGst').value = biz.gstin; $('bState').value = biz.state; $('bPhone').value = biz.phone; $('bAddr').value = biz.addr; $('bUpi').value = biz.upi; $('bBank').value = biz.bank; $('bPrefix').value = biz.prefix; }
+  $('bGst').addEventListener('input', function () { var g = $('bGst').value.toUpperCase(); if (g.length >= 2 && stateName(g.slice(0, 2))) $('bState').value = g.slice(0, 2); });
+  $('saveBiz').onclick = function () {
+    var g = $('bGst').value.trim().toUpperCase(), m = $('bizMsg');
+    if (!$('bName').value.trim()) { m.className = 'msg err'; m.textContent = 'Add your business name.'; return; }
+    if (g && !gstinOk(g)) { m.className = 'msg err'; m.textContent = 'That GSTIN doesn\'t look right. Check it, or leave it empty if you are not registered.'; return; }
+    if (g && g.slice(0, 2) !== $('bState').value) { m.className = 'msg err'; m.textContent = 'Your GSTIN starts with ' + g.slice(0, 2) + ' (' + stateName(g.slice(0, 2)) + '), but the state picked is different.'; return; }
+    biz = { name: $('bName').value.trim(), gstin: g, state: $('bState').value, phone: $('bPhone').value.trim(), addr: $('bAddr').value.trim(), upi: $('bUpi').value.trim(), bank: $('bBank').value.trim(), prefix: $('bPrefix').value.trim().replace(/[^A-Za-z0-9\/-]/g, '') };
+    store(K.biz, biz); m.className = 'msg ok'; m.textContent = 'Saved. ' + (g ? 'Your invoices are Tax Invoices.' : 'Your invoices are Bills of Supply (no GST).');
+    if (!editingId) { $('iNo').value = nextNo(); $('iPos').value = biz.state; } refresh();
+  };
+
+  // ---- tabs ----
+  function show(t) {
+    document.querySelectorAll('.tabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === t)); });
+    document.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.dataset.pane !== t; });
+    if (t === 'list') renderList();
+  }
+  document.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { show(b.dataset.tab); }; });
+
+  fillBiz(); custList(); blank(); renderList();
+  if (!biz.name) { show('biz'); $('bizMsg').className = 'msg ok'; $('bizMsg').textContent = 'Start by adding your business details. You only do this once.'; }
+})();
+</script>
+</body>
+</html>
